@@ -2261,6 +2261,7 @@ html.en-flota body{overflow-x:hidden}
     if (!P) return;
     const datos = P.datosDelDia();
     if (!datos) { if (!silencioso) toast('No hay rol cargado en la app.'); return; }
+    if (EN_FLOTA) datos.cambios = []; // 5.2: «Cambios» es lo de mañana y se escribe a mano; los cambios de hoy ya no entran solos
     const d = D();
     if (datos.diaIso && d.fecha && datos.diaIso !== d.fecha) {
       // 5.0: antes esto fallaba en silencio y por eso "no se reflejaba" nada. Ahora se avisa siempre.
@@ -2338,7 +2339,7 @@ html.en-flota body{overflow-x:hidden}
       const bT = document.createElement('button'); bT.className = 'btn traer'; bT.id = 'btnTraer'; bT.textContent = '📥 Traer de la app'; bT.onclick = () => traerDeLaApp(false);
       const bE = document.createElement('button'); bE.className = 'btn entrega'; bE.id = 'btnEntregar'; bE.textContent = '✅ Entregar turno y avisar'; bE.onclick = entregar;
       const bP = document.createElement('button'); bP.className = 'btn traer'; bP.id = 'btnPasar'; bP.textContent = '📤 Pasar a la app'; bP.title = 'Manda faltas, retardos y permisos al headcount de la app'; bP.onclick = () => pasarALaApp(false);
-      acc.insertBefore(bE, acc.firstChild); acc.insertBefore(bT, bE); // 5.1: sin «Pasar a la app»
+      acc.insertBefore(bE, acc.firstChild); if (!EN_FLOTA) acc.insertBefore(bT, bE); // 5.1: sin «Pasar a la app»
       if (!str(D().responsable)) D().responsable = P.quien();
       aviso(`<b>${esc(P.quien())}</b> · Toca <b>📥 Traer de la app</b> para llenar ${typeof EN_FLOTA !== 'undefined' && EN_FLOTA ? 'los cambios' : 'personal, cambios e incidencias'} del día. Al terminar, <b>✅ Entregar turno y avisar</b>.`);
     } else {
@@ -2369,12 +2370,12 @@ function enFlotaDia(editar){
   const dias = Object.values(DB.days);
   const cur = D() || {};
   const ex = dias.filter(d=>d.fecha===iso).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
-  if (ex) { DB.currentDayId = ex.id; return; }
+  if (ex) { DB.currentDayId = ex.id; s52BotonAyer(editar); return; }
   if (!editar) return;
   const prev = dias.filter(d=>d.fecha<iso).sort((a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:(b.updated||0)-(a.updated||0))[0];
   const d = newDay(iso, cur.turno || (TURNOS && TURNOS[0]) || '', P.quien());
   DB.days[d.id] = d; DB.currentDayId = d.id; scheduleSave();
-  if (prev) setTimeout(()=>avisoCopiar(prev.id), 300);
+  s52BotonAyer(editar); // 5.2: ya no pregunta solo; hay un botón
 }
 function avisoCopiar(prevId){
   const prev = DB.days[prevId]; if (!prev) return;
@@ -2390,6 +2391,29 @@ function avisoCopiar(prevId){
     d.incidencias = d.incidencias.concat(prev.incidencias.filter(r=>isOpenInc(r)||r.carry).map(r=>({...clone(r),id:uid(),carry:false})));
     touch(); renderAll(); box.remove();
     toast(`✅ Copiado del ${fmtShort(prev.fecha)}: ${pend.length} cambio(s) y el seguimiento abierto.`);
+  };
+}
+
+/* 5.2 · «Traer pendientes de ayer»: botón fijo; tú decides si lo usas (nunca se copia solo) */
+function s52BotonAyer(editar){
+  if (!editar) return;
+  const d = D(); if (!d) return;
+  const prev = Object.values(DB.days).filter(x=>x.fecha<d.fecha).sort((a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:(b.updated||0)-(a.updated||0))[0];
+  const acc = document.querySelector('.actions'); if (!acc || !prev) return;
+  let b = document.getElementById('btnAyer52');
+  if (!b) { b = document.createElement('button'); b.id = 'btnAyer52'; b.className = 'btn traer'; acc.appendChild(b); }
+  const pend = prev.cambios.filter(r=>isPendCambio(r)&&!isPrestCambio(r));
+  const inc = prev.incidencias.filter(r=>isOpenInc(r)||r.carry);
+  if (d.copiadoDe52 === prev.id) { b.textContent = '✓ Ya se trajo lo del ' + fmtShort(prev.fecha); b.disabled = true; return; }
+  b.disabled = false;
+  b.textContent = `📋 Traer pendientes de ayer (${pend.length + inc.length})`;
+  b.onclick = () => {
+    const dd = D();
+    dd.cambios = dd.cambios.concat(pend.map(r=>({...clone(r),id:uid()})));
+    dd.incidencias = dd.incidencias.concat(inc.map(r=>({...clone(r),id:uid(),carry:false})));
+    dd.copiadoDe52 = prev.id;
+    touch(); renderAll(); s52BotonAyer(true);
+    toast(`✅ Traído del ${fmtShort(prev.fecha)}: ${pend.length} cambio(s) y ${inc.length} de seguimiento.`);
   };
 }
 </script>

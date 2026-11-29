@@ -18,7 +18,7 @@ Germán es Ingeniero Industrial, no programa: explicar en español sencillo, sin
 6. Nunca escribir PINs, contraseñas ni llaves en el código: el repositorio es público.
 7. Datos personales: sin domicilios ni columnas sensibles en la nube; los teléfonos personales sí se quedan.
    El área Consulta no ve nombres completos ni teléfonos; las demás áreas sí ven nombres completos.
-8. En cada versión nueva: subir `CACHE_NAME` en `sw.js` (v21 = 5.0, v22 = 5.1), `STU_VERSION` en `index.html`,
+8. En cada versión nueva: subir `CACHE_NAME` en `sw.js` (v21 = 5.0, v22 = 5.1, v24 = 5.1.2, v25 = 5.2), `STU_VERSION` en `index.html`,
    `version` en `package.json`, `versionName` en el workflow y el `?v=` de los módulos.
 
 ## Áreas y permisos
@@ -111,3 +111,36 @@ ZIP con `subir-a-github/` (index.html, sw.js, modulos/, package.json, capacitor.
   acotados a `.rp-real`). Pestañas Puntualidad y Diésel muestran su parte de esa hoja.
 - Tabla «Archivos subidos por día»: nube `operaciones_v6/reportesArchivos/{día}/{tipo}` (regla $otro) + `rep_archivos_log` local.
 - Versión: CACHE_NAME v24, módulos ?v=5.1.2.
+
+## Novedades 5.2 (para no romperlas)
+Todo vive en una capa al final del `<script>` (bloque «5.2 · capa nueva encima…», funciones `s52*`) que envuelve
+funciones viejas (`toggleStatus`, `getTripState`, `dibujarVista`, `renderMenu`, `renderFlota`, `flAsignacionDelDia`,
+`stuPuede`, `avisarCambioRecibido`, `fraseMostrarAlIniciar`, `cdPonerCandado`, `guardarFlotaDedicadoNucleo`, `cmbPuedeCorregir`)
+y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `localStorage` con prefijo `stu52_`.
+- Palomita y positivo POR PERSONA: `state/{día}/trips/{id}/m52/{p|f}/{usuario} = hora`. Se siguen escribiendo `status`, `posTs`,
+  `formTs`, `formadoAt` (compatibles con versiones viejas). Escritura por rutas (nunca el objeto completo). Contador `.s52-n`
+  cuando hay 2 o más; el toque solo quita la marca propia (`s52EsMia`; marcas viejas cuentan como de `formPor`/`posPor`).
+- Ocultas por usuario y equipo (`stu52_ocultas`, 1 = oculta, 0 = forzar visible): `stuOcultaLocal`. «Regresar» ya no quita la palomita.
+  Ajuste «ojo arriba» (`ojoArriba`, por defecto en computadora): barra `.s52-ocu-barra` y oculta la pestaña Ocultas.
+- Volver al mismo lugar (`stu52_lugar`, `volverMin` = 10 min); si pasó más, `irAhora()`. Frase 1 vez al día. Avisos que llegan juntos
+  (2,5 s) suenan una vez: «N cambios nuevos». Guía de primer uso (`s52Guia`, `stu52_guiaVista`). Letra grande (`s52-letra`).
+  Próximas salidas (`proximas`) APAGADO por defecto (Germán pidió quitarlas). X del buscador siempre visible. «Aplicar» fijo abajo.
+- Computadora: cualquier tecla en Positivo/Salida real marca y baja; Ctrl+Shift+↓ / Ctrl+↓ última fila, Ctrl+↑ primera
+  (listener en captura). Barra de horas con lupa `#s52Horas`.
+- Menú en bloques Operar el día · Revisar · Configurar + Ajustes (reordena el DOM de `renderMenu`). Ajustes › Este equipo, Reportar falla
+  (`operaciones_v6/reportesFalla/{id}`), y para Desarrollo: Permisos y Fallas reportadas.
+- Permisos por puesto: `operaciones_v6/config/permisos52/{puesto}/{sección} = "VED"`. Mientras no se guarden, `stuPuede` sigue igual.
+  Desarrollo siempre todo. Las reglas de Firebase NO se cambiaron (siguen por área): pendiente endurecer `config/permisos52` a solo Desarrollo.
+- Flota manual: `operaciones_v6/config/flotaManual/{unidad} = operador` («VACIO» = sin operador). Se activa con «Fijar Flota con lo de hoy»;
+  después el rol ya no cambia Flota y salen «Diferencias con el rol» (Dejar Flota / Usar la del rol). Editar en Flota también actualiza la manual.
+- Copia del día (corte): `operaciones_v6_expediente/{aaaa-mm-dd}/corte = {json, ts, por, final}` cada 20 min y al poner candado
+  (solo Supervisión, Torre, Jefatura, Desarrollo). Día pasado en Flota = se pinta con la copia, solo lectura.
+- Faltas del Excel viejo ya no cuentan en ninguna pantalla (`window._stuSoloRol = true` global).
+- Emparejar nombres del rol con la plantilla por clave o sin acentos (`s52NombreDB`): arregla «sin rol»/«sin asignar» por nombre distinto.
+- Flota: pestaña General (`flotaSub = "todos"`), tres números grandes y botón al calendario (`s52AbrirCalendario`).
+- Entrega de turno dentro de Flota: ya no jala los cambios de la app (`datos.cambios = []`), sin botón «Traer de la app»;
+  botón fijo «Traer pendientes de ayer» (`s52BotonAyer`, marca `copiadoDe52`).
+- Historial: Editar/Corregir en cualquier día sin candado (`s52BotonesHist`); pueden quien lo hizo, Supervisión y Desarrollo.
+- Agenda: permisos arrastrables en Cronograma y Calendario (computadora), atributos `data-k52`/`data-rid52`.
+- Versión de prueba: `prueba.html` + `modulos-prueba/` (misma base real, cinta amarilla «PRUEBA 5.2»).
+- Pendiente: editar datos propios de un día; calendario de archivos de Reportes (OneDrive); App de operadores alimentada de esta base.

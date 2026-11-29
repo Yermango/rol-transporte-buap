@@ -3589,6 +3589,112 @@ tr.row-conflicto td:first-child{box-shadow:inset 4px 0 0 #E31B23}
 @media (max-width:900px){.hc-k{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hc-k>div:last-child{grid-column:1/-1}}
 .hc-pie{font-size:11.5px;color:#5B6B80;line-height:1.4}
 @media (max-width:900px){.hc-g{grid-template-columns:repeat(2,minmax(0,1fr))}.hc-k{grid-template-columns:repeat(2,minmax(0,1fr))}.hc-t .m{display:none}}
+
+/* ===== 5.2 ===== */
+#s52Cinta { position: fixed; left: 50%; transform: translateX(-50%); top: 0; z-index: 99999; background: #F7C600; color: #0B1A30; font: 800 9px Inter, Arial, sans-serif; padding: 1px 10px 2px; border-radius: 0 0 8px 8px; white-space: nowrap; pointer-events: none; letter-spacing: .02em; }
+/* contador en flecha y palomita */
+.s52-zona { position: relative; }
+body:not(.pc-view) .trip-actions .icon-btn.s52-zona::after { content: ""; position: absolute; inset: -8px -4px; }
+.s52-n { position: absolute; right: -4px; bottom: -4px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; border-radius: 8px; background: #1D3F94; color: #fff; font: 800 9.5px/15px Inter, Arial, sans-serif; font-style: normal; text-align: center; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+.formado-btn .s52-n, .xr .s52-n { background: #15803D; }
+.xl-fila .xv .s52-n { position: static; margin-left: 3px; box-shadow: none; min-width: 13px; height: 13px; font-size: 8.5px; line-height: 13px; vertical-align: middle; }
+/* ocultas en la misma lista */
+.s52-ocu-barra { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-radius: 10px; background: #E8EBF3; color: #3A4358; font: 600 12.5px Inter, Arial, sans-serif; padding: 9px 12px; margin: 8px 0 4px; cursor: pointer; text-align: left; }
+.s52-ocu-barra svg { width: 17px; height: 17px; flex: none; }
+.s52-ocu-barra.on { background: #1D3F94; color: #fff; }
+.s52-oculta-aqui { opacity: .5; }
+/* próximas salidas */
+.s52-prox { position: relative; display: flex; gap: 5px; align-items: stretch; background: #fff; border: 1px solid #E1E5EE; border-radius: 12px; padding: 5px; margin: 6px 0 8px; box-shadow: 0 2px 8px rgba(15,23,42,.06); }
+.s52-prox-t { display: none; }
+.s52-prox button { flex: 1; min-width: 0; border: 0; border-radius: 9px; background: #EEF2FB; padding: 4px 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; cursor: pointer; text-align: left; }
+.s52-prox button b { font: 800 13px Inter, Arial, sans-serif; color: #1D3F94; }
+.s52-prox button span { font: 500 11px Inter, Arial, sans-serif; color: #3A4358; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+body.pc-view .s52-prox { max-width: 900px; }
+/* horas fijas abajo del encabezado */
+/* botón Aplicar siempre visible abajo */
+.opt-pie { position: sticky; bottom: -1px; background: var(--surface, #fff); padding: 10px 0 6px; z-index: 5; box-shadow: 0 -8px 12px -10px rgba(15,23,42,.25); }
+/* letra grande */
+body.s52-letra #list { zoom: 1.14; }
+/* barra de horas con lupa (computadora) */
+.s52-horas { position: fixed; left: var(--s52-hx, auto); right: auto; top: 50%; transform: translateY(-50%); z-index: 45; display: flex; flex-direction: column; gap: 1px; background: rgba(255,255,255,.92); border: 1px solid #DDE2EC; border-radius: 12px; padding: 6px 2px; width: 22px; box-sizing: border-box; align-items: flex-start; box-shadow: 0 4px 14px rgba(15,23,42,.08); }
+.s52-horas button { --z: 0; border: 0; background: transparent; cursor: pointer; font: 700 11px/1 Inter, Arial, sans-serif; color: #7A8296; padding: 3px 2px; white-space: nowrap; transform-origin: left center; transform: scale(calc(1 + var(--z) * .9)); transition: transform .08s, color .08s; }
+.s52-horas button:hover { color: #1D3F94; }
+.s52-horas button.ahora { color: #E31B23; }
+body:not(.pc-view) .s52-horas { display: none; }
+/* guía */
+.s52-guia-fondo { position: fixed; inset: 0; z-index: 99990; pointer-events: auto; background: transparent; }
+.s52-guia-fondo::before { content: ""; position: fixed; left: var(--x); top: var(--y); width: var(--w); height: var(--h); border-radius: 12px; box-shadow: 0 0 0 9999px rgba(10,16,35,.72); }
+.s52-guia { position: fixed; left: 16px; right: 16px; max-width: 420px; margin: 0 auto; z-index: 99991; background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.3); font-family: Inter, Arial, sans-serif; }
+.s52-guia small { color: #E31B23; font-weight: 800; font-size: 11px; }
+.s52-guia p { margin: 6px 0 10px; font-size: 14px; line-height: 1.4; color: #141B2D; }
+.s52-guia div { display: flex; justify-content: flex-end; gap: 8px; }
+.s52-guia button { border: 0; border-radius: 8px; height: 38px; padding: 0 14px; font: 700 13px Inter, Arial, sans-serif; cursor: pointer; }
+.s52-g-no { background: transparent; color: #5B6478; }
+.s52-g-si { background: #1D3F94; color: #fff; }
+/* ajustes */
+.s52-aj { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line, #EEF0F5); cursor: pointer; }
+.s52-aj span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.s52-aj small { color: var(--ink-soft, #5B6478); font-size: 12px; }
+.s52-aj input[type=checkbox] { width: 22px; height: 22px; accent-color: #1D3F94; }
+.s52-aj select { height: 36px; border-radius: 8px; border: 1px solid #D7DCE7; padding: 0 6px; }
+.s52-falla { border: 1px solid #E1E5EE; border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 4px; }
+.s52-falla.visto { opacity: .6; }
+.s52-falla small { color: var(--ink-soft, #5B6478); font-size: 11.5px; }
+/* Flota */
+.s52-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+.s52-kpis > div { background: #fff; border: 1px solid #E1E5EE; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.s52-kpis b { font: 800 26px/1.1 Inter, Arial, sans-serif; }
+.s52-kpis b.v { color: #15803D; } .s52-kpis b.a { color: #1D3F94; } .s52-kpis b.r { color: #E31B23; }
+.s52-kpis span { font-size: 11.5px; color: #3A4358; line-height: 1.25; }
+.s52-cal { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; border: 1px solid #C9D5F2; background: #EEF2FB; color: #1D3F94; border-radius: 10px; padding: 9px 12px; font: 700 13px Inter, Arial, sans-serif; cursor: pointer; }
+.s52-cal svg { width: 18px; height: 18px; }
+.s52-fl-ini, .s52-dif { background: #FFF6E5; border: 1px solid #F3C36B; border-radius: 12px; padding: 10px 12px; margin: 8px 0; font-size: 13px; display: flex; flex-direction: column; gap: 8px; }
+.s52-fl-ini { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.s52-fl-ini span { flex: 1 1 260px; }
+.s52-fl-ini button, .s52-dif button { border: 1px solid #D9A44A; background: #fff; color: #7A3B00; border-radius: 8px; height: 34px; padding: 0 12px; font: 700 12px Inter, Arial, sans-serif; cursor: pointer; }
+.s52-dif button.si, .s52-fl-ini button { background: #1D3F94; color: #fff; border-color: #1D3F94; }
+.s52-dif > b { color: #7A3B00; }
+.s52-dif-f { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border-top: 1px dashed #F3C36B; padding-top: 6px; }
+.s52-dif-f span { flex: 1 1 240px; }
+.s52-franja { border-radius: 10px; padding: 8px 12px; margin: 8px 0; font: 600 12.5px Inter, Arial, sans-serif; }
+.s52-franja.negra { background: #141B2D; color: #fff; }
+.s52-franja.gris { background: #E8EBF3; color: #3A4358; }
+/* menú */
+.s52-mn .mn-vertodo { display: none !important; }
+/* permisos */
+.s52-perm h2 { margin-bottom: 8px; }
+.s52-perm-grid { display: flex; flex-wrap: wrap; gap: 14px; }
+.s52-perm-izq { flex: 1 1 200px; max-width: 260px; display: flex; flex-direction: column; gap: 6px; }
+.s52-perm-der { flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.s52-paso { font: 800 10.5px Inter, Arial, sans-serif; color: #5B6478; letter-spacing: .05em; text-transform: uppercase; }
+.s52-pp { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; border: 1px solid #DDE2EC; background: #fff; border-radius: 12px; padding: 9px 12px; cursor: pointer; font-family: Inter, Arial, sans-serif; }
+.s52-pp span { display: flex; flex-direction: column; }
+.s52-pp small { color: #5B6478; font-size: 11.5px; }
+.s52-pp i { font-style: normal; font: 800 11px Inter, Arial, sans-serif; background: #EEF2FB; color: #1D3F94; border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+.s52-pp.on { background: #1D3F94; color: #fff; border-color: #1D3F94; }
+.s52-pp.on small { color: #DCE4F7; } .s52-pp.on i { background: rgba(255,255,255,.18); color: #fff; }
+.s52-resumen { background: #fff; border: 1px solid #DDE2EC; border-radius: 12px; padding: 10px 14px; }
+.s52-resumen p { margin: 4px 0; font-size: 13.5px; line-height: 1.45; }
+.s52-resumen b.v { color: #15803D; } .s52-resumen b.e { color: #1D3F94; } .s52-resumen b.d { color: #B45309; }
+.s52-resumen .no { color: #5B6478; }
+.s52-resumen .gente span { display: inline-block; background: #EEF2FB; color: #1D3F94; border-radius: 999px; padding: 2px 9px; margin: 2px 4px 0 0; font-size: 12px; font-weight: 600; }
+.s52-dev { background: #141B2D; color: #fff; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; }
+.s52-pts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.s52-pt { background: #fff; border: 1px solid #C9D5F2; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+.s52-pt.apagada { border-color: #DDE2EC; opacity: .7; }
+.s52-pt small { color: #5B6478; font-size: 11px; line-height: 1.3; margin-bottom: 4px; }
+.s52-sw { display: flex; align-items: center; justify-content: space-between; height: 30px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.s52-sw input { width: 20px; height: 20px; accent-color: #1D3F94; }
+.s52-sw.bloq { opacity: .5; cursor: not-allowed; }
+.s52-nota { font-size: 12px; color: #5B6478; margin: 0; }
+/* agenda: arrastrar */
+.ntl-barra[data-k52], .ncal-card[data-k52] { cursor: grab; touch-action: none; }
+.ntl-barra[data-k52] { box-shadow: inset -4px 0 0 rgba(255,255,255,.55); }
+.s52-arrastra { cursor: grabbing !important; outline: 2px solid #1D3F94; outline-offset: 1px; }
+#s52Fechas { position: fixed; z-index: 99995; background: #141B2D; color: #fff; font: 700 12px Inter, Arial, sans-serif; padding: 4px 9px; border-radius: 6px; white-space: nowrap; pointer-events: none; }
+
+/* 5.2: la X del buscador siempre visible */
+#searchClear.search-clear, #searchClear.search-clear[hidden] { display: inline-flex !important; align-items: center; justify-content: center; min-width: 28px; min-height: 28px; }
 </style>
 </head>
 <body data-vista="activas">
@@ -5058,8 +5164,7 @@ function actualizarBadgePendientes() {
 
     (allTrips || []).forEach(t => {
         let state = getTripState(t.id);
-        let isHidden = !!state.hidden;
-        if (corridaOcultaPorFormado(t, state)) isHidden = true;
+        let isHidden = stuOcultaLocal(t, state); // 5.2
         if (isHidden) return;
         if (ds.resolvedMissing && ds.resolvedMissing.includes(t.id)) return;
 
@@ -5776,7 +5881,7 @@ function renderListaHistorialModal() {
             <div style="font-size:12.5px;margin-top:5px;padding-top:4px;border-top:1px dashed var(--line);color:var(--ink-soft);">
                 <b style="color:${isCrit ? 'var(--bad)' : 'var(--accent)'};">Motivo:</b> <span style="color:var(--ink);font-weight:700;">${c.reason || 'Cambio operativo'}</span> ${c.scope ? `· (${c.scope})` : ''}${c.por ? ` · <span style="color:var(--ink-soft);">Registró: ${escHtml(c.por)}</span>` : ''}${cmbTu(c)}
             </div>
-            ${cmbNotaTarjeta(c)}${c.day && fbKey(c.day) === fbKey(store.currentDay || '') ? cmbBotones(c) : ''}
+            ${cmbNotaTarjeta(c)}${s52BotonesHist(c)}
         </div>`;
     }).join('');
 }
@@ -7152,10 +7257,7 @@ function dibujarVista() {
 
     sortedTrips.forEach(t => {
         const state = getTripState(t.id);
-        let isHidden = !!state.hidden;
-        if (corridaOcultaPorFormado(t, state, nowMin)) {
-            isHidden = true;
-        }
+        let isHidden = stuOcultaLocal(t, state, nowMin); // 5.2: lo que ocultas se oculta solo para ti
 
         let skip = false;
         const fOrigin = normLoc(t.o);
@@ -7196,7 +7298,7 @@ function dibujarVista() {
         if (searchTerm && !coincideBusquedaViaje(t, finalOp, finalUnit, asg.pendiente)) skip = true;
 
         if (skip) return;
-        if (activeView === "activas" && isHidden) return;
+        if (activeView === "activas" && isHidden && !stuVerOcultasAqui()) return; // 5.2: ojo arriba
         if (activeView === "ocultas" && !isHidden) return;
 
         t._finalUnit = finalUnit;
@@ -9637,7 +9739,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "5.1.2 · Reportes con datos reales · Archivos del día en Reportes · Flota solo del rol del día · Reportes en un solo apartado · Flota con Headcount y Entrega de turno · Colores de ruta · Activas tipo Excel en computadora · Avisos solo del día";
+const STU_VERSION = "5.2 · Contador de palomitas · Ocultas por persona · Flota manual con copia por día · Permisos por casillas · 5.1.2 · Reportes con datos reales · Archivos del día en Reportes · Flota solo del rol del día · Reportes en un solo apartado · Flota con Headcount y Entrega de turno · Colores de ruta · Activas tipo Excel en computadora · Avisos solo del día";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10062,7 +10164,7 @@ function renderFlota() {
     if (flotaTab === "turno") {
         const l = document.getElementById("list");
         if (l.querySelector("#flTurno")) return;
-        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=5.1.2&en=flota"></iframe></div>`;
+        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=5.2&en=flota"></iframe></div>`;
         try { stuTurnosSinVer().forEach(t => stuTurnoEnterado(t.id)); } catch (e) {}
         flTurnoAjustar(); setTimeout(flTurnoAjustar, 300);
         return;
@@ -10209,11 +10311,12 @@ function renderFlota() {
         const e = getReasonForEntity(r.n) || getReasonForEntity(r.k) || "";
         r.grp = e && !/apoyo|retardo|baja/i.test(e) && !/baja/i.test(r.st || "") ? "estado" : "ops";
     });
-    const cuentaGrp = g => rows.filter(r => r.grp === g && !(g === "ops" && flEsTurismo(r.n))).length;
-    const SUBS = [["asig", "Asignados"], ["ops", "Operadores sin asignar"], ["unid", "Unidades sin asignar"], ["taller", "Unidades en taller"]];
-    if (!SUBS.some(x => x[0] === flotaSub)) flotaSub = "asig";
+    const cuentaGrp = g => g === "todos" ? rows.length : rows.filter(r => r.grp === g && !(g === "ops" && flEsTurismo(r.n))).length;
+    const SUBS = [["todos", "General"], ["asig", "Asignados"], ["ops", "Operadores sin asignar"], ["unid", "Unidades sin asignar"], ["taller", "Unidades en taller"]];
+    if (!SUBS.some(x => x[0] === flotaSub)) flotaSub = "todos";
+    const s52Kpis = s52KpisFlota(rows); // 5.2
     const subsHtml = `<div class="fl-subs">${SUBS.map(([k, t]) => `<button type="button" class="${flotaSub === k ? "on" : ""}" onclick="flotaSub='${k}';renderFlota()">${t}<b>${cuentaGrp(k)}</b></button>`).join("")}</div>`;
-    rows = rows.filter(r => r.grp === "conf" || r.grp === flotaSub);
+    rows = rows.filter(r => flotaSub === "todos" || r.grp === "conf" || r.grp === flotaSub);
     rows.sort((a,b) => {
         if (a.sortWeight !== b.sortWeight) return a.sortWeight - b.sortWeight;
         let valA = a[flotaSortCol] ?? ""; let valB = b[flotaSortCol] ?? "";
@@ -10239,6 +10342,8 @@ function renderFlota() {
     let html = `
     <div class="flota-pagina">
         ${flotaTabsHtml()}
+        ${s52Kpis}
+        ${s52FlotaAvisos()}
         ${subsHtml}
         <div class="fl-fuente"><span>Asignación del día: <b>${escHtml(asig.fuente)}</b></span>${stuPuede("estadoUnidad") ? "" : `<span class="fl-lect">Solo lectura · edita Supervisión</span>`}</div>
         ${conflictos ? `<div class="fl-conf">❗ <b>${conflictos} operador${conflictos === 1 ? "" : "es"} en el rol con permiso, vacaciones u otro estado.</b> Están hasta arriba en rojo: reasigna sus corridas o corrige el estado en Headcount.</div>` : ""}
@@ -10318,7 +10423,7 @@ function stuConSoloRol(fn) {
 // Solo Supervisión (y Desarrollo) cambian estados desde aquí.
 var flotaTab = (function () { try { return localStorage.getItem("stu_flota_tab") || "flota"; } catch (e) { return "flota"; } })();
 var hcFiltro = "todo";
-var flotaSub = "asig"; // 5.1: pestaña dentro de Flota // 5.1: solo se ven los que traen novedad; los disponibles no se listan
+var flotaSub = "todos"; // 5.2: empieza en General // 5.1: pestaña dentro de Flota // 5.1: solo se ven los que traen novedad; los disponibles no se listan
 // 5.1: la Entrega de turno ocupa justo el espacio libre de la ventana (de su borde de arriba hasta la barra de abajo)
 function flTurnoAjustar() {
     const fr = document.getElementById("flTurno");
@@ -10386,7 +10491,7 @@ function renderHeadcount() {
     try { const a = flAsignacionDelDia(); Object.keys(a.base || {}).forEach(u => { const n = a.base[u]; if (n && !opUni[n]) opUni[n] = String(u); }); } catch (e) {} // 5.1.1: del rol del día
     // 5.1: rol planeado = el operador que trae cada corrida en el rol del día (antes de cambios)
     const rolPlan = {};
-    try { (store.days?.[store.currentDay]?.trips || []).slice().sort((a, b) => a.h.localeCompare(b.h)).forEach(t => { if (t.n && !rolPlan[t.n]) rolPlan[t.n] = formatRouteName(t.o, t.d) + " · " + t.h; }); } catch (e) {}
+    try { (store.days?.[store.currentDay]?.trips || []).slice().sort((a, b) => a.h.localeCompare(b.h)).forEach(t => { const nn = s52NombreDB(t.n, t.k); if (t.n && !rolPlan[nn]) rolPlan[nn] = formatRouteName(t.o, t.d) + " · " + t.h; }); } catch (e) {} // 5.2
     const hayRol = Object.keys(rolPlan).length > 0;
     const todos = stuPlantilla().map(o => {
         const est = getReasonForEntity(o.nombre) || getReasonForEntity(o.clave) || "";
@@ -18509,7 +18614,7 @@ function stuAbrirModulo(clave) {
     caja.className = "modulo-caja";
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write" src="${m.archivo}?v=5.1.2"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write" src="${m.archivo}?v=5.2"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -19537,7 +19642,7 @@ function pdVistaCronoPC(caja) {
             status = r.tipo === "pend" && r.estado === "abierto" ? `<button type="button" class="ntl-pill st ${stc} btn" title="Marcar hecho" onclick="event.stopPropagation();pdHecho('${tabAttr(r.p.id)}')"><i></i>${stx}</button>` : `<span class="ntl-pill st ${stc}"><i></i>${stx}</span>`;
             desc = `<span class="ntl-desc">${escHtml(r.det || "")}</span>`;
         }
-        const barra = `<button type="button" class="ntl-barra" style="--c:${col};--l:${largo};--bg:${bg};--fg:${fg}" onclick="${r.tipo === "permiso" ? `pdPermisoEditar('${tabAttr(r.k)}','${tabAttr(r.rid)}')` : pdOn(r)}" title="${escHtml(r.tit)}"><span>${escHtml(r.tipo === "permiso" ? r.x.estado : t.uno)}</span> ${escHtml(rango)}</button>`;
+        const barra = `<button type="button" class="ntl-barra"${r.tipo === "permiso" ? ` data-k52="${encodeURIComponent(r.k)}" data-rid52="${encodeURIComponent(r.rid)}"` : ""} style="--c:${col};--l:${largo};--bg:${bg};--fg:${fg}" onclick="${r.tipo === "permiso" ? `pdPermisoEditar('${tabAttr(r.k)}','${tabAttr(r.rid)}')` : pdOn(r)}" title="${escHtml(r.tit)}"><span>${escHtml(r.tipo === "permiso" ? r.x.estado : t.uno)}</span> ${escHtml(rango)}</button>`;
         return `<div class="ntl-fila" style="--bg:${bg}"><div class="ntl-izq"><div class="c m">${motivo}</div><div class="c n">${nombre}</div><div class="c p">${papel}</div><div class="c s">${status}</div><div class="c d">${desc}</div></div><div class="ntl-der">${barra}</div></div>`;
     };
     const cuerpo = Object.keys(grupos).sort().map(key => {
@@ -19598,7 +19703,7 @@ function pdVistaCalPC(caja) {
             const extra = r.tipo === "permiso" ? (() => { const [st, cl] = pdStatusPermiso(r.x); return `<span class="ntl-pill st ${cl}"><i></i>${st}</span>${r.x.papel ? `<span class="ntl-pill papel ${r.x.papel.toLowerCase().replace("é", "e")}">${escHtml(r.x.papel)}</span>` : ""}`; })() : (r.persona ? `<span class="ncal-per">${escHtml(r.persona)}</span>` : "");
             const corta = o.a < s0 ? " corta-i" : "", cortaF = o.b > s6 ? " corta-f" : "";
             const on = r.tipo === "permiso" ? `pdPermisoEditar('${tabAttr(r.k)}','${tabAttr(r.rid)}')` : pdOn(r);
-            return `<button type="button" class="ncal-card${corta}${cortaF}${r.estado === "hecho" ? " hecho" : ""}" style="grid-column:${o.c0 + 1} / ${o.c1 + 2};grid-row:${o.lane + 2};--bg:${bg};--fg:${fg}" onclick="event.stopPropagation();${on}">
+            return `<button type="button" class="ncal-card${corta}${cortaF}${r.estado === "hecho" ? " hecho" : ""}"${r.tipo === "permiso" ? ` data-k52="${encodeURIComponent(r.k)}" data-rid52="${encodeURIComponent(r.rid)}"` : ""} style="grid-column:${o.c0 + 1} / ${o.c1 + 2};grid-row:${o.lane + 2};--bg:${bg};--fg:${fg}" onclick="event.stopPropagation();${on}">
               <b>${r.hora ? `<i>${escHtml(r.hora)}</i>` : ""}${escHtml(r.tipo === "permiso" ? r.persona : r.tit)}</b>
               <span class="ncal-meta"><span class="ntl-tag fijo" style="--bg:#fff;--fg:${fg}">${escHtml(etiqueta)}</span>${extra}</span>
             </button>`;
@@ -22274,6 +22379,844 @@ async function repCompartir() {
         if (typeof stuDescargarBlob === "function") { stuDescargarBlob(blob, nombre); showAggressiveToast("Imagen descargada."); }
     } catch (e) { if (e && e.name !== "AbortError") showAggressiveToast("No se pudo armar la imagen: " + e.message); }
 }
+
+
+// =========================================================================
+// 5.2 · capa nueva encima de la 5.1.2 (no borra nada de lo anterior)
+//  - Palomita y positivo por persona (contador 2, 3…); tu toque solo quita TU marca
+//  - Lo que ocultas se oculta solo para ti (en este equipo)
+//  - Volver al mismo lugar; frase 1 vez al día; avisos juntos; guía; letra grande
+//  - Menú en tres bloques; Flota manual con copia al candado; permisos por casillas
+// =========================================================================
+const S52_VERSION = "5.2";
+function s52Leer(k, def) { try { const v = localStorage.getItem("stu52_" + k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } }
+function s52Guardar(k, v) { try { localStorage.setItem("stu52_" + k, JSON.stringify(v)); } catch (e) {} }
+function s52Ajuste(k) {
+    const def = { letra: false, ojoArriba: document.body.classList.contains("pc-view"), volverMin: 10, frase: true, proximas: false };
+    const a = s52Leer("ajustes", {});
+    return a[k] === undefined ? def[k] : a[k];
+}
+function s52PonerAjuste(k, v) { const a = s52Leer("ajustes", {}); a[k] = v; s52Guardar("ajustes", a); }
+function s52Norm(n) { return String(n || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9Ñ ]/g, " ").replace(/\s+/g, " ").trim(); }
+function s52Uid() { try { if (stuAuth && stuAuth.user && stuAuth.user.uid) return stuAuth.user.uid; } catch (e) {} try { return fbKey(stuDeviceId()); } catch (e) { return "equipo"; } }
+function s52HoyIso() { const t = new Date(); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); }
+
+// ----- Nombre del rol → nombre de la plantilla (por clave o por nombre sin acentos) -----
+// Arregla operadores que sí traen rol pero salían como «sin asignar» o «sin rol»
+function s52NombreDB(n, k) {
+    const db = store.operadoresDB || {};
+    if (k !== undefined && k !== null && String(k).trim() && db[String(k).trim()]) return db[String(k).trim()];
+    if (!n) return n;
+    const vals = Object.values(db);
+    if (vals.includes(n)) return n;
+    const nn = s52Norm(n);
+    if (!window._s52Mapa || window._s52MapaN !== vals.length) {
+        window._s52Mapa = {}; window._s52MapaN = vals.length;
+        vals.forEach(v => { if (v) window._s52Mapa[s52Norm(v)] = v; });
+    }
+    return window._s52Mapa[nn] || n;
+}
+
+// ----- Faltas y estados viejos del Excel ya no cuentan en ninguna pantalla -----
+// (antes solo en Flota; en Activas y avisos seguían saliendo faltas del seguimiento viejo)
+window._stuSoloRol = true;
+stuConSoloRol = function (fn) { return fn; };
+
+// =========================================================================
+// OCULTAS: solo para ti, en este equipo
+// =========================================================================
+function s52OcuMapa() { return s52Leer("ocultas", {}); }
+function s52OcuDia() { const m = s52OcuMapa(); return m[fbKey(store.currentDay || "")] || {}; }
+function s52OcuPoner(ids, valor) {
+    const m = s52OcuMapa(), k = fbKey(store.currentDay || "");
+    m[k] = m[k] || {};
+    ids.forEach(id => { if (valor === null) delete m[k][id]; else m[k][id] = valor; });
+    const dias = Object.keys(m); if (dias.length > 10) dias.slice(0, dias.length - 10).forEach(d => delete m[d]);
+    s52Guardar("ocultas", m);
+}
+// ¿Está oculta para mí? 1 = la oculté yo · 0 = la quise ver aunque ya salió
+function stuOcultaLocal(t, state, nowMin) {
+    const v = s52OcuDia()[t.id];
+    if (v === 1) return true;
+    if (v === 0) return false;
+    return corridaOcultaPorFormado(t, state, nowMin);
+}
+function stuVerOcultasAqui() { return !!window._s52VerAqui && s52Ajuste("ojoArriba"); }
+
+// =========================================================================
+// PALOMITA Y POSITIVO POR PERSONA
+//   state/{día}/trips/{id}/m52/{p|f}/{usuario} = hora
+//   Se siguen guardando status, posTs y formTs para que la app normal lo vea igual.
+// =========================================================================
+const _s52GetTripState = getTripState;
+function s52Marcas(st, k) {
+    const m = (st && st.m52 && st.m52[k]) || {};
+    const out = Object.assign({}, m);
+    // marca vieja (de antes de la prueba): cuenta como de quien la hizo
+    if (!Object.keys(out).length) {
+        if (k === "f" && st && st.status === "formado") out[fbKey("v:" + (st.formPor || "?"))] = st.formTs || st.formadoAt || 1;
+        if (k === "p" && st && (st.status === "en_terminal" || st.posTs)) out[fbKey("v:" + (st.posPor || "?"))] = st.posTs || 1;
+    }
+    return out;
+}
+function s52EsMia(clave) {
+    if (clave === s52Uid()) return true;
+    return clave.indexOf("v:") === 0 && (clave === fbKey("v:" + stuQuienSoy()) || clave.slice(2) === stuQuienSoy());
+}
+getTripState = function (id) {
+    const st = _s52GetTripState(id);
+    if (!st || !st.m52) return st;
+    const f = s52Marcas(st, "f"), p = s52Marcas(st, "p");
+    const fN = Object.keys(f).length, pN = Object.keys(p).length;
+    const min = o => { const v = Object.values(o).map(Number).filter(x => x > 1); return v.length ? Math.min.apply(null, v) : null; };
+    const r = Object.assign({}, st);
+    r.status = fN ? "formado" : pN ? "en_terminal" : "pendiente";
+    r.formTs = fN ? (min(f) || st.formTs) : null; r.formadoAt = r.formTs;
+    r.posTs = pN ? (min(p) || st.posTs) : (fN ? st.posTs : null);
+    return r;
+};
+function s52Conteo(id) {
+    const st = _s52GetTripState(id);
+    const f = s52Marcas(st, "f"), p = s52Marcas(st, "p");
+    return { f: Object.keys(f).length, p: Object.keys(p).length, fMia: Object.keys(f).some(s52EsMia), pMia: Object.keys(p).some(s52EsMia) };
+}
+const _s52Toggle = toggleStatus;
+toggleStatus = function (id, action, event) {
+    if (event) event.stopPropagation();
+    if (action === "hide") { s52OcuPoner([id], 1); render(); return; }
+    if (action === "restore") { s52OcuPoner([id], 0); render(); return; }
+    if (action !== "en_terminal" && action !== "formado") return _s52Toggle(id, action, event);
+    if (typeof cdCandado === "function" && cdCandado()) return showAggressiveToast("🔒 Este día tiene candado: solo lectura.");
+    const ds = getDayState(), dKey = fbKey(store.currentDay);
+    const crudo = Object.assign({}, ds.trips[id] || { status: "pendiente", hidden: false, formadoAt: null });
+    const k = action === "formado" ? "f" : "p";
+    const yo = s52Uid(), ahora = Date.now();
+    // si no hay marcas nuevas todavía, las viejas pasan a la forma nueva
+    crudo.m52 = JSON.parse(JSON.stringify(crudo.m52 || {}));
+    ["f", "p"].forEach(x => { if (!crudo.m52[x] || !Object.keys(crudo.m52[x]).length) { const v = s52Marcas(crudo, x); if (Object.keys(v).length) crudo.m52[x] = v; } });
+    crudo.m52[k] = crudo.m52[k] || {};
+    const mias = Object.keys(crudo.m52[k]).filter(s52EsMia);
+    const base = `state/${dKey}/trips/${id}`;
+    const patch = {};
+    if (mias.length) { mias.forEach(c => { delete crudo.m52[k][c]; patch[`${base}/m52/${k}/${c}`] = null; }); }
+    else { crudo.m52[k][yo] = ahora; patch[`${base}/m52/${k}/${yo}`] = ahora; }
+    // las marcas viejas se suben una vez en la forma nueva
+    ["f", "p"].forEach(x => Object.keys(crudo.m52[x] || {}).forEach(c => { if (c.indexOf("v:") === 0 && patch[`${base}/m52/${x}/${c}`] === undefined) patch[`${base}/m52/${x}/${c}`] = crudo.m52[x][c]; }));
+    const fN = Object.keys(crudo.m52.f || {}).length, pN = Object.keys(crudo.m52.p || {}).length;
+    const st = fN ? "formado" : pN ? "en_terminal" : "pendiente";
+    const quien = stuQuienSoy();
+    crudo.status = st;
+    if (k === "f") { crudo.formTs = fN ? (crudo.formTs || ahora) : null; crudo.formPor = fN ? (crudo.formPor || quien) : null; crudo.formadoAt = crudo.formTs; }
+    else { crudo.posTs = pN ? (crudo.posTs || ahora) : null; crudo.posPor = pN ? (crudo.posPor || quien) : null; }
+    crudo.log = (crudo.log || []).slice(-9).concat([{ a: (mias.length ? "quitó " : "") + (k === "f" ? "formado" : "positivo"), ts: ahora, por: quien }]);
+    ["status", "formTs", "formPor", "formadoAt", "posTs", "posPor", "log"].forEach(c => { patch[`${base}/${c}`] = crudo[c] === undefined ? null : crudo[c]; });
+    ds.trips[id] = crudo;
+    // al marcar salida ya no se fuerza a verla
+    if (k === "f" && !mias.length && s52OcuDia()[id] === 0) s52OcuPoner([id], null);
+    render();
+    savePatch(patch);
+};
+ocultarBloque = function (hour) {
+    const ids = (store.days[store.currentDay].trips || []).filter(t => t.h.slice(0, 2) === hour).map(t => t.id);
+    s52OcuPoner(ids, 1); render();
+};
+restaurarBloque = function (hour) {
+    const ids = (store.days[store.currentDay].trips || []).filter(t => t.h.slice(0, 2) === hour).map(t => t.id);
+    s52OcuPoner(ids, 0); render();
+};
+
+// =========================================================================
+// DESPUÉS DE DIBUJAR ACTIVAS: contadores, próximas salidas, barra de ocultas, letra grande
+// =========================================================================
+const _s52Dibujar = dibujarVista;
+dibujarVista = function () {
+    const r = _s52Dibujar.apply(this, arguments);
+    try { s52TrasDibujar(); } catch (e) { console.error("5.2:", e); }
+    return r;
+};
+function s52TrasDibujar() {
+    document.body.classList.toggle("s52-letra", !!s52Ajuste("letra"));
+    document.body.classList.toggle("s52-ojo-arriba", !!s52Ajuste("ojoArriba"));
+    try { const hd = document.getElementById("appHead"), fp = document.querySelector(".franjas-pila"); document.documentElement.style.setProperty("--s52-top", ((hd ? hd.offsetHeight : 0) + (fp ? fp.offsetHeight : 0)) + "px"); } catch (e) {}
+    const enAct = activeView === "activas" || activeView === "ocultas";
+    const lista = document.getElementById("list");
+    if (activeView !== "activas") document.querySelectorAll(".s52-guia, .s52-guia-fondo").forEach(x => x.remove());
+    if (!lista || !enAct) { s52BarraHoras(false); return; }
+    // contadores en la flecha (positivo) y la palomita (salida)
+    lista.querySelectorAll(".trip[data-id]").forEach(el => {
+        const id = el.dataset.id, c = s52Conteo(id);
+        const poner = (btn, n, mia) => {
+            if (!btn) return;
+            btn.classList.add("s52-zona");
+            let b = btn.querySelector(".s52-n");
+            if (n > 1) { if (!b) { b = document.createElement("i"); b.className = "s52-n"; btn.appendChild(b); } b.textContent = n; }
+            else if (b) b.remove();
+            btn.classList.toggle("s52-mia", !!mia);
+        };
+        poner(el.querySelector(".terminal-btn, .xp"), c.p, c.pMia);
+        poner(el.querySelector(".formado-btn, .xr"), c.f, c.fMia);
+        if (activeView === "activas" && s52OcuDia()[id] === 1) el.classList.add("s52-oculta-aqui");
+        if (activeView === "activas" && window._s52VerAqui && !el.classList.contains("s52-oculta-aqui")) {
+            const st = getTripState(id), t = (store.days[store.currentDay].trips || []).find(x => String(x.id) === String(id));
+            if (t && stuOcultaLocal(t, st)) el.classList.add("s52-oculta-aqui");
+        }
+    });
+    if (activeView === "activas") { s52PintarOcultasArriba(lista); s52PintarProximas(lista); }
+    s52BarraHoras(document.body.classList.contains("pc-view"));
+    if (!window._s52RestauroHecho) { window._s52RestauroHecho = true; setTimeout(s52RestaurarLugar, 350); }
+    if (!window._s52GuiaVista && !s52Leer("guiaVista", false) && activeView === "activas") { window._s52GuiaVista = true; setTimeout(() => s52Guia(0, true), 1500); }
+}
+function s52ContarOcultas() {
+    const trips = (store.days && store.days[store.currentDay] && store.days[store.currentDay].trips) || [];
+    const now = new Date().getHours() * 60 + new Date().getMinutes();
+    return trips.filter(t => stuOcultaLocal(t, getTripState(t.id), now)).length;
+}
+function s52PintarOcultasArriba(lista) {
+    const v = document.querySelector('#seg .bnav-btn[data-view="ocultas"]');
+    if (v) v.style.display = s52Ajuste("ojoArriba") ? "none" : "";
+    if (!s52Ajuste("ojoArriba")) return;
+    const n = s52ContarOcultas();
+    if (!n && !window._s52VerAqui) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "s52-ocu-barra" + (window._s52VerAqui ? " on" : "");
+    b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${window._s52VerAqui ? '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' : '<path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3 3.6M6.6 6.6C3.9 8.4 2 12 2 12s3.5 6 10 6a9.7 9.7 0 0 0 4.4-1"/>'}</svg>`
+        + (window._s52VerAqui ? `Volver a ocultar (${n})` : `${n} ocultas · tócame para verlas aquí, en su orden`);
+    b.onclick = () => { window._s52VerAqui = !window._s52VerAqui; render(); };
+    lista.insertBefore(b, lista.firstChild);
+}
+function s52PintarProximas(lista) {
+    if (!s52Ajuste("proximas")) return;
+    const ahora = new Date().getHours() * 60 + new Date().getMinutes();
+    const items = [];
+    lista.querySelectorAll(".trip[data-id]:not(.s52-oculta-aqui)").forEach(el => {
+        if (items.length >= 3 || el.classList.contains("status-formado")) return;
+        const h = (el.querySelector(".trip-time, .xh") || {}).textContent || "";
+        const m = hhmmToMins(h.trim());
+        if (isNaN(m) || m < ahora) return;
+        const ruta = el.querySelector(".trip-route, .xc.rc");
+        let txt = ruta ? ruta.textContent.trim() : "";
+        if (el.classList.contains("xl-fila")) { const c = el.querySelectorAll(".xc.rc"); txt = c[1] ? c[1].textContent.trim() : txt; }
+        items.push({ id: el.dataset.id, h: h.trim(), falta: m - ahora, txt });
+    });
+    if (!items.length) return;
+    const caja = document.createElement("div");
+    caja.className = "s52-prox";
+    caja.setAttribute("aria-label", "Próximas salidas");
+    caja.innerHTML = items.map(x => `<button type="button" onclick="s52IrACorrida('${escHtml(String(x.id))}')"><b>${x.falta === 0 ? "Sale ya" : "en " + x.falta + " min"}</b><span>${escHtml(x.h)} · ${escHtml(x.txt)}</span></button>`).join("");
+    const barra = lista.querySelector(".s52-ocu-barra");
+    lista.insertBefore(caja, barra ? barra.nextSibling : lista.firstChild);
+}
+function s52IrACorrida(id) {
+    const el = document.querySelector(`#list .trip[data-id="${CSS.escape(String(id))}"]`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.add("ahora-pulso"); setTimeout(() => el.classList.remove("ahora-pulso"), 1600);
+}
+
+// ----- Barra de horas con lupa (computadora) -----
+function s52BarraHoras(mostrar) {
+    let b = document.getElementById("s52Horas");
+    const secs = mostrar ? [...document.querySelectorAll("#list .hour-section[data-hora]")] : [];
+    if (!secs.length) { if (b) b.hidden = true; return; }
+    if (!b) {
+        b = document.createElement("div"); b.id = "s52Horas"; b.className = "s52-horas"; b.setAttribute("aria-label", "Ir a una hora");
+        document.body.appendChild(b);
+        b.addEventListener("mousemove", ev => {
+            const bs = [...b.querySelectorAll("button")];
+            bs.forEach(x => { const r = x.getBoundingClientRect(); const d = Math.abs(ev.clientY - (r.top + r.height / 2)) / Math.max(18, r.height); x.style.setProperty("--z", Math.max(0, 1 - d / 3).toFixed(2)); });
+        });
+        b.addEventListener("mouseleave", () => b.querySelectorAll("button").forEach(x => x.style.setProperty("--z", 0)));
+    }
+    b.hidden = false;
+    try { const lr = document.getElementById("list").getBoundingClientRect(); document.documentElement.style.setProperty("--s52-hx", Math.round(lr.right + 1) + "px"); } catch (e) {}
+    const hAhora = String(new Date().getHours()).padStart(2, "0");
+    const firma = secs.map(s => s.dataset.hora).join(",") + "|" + hAhora;
+    if (b.dataset.f === firma) return;
+    b.dataset.f = firma;
+    b.innerHTML = secs.map(s => `<button type="button" class="${s.dataset.hora === hAhora ? "ahora" : ""}" onclick="s52IrHora('${s.dataset.hora}')">${s.dataset.hora}</button>`).join("");
+}
+function s52IrHora(h) {
+    const sec = document.querySelector(`#list .hour-section[data-hora="${h}"]`); if (!sec) return;
+    const head = document.getElementById("appHead");
+    const off = head ? head.getBoundingClientRect().bottom + 6 : 80;
+    window.scrollBy({ top: sec.getBoundingClientRect().top - off, behavior: "smooth" });
+    sec.classList.add("ahora-pulso"); setTimeout(() => sec.classList.remove("ahora-pulso"), 1600);
+}
+
+// ----- Volver al mismo lugar (bloquear y desbloquear en andén) -----
+function s52GuardarLugar() {
+    try {
+        if (activeView !== "activas" && activeView !== "ocultas") return;
+        const head = document.getElementById("appHead"), tope = head ? head.getBoundingClientRect().bottom + 4 : 80;
+        const el = [...document.querySelectorAll("#list .trip[data-id]")].find(x => x.getBoundingClientRect().bottom > tope);
+        s52Guardar("lugar", { ts: Date.now(), dia: store.currentDay, vista: activeView, id: el ? el.dataset.id : null, dy: el ? el.getBoundingClientRect().top - tope : 0, verAqui: !!window._s52VerAqui });
+    } catch (e) {}
+}
+function s52RestaurarLugar() {
+    const l = s52Leer("lugar", null), min = Number(s52Ajuste("volverMin")) || 10;
+    if (l && Date.now() - l.ts < min * 60000 && l.dia === store.currentDay && l.id) {
+        if (l.verAqui && !window._s52VerAqui) { window._s52VerAqui = true; render(); }
+        setTimeout(() => {
+            const el = document.querySelector(`#list .trip[data-id="${CSS.escape(String(l.id))}"]`);
+            if (!el) { try { irAhora(); } catch (e) {} return; }
+            const head = document.getElementById("appHead"), tope = head ? head.getBoundingClientRect().bottom + 4 : 80;
+            window.scrollBy({ top: el.getBoundingClientRect().top - tope - (l.dy || 0) });
+        }, 120);
+        return;
+    }
+    try { if (activeView === "activas") irAhora(); } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { s52GuardarLugar(); return; }
+    const l = s52Leer("lugar", null), min = Number(s52Ajuste("volverMin")) || 10;
+    if (l && Date.now() - l.ts >= min * 60000) { try { if (activeView === "activas") irAhora(); } catch (e) {} }
+});
+window.addEventListener("pagehide", s52GuardarLugar);
+(function () { let t = 0; window.addEventListener("scroll", () => { if (t) return; t = setTimeout(() => { t = 0; s52GuardarLugar(); }, 1500); }, { passive: true }); })();
+
+// ----- Frase del día: solo una vez al día -----
+const _s52Frase = fraseMostrarAlIniciar;
+fraseMostrarAlIniciar = function () {
+    if (!s52Ajuste("frase")) return;
+    const hoy = new Date().toDateString();
+    if (s52Leer("fraseDia", "") === hoy) return;
+    s52Guardar("fraseDia", hoy);
+    try { sessionStorage.removeItem("stu_frase_mostrada"); } catch (e) {}
+    return _s52Frase.apply(this, arguments);
+};
+
+// ----- Avisos: si llegan varios cambios juntos, suena y sale UNO solo -----
+const _s52Avisar = avisarCambioRecibido;
+let s52Cola = [], s52ColaT = 0;
+avisarCambioRecibido = function (ult) {
+    if (!stuAvisoVigente(ult)) return;
+    if (ult && ult.type === "Extra") return _s52Avisar(ult);
+    s52Cola.push(ult);
+    if (s52ColaT) return;
+    s52ColaT = setTimeout(() => {
+        const l = s52Cola; s52Cola = []; s52ColaT = 0;
+        if (l.length === 1) return _s52Avisar(l[0]);
+        try {
+            const crit = l.some(h => ESTADOS_CRITICOS.some(est => String(h.reason || "").toLowerCase().includes(est.toLowerCase())));
+            playAlertSound(crit);
+            if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+            const tit = l.slice(0, 3).map(h => textoAvisoCorto(h).titulo).join(" · ");
+            mostrarGloboSistema(`${l.length} cambios nuevos`, tit + (l.length > 3 ? ` y ${l.length - 3} más` : ""), "grupo-" + Date.now(), { tipo: "cambio", dato: String(l.length), k: "CAMBIOS" });
+            if (!document.hidden) showAggressiveToast(`🔔 ${l.length} cambios nuevos · ábrelos en la campana`);
+            actualizarAvisosRojos();
+        } catch (e) {}
+    }, 2500);
+};
+
+// ----- Guía de primer uso -----
+const S52_GUIA = [
+    ["#searchWrap", "Busca por ruta, unidad u operador. Puedes poner varias con coma: «amalucan, 8073»."],
+    ["#sentBtns", "Filtra Entradas, Salidas y CU2 con un toque. La app recuerda tu filtro."],
+    ["#list .trip .formado-btn, #list .xl-fila .xr", "Toca la palomita cuando la unidad salga. Si un compañero ya la marcó, verás un número: tu toque solo quita TU marca."],
+    [".s52-prox", "Aquí ves las próximas 3 salidas y cuántos minutos faltan. Tócalas para ir a ellas."],
+    ['#seg .bnav-btn[data-view="menu"]', "En Menú están tus herramientas, en tres bloques: Operar el día, Revisar y Configurar."]
+];
+function s52Guia(i, auto) {
+    document.querySelectorAll(".s52-guia, .s52-guia-fondo").forEach(x => x.remove());
+    if (auto && (s52Leer("guiaVista", false) || activeView !== "activas")) return;
+    let paso = S52_GUIA[i];
+    while (paso && !document.querySelector(paso[0])) { i++; paso = S52_GUIA[i]; }
+    if (!paso) { s52Guardar("guiaVista", true); return; }
+    const el = document.querySelector(paso[0]);
+    el.scrollIntoView({ block: "center" });
+    const r = el.getBoundingClientRect();
+    const fondo = document.createElement("div"); fondo.className = "s52-guia-fondo";
+    fondo.style.setProperty("--x", r.left - 6 + "px"); fondo.style.setProperty("--y", r.top - 6 + "px");
+    fondo.style.setProperty("--w", r.width + 12 + "px"); fondo.style.setProperty("--h", r.height + 12 + "px");
+    const g = document.createElement("div"); g.className = "s52-guia"; g.setAttribute("role", "dialog");
+    const abajo = r.top < window.innerHeight / 2;
+    g.style.top = abajo ? Math.min(window.innerHeight - 190, r.bottom + 14) + "px" : "auto";
+    g.style.bottom = abajo ? "auto" : Math.min(window.innerHeight - 190, window.innerHeight - r.top + 14) + "px";
+    const ult = i >= S52_GUIA.length - 1;
+    g.innerHTML = `<small>Guía · ${i + 1} de ${S52_GUIA.length}</small><p>${paso[1]}</p><div><button type="button" class="s52-g-no">Saltar</button><button type="button" class="s52-g-si">${ult ? "Entendido" : "Siguiente"}</button></div>`;
+    g.querySelector(".s52-g-no").onclick = () => { fondo.remove(); g.remove(); s52Guardar("guiaVista", true); };
+    g.querySelector(".s52-g-si").onclick = () => { if (ult) { fondo.remove(); g.remove(); s52Guardar("guiaVista", true); } else s52Guia(i + 1); };
+    document.body.appendChild(fondo); document.body.appendChild(g);
+}
+
+// ----- Reportar falla (llega a Desarrollo con lo que estaba viendo el usuario) -----
+window._s52Errores = [];
+window.addEventListener("error", e => { window._s52Errores.push(String(e.message || e).slice(0, 160)); window._s52Errores = window._s52Errores.slice(-5); });
+function s52ReportarFalla() {
+    openSheet(`<h2>Reportar falla</h2>
+      <p style="font-size:13px;color:var(--ink-soft)">Escribe qué pasó. Se manda a Desarrollo junto con la pantalla, el día, tus filtros y la hora.</p>
+      <textarea id="s52FallaTxt" class="vx-in" rows="4" placeholder="Ej.: la palomita de la 06:40 no se quedó marcada"></textarea>
+      <button type="button" class="btn-primary" style="margin-top:10px;width:100%" onclick="s52MandarFalla()">Mandar a Desarrollo</button>
+      <button type="button" class="btn-outline" onclick="closeSheet()">Cancelar</button>`);
+}
+function s52MandarFalla() {
+    const txt = ((document.getElementById("s52FallaTxt") || {}).value || "").trim();
+    if (!txt) return showAggressiveToast("Escribe qué pasó.");
+    const id = "f" + Date.now().toString(36);
+    const rec = { txt: txt.slice(0, 600), por: stuQuienSoy(), ts: Date.now(), vista: activeView, dia: store.currentDay || "", busqueda: searchTerm || "",
+        filtro: [textoFiltroMulti(activeOrigin, "Origen"), activeSentido || "Todas"].join(" · "), pantalla: window.innerWidth + "×" + window.innerHeight + (document.body.classList.contains("pc-view") ? " PC" : " celular"),
+        version: S52_VERSION, errores: (window._s52Errores || []).join(" | ").slice(0, 600), estado: "nuevo" };
+    savePatch({ ["reportesFalla/" + id]: rec });
+    store.reportesFalla = store.reportesFalla || {}; store.reportesFalla[id] = rec;
+    closeSheet(); showAggressiveToast("✅ Mandado a Desarrollo. Gracias.");
+}
+function s52VerFallas() {
+    const l = Object.entries(store.reportesFalla || {}).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
+    openSheet(`<h2>Fallas reportadas (${l.length})</h2><div class="s52-fallas">${l.map(([id, f]) => `<div class="s52-falla${f.estado === "visto" ? " visto" : ""}">
+        <b>${escHtml(f.txt)}</b><small>${escHtml(f.por || "")} · ${fechaHora24 ? fechaHora24(f.ts) : new Date(f.ts).toLocaleString("es-MX")} · ${escHtml(f.vista || "")} · ${escHtml(f.pantalla || "")}</small>
+        <small>Filtro: ${escHtml(f.filtro || "")}${f.busqueda ? " · Búsqueda: " + escHtml(f.busqueda) : ""}${f.errores ? " · Errores: " + escHtml(f.errores) : ""}</small>
+        ${f.estado === "visto" ? "" : `<button type="button" class="btn-outline" onclick="savePatch({'reportesFalla/${id}/estado':'visto'});store.reportesFalla['${id}'].estado='visto';s52VerFallas()">Marcar como visto</button>`}
+      </div>`).join("") || "<p>No hay fallas reportadas.</p>"}</div><button type="button" class="btn-outline" onclick="closeSheet()">Cerrar</button>`);
+}
+
+// ----- Ajustes de este equipo -----
+function s52AbrirAjustes() {
+    const sw = (k, t, d) => `<label class="s52-aj"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" ${s52Ajuste(k) ? "checked" : ""} onchange="s52PonerAjuste('${k}', this.checked); render();"></label>`;
+    openSheet(`<h2>Ajustes de este equipo</h2>
+      ${sw("letra", "Letra grande", "Para el andén y los celulares chicos")}
+      ${sw("ojoArriba", "Ocultas en la misma lista", "Una barrita con un ojo arriba de Activas en lugar de la pestaña Ocultas")}
+      ${sw("proximas", "Próximas salidas", "Las siguientes 3 salidas arriba de Activas")}
+      ${sw("frase", "Frase de bienvenida", "Sale solo una vez al día")}
+      <label class="s52-aj"><span><b>Volver al mismo lugar</b><small>Si regresas antes de estos minutos; si no, te lleva a la hora actual</small></span>
+        <select onchange="s52PonerAjuste('volverMin', Number(this.value))">${[2, 5, 10, 15, 20, 30].map(n => `<option value="${n}" ${Number(s52Ajuste("volverMin")) === n ? "selected" : ""}>${n} min</option>`).join("")}</select></label>
+      <button type="button" class="btn-outline" onclick="closeSheet(); s52Guardar('guiaVista', false); cambiarVista('activas'); setTimeout(() => s52Guia(0), 400)">Ver la guía otra vez</button>
+      <button type="button" class="btn-primary" onclick="closeSheet()">Listo</button>`);
+}
+
+// fallas reportadas: se leen de la nube junto con lo demás
+const _s52Extra = stuCamposExtra;
+stuCamposExtra = function (raw, soloVacios) {
+    const r = _s52Extra.apply(this, arguments);
+    try { if (raw && raw.reportesFalla && typeof raw.reportesFalla === "object") store.reportesFalla = raw.reportesFalla; } catch (e) {}
+    return r;
+};
+
+// =========================================================================
+// 5.2 · MENÚ EN TRES BLOQUES: Operar el día · Revisar · Configurar
+// =========================================================================
+const S52_MENU = {
+    operar: { t: "Operar el día", f: ["pdAbrir('mios')", "flotaTab='turno'", "verCambios()"] },
+    revisar: { t: "Revisar", f: ["agAbrir()", "stuVerEstadosPersonal", "stuAbrirModulo('reportes')", "stuAbrirReportes()", "mnParaElGrupo()"] },
+    configurar: { t: "Configurar", f: ["cdAbrir()", "rhAbrir()", "progAbrir()"] }
+};
+// sección del menú → permiso «ver» de la tabla de permisos
+const S52_MENU_SEC = { "pdAbrir('mios')": "agenda", "flotaTab='turno'": "entrega", "verCambios()": "cambios", "agAbrir()": "agenda", "stuVerEstadosPersonal": "headcount",
+    "stuAbrirModulo('reportes')": "reportes", "stuAbrirReportes()": "descargas", "mnParaElGrupo()": "reportes", "cdAbrir()": "dias", "rhAbrir()": "dias", "progAbrir()": "dias" };
+const _s52Menu = renderMenu;
+renderMenu = function () {
+    _s52Menu.apply(this, arguments);
+    try { s52MenuReordenar(); } catch (e) { console.error("5.2 menú:", e); }
+};
+function s52MenuReordenar() {
+    const m = document.querySelector("#list .mn"); if (!m) return;
+    m.classList.add("mn-todo", "s52-mn");
+    const filas = [...m.querySelectorAll(".mn-fila:not(.mn-vertodo)")];
+    const tomar = clave => filas.find(b => (b.getAttribute("onclick") || "").includes(clave));
+    const secs = [...m.querySelectorAll("section.mn-sec")];
+    const ajustes = secs.find(s => s.querySelector(".mn-ajustes"));
+    const color = { operar: "#E31B23", revisar: "#1D3F94", configurar: "#1D3F94" };
+    const nuevas = Object.keys(S52_MENU).map(g => {
+        const s = document.createElement("section");
+        s.className = "mn-sec s52-sec"; s.style.setProperty("--c", color[g]);
+        s.innerHTML = `<h3>${S52_MENU[g].t}</h3><div class="mn-caja"></div>`;
+        const caja = s.querySelector(".mn-caja");
+        S52_MENU[g].f.forEach(cl => { const b = tomar(cl); if (b && s52PuedeVer(S52_MENU_SEC[cl])) { b.classList.remove("mn-extra"); caja.appendChild(b); } });
+        return caja.children.length ? s : null;
+    }).filter(Boolean);
+    // lo que no se acomodó se queda en «Revisar»
+    filas.forEach(b => { if (!b.closest(".s52-sec") && b.isConnected) { const rev = nuevas.find(s => s.querySelector("h3").textContent === "Revisar"); if (rev) rev.querySelector(".mn-caja").appendChild(b); } });
+    secs.forEach(s => { if (s !== ajustes) s.remove(); });
+    const ref = ajustes || m.querySelector(".mn-nada");
+    nuevas.forEach(s => m.insertBefore(s, ref));
+    if (ajustes) {
+        const h = ajustes.querySelector("h3"); if (h) h.lastChild.textContent = "Ajustes";
+        const caja = ajustes.querySelector(".mn-ajustes");
+        const ico = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
+        const extra = [
+            ["s52AbrirAjustes()", "Este equipo", "Letra, ocultas, volver al lugar", '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'],
+            ["s52ReportarFalla()", "Reportar falla", "Le llega a Desarrollo", '<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17v.01"/>']
+        ];
+        if (stuAreaVerificada() === "Desarrollo") {
+            const n = Object.values(store.reportesFalla || {}).filter(f => f.estado !== "visto").length;
+            extra.push(["s52AbrirPermisos()", "Permisos", "Quién puede qué, por puesto", '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>']);
+            extra.push(["s52VerFallas()", "Fallas reportadas" + (n ? ` (${n})` : ""), "Lo que mandaron los equipos", '<path d="M4 4h16v12H8l-4 4z"/>']);
+        }
+        caja.insertAdjacentHTML("afterbegin", extra.map(([a, t, s, p]) => `<button type="button" class="mn-aj" onclick="${a}">${ico}${p}</svg><b>${t}</b><small>${s}</small></button>`).join(""));
+    }
+}
+
+// =========================================================================
+// 5.2 · PERMISOS POR PUESTO (casillas Ver · Editar · Descargar). Desarrollo siempre todo.
+//   Se guardan en operaciones_v6/config/permisos52/{puesto}/{sección} = "VED" (letras que tiene)
+// =========================================================================
+const S52_SECCIONES = [
+    ["activas", "Activas", "Corridas, palomitas y positivos"], ["cambios", "Cambios", "Hacer, corregir y avisar"],
+    ["flota", "Flota", "Unidades, operadores y estados"], ["headcount", "Headcount", "Faltas, permisos y préstamos"],
+    ["entrega", "Entrega de turno", "Cambios para mañana y seguimiento"], ["agenda", "Agenda", "Pendientes, calendario y cronograma"],
+    ["extras", "Vueltas extra", "Crear vueltas fuera del rol"], ["folios", "Folios", "Folios de Torre de Control"],
+    ["reportes", "Reportes", "Kilometraje, excesos, diésel"], ["descargas", "Descargas", "Rol del día y archivos"],
+    ["dias", "Días y candados", "Crear, duplicar y cerrar días"], ["usuarios", "Usuarios", "Altas y bajas de cuentas"]
+];
+const S52_PUESTOS = ["Supervisión", "Despacho", "Torre de Control", "Jefatura", "Consulta"];
+// lo que hoy permite la app (5.1.2), para empezar igual
+const S52_PERM_BASE = {
+    "Supervisión": { activas: "VE", cambios: "VE", flota: "VED", headcount: "VE", entrega: "VE", agenda: "VE", extras: "VE", folios: "", reportes: "VD", descargas: "VD", dias: "VE", usuarios: "" },
+    "Despacho": { activas: "VE", cambios: "VE", flota: "V", headcount: "V", entrega: "V", agenda: "V", extras: "VE", folios: "", reportes: "", descargas: "", dias: "", usuarios: "" },
+    "Torre de Control": { activas: "VE", cambios: "VE", flota: "V", headcount: "V", entrega: "V", agenda: "V", extras: "", folios: "VE", reportes: "VD", descargas: "VD", dias: "", usuarios: "" },
+    "Jefatura": { activas: "VE", cambios: "VE", flota: "V", headcount: "V", entrega: "V", agenda: "VE", extras: "", folios: "VE", reportes: "VD", descargas: "VD", dias: "VE", usuarios: "VE" },
+    "Consulta": { activas: "V", cambios: "V", flota: "", headcount: "", entrega: "", agenda: "V", extras: "", folios: "", reportes: "", descargas: "", dias: "", usuarios: "" }
+};
+function s52Permisos() { const c = (store.config && store.config.permisos52) || {}; const o = {}; S52_PUESTOS.forEach(p => { o[p] = Object.assign({}, S52_PERM_BASE[p], c[p] || {}); }); return o; }
+function s52Tiene(seccion, letra, area) {
+    area = area || stuAreaVerificada();
+    if (area === "Desarrollo") return true;
+    if (!area) return false;
+    const p = s52Permisos()[area]; if (!p) return false;
+    return String(p[seccion] || "").includes(letra);
+}
+function s52PuedeVer(seccion) { return !seccion || s52Tiene(seccion, "V"); }
+// stuPuede usa la tabla cuando ya la guardaste; si no, se queda como estaba
+const S52_ACCION = { estadoOp: ["flota", "E"], estadoUnidad: ["flota", "E"], headcount: ["headcount", "E"], turno: ["entrega", "E"], extras: ["extras", "E"], folios: ["folios", "E"], reportes: ["reportes", "V"], duplicar: ["dias", "E"], pins: ["usuarios", "E"], corregir: ["cambios", "E"] };
+const _s52Puede = stuPuede;
+stuPuede = function (accion) {
+    const a = stuAreaVerificada();
+    if (a === "Desarrollo") return _s52Puede(accion);
+    const cfg = store.config && store.config.permisos52;
+    if (cfg && cfg[a] && S52_ACCION[accion]) { const [s, l] = S52_ACCION[accion]; return s52Tiene(s, l, a); }
+    return _s52Puede(accion);
+};
+let s52PermSel = "Despacho", s52PermBorrador = null;
+function s52AbrirPermisos() {
+    if (stuAreaVerificada() !== "Desarrollo") return showAggressiveToast("Los permisos solo los cambia Desarrollo.");
+    s52PermBorrador = JSON.parse(JSON.stringify(s52Permisos()));
+    s52PintarPermisos();
+}
+function s52PintarPermisos() {
+    const P = s52PermBorrador, sel = s52PermSel, dev = sel === "Desarrollo";
+    const tiene = (s, l) => dev || String((P[sel] || {})[s] || "").includes(l);
+    const gente = Object.values(stuAuth.lista || {}).filter(u => u && u.activo && u.area === sel).map(u => u.nombre || u.correo || "").filter(Boolean);
+    const lista = l => { const x = S52_SECCIONES.filter(([k]) => tiene(k, l)).map(z => z[1]); return x.length ? x.join(", ") : "nada"; };
+    const no = S52_SECCIONES.filter(([k]) => !tiene(k, "V")).map(z => z[1]);
+    const puestos = S52_PUESTOS.concat("Desarrollo").map(p => {
+        const n = p === "Desarrollo" ? "Total" : S52_SECCIONES.filter(([k]) => String((P[p] || {})[k] || "").includes("V")).length + " de " + S52_SECCIONES.length;
+        const cuantos = Object.values(stuAuth.lista || {}).filter(u => u && u.activo && u.area === p).length;
+        return `<button type="button" class="s52-pp${p === sel ? " on" : ""}" onclick="s52PermSel='${p}';s52PintarPermisos()"><span><b>${p}</b><small>${cuantos} persona${cuantos === 1 ? "" : "s"}</small></span><i>${n}</i></button>`;
+    }).join("");
+    const tarjetas = S52_SECCIONES.map(([k, nom, desc]) => {
+        const sw = (l, t) => { const on = tiene(k, l), bloq = dev || (l !== "V" && !tiene(k, "V")); return `<label class="s52-sw${bloq ? " bloq" : ""}"><span>${t}</span><input type="checkbox" ${on ? "checked" : ""} ${bloq ? "disabled" : ""} onchange="s52PermCambiar('${k}','${l}',this.checked)"></label>`; };
+        return `<div class="s52-pt${tiene(k, "V") ? "" : " apagada"}"><b>${nom}</b><small>${desc}</small>${sw("V", "Ver")}${sw("E", "Editar")}${sw("D", "Descargar")}</div>`;
+    }).join("");
+    openSheet(`<div class="s52-perm">
+      <h2>Permisos · quién puede qué</h2>
+      <div class="s52-perm-grid">
+        <div class="s52-perm-izq"><small class="s52-paso">1 · Elige el puesto</small>${puestos}</div>
+        <div class="s52-perm-der">
+          <div class="s52-resumen"><small class="s52-paso">Así queda ${escHtml(sel)}, en palabras</small>
+            <p><b class="v">Puede ver:</b> ${lista("V")}</p><p><b class="e">Puede editar:</b> ${lista("E")}</p><p><b class="d">Puede descargar:</b> ${lista("D")}</p>
+            <p class="no"><b>No le aparece en el menú:</b> ${no.length ? no.join(", ") : "nada"}</p>
+            <p class="gente">Personas con este puesto: ${gente.length ? gente.map(n => `<span>${escHtml(n)}</span>`).join("") : "nadie todavía"}</p></div>
+          ${dev ? `<div class="s52-dev">Desarrollo tiene <b>control total</b> y no se puede quitar: así nunca te quedas fuera.</div>` : ""}
+          <small class="s52-paso">2 · Prende o apaga cada cosa</small>
+          <div class="s52-pts">${tarjetas}</div>
+          <p class="s52-nota">Las reglas de Firebase siguen protegiendo lo delicado por área: si le das «Editar Flota» a Despacho, la app le deja intentarlo pero la nube lo rechaza hasta que cambiemos las reglas.</p>
+        </div>
+      </div>
+      <button type="button" class="btn-primary" onclick="s52PermGuardar()">Guardar permisos</button>
+      <button type="button" class="btn-outline" onclick="closeSheet()">Cancelar</button>
+    </div>`);
+}
+function s52PermCambiar(sec, l, on) {
+    const P = s52PermBorrador[s52PermSel] = s52PermBorrador[s52PermSel] || {};
+    let v = String(P[sec] || "");
+    v = on ? (v.includes(l) ? v : v + l) : v.replace(l, "");
+    if (l === "V" && !on) v = "";
+    P[sec] = ["V", "E", "D"].filter(x => v.includes(x)).join("");
+    s52PintarPermisos();
+}
+function s52PermGuardar() {
+    store.config = store.config || {};
+    store.config.permisos52 = s52PermBorrador;
+    savePatch({ "config/permisos52": s52PermBorrador });
+    closeSheet(); showAggressiveToast("✅ Permisos guardados. Se aplican al abrir la app."); render();
+}
+
+// =========================================================================
+// 5.2 · FLOTA MANUAL. Subir el rol ya no la cambia: si el rol dice otra cosa, solo avisa.
+//   operaciones_v6/config/flotaManual/{unidad} = operador ("VACIO" = sin operador)
+// =========================================================================
+function s52FlotaManual() { return (store.config && store.config.flotaManual) || null; }
+const _s52Asig = flAsignacionDelDia;
+flAsignacionDelDia = function () {
+    const r = _s52Asig.apply(this, arguments);
+    // nombres del rol → nombres de la plantilla (clave o sin acentos)
+    const trips = (store.days && store.days[store.currentDay] && store.days[store.currentDay].trips) || [];
+    const clave = {}; trips.forEach(t => { if (t.n && t.k) clave[t.n] = t.k; });
+    const base = {}, ops = {};
+    Object.keys(r.base || {}).forEach(u => { base[u] = s52NombreDB(r.base[u], clave[r.base[u]]); });
+    Object.keys(r.ops || {}).forEach(n => { const nn = s52NombreDB(n, clave[n]); ops[nn] = (ops[nn] || 0) + r.ops[n]; });
+    const rol = Object.assign({}, r, { base, ops });
+    window._s52Rol = rol;
+    const man = s52FlotaManual();
+    if (!man || window._s52SoloRol) return rol;
+    const mb = {}; Object.keys(man).forEach(u => { if (man[u] && man[u] !== "VACIO" && u !== "_ts" && u !== "_por") mb[u] = man[u]; });
+    return { base: mb, ops, fuente: "Flota manual" + (man._por ? " · último cambio: " + man._por : "") + " · el rol ya no la cambia" };
+};
+function s52FlotaDiferencias() {
+    const man = s52FlotaManual(); if (!man) return [];
+    window._s52SoloRol = true; let rol; try { rol = flAsignacionDelDia(); } finally { window._s52SoloRol = false; }
+    const vistas = s52Leer("difVistas", {})[store.currentDay] || {};
+    const out = [];
+    Object.keys(rol.base || {}).forEach(u => {
+        const r = rol.base[u], m = man[u] && man[u] !== "VACIO" ? man[u] : "";
+        if (r && r !== m && !vistas[u + "|" + r]) out.push({ u, rol: r, flota: m });
+    });
+    return out;
+}
+function s52FlotaAvisos() {
+    if (typeof s52CorteViendo === "function" && s52CorteViendo()) return "";
+    const man = s52FlotaManual(), edita = stuPuede("estadoUnidad");
+    if (!man) return `<div class="s52-fl-ini"><span>Flota todavía se arma con el <b>rol de hoy</b>. Al fijarla, subir el rol ya no la cambia: solo te avisa las diferencias.</span>${edita ? `<button type="button" onclick="s52FijarFlota()">Fijar Flota con lo de hoy</button>` : ""}</div>`;
+    const d = s52FlotaDiferencias(); if (!d.length) return "";
+    const nom = n => escHtml(nombreBonito(n));
+    return `<div class="s52-dif"><b>Diferencias con el rol · no se cambió nada (${d.length})</b>${d.slice(0, 12).map(x => `<div class="s52-dif-f"><span>Unidad <b>${escHtml(x.u)}</b>: el rol trae a <b>${nom(x.rol)}</b>, en Flota ${x.flota ? `está <b>${nom(x.flota)}</b>` : "no tiene operador"}.</span>${edita ? `<button type="button" onclick="s52DifDejar('${escHtml(x.u)}','${tabAttr(x.rol)}')">Dejar Flota así</button><button type="button" class="si" onclick="s52DifUsarRol('${escHtml(x.u)}',decodeURIComponent('${tabAttr(x.rol)}'))">Usar la del rol</button>` : ""}</div>`).join("")}${d.length > 12 ? `<small>y ${d.length - 12} más</small>` : ""}</div>`;
+}
+function s52GuardarManual(man) {
+    man._ts = Date.now(); man._por = stuQuienSoy();
+    store.config = store.config || {}; store.config.flotaManual = man;
+    savePatch({ "config/flotaManual": man });
+}
+function s52FijarFlota() {
+    if (!stuPuede("estadoUnidad")) return showAggressiveToast("Flota solo la edita Supervisión.");
+    const a = _s52Asig(); const man = {};
+    const trips = (store.days[store.currentDay] || {}).trips || []; const clave = {}; trips.forEach(t => { if (t.n && t.k) clave[t.n] = t.k; });
+    Object.keys(a.base || {}).forEach(u => { man[u] = s52NombreDB(a.base[u], clave[a.base[u]]); });
+    // también lo que ya se cambió a mano hoy en Flota
+    const ds = getDayState(); Object.keys(ds.opOverride || {}).forEach(u => { man[u] = ds.opOverride[u]; });
+    s52GuardarManual(man); renderFlota(); showAggressiveToast("✅ Flota fijada. El rol ya no la cambia.");
+}
+function s52DifDejar(u, rolEnc) {
+    const v = s52Leer("difVistas", {}); v[store.currentDay] = v[store.currentDay] || {}; v[store.currentDay][u + "|" + decodeURIComponent(rolEnc)] = 1;
+    Object.keys(v).slice(0, -5).forEach(k => delete v[k]); s52Guardar("difVistas", v); renderFlota();
+}
+function s52DifUsarRol(u, op) {
+    if (!stuPuede("estadoUnidad")) return;
+    const man = Object.assign({}, s52FlotaManual() || {});
+    Object.keys(man).forEach(x => { if (man[x] === op) man[x] = "VACIO"; });
+    man[u] = op; s52GuardarManual(man);
+    registrarEnHistorial({ tripTime: "Todo el día", route: "Edición de Flota", scope: "Se tomó la asignación del rol", oldUnit: u, newUnit: u, oldOp: "", newOp: op, reason: "Flota: usar la del rol" });
+    savePatch({ globalHistory: store.globalHistory }); renderFlota();
+}
+// Al guardar la ventana de Flota, el cambio también queda en la Flota manual
+const _s52GuardarFlota = guardarFlotaDedicadoNucleo;
+guardarFlotaDedicadoNucleo = function () {
+    const ctx = window._flotaCtx || {};
+    const fU = (document.getElementById("modalU") || {}).value, fOp = ((document.getElementById("modalOp") || {}).value || "").trim();
+    const r = _s52GuardarFlota.apply(this, arguments);
+    try {
+        const man0 = s52FlotaManual(); if (!man0) return r;
+        const man = Object.assign({}, man0);
+        if (ctx.origU && ctx.origU !== fU) man[ctx.origU] = "VACIO";
+        if (fOp && fOp !== "VACIO") Object.keys(man).forEach(x => { if (man[x] === fOp && x !== fU) man[x] = "VACIO"; });
+        if (fU && fU !== "VACIO") man[fU] = fOp && fOp !== "VACIO" ? fOp : "VACIO";
+        s52GuardarManual(man);
+    } catch (e) { console.error("5.2 flota manual:", e); }
+    return r;
+};
+// Tres números grandes arriba
+function s52KpisFlota(rows) {
+    const plantilla = rows.filter(r => r.n && !flEsTurismo(r.n) && !/baja/i.test(r.st || ""));
+    const disp = plantilla.filter(r => { const e = getReasonForEntity(r.n) || getReasonForEntity(r.k) || ""; return !FL_FUERA.includes(e); }).length;
+    const unis = FLOTA_FIJA.length, taller = FLOTA_FIJA.filter(f => isUnidadEnTallerOInhabil(String(f.u))).length;
+    return `<div class="s52-kpis"><div><b class="v">${disp}</b><span>operadores disponibles de ${plantilla.length}</span></div><div><b class="a">${unis - taller}</b><span>unidades listas de ${unis}</span></div><div><b class="r">${taller}</b><span>unidades en taller</span></div>
+      <button type="button" class="s52-cal" onclick="s52AbrirCalendario()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario de permisos, préstamos y vacaciones</button></div>`;
+}
+function s52AbrirCalendario() {
+    pdModo = document.body.classList.contains("pc-view") ? "crono" : "cal";
+    pdTiposOn = ["permiso"];
+    pdAbrir("todos");
+}
+
+// =========================================================================
+// 5.2 · COPIA DEL DÍA (corte): cómo estaba Flota y Headcount ese día
+//   operaciones_v6_expediente/{aaaa-mm-dd}/corte = { json, ts, por, final }
+//   Se guarda sola cada 20 min mientras el día está abierto y al ponerle candado.
+// =========================================================================
+const S52_CORTE_CAMPOS = ["unassignedReasons", "tallerDB", "unidadEstados", "bajasFecha", "estadosGenApp", "flotaTurno", "estadosRango", "tallerDesde", "tallerInfo"];
+const s52Cortes = {};
+function s52PuedeCorte() { const a = stuAreaVerificada(); return ["Supervisión", "Torre de Control", "Jefatura", "Desarrollo"].includes(a); }
+function s52ArmarCorte(k) {
+    const o = {}; S52_CORTE_CAMPOS.forEach(c => { if (store[c] !== undefined) o[c] = store[c]; });
+    o.flotaManual = s52FlotaManual();
+    o.estadosDiaDia = (store.estadosDia || {})[fbKey(k)] || null;
+    o.dia = k;
+    return JSON.stringify(o);
+}
+function s52GuardarCorte(k, final) {
+    if (!s52PuedeCorte() || !k || !store.days || !store.days[k]) return;
+    const iso = cdIsoDeDia(k); if (!iso) return;
+    const json = s52ArmarCorte(k);
+    if (!final && window._s52CorteFirma === iso + json.length + json.slice(-200)) return;
+    window._s52CorteFirma = iso + json.length + json.slice(-200);
+    const rec = { json, ts: Date.now(), por: stuQuienSoy(), final: !!final };
+    try { firebase.database().ref("operaciones_v6_expediente/" + iso + "/corte").set(rec).then(() => { s52Cortes[iso] = rec; }).catch(() => {}); } catch (e) {}
+}
+setInterval(() => { try { const hoy = s52HoyIso(); const k = cdDiaDeIso(hoy); if (k && !cdCandado(k)) s52GuardarCorte(k, false); } catch (e) {} }, 20 * 60000);
+setTimeout(() => { try { const k = cdDiaDeIso(s52HoyIso()); if (k && !cdCandado(k)) s52GuardarCorte(k, false); } catch (e) {} }, 60000);
+const _s52Candado = cdPonerCandado;
+cdPonerCandado = function (k, poner) {
+    const r = _s52Candado.apply(this, arguments);
+    try { if (poner && store.days[k] && store.days[k].candado) s52GuardarCorte(k, true); } catch (e) {}
+    return r;
+};
+function s52CorteViendo() {
+    const k = store.currentDay; if (!k) return null;
+    const iso = cdIsoDeDia(k); if (!iso || iso >= s52HoyIso()) return null;
+    const c = s52Cortes[iso];
+    if (c === undefined) {
+        s52Cortes[iso] = null;
+        try { firebase.database().ref("operaciones_v6_expediente/" + iso + "/corte").once("value").then(s => { s52Cortes[iso] = s.val() || false; if (activeView === "flota") renderFlota(); }).catch(() => { s52Cortes[iso] = false; }); } catch (e) { s52Cortes[iso] = false; }
+        return null;
+    }
+    return c || null;
+}
+const _s52RenderFlota = renderFlota;
+renderFlota = function () {
+    const c = s52CorteViendo();
+    const iso = store.currentDay ? cdIsoDeDia(store.currentDay) : "";
+    const pasado = iso && iso < s52HoyIso();
+    if (!c) {
+        _s52RenderFlota.apply(this, arguments);
+        if (pasado && s52Cortes[iso] === false) s52Franja("Este día no tiene copia guardada: se ve con los datos de hoy.", "gris");
+        return;
+    }
+    let datos = {}; try { datos = JSON.parse(c.json); } catch (e) {}
+    const antes = {}; S52_CORTE_CAMPOS.forEach(f => { antes[f] = store[f]; if (datos[f] !== undefined) store[f] = datos[f]; });
+    const cfg0 = store.config; store.config = Object.assign({}, cfg0 || {}, { flotaManual: datos.flotaManual || null });
+    const ed0 = store.estadosDia; store.estadosDia = Object.assign({}, ed0 || {}, datos.estadosDiaDia ? { [fbKey(store.currentDay)]: datos.estadosDiaDia } : {});
+    window._s52EnCorte = true;
+    try { _s52RenderFlota.apply(this, arguments); }
+    finally { S52_CORTE_CAMPOS.forEach(f => { store[f] = antes[f]; }); store.config = cfg0; store.estadosDia = ed0; window._s52EnCorte = false; }
+    const f = new Date(c.ts);
+    s52Franja(`🔒 Copia de este día · guardada ${String(f.getDate()).padStart(2, "0")}/${String(f.getMonth() + 1).padStart(2, "0")} ${String(f.getHours()).padStart(2, "0")}:${String(f.getMinutes()).padStart(2, "0")}${c.final ? " al poner candado" : ""} · solo lectura`, "negra");
+};
+function s52Franja(txt, cls) {
+    const p = document.querySelector("#list .flota-pagina"); if (!p) return;
+    const d = document.createElement("div"); d.className = "s52-franja " + (cls || ""); d.textContent = txt;
+    const tabs = p.querySelector(".fl-tabs"); p.insertBefore(d, tabs ? tabs.nextSibling : p.firstChild);
+    if (cls === "negra") p.classList.add("s52-solo-lectura");
+}
+// en la copia de un día pasado no se abre la ventana para editar
+document.addEventListener("click", ev => {
+    if (!window._s52EnCorte && !(document.querySelector("#list .flota-pagina.s52-solo-lectura"))) return;
+    const t = ev.target.closest && ev.target.closest("#list .flota-pagina.s52-solo-lectura .excel-table tr, #list .flota-pagina.s52-solo-lectura .hc-t tr");
+    if (t) { ev.stopPropagation(); ev.preventDefault(); showAggressiveToast("Es la copia de un día pasado: solo lectura."); }
+}, true);
+
+// =========================================================================
+// 5.2 · CAMBIOS: Editar desde el historial (quien lo hizo o Supervisión)
+// =========================================================================
+cmbPuedeCorregir = function (h) {
+    if (!(h && h.type === "Viaje" && h.tipoCambio !== "Deshecho" && !h.corregido && !h.deshecho)) return false;
+    const a = stuAreaVerificada();
+    if (a === "Supervisión" || a === "Desarrollo") return true;
+    if (!s52Tiene("cambios", "E", a)) return false;
+    return cmbEsMio(h) || (h.por && h.por === stuQuienSoy());
+};
+function s52BotonesHist(c) {
+    if (!cmbPuedeCorregir(c)) return "";
+    const k = Object.keys(store.days || {}).find(x => fbKey(x) === fbKey(c.day || ""));
+    if (!k) return "";
+    if (k === store.currentDay) return cmbBotones(c);
+    if (cdCandado(k)) return `<div class="cmb-acc"><small style="color:var(--ink-soft)">🔒 Ese día tiene candado</small></div>`;
+    return `<div class="cmb-acc"><button type="button" class="cor" onclick="seleccionarDia(decodeURIComponent('${tabAttr(k)}'));setTimeout(()=>cmbCorregir(decodeURIComponent('${tabAttr(c.id)}')),300)">✎ Editar (va a ${escHtml(stuEtiquetaDia(k))})</button></div>`;
+}
+
+// =========================================================================
+// 5.2 · ACTIVAS EN COMPUTADORA: cualquier tecla en Positivo / Salida real marca y baja
+//   Ctrl + Shift + ↓ (o Ctrl + ↓) a la última fila; Ctrl + ↑ a la primera
+// =========================================================================
+document.addEventListener("keydown", ev => {
+    if (!document.body.classList.contains("pc-view") || !document.querySelector("#list .xl-fila")) return;
+    const t = ev.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    const ov = document.getElementById("overlay"); if (ov && ov.classList.contains("show")) return;
+    const sel = document.querySelector("#list .xl-sel"); if (!sel || !window.xlSeleccionar) return;
+    const fila = sel.closest(".xl-fila"), celdas = f => Array.from(f.querySelectorAll(":scope > .xc")), col = celdas(fila).indexOf(sel);
+    const filas = () => Array.from(document.querySelectorAll("#list .xl-fila"));
+    if ((ev.ctrlKey || ev.metaKey) && (ev.key === "ArrowDown" || ev.key === "ArrowUp")) {
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        const F = filas(), f = ev.key === "ArrowDown" ? F[F.length - 1] : F[0];
+        if (f) window.xlSeleccionar(celdas(f)[col], true);
+        return;
+    }
+    if (sel.classList.contains("xv") && ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        const id = fila.dataset.id;
+        sel.click();
+        setTimeout(() => {
+            const F = filas(), nf = document.querySelector(`#list .xl-fila[data-id="${CSS.escape(id)}"]`);
+            const i = nf ? F.indexOf(nf) : -1, sig = i >= 0 ? F[i + 1] : null;
+            if (sig) window.xlSeleccionar(celdas(sig)[col], true);
+        }, 80);
+    }
+}, true);
+
+// =========================================================================
+// 5.2 · AGENDA: los permisos se arrastran (computadora). Bloque = mover · orilla derecha = alargar
+// =========================================================================
+(function () {
+    let arr = null;
+    document.addEventListener("pointerdown", ev => {
+        if (!document.body.classList.contains("pc-view") || ev.button !== 0) return;
+        const b = ev.target.closest && ev.target.closest(".ntl-barra[data-k52], .ncal-card[data-k52]");
+        if (!b || !pdPuedeEditarPermiso()) return;
+        const k = decodeURIComponent(b.dataset.k52), rid = decodeURIComponent(b.dataset.rid52);
+        const x = store.estadosRango && store.estadosRango[k] && store.estadosRango[k][rid]; if (!x) return;
+        const r = b.getBoundingClientRect();
+        const der = b.closest(".ntl-der");
+        const anchoDia = der ? der.getBoundingClientRect().width / (Number(getComputedStyle(b.closest(".ntl")).getPropertyValue("--n")) || pdTlDias) : 0;
+        arr = { b, k, rid, x0: ev.clientX, desde: x.desde, hasta: x.hasta || x.desde, modo: ev.clientX > r.right - 14 ? "alargar" : "mover", anchoDia, cal: !!b.closest(".ncal"), movido: false };
+        b.setPointerCapture && b.setPointerCapture(ev.pointerId);
+        b.classList.add("s52-arrastra");
+    });
+    function diasDesde(ev) {
+        if (!arr.cal) return Math.round((ev.clientX - arr.x0) / (arr.anchoDia || 60));
+        const bg = document.elementsFromPoint(ev.clientX, ev.clientY).find(e => e.classList && e.classList.contains("ncal-bg"));
+        const iso = bg && ((bg.getAttribute("onclick") || "").match(/\d{4}-\d{2}-\d{2}/) || [])[0];
+        if (!iso) return null;
+        return pdDiasEntre(arr.modo === "alargar" ? arr.hasta : arr.desde, iso);
+    }
+    document.addEventListener("pointermove", ev => {
+        if (!arr) return;
+        const d = diasDesde(ev); if (d === null) return;
+        if (Math.abs(ev.clientX - arr.x0) > 4) arr.movido = true;
+        const nd = arr.modo === "mover" ? pdSumarDias(arr.desde, d) : arr.desde;
+        let nh = arr.modo === "mover" ? pdSumarDias(arr.hasta, d) : pdSumarDias(arr.hasta, d);
+        if (nh < nd) nh = nd;
+        arr.nd = nd; arr.nh = nh;
+        let lb = document.getElementById("s52Fechas");
+        if (!lb) { lb = document.createElement("div"); lb.id = "s52Fechas"; document.body.appendChild(lb); }
+        lb.hidden = false; lb.textContent = `${pdFechaCorta(nd)} → ${pdFechaCorta(nh)}`;
+        lb.style.left = ev.clientX + 12 + "px"; lb.style.top = ev.clientY - 30 + "px";
+    });
+    document.addEventListener("pointerup", () => {
+        if (!arr) return;
+        const a = arr; arr = null; a.b.classList.remove("s52-arrastra");
+        const lb = document.getElementById("s52Fechas"); if (lb) lb.hidden = true;
+        if (!a.movido || !a.nd) return;
+        window._s52SinClic = Date.now();
+        const x = store.estadosRango[a.k][a.rid];
+        if (x.desde === a.nd && (x.hasta || x.desde) === a.nh) return;
+        x.desde = a.nd; x.hasta = a.nh; x.editPor = stuQuienSoy(); x.editTs = Date.now();
+        savePatch({ [`estadosRango/${a.k}/${a.rid}`]: x });
+        pdPintarLista();
+        showAggressiveToast(`${x.estado}: del ${pdFechaCorta(a.nd)} al ${pdFechaCorta(a.nh)}`);
+    });
+    // después de arrastrar no se abre la ventana del permiso
+    document.addEventListener("click", ev => { if (window._s52SinClic && Date.now() - window._s52SinClic < 400 && ev.target.closest && ev.target.closest(".ntl-barra, .ncal-card")) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+})();
+
+
 
 </script>
 </body>
