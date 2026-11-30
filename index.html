@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0B3558">
+<meta name="theme-color" content="#1D3F94">
 <link rel="manifest" href="manifest.json">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3695,6 +3695,117 @@ body:not(.pc-view) .s52-horas { display: none; }
 
 /* 5.2: la X del buscador siempre visible */
 #searchClear.search-clear, #searchClear.search-clear[hidden] { display: inline-flex !important; align-items: center; justify-content: center; min-width: 28px; min-height: 28px; }
+/* ===== 5.3 ===== */
+/* encabezado de Activas fijo (el estilo azul de la 5.0 lo había soltado) */
+header#appHead { position: sticky !important; top: 0; z-index: 60; }
+.franjas-pila { top: var(--s53-hh, 0px); }
+/* toques más rápidos en celular */
+button, a, .trip, .xc { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* días */
+.s53-ayuda { font-size: 13px; color: var(--ink-soft, #5B6478); margin: 0 0 8px; }
+.s53-dias { display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow-y: auto; margin-bottom: 10px; }
+.s53-dia { display: flex; align-items: stretch; gap: 6px; }
+.s53-dia-abrir { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; border: 1px solid var(--line, #E1E5EE); background: #fff; border-radius: 12px; padding: 9px 12px; cursor: pointer; font-family: inherit; }
+.s53-dia.sel .s53-dia-abrir { border-color: #1D3F94; background: #EEF2FB; }
+.s53-f { width: 82px; flex: none; font: 800 13px Inter, Arial, sans-serif; color: #1D3F94; }
+.s53-n { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.s53-n b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s53-n small { color: var(--ink-soft, #5B6478); font-size: 12px; }
+.s53-hoy { font-style: normal; font: 800 10px Inter, Arial, sans-serif; background: #E31B23; color: #fff; border-radius: 999px; padding: 1px 7px; align-self: flex-start; margin-top: 2px; }
+.s53-dia .ck { color: #1D3F94; font-weight: 800; }
+.s53-db { flex: none; min-width: 44px; border: 1px solid var(--line, #E1E5EE); background: #fff; border-radius: 12px; font-size: 15px; cursor: pointer; padding: 0 8px; font-family: inherit; }
+.s53-db.rojo { background: #E31B23; color: #fff; border-color: #E31B23; font-size: 12px; font-weight: 800; }
+.s53-dia.edit { flex-direction: column; border: 1px solid #1D3F94; border-radius: 12px; padding: 10px; }
+.s53-dia.edit div { display: flex; gap: 8px; }
+.s53-dia.edit div button { flex: 1; margin: 0; }
+.s53-sf { font-size: 12px; color: #A3122A; margin: 8px 0 2px; }
+/* revisión del rol como apartado (computadora) */
+.s53-rev { background: #fff; border: 1px solid var(--line, #E1E5EE); border-radius: 14px; padding: 16px 20px; margin: 12px 0 40px; }
+.s53-rev-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+.s53-rev-bar .btn-outline { width: auto; margin: 0; padding: 8px 14px; }
+.s53-rev-bar span { color: var(--ink-soft, #5B6478); font-size: 13px; }
+.s53-rev .fr-res-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 12px; }
+.s53-rev .pr-mas[open] .pr-sugs, .s53-rev .pr-sugs { display: flex; flex-direction: column; gap: 6px; }
+.pr-sug { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pr-sug .s53-poner { margin-left: auto; border: 0; background: #1D3F94; color: #fff; border-radius: 8px; padding: 6px 12px; font: 700 12px Inter, Arial, sans-serif; cursor: pointer; min-height: 32px; }
+body.s53-en-rev #s52Horas { display: none !important; }
+
+/* datos que no se pierden */
+.s54-cola { position: fixed; left: 10px; right: 10px; top: calc(var(--s53-hh, 60px) + 8px); z-index: 10003; background: #FFF6E5; border: 1px solid #F3C36B; color: #7A3B00; border-radius: 12px; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 600 13px Inter, Arial, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.18); max-width: 720px; margin: 0 auto; }
+.s54-cola span { flex: 1 1 260px; }
+.s54-cola button { border: 0; border-radius: 8px; height: 36px; padding: 0 12px; font: 700 12.5px Inter, Arial, sans-serif; cursor: pointer; }
+.s54-cola .si { background: #1D3F94; color: #fff; } .s54-cola .no { background: #fff; color: #7A3B00; border: 1px solid #D9A44A; }
+.s54-resp { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.s54-resp div { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--line, #E1E5EE); border-radius: 10px; padding: 6px 10px; }
+.s54-resp .btn-outline { width: auto; margin: 0; padding: 6px 12px; }
+
+  /* ===== 5.3 · LOGO NUEVO Y TARJETA DE ACTIVAS ===== */
+  /* Logo nuevo: entrada y menú */
+  .acceso-logo.s55 { width: 120px !important; max-width: 40% !important; border-radius: 26px; box-shadow: 0 10px 28px rgba(0,0,0,.28); }
+  .mn-logo.s55 { padding: 0 !important; border-radius: 12px !important; background: transparent !important; box-shadow: 0 2px 8px rgba(15,30,74,.18); }
+  /* Computadora: barra lateral azul con olas al pie (opción B) */
+  body.pc-view .bottom-nav#seg { background: #1D3F94 !important; border-right: 0 !important; overflow: hidden; }
+  body.pc-view .bottom-nav#seg::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; pointer-events: none; z-index: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 8 C 40 0, 80 22, 130 10 S 190 4, 200 6 V24 H0Z' fill='%232E58C2'/%3E%3Cpath d='M0 15 C 44 8, 88 26, 140 16 S 192 12, 200 14 V24 H0Z' fill='%2322A04B'/%3E%3C/svg%3E") no-repeat bottom / 100% 100%; }
+  body.pc-view .nav-logo .s55-placa { display: inline-flex; align-self: flex-start; background: #fff; border-radius: 10px; padding: 7px 10px; }
+  body.pc-view .nav-logo .s55-placa img { width: auto !important; height: 30px !important; margin: 0 !important; border-radius: 0 !important; object-fit: contain; }
+  body.pc-view .nav-logo b { color: #fff !important; font-size: 15px; }
+  body.pc-view .nav-logo b .s55-stu { opacity: .7; font-weight: 600; }
+  body.pc-view .nav-logo .nav-autor { color: #C9D5F2 !important; }
+  body.pc-view .bnav-btn { color: #DCE4F7 !important; }
+  body.pc-view .bnav-btn.active { color: #1D3F94 !important; }
+  body.pc-view .bnav-btn:hover:not(.active) { background: rgba(255,255,255,.12) !important; }
+  body.pc-view .nav-circulo { background: #fff !important; }
+  body.pc-view .bottom-nav#seg .nav-cambio-pc, body.pc-view .bottom-nav#seg .nav-extra-pc { position: relative; z-index: 1; }
+  body.pc-view .nav-logo { position: relative; z-index: 1; }
+  @media (max-height: 640px) { body.pc-view .bottom-nav#seg::after { display: none; } }
+
+  /* Tarjeta de Activas en celular: hora más chica, nada encimado, tamaños a gusto */
+  body:not(.pc-view) #list .trip .trip-time { font-size: calc(14px * var(--s55-h, 1)) !important; min-width: calc(50px * var(--s55-h, 1)) !important; letter-spacing: -.3px; }
+  body:not(.pc-view) #list .trip .trip-route { font-size: calc(14px * var(--s55-r, 1)) !important; }
+  body:not(.pc-view) #list .trip .trip-op-name { font-size: calc(13px * var(--s55-n, 1)) !important; }
+  /* avisos (empalme, falta, permiso…) en su propio renglón, ya no junto al nombre */
+  body:not(.pc-view) #list .trip-main > .trip-flags { grid-column: 1 / -1 !important; grid-row: 3 !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; max-width: 100% !important; margin-top: 3px; }
+  body:not(.pc-view) #list .trip-main { grid-template-columns: minmax(0, 1fr) !important; }
+  /* empalme: orilla roja */
+  #list .trip.trip-collision { border-color: #E31B23 !important; box-shadow: inset 4px 0 0 #E31B23 !important; }
+
+  /* «Ahora» dentro del encabezado (celular) */
+  .s55-ahora { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 9px; border: 0; border-radius: 9px; background: #fff; color: #1D3F94; font: 800 12px Inter, Arial, sans-serif; cursor: pointer; }
+  .s55-ahora svg { width: 14px; height: 14px; }
+  body:not(.pc-view) .ir-ahora { display: none !important; }
+  body.pc-view .s55-ahora, body[data-vista]:not([data-vista="activas"]):not([data-vista="ocultas"]) .s55-ahora { display: none; }
+
+  /* Un solo botón «+» (celular): Vuelta extra y Pendientes */
+  body:not(.pc-view) .fab-extra, body:not(.pc-view) .fab-anotar { display: none !important; }
+  .s55-fab { display: none; position: fixed; right: 16px; bottom: calc(var(--nav-h, 64px) + 16px + env(safe-area-inset-bottom)); width: 54px; height: 54px; border-radius: 50%; border: 0; background: #1D3F94; color: #fff; z-index: 61; box-shadow: 0 8px 20px rgba(29,63,148,.35); cursor: pointer; align-items: center; justify-content: center; }
+  .s55-fab svg { width: 26px; height: 26px; transition: transform .2s; }
+  .s55-fab.abierto svg { transform: rotate(45deg); }
+  .s55-fab .s55-num { position: absolute; top: -2px; right: -2px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #E31B23; color: #fff; font: 800 11px/20px Inter, Arial, sans-serif; }
+  body:not(.pc-view):not([data-vista="menu"]) .s55-fab { display: flex; }
+  .s55-fab-menu { display: none; position: fixed; right: 16px; bottom: calc(var(--nav-h, 64px) + 80px + env(safe-area-inset-bottom)); z-index: 61; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .s55-fab-menu.abierto { display: flex; }
+  .s55-fab-menu button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #E1E5EE; background: #fff; color: #1D3F94; font: 700 14px Inter, Arial, sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.14); cursor: pointer; }
+  .s55-fab-menu button svg { width: 18px; height: 18px; }
+  .s55-fab-fondo { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(15,23,42,.18); }
+  .s55-fab-fondo.abierto { display: block; }
+
+  /* Ajustes: tamaños */
+  .s55-tam { display: grid; gap: 10px; background: #F6F8FC; border-radius: 12px; padding: 12px; margin: 6px 0 10px; }
+  .s55-tam label { display: grid; grid-template-columns: 70px 1fr 46px; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: #1D3F94; }
+  .s55-tam input[type=range] { width: 100%; accent-color: #1D3F94; }
+  .s55-tam output { text-align: right; font-variant-numeric: tabular-nums; color: #334155; font-weight: 700; }
+  .s55-muestra { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #E1E5EE; border-radius: 10px; overflow: hidden; min-height: 50px; }
+  .s55-muestra .h { align-self: stretch; display: flex; align-items: center; justify-content: center; min-width: calc(50px * var(--s55-h, 1)); background: #FDE68A; font-weight: 800; font-size: calc(14px * var(--s55-h, 1)); }
+  .s55-muestra .r { font-weight: 700; font-size: calc(14px * var(--s55-r, 1)); }
+  .s55-muestra .n { color: #1D3F94; text-decoration: underline; font-weight: 600; font-size: calc(13px * var(--s55-n, 1)); }
+  body.pc-view .bottom-nav#seg { padding-bottom: 44px !important; }
+  body.pc-view .nav-equipo { color: #C9D5F2 !important; border-color: rgba(255,255,255,.18) !important; position: relative; z-index: 1; }
+  body.pc-view .nav-equipo * { color: inherit !important; }
+  body.pc-view .nav-anotar-pc { background: #fff !important; color: #1D3F94 !important; border: 0 !important; position: relative; z-index: 1; }
+  body.pc-view .nav-extra-pc { background: rgba(255,255,255,.14) !important; box-shadow: none !important; }
+  .s55-fab { bottom: calc(var(--nav-h, 64px) + 26px + env(safe-area-inset-bottom)); }
+  .s55-fab-menu { bottom: calc(var(--nav-h, 64px) + 90px + env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body data-vista="activas">
@@ -3747,7 +3858,7 @@ body:not(.pc-view) .s52-horas { display: none; }
 
 <!-- BARRA DE NAVEGACIÓN: la sección elegida sube a un círculo dentro de una curva que se desliza -->
 <nav class="bottom-nav" id="seg" aria-label="Secciones">
-  <div class="nav-logo"><img class="logo-stu" src="logo-stu.svg" alt="STU"><b>Rol Operativo</b><small class="nav-autor">Desarrollado por y para despachadores, supervisores, analistas y jefes<br>Diseño: Ing. Germán Pérez H.</small></div>
+  <div class="nav-logo"><span class="s55-placa"><img src="logo-er.png" alt="Estrella Roja"></span><b>Rol Operativo <span class="s55-stu">· STU</span></b><small class="nav-autor">Desarrollado por y para despachadores, supervisores, analistas y jefes<br>Diseño: Ing. Germán Pérez H.</small></div>
   <div class="nav-curva" aria-hidden="true"><svg viewBox="0 0 9600 80" preserveAspectRatio="none"><path d="M0 14 H4740 C4756 14 4760 16 4765 27 C4774 47 4786 53 4800 53 C4814 53 4826 47 4835 27 C4840 16 4844 14 4860 14 H9600 V80 H0 Z"/></svg></div>
   <div class="nav-circulo" id="navCirculo" aria-hidden="true"></div>
   <div class="nav-botones">
@@ -4961,17 +5072,19 @@ function setSyncStatus(isBusy, text, isOffline){
 function savePatch(patchObj) {
     if (typeof cdFiltrarParche === "function") { patchObj = cdFiltrarParche(patchObj); if (!Object.keys(patchObj).length) return; } // 4.9: candados
     saveLocalCacheDebounced();
-    if (!db) {
-        setSyncStatus(false, "Caché local", true);
-        return;
-    }
-    setSyncStatus(true, "Sincronizando...");
     const safePatch = {};
     Object.keys(patchObj).forEach(path => {
         const cleanPath = path.split("/").map(seg => fbKey(seg)).join("/");
         safePatch[cleanPath] = sanitizeObjectForFirebase(patchObj[path]);
     });
-    db.update(JSON.parse(JSON.stringify(safePatch)), (err) => {
+    const s54e = s54Apuntar(JSON.parse(JSON.stringify(safePatch))); // 5.3: queda apuntado hasta que la nube lo confirme
+    if (!db) {
+        setSyncStatus(false, "Caché local", true);
+        return;
+    }
+    setSyncStatus(true, "Sincronizando...");
+    s54Enviar(s54e, 0);
+    if (false) db.update(JSON.parse(JSON.stringify(safePatch)), (err) => {
         if (err) {
             console.error("Firebase update error:", err);
             // 4.9: si la nube lo rechaza por permisos, NO se reintenta subiendo todo (también lo rechazaría)
@@ -7348,7 +7461,7 @@ function dibujarVista() {
         });
         html += `</div></div>`;
     }
-    document.getElementById("list").innerHTML = html;
+    s53PintarLista(html); // 5.3: solo cambia lo que cambió
     if (typeof actualizarUrgenciaVisual === "function") actualizarUrgenciaVisual();
 }
 
@@ -7626,7 +7739,7 @@ function renderMenu() {
     lista.innerHTML = `<div class="menu-pagina mn${window._mnTodo ? " mn-todo" : ""}">
       <div class="mn-cab">
         <div class="mn-cab-fila">
-          <img class="mn-logo" src="logo-stu.svg" alt="STU BUAP">
+          <img class="mn-logo s55" src="logo-app.svg" alt="STU BUAP">
           <button type="button" class="mn-quien" onclick="stuAbrirEquipo()" aria-label="Mi cuenta">
             <small>${escHtml(area)}</small><b>Hola, ${escHtml(String(nombre).split(" ")[0])}</b>
           </button>
@@ -9739,7 +9852,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "5.2 · Contador de palomitas · Ocultas por persona · Flota manual con copia por día · Permisos por casillas · 5.1.2 · Reportes con datos reales · Archivos del día en Reportes · Flota solo del rol del día · Reportes en un solo apartado · Flota con Headcount y Entrega de turno · Colores de ruta · Activas tipo Excel en computadora · Avisos solo del día";
+const STU_VERSION = "5.3 · Más rápida · Encabezado fijo · Días fáciles · Revisión del rol como apartado · Rol en imagen · Contador de palomitas · Ocultas por persona · Flota manual con copia por día · Permisos por casillas · 5.1.2 · Reportes con datos reales · Archivos del día en Reportes · Flota solo del rol del día · Reportes en un solo apartado · Flota con Headcount y Entrega de turno · Colores de ruta · Activas tipo Excel en computadora · Avisos solo del día";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10164,7 +10277,7 @@ function renderFlota() {
     if (flotaTab === "turno") {
         const l = document.getElementById("list");
         if (l.querySelector("#flTurno")) return;
-        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=5.2&en=flota"></iframe></div>`;
+        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=5.3&en=flota"></iframe></div>`;
         try { stuTurnosSinVer().forEach(t => stuTurnoEnterado(t.id)); } catch (e) {}
         flTurnoAjustar(); setTimeout(flTurnoAjustar, 300);
         return;
@@ -11215,7 +11328,7 @@ function stuTarjetaEmpalme(c) {
         cands = recomendarCandidatosParaViaje(c.t2).slice(0, 3);
     } catch (e) {}
     const sug = cands.length
-        ? cands.map(x => `<div class="pr-sug"><b>${escHtml(nombreBonito(x.op))} ${x.unit ? "(" + escHtml(x.unit) + ")" : ""}</b><small>${escHtml(x.windowText)}</small></div>`).join("")
+        ? cands.map(x => `<div class="pr-sug"><b>${escHtml(nombreBonito(x.op))} ${x.unit ? "(" + escHtml(x.unit) + ")" : ""}</b><small>${escHtml(x.windowText)}</small><button type="button" class="s53-poner" onclick="s53Poner(decodeURIComponent('${tabAttr(String(c.t2.id))}'), decodeURIComponent('${tabAttr(x.op)}'), decodeURIComponent('${tabAttr(x.unit || "")}'))">Poner</button></div>`).join("")
         : `<div class="pr-sug vacio">Nadie libre llega a tiempo para la de las ${escHtml(c.t2.h)}</div>`;
     const quien = esUnidad ? escHtml(String(c.entity).replace(/^U-/, "")) : escHtml(nombreBonito(c.entity));
 
@@ -18614,7 +18727,7 @@ function stuAbrirModulo(clave) {
     caja.className = "modulo-caja";
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write" src="${m.archivo}?v=5.2"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write" src="${m.archivo}?v=5.3"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -20038,7 +20151,7 @@ function stuPintarAcceso() {
         <div class="acceso-persona"><b>${escHtml((u && u.displayName) || "")}</b><small>${escHtml((u && u.email) || "")}</small></div>
         <p class="acceso-txt"><b>Tu acceso está desactivado.</b> Si es un error, pide a Jefatura que te vuelva a activar.</p>
         <button type="button" class="acceso-sec" onclick="stuSalir()">Entrar con otra cuenta</button>`;
-    c.innerHTML = `<div class="acceso-caja"><div class="g-lema">Disciplina • Eficiencia • Seguridad • Servicio</div><img class="acceso-logo" src="logo-stu.svg" alt="STU"><h1><span class="r">Rol</span><span class="a">Operativo</span></h1><span class="g-pill">STU · BUAP</span>${cuerpo}</div>`;
+    c.innerHTML = `<div class="acceso-caja"><div class="g-lema">Disciplina • Eficiencia • Seguridad • Servicio</div><img class="acceso-logo s55" src="logo-app.svg" alt="Rol Operativo STU"><h1><span class="r">Rol</span><span class="a">Operativo</span></h1><span class="g-pill">STU · BUAP</span>${cuerpo}</div>`;
 }
 
 // ---------- Administración: Menú › Usuarios y accesos (Jefatura y Desarrollo) · 5.0 ----------
@@ -22388,7 +22501,7 @@ async function repCompartir() {
 //  - Volver al mismo lugar; frase 1 vez al día; avisos juntos; guía; letra grande
 //  - Menú en tres bloques; Flota manual con copia al candado; permisos por casillas
 // =========================================================================
-const S52_VERSION = "5.2";
+const S52_VERSION = "5.3";
 function s52Leer(k, def) { try { const v = localStorage.getItem("stu52_" + k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } }
 function s52Guardar(k, v) { try { localStorage.setItem("stu52_" + k, JSON.stringify(v)); } catch (e) {} }
 function s52Ajuste(k) {
@@ -22553,6 +22666,7 @@ function s52TrasDibujar() {
             else if (b) b.remove();
             btn.classList.toggle("s52-mia", !!mia);
         };
+        el.classList.remove("s52-oculta-aqui");
         poner(el.querySelector(".terminal-btn, .xp"), c.p, c.pMia);
         poner(el.querySelector(".formado-btn, .xr"), c.f, c.fMia);
         if (activeView === "activas" && s52OcuDia()[id] === 1) el.classList.add("s52-oculta-aqui");
@@ -22833,9 +22947,11 @@ function s52MenuReordenar() {
         const caja = ajustes.querySelector(".mn-ajustes");
         const ico = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
         const extra = [
+            ["abrirMenuDias()", "Días del rol", "Abrir, cambiar nombre o borrar", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
             ["s52AbrirAjustes()", "Este equipo", "Letra, ocultas, volver al lugar", '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'],
             ["s52ReportarFalla()", "Reportar falla", "Le llega a Desarrollo", '<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17v.01"/>']
         ];
+        if (["Jefatura", "Desarrollo"].includes(stuAreaVerificada())) extra.push(["s54VerRespaldos()", "Respaldos", "Uno al día, últimos 7", '<path d="M4 7h16v13H4z"/><path d="M8 7V4h8v3"/><path d="M9 13h6"/>']);
         if (stuAreaVerificada() === "Desarrollo") {
             const n = Object.values(store.reportesFalla || {}).filter(f => f.estado !== "visto").length;
             extra.push(["s52AbrirPermisos()", "Permisos", "Quién puede qué, por puesto", '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>']);
@@ -23217,6 +23333,505 @@ document.addEventListener("keydown", ev => {
 })();
 
 
+
+// =========================================================================
+// 5.3 · más rápida y fluida, encabezado fijo, días fáciles, revisión del rol como apartado,
+//       rol en imagen por ruta u operador, y el seguimiento ya no se mezcla con operadores ni unidades
+// =========================================================================
+
+// ----- 1. Activas solo cambia lo que cambió (antes se volvía a dibujar toda la lista) -----
+// Así no se pierden toques, no brinca la pantalla y el teléfono trabaja mucho menos.
+function s53Ordenar(padre, nodos) {
+    const quedan = new Set(nodos);
+    Array.from(padre.children).forEach(c => { if (!quedan.has(c)) c.remove(); });
+    let ref = padre.firstElementChild;
+    nodos.forEach(n => { if (n === ref) ref = ref.nextElementSibling; else padre.insertBefore(n, ref); });
+}
+function s53PintarLista(html) {
+    const list = document.getElementById("list");
+    if (!list) return;
+    list.querySelectorAll(":scope > .s52-ocu-barra, :scope > .s52-prox").forEach(x => x.remove());
+    const tpl = document.createElement("template");
+    tpl.innerHTML = html;
+    const nuevos = Array.from(tpl.content.children);
+    const viejos = Array.from(list.children);
+    const sonSecciones = arr => arr.length > 0 && arr.every(x => x.classList.contains("hour-section"));
+    if (!sonSecciones(nuevos) || !sonSecciones(viejos) || viejos.some(v => !v._s53)) {
+        list.innerHTML = "";
+        nuevos.forEach(n => { s53Marcar(n); list.appendChild(n); });
+        return;
+    }
+    const mapa = {}; viejos.forEach(v => { if (!mapa[v.dataset.hora]) mapa[v.dataset.hora] = v; });
+    const orden = nuevos.map(n => {
+        const v = mapa[n.dataset.hora];
+        if (v) { delete mapa[n.dataset.hora]; return s53Mezclar(v, n); }
+        s53Marcar(n); return n;
+    });
+    s53Ordenar(list, orden);
+}
+function s53Marcar(sec) {
+    sec._s53 = 1;
+    const cab = sec.querySelector(":scope > .hour-head"); if (cab) cab._s53src = cab.outerHTML;
+    const g = sec.querySelector(":scope > .trip-grid");
+    if (g) Array.from(g.children).forEach(c => { c._s53src = c.outerHTML; });
+}
+function s53Mezclar(viejo, nuevo) {
+    const cv = viejo.querySelector(":scope > .hour-head"), cn = nuevo.querySelector(":scope > .hour-head");
+    const gv = viejo.querySelector(":scope > .trip-grid"), gn = nuevo.querySelector(":scope > .trip-grid");
+    if (!cv || !cn || !gv || !gn) { s53Marcar(nuevo); return nuevo; }
+    const srcCab = cn.outerHTML;
+    if (cv._s53src !== srcCab) { cn._s53src = srcCab; cv.replaceWith(cn); }
+    const clave = c => c.dataset && c.dataset.id ? "t" + c.dataset.id : "c:" + c.className;
+    const mv = {}; Array.from(gv.children).forEach(c => { const k = clave(c); if (!mv[k]) mv[k] = c; });
+    const orden = Array.from(gn.children).map(n => {
+        const k = clave(n), src = n.outerHTML, v = mv[k];
+        if (v && v._s53src === src) { delete mv[k]; return v; }
+        n._s53src = src; return n;
+    });
+    s53Ordenar(gv, orden);
+    return viejo;
+}
+
+// ----- 2. Toques: la espera después de tocar una palomita baja de 0,8 s a 0,3 s -----
+stuTapReciente = function () { return Date.now() - (window._stuTapBtnTs || 0) < 300; };
+
+// ----- 3. La revisión del rol (lo más pesado) se calcula máximo cada 5 s, no en cada toque -----
+(function () {
+    const orig = programarActualizacionFallas;
+    let ultima = 0, pend = null;
+    programarActualizacionFallas = function () {
+        const falta = 5000 - (Date.now() - ultima);
+        if (falta <= 0) { ultima = Date.now(); return orig.apply(this, arguments); }
+        if (pend) return;
+        pend = setTimeout(() => { pend = null; ultima = Date.now(); orig(); }, falta);
+    };
+})();
+
+// ----- 4. Encabezado fijo: se mide su alto para que las franjas queden justo debajo -----
+function s53MedirEncabezado() {
+    try {
+        const h = document.getElementById("appHead");
+        document.documentElement.style.setProperty("--s53-hh", (h && h.offsetParent !== null ? h.offsetHeight : 0) + "px");
+    } catch (e) {}
+}
+window.addEventListener("resize", () => { clearTimeout(window._s53Rz); window._s53Rz = setTimeout(s53MedirEncabezado, 150); });
+setTimeout(s53MedirEncabezado, 800);
+
+// ----- 5. El seguimiento de operadores ya no se mezcla: no marca diferencias ni fallas con operadores o unidades -----
+stuSeguimientoDice = function () { return ""; };
+(function () {
+    const orig = window.auditarRol;
+    const FUERA = ["clave_inexistente", "rol_vs_datos", "unidad_faltante_en_rol", "op_fuera_datos", "distinta_datos", "datos_nombre_repetido", "datos_unidad_repetida"];
+    window.auditarRol = function () {
+        const r = orig.apply(this, arguments);
+        try { if (r && Array.isArray(r.fallas)) r.fallas = r.fallas.filter(f => !FUERA.includes(f.tipo)); } catch (e) {}
+        return r;
+    };
+})();
+
+// ----- 6. Días: elegir, cambiar nombre y borrar, todo en el mismo lugar -----
+let s53DiaEdit = null, s53DiaBorrar = null;
+function s53PuedeBorrarDia(k) {
+    if (!stuPuede("duplicar")) return false;
+    if (!cdCandado(k)) return true;
+    return ["Jefatura", "Desarrollo"].includes(stuAreaVerificada());
+}
+abrirMenuDias = function () {
+    if (!store.days || !Object.keys(store.days).length) {
+        openSheet(`<h2>Días</h2><p style="color:var(--ink-soft);font-size:14px">Todavía no hay días. Crea uno en Programación › Crear día.</p><button type="button" class="btn-primary" onclick="closeSheet();cdAbrir()">Crear día</button><button type="button" class="btn-outline" onclick="closeSheet()">Cerrar</button>`);
+        return;
+    }
+    const hoyIso = s52HoyIso();
+    const DS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"], MS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    const filas = Object.keys(store.days).map(k => {
+        const d = store.days[k] || {}, f = d.fecha ? new Date(d.fecha + "T00:00:00") : null;
+        return { k, d, f: f && !isNaN(f) ? f : null, iso: d.fecha || "", n: (d.trips || []).length };
+    });
+    const conFecha = filas.filter(x => x.f).sort((a, b) => b.f - a.f), sinFecha = filas.filter(x => !x.f);
+    const fila = x => {
+        const k = x.k, enc = encodeURIComponent(k), sel = k === store.currentDay, cand = cdCandado(k);
+        const fecha = x.f ? `${DS[x.f.getDay()]} ${x.f.getDate()} ${MS[x.f.getMonth()]}` : "Sin fecha";
+        const etiqueta = x.iso === hoyIso ? `<em class="s53-hoy">Hoy</em>` : "";
+        if (s53DiaEdit === k) return `<div class="s53-dia edit"><label for="s53Nom">Nuevo nombre</label><input id="s53Nom" class="vx-in" value="${escHtml(x.d.label || k)}" maxlength="40"><div><button type="button" class="btn-primary" onclick="s53RenombrarDia(decodeURIComponent('${enc}'))">Guardar</button><button type="button" class="btn-outline" onclick="s53DiaEdit=null;abrirMenuDias()">Cancelar</button></div></div>`;
+        const borrar = s53PuedeBorrarDia(k) ? `<button type="button" class="s53-db${s53DiaBorrar === k ? " rojo" : ""}" aria-label="Borrar ${escHtml(x.d.label || k)}" onclick="event.stopPropagation();s53BorrarDia(decodeURIComponent('${enc}'))">${s53DiaBorrar === k ? "¿Borrar? Toca otra vez" : "🗑"}</button>` : "";
+        const renom = stuPuede("duplicar") ? `<button type="button" class="s53-db" aria-label="Cambiar nombre" onclick="event.stopPropagation();s53DiaEdit=decodeURIComponent('${enc}');s53DiaBorrar=null;abrirMenuDias()">✎</button>` : "";
+        return `<div class="s53-dia${sel ? " sel" : ""}"><button type="button" class="s53-dia-abrir" onclick="s53DiaEdit=null;s53DiaBorrar=null;seleccionarDia(decodeURIComponent('${enc}'))">
+            <span class="s53-f">${fecha}</span><span class="s53-n"><b>${escHtml(x.d.label || k)}</b>${etiqueta}<small>${x.n} corridas${cand ? " · 🔒 candado" : ""}${x.d.origen ? " · " + escHtml(String(x.d.origen)) : ""}</small></span>${sel ? '<span class="ck">✓</span>' : ""}</button>${renom}${borrar}</div>`;
+    };
+    openSheet(`<h2>📅 Días del rol</h2>
+      <p class="s53-ayuda">Toca un día para abrirlo. ✎ cambia el nombre · 🗑 lo borra${["Jefatura", "Desarrollo"].includes(stuAreaVerificada()) ? " (también con candado)" : ""}.</p>
+      <div class="s53-dias">${conFecha.map(fila).join("")}${sinFecha.length ? `<h3 class="s53-sf">Sin fecha · revisa si sirven</h3>${sinFecha.map(fila).join("")}` : ""}</div>
+      ${stuPuede("duplicar") ? `<button type="button" class="btn-primary" onclick="closeSheet();cdAbrir()">+ Crear día</button>` : ""}
+      <button type="button" class="btn-outline" onclick="s53DiaEdit=null;s53DiaBorrar=null;closeSheet()">Cerrar</button>`);
+    if (s53DiaEdit) setTimeout(() => { const i = document.getElementById("s53Nom"); if (i) { i.focus(); i.select(); } }, 60);
+};
+function s53RenombrarDia(k) {
+    const v = ((document.getElementById("s53Nom") || {}).value || "").trim();
+    if (!v) return showAggressiveToast("Escribe el nombre.");
+    const antes = stuEtiquetaDia(k);
+    store.days[k].label = v.slice(0, 40);
+    window._cdPermitir = true;
+    try {
+        registrarEnHistorial({ day: k, tripTime: "Todo el día", route: "Cambiar nombre", scope: `${antes} ahora se llama ${v}`, reason: "Días", type: "Rol" });
+        savePatch({ ["days/" + k + "/label"]: store.days[k].label, globalHistory: store.globalHistory });
+    } finally { window._cdPermitir = false; }
+    s53DiaEdit = null; render(); abrirMenuDias();
+    showAggressiveToast("✅ Nombre cambiado.");
+}
+function s53BorrarDia(k) {
+    if (!s53PuedeBorrarDia(k)) return showAggressiveToast("Ese día tiene candado: solo Jefatura o Desarrollo lo pueden borrar.");
+    if (Object.keys(store.days).length === 1) return showAggressiveToast("Es el único día; crea otro antes de borrarlo.");
+    if (s53DiaBorrar !== k) { s53DiaBorrar = k; s53DiaEdit = null; abrirMenuDias(); return; }
+    s53DiaBorrar = null;
+    const etiqueta = stuEtiquetaDia(k), iso = (store.days[k] || {}).fecha || "";
+    window._cdPermitir = true;
+    try {
+        delete store.days[k]; if (store.state) delete store.state[k];
+        store.diasOrden = Object.keys(store.days).sort((a, b) => stuFechaDeDia(a) - stuFechaDeDia(b));
+        if (store.currentDay === k) store.currentDay = store.diasOrden[store.diasOrden.length - 1];
+        registrarEnHistorial({ day: store.currentDay, tripTime: "Todo el día", route: "Borrar día", scope: `${etiqueta} se borró de la programación`, reason: "Crear día", type: "Rol" });
+        savePatch({ ["days/" + k]: null, ["state/" + k]: null, diasOrden: store.diasOrden, currentDay: store.currentDay, globalHistory: store.globalHistory });
+        if (iso) {
+            try { delete cdIdx[iso]; cdGuardarIdxLocal(); } catch (e) {}
+            try { if (stuNubeLista()) { firebase.database().ref("operaciones_v6_roles_idx/" + iso).remove().catch(() => {}); firebase.database().ref(`operaciones_v6_roles/${iso.slice(0, 7)}/${iso}`).remove().catch(() => {}); } } catch (e) {}
+        }
+    } finally { window._cdPermitir = false; }
+    showAggressiveToast(`🗑️ ${etiqueta} borrado.`);
+    render(); abrirMenuDias();
+}
+
+// ----- 7. Revisión del rol en computadora: un apartado como Activas (no una ventana chica) -----
+(function () {
+    const orig = verFallasRol;
+    verFallasRol = function () {
+        if (!document.body.classList.contains("pc-view")) return orig.apply(this, arguments);
+        const os = openSheet;
+        openSheet = h => s53MostrarRevision(h);
+        try { return orig.apply(this, arguments); } finally { openSheet = os; }
+    };
+    window.verFallasRol = verFallasRol;
+})();
+function s53MostrarRevision(html) {
+    const list = document.getElementById("list"); if (!list) return;
+    let p = document.getElementById("s53Rev");
+    if (!p) { p = document.createElement("section"); p.id = "s53Rev"; p.className = "s53-rev"; list.parentNode.insertBefore(p, list.nextSibling); }
+    const y = window._s53RevAbierta ? window.scrollY : 0;
+    p.innerHTML = `<div class="s53-rev-bar"><button type="button" class="btn-outline" onclick="s53CerrarRevision()">‹ Volver a ${activeView === "activas" ? "Activas" : "la pantalla"}</button><span>Revisión del rol · los cambios se hacen aquí mismo con «Poner» o «Corregir»</span></div>` + html;
+    p.hidden = false; list.hidden = true; window._s53RevAbierta = true;
+    document.body.classList.add("s53-en-rev");
+    closeSheet();
+    window.scrollTo(0, y);
+}
+function s53CerrarRevision() {
+    const p = document.getElementById("s53Rev"), list = document.getElementById("list");
+    if (p) p.hidden = true; if (list) list.hidden = false;
+    window._s53RevAbierta = false; document.body.classList.remove("s53-en-rev");
+    render();
+}
+(function () {
+    const orig = cambiarVista;
+    cambiarVista = function () { if (window._s53RevAbierta) { const p = document.getElementById("s53Rev"), l = document.getElementById("list"); if (p) p.hidden = true; if (l) l.hidden = false; window._s53RevAbierta = false; document.body.classList.remove("s53-en-rev"); } return orig.apply(this, arguments); };
+})();
+// Cuando algo cambia, la revisión abierta se actualiza sola
+(function () {
+    const orig = render;
+    render = function () {
+        const r = orig.apply(this, arguments);
+        if (window._s53RevAbierta) { clearTimeout(window._s53RevT); window._s53RevT = setTimeout(() => { try { if (window._s53RevAbierta) verFallasRol(); } catch (e) {} }, 600); }
+        return r;
+    };
+    window.render = render;
+})();
+// «Poner» a quien sugiere la app: abre el cambio ya lleno; tú eliges motivo y confirmas
+function s53Poner(tripId, op, unidad) {
+    stuAbrirAsignador({ tripId: tripId });
+    setTimeout(() => { try { stuAsgUsarSugerencia(op, unidad); } catch (e) {} }, 60);
+}
+
+// ----- 8. Rol en imagen (Reportes › Rol en imagen): una imagen por ruta o por operador -----
+function s53RolDelDia() {
+    const dia = store.days && store.days[store.currentDay]; if (!dia) return [];
+    const ds = getDayState(), db = store.operadoresDB || {};
+    const claveDe = {}; Object.keys(db).forEach(c => { if (db[c]) claveDe[s52Norm(db[c])] = c; });
+    return (dia.trips || []).map(t => {
+        const a = resolveTripAssignment(t, ds, {});
+        const cambio = String(a.unit || "") !== String(t.u || "") || String(a.op || "") !== String(t.n || "");
+        const clave = !cambio && t.k ? String(t.k) : (claveDe[s52Norm(a.op)] || (a.op === t.n ? t.k : "") || "");
+        return { h: t.h, o: t.o, d: t.d, ruta: formatRouteName(t.o, t.d), u: a.unit || "", op: a.op || "", clave, cambio, extra: !!t.vx };
+    }).sort((x, y) => x.h.localeCompare(y.h));
+}
+function s53Grupos(modo) {
+    const g = {};
+    s53RolDelDia().forEach(v => { const k = modo === "op" ? (v.op || "SIN OPERADOR") : v.ruta; (g[k] = g[k] || []).push(v); });
+    return Object.keys(g).sort().map(k => ({ titulo: k, filas: g[k] }));
+}
+function s53DibujarImagen(grupo, modo) {
+    const cols = modo === "op" ? [["HR", 70], ["RUTA", 300], ["BUS", 80]] : [["HR", 70], ["BUS", 80], ["CLAVE", 100]];
+    const W = cols.reduce((s, c) => s + c[1], 0) + 2, fh = 24, top = 52;
+    const cv = document.createElement("canvas"), esc = 2;
+    const H = top + fh * (grupo.filas.length + 1) + 34;
+    cv.width = W * esc; cv.height = H * esc;
+    const x = cv.getContext("2d"); x.scale(esc, esc);
+    x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#000"; x.font = "bold 15px Calibri, Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    const titulo = (modo === "op" ? nombreBonito(grupo.titulo) : "RUTA " + grupo.titulo).toUpperCase();
+    x.fillText(titulo.length > 46 ? titulo.slice(0, 45) + "…" : titulo, W / 2, 16);
+    x.font = "12px Calibri, Arial, sans-serif"; x.fillStyle = "#444";
+    x.fillText(`${stuEtiquetaDia(store.currentDay)} · ${grupo.filas.length} corrida${grupo.filas.length === 1 ? "" : "s"}`, W / 2, 36);
+    const celda = (cx, cy, w, txt, fondo, negrita, color) => {
+        x.fillStyle = fondo; x.fillRect(cx, cy, w, fh);
+        x.strokeStyle = "#7f7f7f"; x.lineWidth = 0.6; x.strokeRect(cx + 0.5, cy + 0.5, w, fh);
+        x.fillStyle = color || "#000"; x.font = (negrita ? "bold " : "") + "13px Calibri, Arial, sans-serif";
+        let t = String(txt || ""); while (t.length > 3 && x.measureText(t).width > w - 8) t = t.slice(0, -2) + "…";
+        x.fillText(t, cx + w / 2, cy + fh / 2);
+    };
+    let cx = 1; cols.forEach(c => { celda(cx, top, c[1], c[0], "#D9E1F2", true); cx += c[1]; });
+    grupo.filas.forEach((f, i) => {
+        const y = top + fh * (i + 1), fondo = f.extra ? "#F4CCE6" : f.cambio ? "#FFC000" : "#fff";
+        const val = modo === "op" ? [f.h, f.ruta, f.u] : [f.h, f.u, f.clave];
+        let cx2 = 1; cols.forEach((c, j) => { celda(cx2, y, c[1], val[j], fondo, false); cx2 += c[1]; });
+    });
+    x.font = "11px Calibri, Arial, sans-serif"; x.fillStyle = "#555"; x.textAlign = "left";
+    x.fillText("Naranja = con cambio · Rosa = vuelta extra", 4, H - 12);
+    return cv;
+}
+async function s53DescargarImagenes(modo, cual) {
+    const gs = s53Grupos(modo).filter(g => cual === "*" || g.titulo === cual);
+    if (!gs.length) return showAggressiveToast("No hay corridas para armar la imagen.");
+    for (const g of gs) {
+        const cv = s53DibujarImagen(g, modo);
+        const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+        stuDescargarBlob(blob, stuNombreArchivoDia((modo === "op" ? "Rol_" : "Ruta_") + g.titulo.replace(/[^\wÁÉÍÓÚÑáéíóúñ]+/g, "_").slice(0, 40), "png"));
+        await new Promise(r => setTimeout(r, 350));
+    }
+    showAggressiveToast(`✅ ${gs.length} imagen${gs.length === 1 ? "" : "es"} lista${gs.length === 1 ? "" : "s"}.`);
+}
+function s53VistaImagen(modo, cual) {
+    const g = s53Grupos(modo).find(x => x.titulo === cual); if (!g) return "";
+    return s53DibujarImagen(g, modo).toDataURL("image/png");
+}
+
+// =========================================================================
+// 5.3 · QUE NINGUNA VERSIÓN PIERDA DATOS
+//  1) Cada cambio se apunta en el teléfono (stu54_cola) antes de subirlo y se borra al confirmarse.
+//     Si la app se cierra o se actualiza sin señal, al volver avisa y lo sube.
+//  2) Si un guardado falla, se reintenta SOLO ese cambio (ya no se suben secciones completas).
+//  3) «Actualizar» no recarga hasta que todo esté subido.
+//  4) Respaldo automático diario de la base (últimos 7 días) en operaciones_v6_expediente/{día}/respaldo.
+//  Reglas fijas: nunca cambiar las llaves stu_buap_cache_v7 ni stu54_cola entre versiones.
+// =========================================================================
+const S54_COLA = "stu54_cola";
+const S54_INICIO = Date.now();
+window._s54EnVuelo = 0;
+function s54Cola() { try { const c = JSON.parse(localStorage.getItem(S54_COLA) || "[]"); return Array.isArray(c) ? c : []; } catch (e) { return []; } }
+function s54GuardarCola(c) { try { localStorage.setItem(S54_COLA, JSON.stringify(c.slice(-400))); } catch (e) {} }
+function s54Pendientes() { return s54Cola().length; }
+function s54Quitar(id) { s54GuardarCola(s54Cola().filter(x => x.id !== id)); }
+function s54Apuntar(p) {
+    const e = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), p };
+    const c = s54Cola(); c.push(e); s54GuardarCola(c);
+    return e;
+}
+window._s54Ids = new Set();
+function s54Enviar(e, intento) {
+    if (!db) return;
+    if (!intento && window._s54Ids.has(e.id)) return;
+    window._s54Ids.add(e.id);
+    window._s54EnVuelo++;
+    db.update(e.p, err => {
+        window._s54EnVuelo = Math.max(0, window._s54EnVuelo - 1);
+        if (!err) {
+            s54Quitar(e.id);
+            if (!s54Pendientes()) setSyncStatus(false, "En línea", false);
+            return;
+        }
+        console.error("Firebase update error:", err);
+        if (/permission/i.test(String(err.code || err.message))) {
+            s54Quitar(e.id);
+            setSyncStatus(false, "Sin permiso", true);
+            showAggressiveToast("La nube no aceptó ese cambio: tu área no tiene permiso.");
+            return;
+        }
+        // reintenta solo este cambio; si sigue fallando se queda apuntado en el teléfono
+        if ((intento || 0) < 3) setTimeout(() => s54Enviar(e, (intento || 0) + 1), 5000 * ((intento || 0) + 1));
+        else setSyncStatus(false, "Cambios por subir", true);
+    });
+}
+// cambios que quedaron sin subir de una vez anterior (app cerrada o actualizada sin señal)
+function s54RevisarColaVieja() {
+    const viejos = s54Cola().filter(x => x.ts < S54_INICIO);
+    if (!viejos.length || document.getElementById("s54Cola")) return;
+    const b = document.createElement("div"); b.id = "s54Cola"; b.className = "s54-cola";
+    const f = new Date(Math.min.apply(null, viejos.map(x => x.ts)));
+    b.innerHTML = `<span>⚠️ Hay <b>${viejos.length}</b> cambio${viejos.length === 1 ? "" : "s"} de este teléfono que no se subieron (desde ${String(f.getHours()).padStart(2, "0")}:${String(f.getMinutes()).padStart(2, "0")} del ${f.getDate()}/${f.getMonth() + 1}).</span>
+      <button type="button" class="si">Subir ahora</button><button type="button" class="no">Descartar</button>`;
+    b.querySelector(".si").onclick = () => { viejos.sort((a, c) => a.ts - c.ts).forEach(x => s54Enviar(x, 0)); b.remove(); showAggressiveToast("Subiendo los cambios pendientes…"); };
+    b.querySelector(".no").onclick = () => {
+        if (b.dataset.seguro !== "1") { b.dataset.seguro = "1"; b.querySelector(".no").textContent = "¿Seguro? Toca otra vez"; return; }
+        const ids = new Set(viejos.map(x => x.id)); s54GuardarCola(s54Cola().filter(x => !ids.has(x.id))); b.remove();
+    };
+    document.body.appendChild(b);
+}
+// «Actualizar» espera a que todo esté subido
+mostrarBarraVersionNueva = (function (orig) {
+    return function () {
+        orig.apply(this, arguments);
+        const btn = document.getElementById("stuBtnVersion"); if (!btn) return;
+        btn.onclick = function () {
+            const n = s54Pendientes();
+            if (!n) { location.reload(); return; }
+            btn.disabled = true;
+            const esperar = () => {
+                const k = s54Pendientes();
+                if (!k) { btn.textContent = "Actualizando…"; location.reload(); return; }
+                btn.textContent = `Subiendo ${k} cambio${k === 1 ? "" : "s"}…`;
+                setTimeout(esperar, 2000);
+            };
+            showAggressiveToast("Primero se suben tus cambios; luego se actualiza sola.");
+            esperar();
+        };
+    };
+})(mostrarBarraVersionNueva);
+
+// ----- Respaldo automático diario (últimos 7 días) -----
+function s54PuedeRespaldar() { return ["Supervisión", "Torre de Control", "Jefatura", "Desarrollo"].includes(stuAreaVerificada()); }
+function s54IsoMenos(n) { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function s54RespaldoDiario() {
+    try {
+        if (!window._s54NubeLista || !s54PuedeRespaldar() || !navigator.onLine) return;
+        const iso = s52HoyIso(), base = firebase.database().ref("operaciones_v6_expediente/" + iso);
+        base.child("respaldoHecho").once("value").then(s => {
+            if (s.val()) return;
+            const json = JSON.stringify(sanitizeObjectForFirebase(vxSinExtras(() => JSON.parse(JSON.stringify(store)))));
+            return base.update({ respaldo: { json, ts: Date.now(), por: stuQuienSoy(), version: S52_VERSION, kb: Math.round(json.length / 1024) }, respaldoHecho: Date.now() }).then(() => {
+                [7, 8, 9].forEach(n => { firebase.database().ref("operaciones_v6_expediente/" + s54IsoMenos(n)).update({ respaldo: null, respaldoHecho: null }).catch(() => {}); });
+            });
+        }).catch(() => {});
+    } catch (e) {}
+}
+(function () {
+    const orig = procesarDatosDeNube;
+    procesarDatosDeNube = function (snap, primera) {
+        const r = orig.apply(this, arguments);
+        if (!window._s54NubeLista) {
+            window._s54NubeLista = true;
+            setTimeout(s54RevisarColaVieja, 1500);
+            // lo que se hizo en esta sesión antes de conectar se sube solo
+            setTimeout(() => s54Cola().filter(x => x.ts >= S54_INICIO).sort((a, c) => a.ts - c.ts).forEach(x => s54Enviar(x, 0)), 800);
+            setTimeout(s54RespaldoDiario, 2 * 60000);
+        }
+        return r;
+    };
+})();
+setInterval(s54RespaldoDiario, 60 * 60000);
+function s54VerRespaldos() {
+    if (!["Jefatura", "Desarrollo"].includes(stuAreaVerificada())) return showAggressiveToast("Los respaldos los ven Jefatura y Desarrollo.");
+    const dias = [0, 1, 2, 3, 4, 5, 6].map(s54IsoMenos);
+    openSheet(`<h2>Respaldos automáticos</h2>
+      <p style="font-size:13px;color:var(--ink-soft)">Se guarda uno al día (los últimos 7). Bajarlo no cambia nada; es una copia por si se necesita regresar algo.</p>
+      <div class="s54-resp">${dias.map(d => `<div><b>${cdFechaTxt ? cdFechaTxt(d) : d}</b><button type="button" class="btn-outline" onclick="s54BajarRespaldo('${d}')">Descargar</button></div>`).join("")}</div>
+      <p style="font-size:12px;color:var(--ink-soft)">Cambios de este teléfono sin subir: <b>${s54Pendientes()}</b></p>
+      <button type="button" class="btn-primary" onclick="closeSheet()">Listo</button>`);
+}
+function s54BajarRespaldo(iso) {
+    showAggressiveToast("Buscando el respaldo…");
+    firebase.database().ref("operaciones_v6_expediente/" + iso + "/respaldo").once("value").then(s => {
+        const r = s.val();
+        if (!r || !r.json) return showAggressiveToast("Ese día no hay respaldo.");
+        stuDescargarBlob(new Blob([r.json], { type: "application/json" }), `Respaldo_base_${iso}.json`);
+    }).catch(e => showAggressiveToast("No se pudo bajar: " + e.message));
+}
+
+// =========================================================================
+// 5.3 · Logo nuevo, tarjeta de Activas y tamaños (horas, rutas, nombres)
+// =========================================================================
+// ----- Tamaños de este equipo (80 % a 150 %) -----
+function s55Tam(k) { const v = Number(s52Leer("tam_" + k, 100)); return v >= 80 && v <= 150 ? v : 100; }
+function s55AplicarTam() {
+    const r = document.documentElement.style;
+    r.setProperty("--s55-h", s55Tam("h") / 100);
+    r.setProperty("--s55-r", s55Tam("r") / 100);
+    r.setProperty("--s55-n", s55Tam("n") / 100);
+}
+function s55PonerTam(k, v, out) {
+    s52Guardar("tam_" + k, Number(v)); s55AplicarTam();
+    if (out) out.textContent = v + " %";
+}
+function s55TamHtml() {
+    const fila = (k, t) => `<label>${t}<input type="range" min="80" max="150" step="5" value="${s55Tam(k)}" oninput="s55PonerTam('${k}', this.value, this.nextElementSibling)"><output>${s55Tam(k)} %</output></label>`;
+    return `<div class="s52-aj" style="display:block"><span><b>Tamaño en Activas</b><small>Solo en este equipo</small></span></div>
+      <div class="s55-tam">
+        <div class="s55-muestra"><span class="h">07:40</span><span><span class="r">CU - Amalucan</span><br><span class="n">Cruz Díaz Mario</span></span></div>
+        ${fila("h", "Horas")}${fila("r", "Rutas")}${fila("n", "Nombres")}
+        <button type="button" class="btn-outline" onclick="['h','r','n'].forEach(k => s52Guardar('tam_' + k, 100)); s55AplicarTam(); s52AbrirAjustes();">Regresar a 100 %</button>
+      </div>`;
+}
+const _s55Ajustes = s52AbrirAjustes;
+s52AbrirAjustes = function () {
+    _s55Ajustes.apply(this, arguments);
+    try {
+        const caja = document.getElementById("sheetContent");
+        const primero = caja ? caja.querySelector(".s52-aj") : null;
+        if (primero) primero.insertAdjacentHTML("afterend", s55TamHtml());
+    } catch (e) { console.warn("Tamaños:", e); }
+};
+s55AplicarTam();
+
+// ----- «Ahora» dentro del encabezado (celular) -----
+function s55Ahora() {
+    let b = document.getElementById("s55Ahora");
+    const fila = document.querySelector("#appHead .head-row");
+    if (!fila) return;
+    if (!b) {
+        b = document.createElement("button");
+        b.type = "button"; b.id = "s55Ahora"; b.className = "s55-ahora";
+        b.setAttribute("aria-label", "Ir a las salidas de esta hora");
+        b.onclick = () => { try { irAhora(); } catch (e) {} };
+        b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ahora';
+        const sw = document.getElementById("searchWrap");
+        if (sw && sw.nextSibling) fila.insertBefore(b, sw.nextSibling); else fila.appendChild(b);
+    }
+}
+
+// ----- Un solo botón «+» (celular) -----
+function s55Fab() {
+    if (document.getElementById("s55Fab")) return;
+    const fondo = document.createElement("div"); fondo.className = "s55-fab-fondo"; fondo.id = "s55FabFondo";
+    const menu = document.createElement("div"); menu.className = "s55-fab-menu"; menu.id = "s55FabMenu";
+    const fab = document.createElement("button"); fab.type = "button"; fab.className = "s55-fab"; fab.id = "s55Fab";
+    fab.setAttribute("aria-label", "Agregar: vuelta extra o pendiente");
+    fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="s55-num" hidden>0</span>';
+    const cerrar = () => { fab.classList.remove("abierto"); menu.classList.remove("abierto"); fondo.classList.remove("abierto"); };
+    const abrir = () => {
+        const extras = document.body.classList.contains("puede-extras");
+        menu.innerHTML =
+            (extras ? '<button type="button" data-a="vx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M7 17V9l5-4 5 4v8"/></svg>Vuelta extra</button>' : "") +
+            '<button type="button" data-a="pd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Pendiente</button>';
+        fab.classList.add("abierto"); menu.classList.add("abierto"); fondo.classList.add("abierto");
+    };
+    fab.onclick = () => (fab.classList.contains("abierto") ? cerrar() : abrir());
+    fondo.onclick = cerrar;
+    menu.onclick = (ev) => {
+        const b = ev.target.closest("button"); if (!b) return;
+        cerrar();
+        if (b.dataset.a === "vx") { try { vxAbrirNueva(); } catch (e) {} }
+        else { try { pdAbrir("mios"); } catch (e) {} }
+    };
+    document.body.appendChild(fondo); document.body.appendChild(menu); document.body.appendChild(fab);
+}
+// el numerito de pendientes pasa al «+»
+function s55Contador() {
+    const f = document.getElementById("s55Fab"); if (!f) return;
+    const n = f.querySelector(".s55-num");
+    const o = document.querySelector(".fab-anotar .pd-contador");
+    const txt = o && !o.hidden ? o.textContent.trim() : "";
+    n.hidden = !txt || txt === "0"; n.textContent = txt;
+}
+function s55Iniciar() {
+    try { s55Ahora(); s55Fab(); s55Contador(); } catch (e) { console.warn("5.3 logo/activas:", e); }
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", s55Iniciar); else s55Iniciar();
+setInterval(s55Contador, 4000);
 
 </script>
 </body>

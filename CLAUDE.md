@@ -18,7 +18,7 @@ Germán es Ingeniero Industrial, no programa: explicar en español sencillo, sin
 6. Nunca escribir PINs, contraseñas ni llaves en el código: el repositorio es público.
 7. Datos personales: sin domicilios ni columnas sensibles en la nube; los teléfonos personales sí se quedan.
    El área Consulta no ve nombres completos ni teléfonos; las demás áreas sí ven nombres completos.
-8. En cada versión nueva: subir `CACHE_NAME` en `sw.js` (v21 = 5.0, v22 = 5.1, v24 = 5.1.2, v25 = 5.2), `STU_VERSION` en `index.html`,
+8. En cada versión nueva: subir `CACHE_NAME` en `sw.js` (v21 = 5.0, v22 = 5.1, v24 = 5.1.2, v25 = 5.2, v26 = 5.3), `STU_VERSION` en `index.html`,
    `version` en `package.json`, `versionName` en el workflow y el `?v=` de los módulos.
 
 ## Áreas y permisos
@@ -144,3 +144,37 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
 - Agenda: permisos arrastrables en Cronograma y Calendario (computadora), atributos `data-k52`/`data-rid52`.
 - Versión de prueba: `prueba.html` + `modulos-prueba/` (misma base real, cinta amarilla «PRUEBA 5.2»).
 - Pendiente: editar datos propios de un día; calendario de archivos de Reportes (OneDrive); App de operadores alimentada de esta base.
+
+## Novedades 5.3 (para no romperlas) · capa `s53*` después de la 5.2
+- Rapidez: `dibujarVista` ya no hace `list.innerHTML = html`; usa `s53PintarLista(html)`, que compara cada sección de hora y cada
+  tarjeta (`_s53src` = HTML con que se creó) y solo reemplaza lo que cambió. Así no se pierden toques ni brinca la lista.
+  `stuTapReciente` baja a 300 ms. `programarActualizacionFallas` (auditoría del rol) máximo cada 5 s.
+- Encabezado de Activas fijo: el estilo GER (5.0) le había puesto `position: relative` a `header#appHead`; la capa 5.3 lo regresa a sticky.
+  `--s53-hh` = alto del encabezado (las franjas quedan debajo).
+- Seguimiento de operadores ya NO se mezcla: `stuSeguimientoDice` devuelve "" y `auditarRol` quita las fallas que comparan contra
+  el Excel (clave_inexistente, rol_vs_datos, unidad_faltante_en_rol, op_fuera_datos, distinta_datos, datos_nombre_repetido,
+  datos_unidad_repetida). Manda el rol y lo marcado en la app.
+- Vueltas redondas: NO se tocaron (Germán: «CU → Camino Real» + «Tlaxcalancingo → CU» sí son redondas; lo demás igual).
+- Días: `abrirMenuDias` nuevo (fecha, nombre, corridas, candado; ✎ cambiar nombre `s53RenombrarDia`, 🗑 borrar `s53BorrarDia`
+  con doble toque; con candado solo Jefatura y Desarrollo). También en Menú › Ajustes › Días del rol.
+- Revisión del rol en computadora: apartado en la página (`#s53Rev`, `s53MostrarRevision`), no ventana; se actualiza solo;
+  botón «Poner» en cada sugerencia (`s53Poner` abre el cambio ya lleno; se elige motivo y se confirma). En celular sigue igual.
+- Reportes › «Rol en imagen» (pestaña `img` en `modulos/reportes.html`): imagen por ruta (HR · BUS · CLAVE) o por operador
+  (HR · RUTA · BUS), sin km, naranja = con cambio, rosa = vuelta extra. Funciones en la app: `s53Grupos`, `s53DibujarImagen`,
+  `s53DescargarImagenes`.
+- Datos que no se pierden (`s54*`): `savePatch` apunta cada cambio en `localStorage` `stu54_cola` ANTES de subirlo y lo borra
+  cuando la nube confirma (`s54Apuntar`/`s54Enviar`). Si falla, reintenta SOLO ese cambio 3 veces (ya no llama a `saveStore`).
+  Lo que quedó de una sesión anterior sale en un aviso «Subir ahora / Descartar» (`s54RevisarColaVieja`). «Actualizar» espera
+  a que la cola esté vacía. Respaldo automático diario de `store` en `operaciones_v6_expediente/{día}/respaldo` (+ `respaldoHecho`),
+  últimos 7 días; Menú › Ajustes › Respaldos (Jefatura y Desarrollo) para descargarlos.
+- REGLA FIJA: nunca cambiar las llaves `stu_buap_cache_v7` ni `stu54_cola`, ni borrar datos de la nube al cambiar de versión.
+
+## Logo nuevo y tarjeta de Activas (5.3, noviembre 2026)
+- Logo B3: logo oficial `logo-er.png` grande + «STU» chico + olas azul #1D3F94 y verde #22A04B. `logo-app.svg` (entrada y menú),
+  `favicon-stu.svg` (pestaña: solo «STU» con olas), `icon-192/512`, `icon-maskable-512`, `apple-touch-icon`, `favicon-48`,
+  `manifest.json` (theme_color #1D3F94) y carpeta `android-res` (íconos y arranque de la APK). Generador: `gen_iconos.py`.
+  No dibujar la estrella ni letras BUAP a mano: siempre el archivo oficial (pedir uno en alta resolución).
+- Computadora: barra lateral azul con placa blanca del logo ER y olas al pie (capa `s55` en CSS).
+- Activas en celular: hora más chica, avisos (empalme, falta, permiso) en su propio renglón, empalme con orilla roja,
+  botón «Ahora» en el encabezado (`s55Ahora`), un solo botón «+» con Vuelta extra y Pendiente (`s55Fab`).
+- Menú › Ajustes › Este equipo › Tamaño en Activas: horas, rutas y nombres de 80 % a 150 % (`stu52_tam_h/r/n`, `s55AplicarTam`).

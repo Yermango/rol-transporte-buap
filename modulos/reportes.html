@@ -513,6 +513,7 @@ body.en-app .vc{display:none}
           <button data-t="exc" style="--c:#E31B23"><i>VE</i>Excesos</button>
           <button data-t="ev" style="--c:#C2410C"><i>EV</i>Eventos</button>
           <button data-t="diesel" style="--c:#0E7490"><i>DI</i>Diésel</button>
+          <button data-t="img" style="--c:#15803D"><i>IM</i>Rol en imagen</button>
         </div></div>
       </nav>
 
@@ -588,6 +589,7 @@ body.en-app .vc{display:none}
       <section id="t-exc" hidden><div class="card" id="r-exc"></div></section>
       <section id="t-ev" hidden><div class="card" id="r-ev"></div></section>
       <section id="t-cp" hidden><div class="card" id="r-cp"></div></section>
+      <section id="t-img" hidden><div class="card" id="r-img"></div></section>
 
       <section id="t-apart" hidden>
         <div class="card">
@@ -1286,7 +1288,7 @@ document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
   if (b.dataset.t === "diesel") { if (REAL) pintarDieselReal(); else pintarDiesel(); }
   if (REP_PINTA[b.dataset.t]) REP_PINTA[b.dataset.t]();
-  ["dias", "periodo", "diesel", "reportes", "apart", "rol", "cp", "pun", "km", "exc", "ev"].forEach(k => document.getElementById("t-" + k).hidden = k !== b.dataset.t);
+  ["dias", "periodo", "diesel", "reportes", "apart", "rol", "cp", "pun", "km", "exc", "ev", "img"].forEach(k => { const s = document.getElementById("t-" + k); if (s) s.hidden = k !== b.dataset.t; });
 });
 document.querySelectorAll("#chipsP button").forEach(b => b.onclick = () => b.classList.toggle("on"));
 pintarMtz(); pintarDet(); pintarUlt(); pintarCruce(); pintarInf(); pintarDesg();
@@ -1614,6 +1616,44 @@ pintarMtz(); pintarDet(); pintarUlt(); pintarCruce(); pintarInf(); pintarDesg();
   }
   window.repProcesarArchivos = procesar;
   montar();
+})();
+
+/* 5.3 · Rol en imagen: una imagen por ruta o por operador, como la tabla de Excel (sin km) */
+(function () {
+  let modo = "ruta", sel = "";
+  function pintarImg() {
+    const el = document.getElementById("r-img"); if (!el) return;
+    const A = PAPP;
+    if (!A || typeof A.s53Grupos !== "function") { el.innerHTML = '<p style="padding:16px">Abre Reportes desde la app para armar las imágenes del rol.</p>'; return; }
+    const gs = A.s53Grupos(modo === "op" ? "op" : "ruta");
+    if (!gs.some(g => g.titulo === sel)) sel = gs.length ? gs[0].titulo : "";
+    const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const vista = sel ? A.s53VistaImagen(modo === "op" ? "op" : "ruta", sel) : "";
+    el.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+        <div style="flex:1 1 260px;max-width:340px;display:flex;flex-direction:column;gap:8px">
+          <div style="font-weight:800;font-size:16px">Rol en imagen</div>
+          <div style="font-size:12.5px;color:#5B6478">Del día abierto en la app. Naranja = con cambio · rosa = vuelta extra.</div>
+          <div style="display:flex;gap:6px">
+            <button type="button" id="imgRuta" style="flex:1;height:38px;border-radius:9px;border:1px solid #1D3F94;font-weight:700;cursor:pointer;${modo === "ruta" ? "background:#1D3F94;color:#fff" : "background:#fff;color:#1D3F94"}">Por ruta</button>
+            <button type="button" id="imgOp" style="flex:1;height:38px;border-radius:9px;border:1px solid #1D3F94;font-weight:700;cursor:pointer;${modo === "op" ? "background:#1D3F94;color:#fff" : "background:#fff;color:#1D3F94"}">Por operador</button>
+          </div>
+          <label for="imgSel" style="font-size:12px;font-weight:700;color:#3A4358">${modo === "op" ? "Operador" : "Ruta"} (${gs.length})</label>
+          <select id="imgSel" style="height:40px;border-radius:9px;border:1px solid #D7DCE7;padding:0 8px;font-size:14px">${gs.map(g => `<option value="${esc(g.titulo)}" ${g.titulo === sel ? "selected" : ""}>${esc(g.titulo)} · ${g.filas.length}</option>`).join("")}</select>
+          <button type="button" id="imgUna" style="height:42px;border:0;border-radius:9px;background:#15803D;color:#fff;font-weight:700;cursor:pointer" ${sel ? "" : "disabled"}>Descargar esta imagen</button>
+          <button type="button" id="imgTodas" style="height:42px;border:1px solid #15803D;border-radius:9px;background:#fff;color:#15803D;font-weight:700;cursor:pointer" ${gs.length ? "" : "disabled"}>Descargar todas (${gs.length})</button>
+        </div>
+        <div style="flex:2 1 320px;min-width:0;background:#F3F5FA;border-radius:12px;padding:12px;display:flex;justify-content:center">
+          ${vista ? `<img src="${vista}" alt="Vista de la imagen del rol" style="max-width:100%;height:auto;box-shadow:0 2px 10px rgba(0,0,0,.12)">` : '<p style="color:#5B6478">No hay corridas en el día abierto.</p>'}
+        </div>
+      </div>`;
+    el.querySelector("#imgRuta").onclick = () => { modo = "ruta"; sel = ""; pintarImg(); };
+    el.querySelector("#imgOp").onclick = () => { modo = "op"; sel = ""; pintarImg(); };
+    el.querySelector("#imgSel").onchange = e => { sel = e.target.value; pintarImg(); };
+    el.querySelector("#imgUna").onclick = () => A.s53DescargarImagenes(modo === "op" ? "op" : "ruta", sel);
+    el.querySelector("#imgTodas").onclick = () => A.s53DescargarImagenes(modo === "op" ? "op" : "ruta", "*");
+  }
+  try { REP_PINTA.img = pintarImg; } catch (e) {}
 })();
 </script>
 

@@ -29,12 +29,13 @@
    ========================================================================== */
 
 const PREFIJO_CACHE = "stu-buap-pwa-";
-const CACHE_NAME = PREFIJO_CACHE + "v25";
+const CACHE_NAME = PREFIJO_CACHE + "v26";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./logo-stu.svg",
+  "./logo-app.svg",
   "./logo-er.png",
   "./icon-192.png",
   "./favicon-48.png"
