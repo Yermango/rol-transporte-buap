@@ -178,3 +178,22 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
 - Activas en celular: hora más chica, avisos (empalme, falta, permiso) en su propio renglón, empalme con orilla roja,
   botón «Ahora» en el encabezado (`s55Ahora`), un solo botón «+» con Vuelta extra y Pendiente (`s55Fab`).
 - Menú › Ajustes › Este equipo › Tamaño en Activas: horas, rutas y nombres de 80 % a 150 % (`stu52_tam_h/r/n`, `s55AplicarTam`).
+
+## Novedades 5.4 (para no romperlas) · capa s56 (s56.js, s56.css, s56_rep.py, s56_mod.py)
+- Motivos en dos pasos (grupo › motivo): Operador, Unidad, Rol, Tráfico y vía, Operación, No cuenta (`S56_GRUPOS`).
+  «Cubrir» pregunta qué cubre y se guarda «Cubrir · causa». «Corrección de captura» no suma. Nota opcional = «Motivo: nota».
+- Cambio sobre cambio: si el viaje ya tuvo un cambio hoy, pregunta Regresar (deshacer = preventivo) / Corregir / Nuevo.
+- Menú › Reporte de cambios (`s56AbrirReporte`): causas reales, antes de operar / en operación (por la hora del cambio vs el día),
+  junta renglones repetidos (mismos operadores y unidad < 20 min) y los «Cubrir» con su causa; preventivos aparte; copia para WhatsApp.
+- Estrella Roja: viaje sin operador = Estrella Roja (antes «Pendiente»; en la nube se sigue guardando «Pendiente»).
+  Al asignar sale hasta arriba; los operadores no activos se pueden elegir con doble toque.
+- Buscador sin acentos y con avisos (taller, permiso, empalme, nota, «estrella roja»).
+- Hoja de computadora: tocar = solo seleccionar; escribir = marcar; Borrar/Supr = quitar tu marca. Títulos fijos (`#s56Cab`). Analista = nombre.
+- Headcount cuenta viajes dados por cambio (ya no salen «sin rol»). Flota sin avisos de taller (`S56_FLOTA_SIN_TALLER`).
+- Flota: pestañas Rutas (colores de Activas, link del mapa de la hoja RUTAS: abrir/copiar/compartir), Unidades (unidad y placas)
+  y Taller (tabla tipo Excel que se ordena por columna). La hoja RUTAS ahora guarda `link` y `m` (entrada/salida) en tiemposRutas.
+- Rol por bloques: título repetido más abajo = salida (CU → lugar), p. ej. «CAMINO REAL/ CU» dos veces.
+- Botón fijo «Calendario» (computadora) y dentro del «+» (celular).
+- Entrega de turno (en Flota): barra ‹ día › con días pasados (solo lectura), turno con un toque, «Entregar turno» y «⋯».
+  Se guarda en la nube al momento como borrador: `operaciones_v6_turnos/{id}` con `borradorTs` (no avisa a nadie).
+- Versión: CACHE_NAME v27, módulos ?v=5.4, package 5.4.0.

@@ -3806,6 +3806,116 @@ body.s53-en-rev #s52Horas { display: none !important; }
   body.pc-view .nav-extra-pc { background: rgba(255,255,255,.14) !important; box-shadow: none !important; }
   .s55-fab { bottom: calc(var(--nav-h, 64px) + 26px + env(safe-area-inset-bottom)); }
   .s55-fab-menu { bottom: calc(var(--nav-h, 64px) + 90px + env(safe-area-inset-bottom)); }
+
+  /* ===== 5.3 · MENÚS (s56) ===== */
+  /* Estrella Roja */
+  .flag-er { display: inline-flex; align-items: center; gap: 3px; background: #FEE2E2; color: #B91C1C; border-radius: 6px; padding: 2px 7px; font-weight: 800; font-size: 11.5px; }
+  .trip.trip-pendiente .sin-op, .xl-fila .sin-op { color: #B91C1C; font-weight: 800; }
+  .asg-op.s56-er { border: 1px solid #FCA5A5 !important; background: #FFF5F5 !important; }
+  .asg-op.s56-er b { color: #B91C1C; }
+  .s56-sec { font: 800 11px Inter, Arial, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #64748B; margin: 10px 4px 4px; }
+  .asg-op.s56-inac { opacity: .9; }
+  .asg-op.s56-seguro { outline: 2px solid #E31B23; }
+  /* Motivos en dos pasos */
+  .reason-grid.s56-caja { display: block !important; }
+  .s56-grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .s56-g { display: flex; gap: 8px; align-items: center; min-height: 50px; border: 1px solid #E1E5EE; border-radius: 12px; background: #fff; padding: 7px 9px; text-align: left; font: 700 14px Inter, Arial, sans-serif; color: #0F172A; cursor: pointer; }
+  .s56-g i { font-style: normal; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--c); color: #fff; flex: none; font-size: 15px; }
+  .s56-g small { display: block; font-weight: 500; color: #64748B; font-size: 11.5px; }
+  .s56-g.on { border-color: var(--c); box-shadow: 0 0 0 2px var(--c) inset; }
+  .s56-paso { font: 800 12px Inter, Arial, sans-serif; color: #64748B; text-transform: uppercase; letter-spacing: .04em; margin: 12px 0 6px; }
+  .s56-mots { display: flex; flex-wrap: wrap; gap: 7px; }
+  .s56-mots .reason-chip { width: auto !important; }
+  .s56-liga { background: #EEF2FB; border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: 13.5px; }
+  .s56-liga label { display: flex; gap: 8px; align-items: center; padding: 5px 0; }
+  /* Cambio sobre cambio */
+  .s56-sobre h2 { margin: 0 0 8px; }
+  .s56-antes { border-left: 4px solid #F59E0B; background: #FFFBEB; border-radius: 8px; padding: 8px 10px; font-size: 13.5px; margin-bottom: 8px; }
+  .s56-op { display: block; width: 100%; text-align: left; border: 1px solid #E1E5EE; border-radius: 12px; background: #fff; padding: 11px 13px; margin: 7px 0; font: 700 15px Inter, Arial, sans-serif; cursor: pointer; color: #0F172A; }
+  .s56-op small { display: block; font-weight: 500; color: #64748B; font-size: 12.5px; margin-top: 2px; }
+  .s56-op:hover { border-color: #1D3F94; }
+  /* Calendario fijo */
+  .s56-cal { position: fixed; right: 18px; bottom: 18px; z-index: 59; display: none; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: #1D3F94; color: #fff; font: 800 14px Inter, Arial, sans-serif; padding: 11px 16px; box-shadow: 0 8px 20px rgba(29,63,148,.35); cursor: pointer; }
+  .s56-cal svg { width: 19px; height: 19px; }
+  body.pc-view:not([data-vista="menu"]) .s56-cal { display: inline-flex; }
+  /* Hoja de computadora: títulos de columna siempre a la vista */
+  body.pc-view.s56-cab-on #list .hour-section .xl-cab { display: none !important; }
+  body.pc-view #list > #s56Cab { display: grid; position: sticky; top: var(--s53-hh, 0px); z-index: 8; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+  body:not(.pc-view) #s56Cab { display: none !important; }
+  /* Headcount sin huecos */
+  .hc-g { align-items: start; }
+  .hc-tw { max-height: none !important; }
+  /* Rutas, Unidades, Taller */
+  .s56-pag { padding: 4px 0 30px; }
+  .s56-nota { background: #fff; border: 1px solid #E1E5EE; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; color: #334155; margin: 8px 0 10px; }
+  .s56-nota b { color: #1D3F94; }
+  .s56-barra { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+  .s56-in { flex: 1; min-width: 180px; max-width: 420px; min-height: 40px; border: 1px solid #E1E5EE; border-radius: 10px; padding: 0 12px; font: 500 14px Inter, Arial, sans-serif; }
+  .s56-f { border: 1px solid #E1E5EE; background: #fff; border-radius: 999px; padding: 7px 13px; font: 700 13px Inter, Arial, sans-serif; color: #1D3F94; cursor: pointer; }
+  .s56-f.on { background: #1D3F94; color: #fff; border-color: #1D3F94; }
+  .s56-vacio { padding: 20px; text-align: center; color: #64748B; }
+  .s56-grp { background: #fff; border: 1px solid #E1E5EE; border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+  .s56-grp h3 { margin: 0; padding: 9px 12px; font-size: 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #E1E5EE; color: #0F172A; }
+  .s56-grp h3 i { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0,0,0,.15); }
+  .s56-grp h3 small { color: #64748B; font-weight: 600; }
+  .s56-ru { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 12px; border-top: 1px solid #EEF1F6; }
+  .s56-grp h3 + .s56-ru { border-top: 0; }
+  .s56-ch { font-weight: 800; border-radius: 6px; padding: 4px 8px; min-width: 76px; text-align: center; font-size: 12px; border: 1px solid rgba(0,0,0,.08); }
+  .s56-det { font-size: 12.5px; color: #64748B; }
+  .s56-det b { color: #0F172A; font-size: 14px; display: block; }
+  .s56-acc { display: flex; gap: 6px; }
+  .s56-acc a, .s56-acc button { border: 1px solid #E1E5EE; background: #fff; border-radius: 8px; min-height: 36px; padding: 0 10px; font: 700 12.5px Inter, Arial, sans-serif; color: #1D3F94; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+  .s56-sin { color: #94A3B8; font-size: 12px; }
+  @media (max-width: 600px) { .s56-ru { grid-template-columns: 1fr; } .s56-ch { justify-self: start; } }
+  .s56-ug { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+  .s56-uc { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #fff; border: 1px solid #E1E5EE; border-radius: 9px; padding: 7px 9px; cursor: pointer; font: inherit; }
+  .s56-uc b { color: #1D3F94; font-size: 15px; white-space: nowrap; }
+  .s56-uc.tl { border-color: #FCA5A5; background: #FFF5F5; }
+  .s56-uc.tl b::after { content: " 🔧"; font-size: 11px; }
+  .s56-pl { display: inline-block; border: 2px solid #0F172A; border-radius: 5px; padding: 0 6px; font: 800 12.5px ui-monospace, Menlo, monospace; letter-spacing: .04em; background: #F8FAFC; color: #0F172A; }
+  .s56-tw { background: #fff; border: 1px solid #E1E5EE; border-radius: 12px; overflow: auto; }
+  .s56-tt { border-collapse: collapse; width: 100%; min-width: 960px; font-size: 13px; }
+  .s56-tt th { position: sticky; top: 0; background: #002060; color: #fff; padding: 9px 8px; text-align: left; font-weight: 700; cursor: pointer; white-space: nowrap; user-select: none; }
+  .s56-tt th.on { background: #1D3F94; }
+  .s56-tt td { padding: 8px; border-top: 1px solid #EEF1F6; vertical-align: top; }
+  .s56-tt tr:hover td { background: #F8FAFD; cursor: pointer; }
+  .s56-tt td.u { font-weight: 800; color: #1D3F94; font-size: 15px; }
+  .s56-tt td.u small { display: block; font-size: 11px; color: #B91C1C; font-weight: 700; }
+  .s56-tt td.c { text-align: center; }
+  .s56-tt td.fa { max-width: 320px; color: #334155; }
+  .s56-est { display: inline-block; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .s56-lin { display: flex; gap: 3px; margin-top: 5px; }
+  .s56-lin i { width: 22px; height: 4px; border-radius: 2px; background: #E2E8F0; }
+  .s56-lin i.ok { background: #1D3F94; }
+  /* Reporte de cambios */
+  .s56-rep h2 { margin: 0 0 8px; }
+  .s56-rep h3 { margin: 16px 0 6px; font-size: 15px; color: #1D3F94; display: flex; gap: 8px; align-items: center; }
+  .s56-rep h3 small { color: #64748B; font-weight: 600; }
+  .s56-dia { display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 13.5px; margin-bottom: 10px; }
+  .s56-dia select { min-height: 36px; border: 1px solid #E1E5EE; border-radius: 8px; padding: 0 8px; font: inherit; }
+  .s56-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+  .s56-kpis > div { border: 1px solid #E1E5EE; border-radius: 12px; padding: 9px 11px; background: #fff; }
+  .s56-kpis b { display: block; font-size: 26px; color: #1D3F94; line-height: 1.1; }
+  .s56-kpis .r b { color: #E31B23; } .s56-kpis .g b { color: #16A34A; }
+  .s56-kpis span { font-size: 12px; color: #64748B; }
+  .s56-barra2 { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin: 12px 0 4px; background: #E2E8F0; }
+  .s56-ley { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #64748B; }
+  .s56-ley i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; }
+  .s56-causa { border: 1px solid #E1E5EE; border-radius: 10px; margin: 6px 0; background: #fff; }
+  .s56-causa.pend { border-color: #FECACA; background: #FEF2F2; }
+  .s56-causa summary { list-style: none; cursor: pointer; padding: 9px 11px; display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
+  .s56-causa summary::-webkit-details-marker { display: none; }
+  .s56-tag { font-size: 11px; font-weight: 800; color: #fff; border-radius: 6px; padding: 3px 7px; white-space: nowrap; }
+  .s56-causa .t { font-weight: 700; font-size: 13.5px; }
+  .s56-causa .t small { display: block; font-weight: 500; color: #64748B; font-size: 12px; }
+  .s56-causa .n { font-size: 11.5px; color: #64748B; white-space: nowrap; }
+  .s56-mov { padding: 0 11px 8px; font-size: 12.5px; }
+  .s56-mov div { display: grid; grid-template-columns: 46px 1fr; gap: 6px; padding: 4px 0; border-top: 1px dashed #E1E5EE; }
+  .s56-otros { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .s56-otros td { padding: 7px 4px; border-top: 1px solid #EEF1F6; }
+  .s56-otros td:last-child { text-align: right; font-weight: 800; color: #64748B; }
+  .s56-frase { background: #EEF2FB; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; color: #1D3F94; font-weight: 600; }
+  @media (max-width: 560px) { .s56-causa summary { grid-template-columns: 1fr auto; } .s56-causa summary .s56-tag { grid-column: 1 / -1; justify-self: start; } }
 </style>
 </head>
 <body data-vista="activas">
@@ -4582,7 +4692,7 @@ function htmlFilaXl(t, nowMin) {
     const state = getTripState(t.id);
     const c = stuColorRuta(t.o, t.d);
     const rc = c ? ` style="--rc:${c.bg};--rt:${c.fg}"` : "";
-    const opName = t._finalOp || (t._pendiente ? "Pendiente" : "Sin operador");
+    const opName = t._finalOp || (t._pendiente ? "Estrella Roja" : "Sin operador");
     const isCollision = globalCollisions.some(x => x.t2Id === t.id);
     const pi = state.posTs ? sgHora(state.posTs) : "";
     const re = state.status === "formado" && state.formTs ? sgHora(state.formTs) : (state.status === "formado" ? "✓" : "");
@@ -4594,7 +4704,7 @@ function htmlFilaXl(t, nowMin) {
     if (t._isDamagedOp) avisos.push(getReasonForEntity(t._finalOp) || "Operador inactivo");
     if (isCollision) avisos.push("¡Empalme!");
     if (!t._finalUnit) avisos.push("Falta unidad");
-    if (!t._finalOp) avisos.push(t._pendiente ? "Operador pendiente" : "Sin operador");
+    if (!t._finalOp && !t._pendiente) avisos.push("Sin operador");
     const inc = torre.nota || "";
     const analista = torre.analista || state.formPor || state.posPor || "";
     const attr = s => String(s || "").replace(/"/g, "&quot;");
@@ -4606,7 +4716,7 @@ function htmlFilaXl(t, nowMin) {
       <button type="button" class="xc xv xp${state.status === "en_terminal" || pi ? " on" : ""}" title="Positivo: escribe . o + y Enter (o clic)" onclick="toggleStatus('${t.id}', 'en_terminal', event)"><i class="xv-ico">${ICO.terminal}</i>${pi ? `<b>${pi}</b>` : ""}</button>
       <button type="button" class="xc xv xr${state.status === "formado" ? " on" : ""}" title="Salida real: escribe . o + y Enter (o clic) · se oculta 5 min después de su salida" onclick="toggleStatus('${t.id}', 'formado', event)"><i class="xv-ico">${ICO.formado}</i>${re && re !== "✓" ? `<b class="${tono}">${re}</b>` : ""}</button>
       <button type="button" class="xc xi${inc || torre.inc ? " con" : ""}${torre.inc ? " inc" : ""}" title="${escHtml(inc ? "Incidencia: " + inc : "Anotar incidencia o comentario")}" onclick="event.stopPropagation(); sgAbrir('${t.id}')"><i class="xi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v10H9l-4 4z"/><path d="M9 9h6M9 12h4"/></svg></i></button>
-      <span class="xc xa">${escHtml(String(analista).split(/\s+/)[0].toUpperCase() || "")}</span>
+      <span class="xc xa">${escHtml(s56Analista(analista))}</span>
     </div>`;
 }
 
@@ -6762,7 +6872,9 @@ function parseWorkbook(arrayBuffer) {
                 return null;
             }
             const label = getVal(r, c);
-            const od = label ? label.split("/") : ["Bloque " + c, ""];
+            let od = label ? label.split("/") : ["Bloque " + c, ""];
+            // 5.3: tablas de arriba = entradas, de abajo = salidas. Título repetido abajo («CAMINO REAL/ CU» dos veces) = CU → lugar
+            if (label) { const kl = smartNorm(label), vt = (window._s56Titulos = window._s56Titulos || {}); if (vt[name + "|" + kl] !== undefined && vt[name + "|" + kl] < r && /^CU2?$/.test(smartNorm(od[1] || ""))) od = [od[1], od[0]]; else if (vt[name + "|" + kl] === undefined) vt[name + "|" + kl] = r; }
             let rr = r + 1;
             while (rr < grid.length) {
                 const hrVal = grid[rr] ? grid[rr][c] : null;
@@ -6815,6 +6927,7 @@ function parseWorkbook(arrayBuffer) {
                 rr++;
             }
         });
+        window._s56Titulos = null;
         if (records.length) {
             records.sort((a, b) => a.h.localeCompare(b.h));
             days.push({ key: name, trips: records });
@@ -7416,7 +7529,7 @@ function dibujarVista() {
 
         t._finalUnit = finalUnit;
         t._finalOp = finalOp;
-        t._pendiente = !!asg.pendiente;
+        t._pendiente = !!asg.pendiente || !finalOp; // 5.3: sin operador = Estrella Roja
         t._segDice = stuSeguimientoDice(t, asg, baselineOp);
         t._isDamagedU = isDamagedUnit;
         t._isDamagedOp = isDamagedOp;
@@ -7469,13 +7582,13 @@ function dibujarVista() {
 // Llamar y WhatsApp están en la ficha del operador (se abre tocando su nombre).
 function htmlTarjetaCorrida(t, nowMin) {
     const state = getTripState(t.id);
-    const opName = t._finalOp || (t._pendiente ? "Pendiente" : "Sin operador");
+    const opName = t._finalOp || (t._pendiente ? "Estrella Roja" : "Sin operador");
     const unitName = t._finalUnit || "S/U";
     const routeLabel = formatRouteName(t.o, t.d);
 
     const isCollision = globalCollisions.some(c => c.t2Id === t.id);
     const isMissingUnit = !t._finalUnit;
-    const isMissingOp = !t._finalOp;
+    const isMissingOp = !t._finalOp && !t._pendiente;
 
     const hm = t.h.split(":");
     const diff = +hm[0] * 60 + +hm[1] - nowMin;
@@ -7512,7 +7625,7 @@ function htmlTarjetaCorrida(t, nowMin) {
     if (state.torre && (state.torre.nota || state.torre.inc)) flags.push(`<span class="flag-torre${state.torre.inc ? " inc" : ""}" onclick="event.stopPropagation(); sgAbrir('${t.id}')">💬 ${state.torre.inc ? "Incidencia" : "Nota"}${state.torre.analista ? " · " + escHtml(nombreBonito(state.torre.analista)) : ""}</span>`);
     if (reasonStr) flags.push(STU_ESTADOS_COLOR[reasonStr] ? stuPillEstado(reasonStr) : `<span class="flag-motivo">${escHtml(reasonStr)}</span>`);
     if (isCollision) flags.push(`<span class="collision-warn">¡Empalme!</span>`);
-    if (t._pendiente) flags.push(`<span class="flag-falta">Operador pendiente</span>`);
+    // 5.3: el nombre ya dice «Estrella Roja»
     else if (isMissingOp && !reasonStr) flags.push(`<span class="flag-falta">${isMissingUnit ? "Falta unidad y operador" : "El rol no trae operador"}</span>`);
     else if (isMissingUnit && !reasonStr) flags.push(`<span class="flag-falta">Falta unidad</span>`);
     // Estado del operador (Préstamo, Permiso…) con el mismo letrero en todas las pantallas
@@ -7583,7 +7696,7 @@ function coincideBusquedaUna(t, finalOp, finalUnit, pendiente) {
     const motU = getMotivoUnidad(finalUnit);
     const hay = (
         t.o + " a " + t.d + " " + normLoc(t.o) + " - " + normLoc(t.d) + " " +
-        (finalOp || "") + " " + (pendiente ? "pendiente " : "") + (finalUnit || "") + " " + (t.k || "") + " " + motU + (t.vx ? " extra vuelta extra" : "")
+        (finalOp || "") + " " + (pendiente || !finalOp ? "pendiente estrella roja " : "") + (finalUnit || "") + " " + (t.k || "") + " " + motU + (t.vx ? " extra vuelta extra" : "")
     ).toLowerCase();
     return hay.indexOf(searchTerm) !== -1;
 }
@@ -7730,7 +7843,8 @@ function renderMenu() {
         fila("entrega", C.hoy, "Entrega de turno", stuPuede("turno") ? "Ahora en Flota · personal, cambios e incidencias" : "La hace Supervisión · tú la puedes ver", "flotaTab='turno';cambiarVista('flota')", { contador: turnos || "" }),
         fila("agenda", C.hoy, "Agenda", "Pendientes, turnos, folios y cierres con fecha", "agAbrir()"),
         fila("usuarios", C.hoy, "Estados del personal", "Quién no está disponible y de qué día a qué día", "stuVerEstadosPersonal('')", { contador: (() => { try { return epTodos().hoyL.filter(x => x.noDisp).length || ""; } catch (e) { return ""; } })() }),
-        fila("historial", C.rol, "Historial de cambios", "Quién cambió qué y cuándo", "verCambios()")
+        fila("historial", C.rol, "Historial de cambios", "Quién cambió qué y cuándo", "verCambios()"),
+        fila("historial", C.rol, "Reporte de cambios", "Para tu jefe: causas reales del día", "s56AbrirReporte()")
     ];
     const VISIBLES = 4;
     const rolHtml = rolFilas.map((h, i) => i < VISIBLES ? h : h.replace('class="mn-fila"', 'class="mn-fila mn-extra"')).join("")
@@ -9852,7 +9966,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "5.3 · Más rápida · Encabezado fijo · Días fáciles · Revisión del rol como apartado · Rol en imagen · Contador de palomitas · Ocultas por persona · Flota manual con copia por día · Permisos por casillas · 5.1.2 · Reportes con datos reales · Archivos del día en Reportes · Flota solo del rol del día · Reportes en un solo apartado · Flota con Headcount y Entrega de turno · Colores de ruta · Activas tipo Excel en computadora · Avisos solo del día";
+const STU_VERSION = "5.4 · Motivos en dos pasos · Reporte de cambios · Estrella Roja · Rutas, Unidades y Taller · Logo nuevo · 5.3 · Más rápida · Encabezado fijo · Días fáciles · Revisión del rol como apartado · Rol en imagen · Contador de palomitas · Ocultas por persona · Flota manual con copia por día · Permisos por casillas · 5.1.2 · Reportes con datos reales · Archivos del día en Reportes · Flota solo del rol del día · Reportes en un solo apartado · Flota con Headcount y Entrega de turno · Colores de ruta · Activas tipo Excel en computadora · Avisos solo del día";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10277,7 +10391,7 @@ function renderFlota() {
     if (flotaTab === "turno") {
         const l = document.getElementById("list");
         if (l.querySelector("#flTurno")) return;
-        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=5.3&en=flota"></iframe></div>`;
+        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=5.4&en=flota"></iframe></div>`;
         try { stuTurnosSinVer().forEach(t => stuTurnoEnterado(t.id)); } catch (e) {}
         flTurnoAjustar(); setTimeout(flTurnoAjustar, 300);
         return;
@@ -10376,13 +10490,13 @@ function renderFlota() {
             r.st = "Asignado"; r.cat = "row-ok";
             if(isApoyo) { r.cat = "row-gray"; r.st = "Asignado (Apoyo)"; } 
             const ftA = ftEstado(r.u);
-            if(uReason) { r.st = `🔧 ${stuDiasTaller(r.u) ? stuDiasTaller(r.u) + " · " : ""}Taller: ${uReason}`; r.cat = "row-bad"; }
-            else if (ftA && ftA.tipo === "porConfirmar") { r.st = `⚠️ Por confirmar: ${ftMotivoTxt(ftA)}`; r.cat = "row-warn"; }
+            if(uReason && !S56_FLOTA_SIN_TALLER) { r.st = `🔧 ${stuDiasTaller(r.u) ? stuDiasTaller(r.u) + " · " : ""}Taller: ${uReason}`; r.cat = "row-bad"; }
+            else if (!S56_FLOTA_SIN_TALLER && ftA && ftA.tipo === "porConfirmar") { r.st = `⚠️ Por confirmar: ${ftMotivoTxt(ftA)}`; r.cat = "row-warn"; }
             else if(opReason && !isApoyo) { r.st = `⚠️ Operador: ${opReason}`; r.cat = stuClaseEstado(opReason) || "row-bad"; }
         } else if(r.u && !r.n) {
             const ftR = ftEstado(r.u);
-            if (ftR && ftR.tipo === "porConfirmar") { r.st = `⚠️ Por confirmar: ${ftMotivoTxt(ftR)}`; r.cat = "row-warn"; }
-            else if(uReason) { r.st = `🔧 ${stuDiasTaller(r.u) ? stuDiasTaller(r.u) + " · " : ""}En Taller (${uReason})`; r.cat = "row-bad"; }
+            if (!S56_FLOTA_SIN_TALLER && ftR && ftR.tipo === "porConfirmar") { r.st = `⚠️ Por confirmar: ${ftMotivoTxt(ftR)}`; r.cat = "row-warn"; }
+            else if(uReason && !S56_FLOTA_SIN_TALLER) { r.st = `🔧 ${stuDiasTaller(r.u) ? stuDiasTaller(r.u) + " · " : ""}En Taller (${uReason})`; r.cat = "row-bad"; }
             else { r.st = "Disponible (Sin Op)"; r.cat = "row-disp"; }
         } else if(!r.u && r.n) {
             if (isApoyo) {
@@ -10425,7 +10539,7 @@ function renderFlota() {
         r.grp = e && !/apoyo|retardo|baja/i.test(e) && !/baja/i.test(r.st || "") ? "estado" : "ops";
     });
     const cuentaGrp = g => g === "todos" ? rows.length : rows.filter(r => r.grp === g && !(g === "ops" && flEsTurismo(r.n))).length;
-    const SUBS = [["todos", "General"], ["asig", "Asignados"], ["ops", "Operadores sin asignar"], ["unid", "Unidades sin asignar"], ["taller", "Unidades en taller"]];
+    const SUBS = [["todos", "General"], ["asig", "Asignados"], ["ops", "Operadores sin asignar"], ["unid", "Unidades sin asignar"]];
     if (!SUBS.some(x => x[0] === flotaSub)) flotaSub = "todos";
     const s52Kpis = s52KpisFlota(rows); // 5.2
     const subsHtml = `<div class="fl-subs">${SUBS.map(([k, t]) => `<button type="button" class="${flotaSub === k ? "on" : ""}" onclick="flotaSub='${k}';renderFlota()">${t}<b>${cuentaGrp(k)}</b></button>`).join("")}</div>`;
@@ -10605,6 +10719,7 @@ function renderHeadcount() {
     // 5.1: rol planeado = el operador que trae cada corrida en el rol del día (antes de cambios)
     const rolPlan = {};
     try { (store.days?.[store.currentDay]?.trips || []).slice().sort((a, b) => a.h.localeCompare(b.h)).forEach(t => { const nn = s52NombreDB(t.n, t.k); if (t.n && !rolPlan[nn]) rolPlan[nn] = formatRouteName(t.o, t.d) + " · " + t.h; }); } catch (e) {} // 5.2
+    try { const ds56 = getDayState(), b56 = tabBaseline(); (store.days?.[store.currentDay]?.trips || []).slice().sort((a, b) => a.h.localeCompare(b.h)).forEach(t => { const a = resolveTripAssignment(t, ds56, b56); const nn = a.op ? s52NombreDB(a.op, "") : ""; if (nn && !rolPlan[nn]) rolPlan[nn] = formatRouteName(t.o, t.d) + " · " + t.h + " (por cambio)"; }); } catch (e) {} // 5.3
     const hayRol = Object.keys(rolPlan).length > 0;
     const todos = stuPlantilla().map(o => {
         const est = getReasonForEntity(o.nombre) || getReasonForEntity(o.clave) || "";
@@ -10735,7 +10850,7 @@ function tabHtmlPorCubrir(lista, refMin) {
             const ruta = escHtml(formatRouteName(t.o, t.d));
             const faltaMin = p.tm - refMin;
             const cuando = faltaMin < 0 ? `ya debió salir` : faltaMin === 0 ? `sale ahora` : `sale en ${faltaMin} min`;
-            const quien = `${p.a.unit ? escHtml(p.a.unit) : "S/U"} · ${p.a.op ? `<button type="button" class="tb-nom" onclick="stuAbrirFichaOperador(decodeURIComponent('${tabAttr(p.a.op)}'), '', decodeURIComponent('${tabAttr(p.a.unit || "")}'))">${escHtml(nombreBonito(p.a.op))}</button>` : p.a.pendiente ? "Pendiente" : "Sin operador"}`;
+            const quien = `${p.a.unit ? escHtml(p.a.unit) : "S/U"} · ${p.a.op ? `<button type="button" class="tb-nom" onclick="stuAbrirFichaOperador(decodeURIComponent('${tabAttr(p.a.op)}'), '', decodeURIComponent('${tabAttr(p.a.unit || "")}'))">${escHtml(nombreBonito(p.a.op))}</button>` : p.a.pendiente ? "Estrella Roja" : "Estrella Roja"}`;
             const motivos = p.motivos.map(m => `<span class="tb-falta">${escHtml(m)}</span>`).join("");
 
             let sugHtml = "";
@@ -11491,6 +11606,8 @@ function stuLeerTiemposRutas(wb, X) {
         const d = stuLugarNorm(partes.slice(1).join(" "));
         if (!o || !d) continue;
         const rec = {
+            link: (row.find(x => typeof x === "string" && /^https?:\/\//i.test(x.trim())) || "").trim(),
+            m: String(row[head.indexOf("MODELO")] || "").trim(),
             ruta: nombreRuta.replace(/\s+/g, " "),
             o: o,
             d: d,
@@ -12015,9 +12132,9 @@ function stuAsgLista() {
                     return `<label class="asg-row ${f.sel ? "sel" : ""} ${pasado ? "pasado" : ""}">
                         <input type="checkbox" ${f.sel ? "checked" : ""} onchange="stuAsgMarcar(decodeURIComponent('${tabAttr(t.id)}'), this.checked)">
                         <span class="asg-h">${escHtml(t.h)}</span>
-                        <span class="asg-info"><b>${escHtml(formatRouteName(t.o, t.d))}</b><small>${f.a.unit ? escHtml(f.a.unit) : "S/U"} · ${escHtml(f.a.op ? nombreBonito(f.a.op) : f.a.pendiente ? "Pendiente" : "Sin operador")} · llega ${llega}</small></span>
+                        <span class="asg-info"><b>${escHtml(formatRouteName(t.o, t.d))}</b><small>${f.a.unit ? escHtml(f.a.unit) : "S/U"} · ${escHtml(f.a.op ? nombreBonito(f.a.op) : f.a.pendiente ? "Estrella Roja" : "Estrella Roja")} · llega ${llega}</small></span>
                         <span class="col-extra asg-h">${f.a.unit ? escHtml(f.a.unit) : "S/U"}</span>
-                        <span class="col-extra">${escHtml(f.a.op ? nombreBonito(f.a.op) : f.a.pendiente ? "Pendiente" : "Sin operador")}</span>
+                        <span class="col-extra">${escHtml(f.a.op ? nombreBonito(f.a.op) : f.a.pendiente ? "Estrella Roja" : "Estrella Roja")}</span>
                         <span class="col-extra asg-h">${llega}</span>
                         <span class="col-extra" style="font-size:12px;">${estado}</span>
                       </label>`;
@@ -12087,7 +12204,7 @@ function stuAsgCombos() {
         cu.innerHTML = `<span>${escHtml(txt)}</span><span>▾</span>`;
     }
     if (co) {
-        const txt = ASG.op === null ? "Sin cambio" : ASG.op === "VACIO" ? "Quitar operador" : ASG.op === OP_PENDIENTE ? "Pendiente (aún no se sabe)" : nombreBonito(ASG.op);
+        const txt = ASG.op === null ? "Sin cambio" : ASG.op === "VACIO" ? "Quitar operador" : ASG.op === OP_PENDIENTE ? "★ Estrella Roja" : nombreBonito(ASG.op);
         co.className = "asg-combo" + (ASG.op !== null ? " elegido" : "");
         co.innerHTML = `<span>${escHtml(txt)}</span><span>▾</span>`;
     }
@@ -12315,7 +12432,7 @@ function stuAsgRevisar() {
     btn.style.opacity = btn.disabled ? "0.5" : "1";
     const partes = [];
     if (ASG.u !== null) partes.push(ASG.u === "VACIO" ? "sin unidad" : ASG.u);
-    if (ASG.op !== null) partes.push(ASG.op === "VACIO" ? "sin operador" : ASG.op === OP_PENDIENTE ? "Pendiente" : nombreBonito(ASG.op));
+    if (ASG.op !== null) partes.push(ASG.op === "VACIO" ? "sin operador" : ASG.op === OP_PENDIENTE ? "Estrella Roja" : nombreBonito(ASG.op));
     btn.textContent = n && hayCambio ? `Asignar ${partes.join(" · ")} a ${n} viaje(s)` : "Asignar";
     if (ASG.corrige) btn.textContent = btn.textContent.replace(/^Asignar/, "Guardar corrección:"); // 4.5
 }
@@ -12365,7 +12482,7 @@ function stuAsgAsignar() {
     });
     const resumen = [];
     if (ASG.u !== null) resumen.push(ASG.u === "VACIO" ? "Sin unidad" : ASG.u);
-    if (ASG.op !== null) resumen.push(ASG.op === "VACIO" ? "Sin operador" : ASG.op === OP_PENDIENTE ? "Operador pendiente" : nombreBonito(ASG.op));
+    if (ASG.op !== null) resumen.push(ASG.op === "VACIO" ? "Sin operador" : ASG.op === OP_PENDIENTE ? "Estrella Roja" : nombreBonito(ASG.op));
     openSheet(`<div class="asg-exito">
         <div class="ok">✓</div>
         <h2 style="margin:0 0 6px;">Asignación exitosa</h2>
@@ -18727,7 +18844,7 @@ function stuAbrirModulo(clave) {
     caja.className = "modulo-caja";
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write" src="${m.archivo}?v=5.3"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write" src="${m.archivo}?v=5.4"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -22501,7 +22618,7 @@ async function repCompartir() {
 //  - Volver al mismo lugar; frase 1 vez al día; avisos juntos; guía; letra grande
 //  - Menú en tres bloques; Flota manual con copia al candado; permisos por casillas
 // =========================================================================
-const S52_VERSION = "5.3";
+const S52_VERSION = "5.4";
 function s52Leer(k, def) { try { const v = localStorage.getItem("stu52_" + k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } }
 function s52Guardar(k, v) { try { localStorage.setItem("stu52_" + k, JSON.stringify(v)); } catch (e) {} }
 function s52Ajuste(k) {
@@ -23143,7 +23260,7 @@ function s52KpisFlota(rows) {
     const plantilla = rows.filter(r => r.n && !flEsTurismo(r.n) && !/baja/i.test(r.st || ""));
     const disp = plantilla.filter(r => { const e = getReasonForEntity(r.n) || getReasonForEntity(r.k) || ""; return !FL_FUERA.includes(e); }).length;
     const unis = FLOTA_FIJA.length, taller = FLOTA_FIJA.filter(f => isUnidadEnTallerOInhabil(String(f.u))).length;
-    return `<div class="s52-kpis"><div><b class="v">${disp}</b><span>operadores disponibles de ${plantilla.length}</span></div><div><b class="a">${unis - taller}</b><span>unidades listas de ${unis}</span></div><div><b class="r">${taller}</b><span>unidades en taller</span></div>
+    return `<div class="s52-kpis"><div><b class="v">${disp}</b><span>operadores disponibles de ${plantilla.length}</span></div><div><b class="a">${unis}</b><span>unidades</span></div>
       <button type="button" class="s52-cal" onclick="s52AbrirCalendario()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario de permisos, préstamos y vacaciones</button></div>`;
 }
 function s52AbrirCalendario() {
@@ -23265,10 +23382,18 @@ document.addEventListener("keydown", ev => {
         if (f) window.xlSeleccionar(celdas(f)[col], true);
         return;
     }
+    // 5.3 · tocar solo selecciona; escribir cualquier cosa marca; Borrar / Supr quita tu marca
+    if (sel.classList.contains("xv") && (ev.key === "Backspace" || ev.key === "Delete")) {
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        const c = s52Conteo(fila.dataset.id), mia = sel.classList.contains("xr") ? c.fMia : c.pMia;
+        if (mia) sel.click(); else if (sel.classList.contains("on")) showAggressiveToast("Esa marca la puso otra persona; solo puedes quitar la tuya.");
+        return;
+    }
     if (sel.classList.contains("xv") && ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
         ev.preventDefault(); ev.stopImmediatePropagation();
         const id = fila.dataset.id;
-        sel.click();
+        const c = s52Conteo(id), mia = sel.classList.contains("xr") ? c.fMia : c.pMia;
+        if (!mia) sel.click();
         setTimeout(() => {
             const F = filas(), nf = document.querySelector(`#list .xl-fila[data-id="${CSS.escape(id)}"]`);
             const i = nf ? F.indexOf(nf) : -1, sig = i >= 0 ? F[i + 1] : null;
@@ -23832,6 +23957,473 @@ function s55Iniciar() {
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", s55Iniciar); else s55Iniciar();
 setInterval(s55Contador, 4000);
+
+// =========================================================================
+// 5.3 · MENÚS: motivos en dos pasos, cambio sobre cambio, reporte de cambios,
+//       Estrella Roja, buscador sin acentos, hoja de computadora, Rutas, Unidades y Taller
+// =========================================================================
+var S56_FLOTA_SIN_TALLER = true; // Flota ya no habla de taller (Taller tiene su apartado)
+
+// ----- Motivos: grupo › motivo -----
+const S56_GRUPOS = [
+    ["op", "Operador", "#1D3F94", "👤", ["Falta", "Retardo", "Permiso", "Vacaciones", "Incapacidad", "Suspensión", "Baja", "Préstamo a otro servicio", "Capacitación", "Descanso por jornada"]],
+    ["un", "Unidad", "#D97706", "🚌", ["Taller programado", "Falla en ruta", "Accidente o siniestro", "Unidad de planta", "Sin diésel"]],
+    ["rol", "Rol", "#7C3AED", "📋", ["Empalme en el rol", "Sin unidad o sin operador", "Balancear horas"]],
+    ["tr", "Tráfico y vía", "#0891B2", "🚦", ["Tráfico", "Bloqueo o manifestación", "Accidente vial (de terceros)", "Cierre u obra", "Lluvia o inundación"]],
+    ["opr", "Operación", "#16A34A", "🔁", ["Cubrir", "Solicitud de BUAP", "Vuelta extra", "Apoyo"]],
+    ["no", "No cuenta", "#64748B", "✎", ["Corrección de captura"]]
+];
+// motivos viejos → grupo (para el reporte)
+const S56_VIEJOS = { "Siniestro": "un", "Falla mecánica": "un", "Movimiento para cubrir": "opr", "Operación": "opr", "Reasignación manual": "", "Cambio manual": "" };
+function s56Norm(x) { return String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim(); }
+function s56GrupoDe(motivo) {
+    const m = String(motivo || "").split(/[:·]/)[0].trim();
+    if (/^cubrir/i.test(m)) return "opr";
+    for (const g of S56_GRUPOS) if (g[4].some(x => s56Norm(x) === s56Norm(m))) return g[0];
+    if (S56_VIEJOS[m] !== undefined) return S56_VIEJOS[m];
+    return s56MotivoDeOtros(motivo)[0];
+}
+// «Otros: …» escrito a mano: se intenta reconocer el motivo
+function s56MotivoDeOtros(motivo) {
+    if (!/^otros:\s*/i.test(motivo || "")) return ["", ""];
+    const r = s56Norm(String(motivo).replace(/^otros:\s*/i, ""));
+    for (const g of S56_GRUPOS) for (const x of g[4]) if (r.indexOf(s56Norm(x)) === 0) return [g[0], x];
+    if (/taller/.test(r)) return ["un", "Taller programado"];
+    if (/prestamo|\btp\b/.test(r)) return ["op", "Préstamo a otro servicio"];
+    if (/retardo/.test(r)) return ["op", "Retardo"];
+    if (/planta/.test(r)) return ["un", "Unidad de planta"];
+    return ["", ""];
+}
+function s56Analista(a) { const s = String(a || ""); const p = s.split(" · "); const n = (p[1] || p[0] || "").trim(); return n.split(/\s+/).slice(0, 2).join(" "); }
+
+// Pinta los motivos nuevos dentro de la ventana de cambio
+function s56MotivosHtml() {
+    const g = ASG.s56Grupo || "";
+    let h = `<div class="s56-grupos">${S56_GRUPOS.map(x => `<button type="button" class="s56-g${g === x[0] ? " on" : ""}" style="--c:${x[2]}" onclick="s56ElegirGrupo('${x[0]}')"><i>${x[3]}</i><span>${x[1]}<small>${x[4].length} motivo${x[4].length > 1 ? "s" : ""}</small></span></button>`).join("")}</div>`;
+    const G = S56_GRUPOS.find(x => x[0] === g);
+    if (G) h += `<div class="s56-paso">${escHtml(G[1])}</div><div class="s56-mots">${G[4].map(m => `<button type="button" class="reason-chip${ASG.motivo === m ? " sel" : ""}" data-mot="${escHtml(m)}" onclick="s56ElegirMotivo(this)">${escHtml(m)}</button>`).join("")}</div>`;
+    if (ASG.motivo === "Cubrir") {
+        const causas = s56CausasHoy();
+        h += `<div class="s56-liga"><b>¿Qué estás cubriendo?</b>${causas.map((c, i) => `<label><input type="radio" name="s56liga" ${ASG.s56Liga === c ? "checked" : ""} onchange="ASG.s56Liga = decodeURIComponent('${encodeURIComponent(c)}'); stuAsgRevisar()"> ${escHtml(c)}</label>`).join("")}<label><input type="radio" name="s56liga" ${ASG.s56Liga === "" ? "checked" : ""} onchange="ASG.s56Liga=''; const t=document.getElementById('asgOtros'); if(t) t.focus()"> Otra causa (escríbela en la nota)</label></div>`;
+    }
+    return h;
+}
+function s56CausasHoy() {
+    const out = [];
+    try {
+        cmbOrdenar(getGlobalHistory()).filter(h => h && h.type === "Viaje" && fbKey(h.day || "") === fbKey(store.currentDay || "") && !h.deshecho && h.tipoCambio !== "Deshecho" && !/^cubrir|corrección/i.test(h.reason || ""))
+            .slice(-12).reverse().forEach(h => { const t = `${String(h.reason || "").replace(/^Otros:\s*/i, "")} · ${nombreBonito(nombreOperadorAviso(h.oldOp))} (${h.tripTime || ""})`; if (out.indexOf(t) < 0) out.push(t); });
+    } catch (e) {}
+    try { stuIndicadoresPersonal().grupos.forEach(g => g.nombres.slice(0, 6).forEach(n => { const e = getReasonForEntity(n) || g.titulo; const t = `${e} · ${nombreBonito(n)}`; if (out.indexOf(t) < 0) out.push(t); })); } catch (e) {}
+    return out.slice(0, 10);
+}
+function s56PintarMotivos() {
+    const caja = document.querySelector("#sheetContent .reason-grid");
+    if (!caja) return;
+    caja.classList.add("s56-caja");
+    caja.innerHTML = s56MotivosHtml();
+    const ot = document.getElementById("asgOtrosCaja");
+    if (ot) { ot.hidden = false; const sp = ot.querySelector("span"); if (sp) sp.textContent = "Nota (opcional)"; const ta = document.getElementById("asgOtros"); if (ta) ta.placeholder = "Ej. Torija se va a TP"; }
+}
+function s56ElegirGrupo(g) { ASG.s56Grupo = g; s56PintarMotivos(); }
+function s56ElegirMotivo(btn) {
+    ASG.motivo = btn.getAttribute("data-mot") || "";
+    if (ASG.motivo !== "Cubrir") ASG.s56Liga = null;
+    s56PintarMotivos();
+    try { stuAsgRevisar(); } catch (e) {}
+}
+asgMotivoTexto = function () {
+    const nota = String(ASG.motivoOtros || "").trim();
+    let m = ASG.motivo || "";
+    if (m === "Otros") return nota ? "Otros: " + nota : "Otros";
+    if (!m) return nota ? "Otros: " + nota : "Reasignación manual";
+    if (m === "Cubrir" && ASG.s56Liga) m = "Cubrir · " + ASG.s56Liga;
+    return nota ? m + ": " + nota : m;
+};
+// La ventana de cambio: motivos nuevos y «¿este viaje ya tuvo un cambio hoy?»
+const _s56Asg = stuAbrirAsignador;
+stuAbrirAsignador = function (op) {
+    const directo = !!window._s56Directo; window._s56Directo = false;
+    if (!directo && op && op.tripId) {
+        const h = s56CambioPrevio(op.tripId);
+        if (h) return s56PreguntarSobreCambio(h, op);
+    }
+    const r = _s56Asg.apply(this, arguments);
+    ASG.s56Grupo = ""; ASG.s56Liga = null;
+    s56PintarMotivos();
+    return r;
+};
+window.stuAbrirAsignador = stuAbrirAsignador;
+const _s56Corregir = cmbCorregir;
+cmbCorregir = function (id) {
+    window._s56Directo = true;
+    const r = _s56Corregir.apply(this, arguments);
+    // el motivo guardado regresa a su grupo
+    try {
+        let mot = ASG.motivo === "Otros" ? String(ASG.motivoOtros || "") : String(ASG.motivo || "");
+        let base = mot.split(":")[0].trim(), resto = mot.indexOf(":") > 0 ? mot.slice(mot.indexOf(":") + 1).trim() : "";
+        if (/^cubrir/i.test(base)) { ASG.s56Liga = base.replace(/^cubrir\s*·\s*/i, ""); base = "Cubrir"; }
+        const g = S56_GRUPOS.find(x => x[4].includes(base));
+        if (g) { ASG.motivo = base; ASG.s56Grupo = g[0]; ASG.motivoOtros = resto; const ta = document.getElementById("asgOtros"); if (ta) ta.value = resto; }
+        s56PintarMotivos();
+    } catch (e) {}
+    return r;
+};
+function s56CambioPrevio(tripId) {
+    try {
+        if (!stuPuede("corregir")) return null;
+        const l = cmbOrdenar(getGlobalHistory()).filter(h => h && fbKey(h.day || "") === fbKey(store.currentDay || "") && cmbPuedeCorregir(h) && cmbTripsIds(h).indexOf(String(tripId)) !== -1);
+        return l.length ? l[l.length - 1] : null;
+    } catch (e) { return null; }
+}
+function s56PreguntarSobreCambio(h, op) {
+    window._s56Op = op;
+    openSheet(`<div class="s56-sobre"><h2>Este viaje ya tuvo un cambio hoy</h2>
+      <div class="s56-antes">${escHtml(cmbHoraCambio(h))} · ${escHtml(cmbResumen(h))} · <b>${escHtml(String(h.reason || "").replace(/^Otros:\s*/i, ""))}</b></div>
+      <p>¿Qué estás haciendo ahora?</p>
+      <button type="button" class="s56-op" onclick="s56Regresar('${tabAttr(h.id)}')">↩︎ Regresar como estaba<small>Llegó el operador o ya no hizo falta. Queda como <b>preventivo</b>: no suma como cambio.</small></button>
+      <button type="button" class="s56-op" onclick="cmbCorregir('${tabAttr(h.id)}')">✎ Corregir el cambio anterior<small>Me equivoqué de operador o de unidad. Reemplaza al anterior; cuenta 1.</small></button>
+      <button type="button" class="s56-op" onclick="window._s56Directo = true; stuAbrirAsignador(window._s56Op)">＋ Es un cambio nuevo<small>Pasó otra cosa. Se pide motivo y cuenta aparte.</small></button>
+      <button type="button" class="btn-outline" onclick="closeSheet()">Cancelar</button></div>`);
+}
+function s56Regresar(id) {
+    cmbPedirDeshacer(id);
+    setTimeout(() => { const t = document.getElementById("cmbDeshNota"); if (t && !t.value) t.value = "Preventivo: se regresó como estaba"; }, 60);
+}
+
+// ----- Asignar operador: Estrella Roja hasta arriba y también los no activos -----
+stuAsgListaOp = function () {
+    const cont = document.getElementById("asgOpcionesOp");
+    if (!cont) return;
+    const q = smartNorm((document.getElementById("asgBuscarOp") || {}).value || "");
+    const ventanas = {};
+    ((ASG.ocupacion && ASG.ocupacion.opWindows) || []).forEach(w => (ventanas[w.nombre] = w));
+    const claves = {};
+    Object.keys(store.operadoresDB || {}).forEach(k => (claves[store.operadoresDB[k]] = k));
+    const coincide = n => !q || smartNorm(n + " " + (claves[n] || "")).indexOf(q) !== -1 || q.split(" ").every(p => smartNorm(n).indexOf(p) !== -1);
+    const todos = Array.from(new Set(Object.values(store.operadoresDB || {}).filter(Boolean))).filter(coincide);
+    const activos = todos.filter(n => isOperadorActivo(n)), inactivos = todos.filter(n => !isOperadorActivo(n));
+    const peso = n => { const w = ventanas[n]; if (!w) return 3; if (w.freeNow && (!w.trips || !w.trips.length)) return 0; if (w.freeNow) return 1; return 2; };
+    activos.sort((a, b) => peso(a) - peso(b) || a.localeCompare(b));
+    inactivos.sort((a, b) => a.localeCompare(b));
+    const verER = !q || "estrella roja".indexOf(s56Norm(q)) !== -1 || s56Norm(q).indexOf("estrella") !== -1;
+    let html = (verER ? `<div class="asg-op s56-er" onclick="stuAsgElegir('Op', OP_PENDIENTE)"><span><b>★ Estrella Roja</b> <small>lo cubre la empresa</small></span></div>` : "") +
+        `<div class="asg-op" onclick="stuAsgElegir('Op', null)"><b>Sin cambio</b></div>
+         <div class="asg-op" onclick="stuAsgElegir('Op', 'VACIO')"><span>Quitar operador</span></div>`;
+    activos.slice(0, 150).forEach(n => {
+        const w = ventanas[n];
+        let tag = "";
+        if (w && w.freeNow && (!w.trips || !w.trips.length)) tag = `<span class="asg-tag guardia">Guardia</span>`;
+        else if (w && w.freeNow) tag = `<span class="asg-tag libre">Libre hasta ${escHtml(w.winTo)}</span>`;
+        else if (w) tag = `<span class="asg-tag uso">En ruta</span>`;
+        html += `<div class="asg-op" onclick="stuAsgElegir('Op', decodeURIComponent('${tabAttr(n)}'))"><span><b>${escHtml(nombreBonito(n))}</b>${claves[n] ? ` <small>${escHtml(claves[n])}</small>` : ""}</span><span>${tag}</span></div>`;
+    });
+    if (inactivos.length) {
+        html += `<div class="s56-sec">No activos · también se pueden elegir</div>`;
+        inactivos.slice(0, 80).forEach(n => {
+            const e = getReasonForEntity(n) || "No activo";
+            html += `<div class="asg-op s56-inac" onclick="s56ElegirInactivo(this, decodeURIComponent('${tabAttr(n)}'))"><span><b>${escHtml(nombreBonito(n))}</b>${claves[n] ? ` <small>${escHtml(claves[n])}</small>` : ""}</span><span class="asg-tag taller">${escHtml(e)}</span></div>`;
+        });
+    }
+    if (!activos.length && !inactivos.length && !verER) html += `<div class="asg-op"><small>No encontré operadores con ese nombre.</small></div>`;
+    cont.innerHTML = html;
+};
+function s56ElegirInactivo(el, n) {
+    if (!el.classList.contains("s56-seguro")) {
+        document.querySelectorAll(".s56-seguro").forEach(x => x.classList.remove("s56-seguro"));
+        el.classList.add("s56-seguro");
+        showAggressiveToast(`${nombreBonito(n)} está como «${getReasonForEntity(n) || "no activo"}». Toca otra vez para ponerlo.`);
+        return;
+    }
+    stuAsgElegir("Op", n);
+}
+
+// ----- Buscador: sin acentos, encuentra avisos (taller, permiso…) y «Estrella Roja» -----
+coincideBusquedaUna = function (t, finalOp, finalUnit, pendiente) {
+    const hora = busquedaEsHora(searchTerm);
+    if (hora && String(t.h || "").indexOf(hora.txt) === 0) return true;
+    if (hora) return false;
+    let extra = "";
+    try { extra += " " + (getMotivoUnidad(finalUnit) || "") + " " + (isUnidadEnTallerOInhabil(finalUnit) ? "taller" : ""); } catch (e) {}
+    try { if (finalOp) extra += " " + (getReasonForEntity(finalOp) || ""); } catch (e) {}
+    try { const st = getTripState(t.id); if (st && st.torre) extra += " " + (st.torre.nota || "") + (st.torre.inc ? " incidencia" : ""); } catch (e) {}
+    try { if (globalCollisions.some(x => x.t2Id === t.id)) extra += " empalme"; } catch (e) {}
+    const hay = s56Norm(t.o + " a " + t.d + " " + normLoc(t.o) + " - " + normLoc(t.d) + " " + (finalOp || "") + " " + (pendiente || !finalOp ? "pendiente estrella roja " : "") + (finalUnit || "") + " " + (t.k || "") + extra + (t.vx ? " extra vuelta extra" : ""));
+    return hay.indexOf(s56Norm(searchTerm)) !== -1;
+};
+
+// ----- Hoja de computadora: tocar una celda solo la selecciona (escribir marca; Borrar quita tu marca) -----
+document.addEventListener("click", ev => {
+    if (!ev.isTrusted || !document.body.classList.contains("pc-view")) return;
+    const c = ev.target.closest && ev.target.closest("#list .xl-fila > .xv");
+    if (!c) return;
+    ev.stopPropagation(); ev.preventDefault();
+    if (window.xlSeleccionar) window.xlSeleccionar(c, false);
+}, true);
+
+// ----- Títulos de la hoja siempre a la vista (computadora): uno solo, fijo arriba de toda la lista -----
+function s56Cabecera() {
+    const l = document.getElementById("list"); if (!l) return;
+    const fuente = l.querySelector(".hour-section .xl-cab");
+    let c = document.getElementById("s56Cab");
+    if (!document.body.classList.contains("pc-view") || !fuente) { if (c) c.remove(); document.body.classList.remove("s56-cab-on"); return; }
+    const html = fuente.innerHTML;
+    if (!c) { c = document.createElement("div"); c.id = "s56Cab"; c.className = "xl-cab"; c.setAttribute("role", "row"); }
+    if (c._h !== html) { c.innerHTML = html; c._h = html; }
+    const primera = l.querySelector(".hour-section");
+    if (c.parentNode !== l || c.nextElementSibling !== primera) l.insertBefore(c, primera);
+    document.body.classList.add("s56-cab-on");
+}
+(function () {
+    let t = null;
+    const vigilar = () => { const l = document.getElementById("list"); if (!l) return setTimeout(vigilar, 500); new MutationObserver(() => { clearTimeout(t); t = setTimeout(s56Cabecera, 30); }).observe(l, { childList: true }); s56Cabecera(); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", vigilar); else vigilar();
+})();
+
+// ----- Botón fijo de calendario (permisos, préstamos y vacaciones) -----
+function s56Calendario() {
+    if (document.getElementById("s56Cal")) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "s56Cal"; b.className = "s56-cal";
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendario</span>';
+    b.setAttribute("aria-label", "Calendario de permisos, préstamos y vacaciones");
+    b.onclick = () => { try { s52AbrirCalendario(); } catch (e) {} };
+    document.body.appendChild(b);
+    // en celular también va dentro del botón «+»
+    const f = document.getElementById("s55Fab");
+    if (f) f.addEventListener("click", () => setTimeout(() => {
+        const m = document.getElementById("s55FabMenu"); if (!m || m.querySelector("[data-a='cal']")) return;
+        const x = document.createElement("button"); x.type = "button"; x.dataset.a = "cal";
+        x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario';
+        x.onclick = ev => { ev.stopPropagation(); document.getElementById("s55FabFondo").click(); s52AbrirCalendario(); };
+        m.appendChild(x);
+    }, 0));
+}
+
+// ----- Flota: pestañas Rutas, Unidades y Taller -----
+const _s56FlotaTabs = flotaTabsHtml;
+flotaTabsHtml = function () {
+    let h = _s56FlotaTabs.apply(this, arguments);
+    const b = (k, t) => `<button type="button" class="${flotaTab === k ? "on" : ""}" onclick="flotaElegirTab('${k}')">${t}</button>`;
+    return h.replace(/<\/div>\s*$/, b("rutas", "Rutas") + b("unidades", "Unidades") + b("taller", "Taller") + "</div>");
+};
+const _s56RenderFlota = renderFlota;
+renderFlota = function () {
+    if (["rutas", "unidades", "taller"].includes(flotaTab) && !(typeof stuEsConsulta === "function" && stuEsConsulta())) {
+        const l = document.getElementById("list");
+        const foco = document.activeElement && document.activeElement.id;
+        const cuerpo = flotaTab === "rutas" ? s56RutasHtml() : flotaTab === "unidades" ? s56UnidadesHtml() : s56TallerHtml();
+        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}${cuerpo}</div>`;
+        if (foco) { const e = document.getElementById(foco); if (e) { e.focus(); try { e.setSelectionRange(e.value.length, e.value.length); } catch (x) {} } }
+        return;
+    }
+    return _s56RenderFlota.apply(this, arguments);
+};
+let s56Q = { rutas: "", unidades: "" }, s56FR = "todas", s56FU = "todas", s56Ord = { c: "ingreso", d: 1 };
+function s56Buscar(k, v) { s56Q[k] = v; renderFlota(); }
+
+// Rutas por colores (como en Activas), con el mapa para abrir, copiar o compartir
+function s56RutasHtml() {
+    const R = Object.values(stuTablaTiempos ? stuTablaTiempos() : (store.tiemposRutas || {}));
+    const trips = (store.days[store.currentDay] && store.days[store.currentDay].trips) || [];
+    const vDia = {};
+    trips.forEach(t => { const k = stuLugarNorm(t.o) + "|" + stuLugarNorm(t.d); (vDia[k] = vDia[k] || []).push(t.h); });
+    const q = s56Norm(s56Q.rutas);
+    const grupos = {};
+    R.filter(r => r && r.ruta).forEach(r => {
+        const es = /entrada/i.test(r.m || "") ? "e" : /salida/i.test(r.m || "") ? "s" : (/^CU2?$/.test(String(r.d || "").trim()) ? "e" : "s");
+        if (s56FR !== "todas" && s56FR !== es) return;
+        if (q && s56Norm(r.ruta).indexOf(q) === -1) return;
+        const c = stuColorRuta(r.o, r.d) || { id: "normal", bg: "#FFFFFF", fg: "#0B1A30" };
+        (grupos[c.id] = grupos[c.id] || { c, l: [] }).l.push(Object.assign({ es }, r));
+    });
+    const sinLinks = !R.some(r => r && r.link);
+    let h = `<div class="s56-pag"><div class="s56-nota">Rutas del archivo <b>Germán</b> (hoja RUTAS), con los <b>mismos colores que en Activas</b>. ${sinLinks ? "<b>Para ver los mapas vuelve a subir el archivo Germán</b> (Menú › Ajustes › Subir datos): ahora la app también guarda el link." : "Toca <b>Abrir</b>, <b>Copiar</b> o <b>Compartir</b>."}</div>
+      <div class="s56-barra"><input id="s56QR" class="s56-in" placeholder="Buscar ruta" value="${escHtml(s56Q.rutas)}" oninput="s56Buscar('rutas', this.value)">
+      ${[["todas", "Todas"], ["e", "Entradas"], ["s", "Salidas"]].map(([k, t]) => `<button type="button" class="s56-f${s56FR === k ? " on" : ""}" onclick="s56FR='${k}';renderFlota()">${t}</button>`).join("")}</div>`;
+    const orden = RC_REGLAS.map(x => x[0]);
+    const ids = Object.keys(grupos).sort((a, b) => orden.indexOf(a) - orden.indexOf(b));
+    if (!ids.length) h += `<div class="s56-vacio">${R.length ? "Sin rutas con ese nombre." : "Todavía no hay rutas: sube el archivo Germán (hoja RUTAS)."}</div>`;
+    ids.forEach(id => {
+        const G = grupos[id], regla = RC_REGLAS.find(x => x[0] === id);
+        h += `<div class="s56-grp"><h3><i style="background:${G.c.bg}"></i>${escHtml(regla ? regla[1] : "Rutas")}<small>${G.l.length}</small></h3>`;
+        G.l.sort((a, b) => a.ruta.localeCompare(b.ruta, "es")).forEach(r => {
+            const v = vDia[r.o + "|" + r.d] || [];
+            const enc = encodeURIComponent(r.link || ""), nom = encodeURIComponent(r.ruta);
+            h += `<div class="s56-ru"><span class="s56-ch" style="background:${G.c.bg};color:${G.c.fg}">${r.es === "e" ? "Entrada" : "Salida"}</span>
+              <span class="s56-det"><b>${escHtml(r.ruta)}</b>${v.length ? `${v.length} viaje${v.length > 1 ? "s" : ""} hoy · ${escHtml(v.sort()[0])} a ${escHtml(v[v.length - 1])}` : "Sin viajes hoy"}${r.km ? " · " + escHtml(String(r.km)) + " km" : ""}${r.real || r.smart ? " · " + Math.round(r.real || r.smart) + " min" : ""}</span>
+              <span class="s56-acc">${r.link ? `<a href="${escHtml(r.link)}" target="_blank" rel="noopener">Abrir</a><button type="button" onclick="s56Copiar(decodeURIComponent('${enc}'))">Copiar</button><button type="button" onclick="s56Compartir(decodeURIComponent('${nom}'), decodeURIComponent('${enc}'))">Compartir</button>` : `<span class="s56-sin">Sin mapa</span>`}</span></div>`;
+        });
+        h += `</div>`;
+    });
+    return h + `</div>`;
+}
+function s56Copiar(t) {
+    const ok = () => showAggressiveToast("Link copiado.");
+    try { navigator.clipboard.writeText(t).then(ok, () => s56CopiarViejo(t)); } catch (e) { s56CopiarViejo(t); }
+}
+function s56CopiarViejo(t) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); showAggressiveToast("Link copiado."); } catch (e) { showAggressiveToast("No se pudo copiar."); } a.remove(); }
+function s56Compartir(nombre, link) {
+    if (navigator.share) navigator.share({ title: "Ruta " + nombre, text: "Mapa de la ruta " + nombre, url: link }).catch(() => {});
+    else s56Copiar(link);
+}
+
+// Unidades: solo número y placas (las que están en taller con orilla roja)
+function s56UnidadesHtml() {
+    const q = s56Norm(s56Q.unidades);
+    const tl = u => { try { return isUnidadEnTallerOInhabil(String(u)); } catch (e) { return false; } };
+    const l = FLOTA_FIJA.filter(f => (!q || s56Norm(f.u + " " + f.p).indexOf(q) !== -1) && (s56FU === "todas" || (s56FU === "taller" ? tl(f.u) : !tl(f.u))));
+    const nT = FLOTA_FIJA.filter(f => tl(f.u)).length;
+    return `<div class="s56-pag"><div class="s56-barra"><input id="s56QU" class="s56-in" placeholder="Unidad o placas" value="${escHtml(s56Q.unidades)}" oninput="s56Buscar('unidades', this.value)">
+      ${[["todas", `Todas ${FLOTA_FIJA.length}`], ["op", `Operando ${FLOTA_FIJA.length - nT}`], ["taller", `En taller ${nT}`]].map(([k, t]) => `<button type="button" class="s56-f${s56FU === k ? " on" : ""}" onclick="s56FU='${k}';renderFlota()">${t}</button>`).join("")}</div>
+      <div class="s56-ug">${l.map(f => `<button type="button" class="s56-uc${tl(f.u) ? " tl" : ""}" onclick="stuAbrirFichaUnidad('${tabAttr(String(f.u))}')"><b>${escHtml(f.u)}</b><span class="s56-pl">${escHtml(f.p || "—")}</span></button>`).join("") || `<div class="s56-vacio">Sin unidades.</div>`}</div></div>`;
+}
+
+// Taller: tabla tipo Excel (toca el título de una columna para ordenar)
+function s56TallerFilas() {
+    let rows = [];
+    try { rows = stuIndicadoresTaller(); } catch (e) { rows = []; }
+    const info = store.tallerInfo || {}, pl = {};
+    FLOTA_FIJA.forEach(f => (pl[String(f.u)] = f.p));
+    return rows.map(r => {
+        const i = info[String(r.u)] || {};
+        const est = String(r.estatus || i.estatus || "");
+        const ne = s56Norm(est);
+        const paso = /listo|lista/.test(ne) ? 3 : /reparacion|proceso/.test(ne) ? 2 : /diagnost/.test(ne) ? 1 : 0;
+        const fechaComp = /\d{1,2}\/\d{1,2}|\d{4}-\d{2}-\d{2}/.test(est) ? est : "";
+        return { u: String(r.u), p: pl[String(r.u)] || "", ub: i.ubicacion || "", ingreso: r.ingreso || null, dias: r.dias, falla: String(r.motivo || i.falla || "").replace(/MANTENIMIENTO PROACTIVO INSPECCION O REVISION( GENERAL)?,?\s*/i, "Mantenimiento · "), est: fechaComp ? "Compromiso " + fechaComp : (est || "Sin estatus"), paso, com: i.comentario || "", corridas: r.corridas || 0 };
+    });
+}
+function s56TallerHtml() {
+    const C = [["u", "Unidad"], ["p", "Placas"], ["ub", "Ubicación"], ["ingreso", "Ingreso"], ["dias", "Días"], ["falla", "Falla"], ["paso", "Estatus"], ["com", "Último comentario"]];
+    const f = s56TallerFilas();
+    const val = (r, c) => c === "ingreso" ? (r.ingreso ? r.ingreso.getTime() : 9e15) : c === "dias" ? (r.dias == null ? -1 : r.dias) : c === "paso" ? r.paso : c === "u" ? Number(r.u) : s56Norm(r[c]);
+    f.sort((a, b) => { const x = val(a, s56Ord.c), y = val(b, s56Ord.c); return (x < y ? -1 : x > y ? 1 : 0) * s56Ord.d || Number(a.u) - Number(b.u); });
+    const chip = r => { const e = [["#F1F5F9", "#475569"], ["#EDE9FE", "#5B21B6"], ["#FEF3C7", "#92400E"], ["#DCFCE7", "#166534"]][r.paso]; return `<span class="s56-est" style="background:${e[0]};color:${e[1]}">${escHtml(r.est)}</span>`; };
+    const linea = r => `<span class="s56-lin">${["Ingreso", "Diagnóstico", "Reparación", "Lista"].map((t, i) => `<i class="${r.paso >= i ? "ok" : ""}" title="${t}"></i>`).join("")}</span>`;
+    return `<div class="s56-pag"><div class="s56-nota"><b>Taller</b> (solo para ver; no cambia Flota). Sale de la hoja «Taller» del archivo Germán${store.tallerFecha ? ` · lista del ${escHtml(stuDiaCorto(store.tallerFecha))}` : ""}. Toca el título de una columna para ordenar; otra vez para darle la vuelta.</div>
+      <div class="s56-tw"><table class="s56-tt"><thead><tr>${C.map(([k, t]) => `<th onclick="s56Ordenar('${k}')" class="${s56Ord.c === k ? "on" : ""}">${t}${s56Ord.c === k ? (s56Ord.d > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead><tbody>
+      ${f.map(r => `<tr onclick="stuAbrirFichaUnidad('${tabAttr(r.u)}')"><td class="u">${escHtml(r.u)}${r.corridas ? `<small>${r.corridas} corrida${r.corridas > 1 ? "s" : ""} hoy</small>` : ""}</td><td><span class="s56-pl">${escHtml(r.p || "—")}</span></td><td>${escHtml(r.ub || "—")}</td><td>${r.ingreso ? escHtml(stuFechaCorta(r.ingreso, true)) : "—"}</td><td class="c">${r.dias == null ? "—" : r.dias}</td><td class="fa">${escHtml(r.falla || "—")}</td><td>${chip(r)}${linea(r)}</td><td class="fa">${escHtml(r.com || "—")}</td></tr>`).join("") || `<tr><td colspan="8" class="c">Sin unidades en taller.</td></tr>`}
+      </tbody></table></div></div>`;
+}
+function s56Ordenar(c) { if (s56Ord.c === c) s56Ord.d = -s56Ord.d; else s56Ord = { c, d: 1 }; renderFlota(); }
+
+// ----- Reporte de cambios para Jefatura: causas reales del día -----
+function s56AbrirReporte(dia) {
+    const dias = Object.keys(store.days || {});
+    const k = dia && store.days[dia] ? dia : store.currentDay;
+    const R = s56Reporte(k);
+    const G = {}; S56_GRUPOS.forEach(g => (G[g[0]] = g));
+    const tag = c => { const g = G[c.g]; return `<span class="s56-tag" style="background:${c.pre ? "#16A34A" : g ? g[2] : "#E31B23"}">${g ? escHtml(g[1]) + " · " : ""}${escHtml(c.mot || "Por elegir")}</span>`; };
+    const causa = c => `<details class="s56-causa${c.g ? "" : " pend"}"><summary>${tag(c)}<span class="t">${escHtml(c.titulo)}<small>${escHtml(c.sub)}</small></span><span class="n">${c.movs.length} renglón${c.movs.length > 1 ? "es" : ""} → ${c.pre ? 0 : 1}</span></summary>
+        <div class="s56-mov">${c.movs.map(m => `<div><b>${escHtml(m.hora)}</b><span>${escHtml(m.txt)}</span></div>`).join("")}</div></details>`;
+    const porG = {}; R.causas.forEach(c => { const g = c.g || "x"; porG[g] = (porG[g] || 0) + 1; });
+    const total = R.causas.length || 1;
+    openSheet(`<div class="s56-rep"><h2>Reporte de cambios</h2>
+      <label class="s56-dia">Día <select onchange="s56AbrirReporte(this.value)">${dias.map(d => `<option value="${escHtml(d)}" ${d === k ? "selected" : ""}>${escHtml(stuEtiquetaDia ? stuEtiquetaDia(d) : d)}</option>`).join("")}</select></label>
+      <div class="s56-kpis"><div><b>${R.causas.length}</b><span>causas reales<br>(${R.renglones} renglones de viajes)</span></div><div><b>${R.antes.length}</b><span>antes de operar</span></div><div class="r"><b>${R.en.length}</b><span>en operación</span></div><div class="g"><b>${R.pre.length}</b><span>preventivos<br>(se regresaron)</span></div></div>
+      <div class="s56-barra2">${S56_GRUPOS.filter(g => porG[g[0]]).map(g => `<span style="width:${(porG[g[0]] / total) * 100}%;background:${g[2]}" title="${escHtml(g[1])}"></span>`).join("")}${porG.x ? `<span style="width:${(porG.x / total) * 100}%;background:#E31B23"></span>` : ""}</div>
+      <div class="s56-ley">${S56_GRUPOS.filter(g => porG[g[0]]).map(g => `<span><i style="background:${g[2]}"></i>${escHtml(g[1])} ${porG[g[0]]}</span>`).join("")}${porG.x ? `<span><i style="background:#E31B23"></i>Falta elegir motivo ${porG.x}</span>` : ""}</div>
+      <h3>Antes de operar <small>${R.antes.length}</small></h3>${R.antes.map(causa).join("") || '<p class="s56-vacio">Nada.</p>'}
+      <h3>En operación <small>${R.en.length}</small></h3>${R.en.map(causa).join("") || '<p class="s56-vacio">Nada.</p>'}
+      ${R.pre.length ? `<h3>Preventivos <small>no suman</small></h3>${R.pre.map(causa).join("")}` : ""}
+      <h3>No son cambios de rol <small>${R.otros.total} renglones</small></h3>
+      <table class="s56-otros">${Object.keys(R.otros.tipos).map(t => `<tr><td>${escHtml(t)}</td><td>${R.otros.tipos[t]}</td></tr>`).join("") || "<tr><td>Nada</td><td>0</td></tr>"}</table>
+      <p class="s56-frase">«El ${escHtml(stuEtiquetaDia ? stuEtiquetaDia(k) : k)} hubo ${R.causas.length} causa${R.causas.length === 1 ? "" : "s"}: ${R.antes.length} se resolvieron antes de operar y ${R.en.length} pasaron en operación.»</p>
+      <button type="button" class="btn-primary" onclick="s56CopiarReporte('${tabAttr(k)}')">Copiar para WhatsApp</button>
+      <button type="button" class="btn-outline" onclick="closeSheet()">Cerrar</button></div>`);
+    const sh = document.getElementById("sheet"); if (sh) sh.classList.add("stu-ancho");
+}
+function s56Reporte(dia) {
+    const H = cmbOrdenar(getGlobalHistory()).filter(h => h && fbKey(h.day || "") === fbKey(dia || ""));
+    const inicio = (() => { try { const f = stuFechaDeDia(dia); return new Date(f.getFullYear(), f.getMonth(), f.getDate()).getTime(); } catch (e) { return 0; } })();
+    const otros = { total: 0, tipos: {} };
+    const sumar = t => { otros.total++; otros.tipos[t] = (otros.tipos[t] || 0) + 1; };
+    const viajes = [];
+    H.forEach(h => {
+        if (h.type !== "Viaje") { sumar(h.type === "Estado" ? "Estados de personal y unidades" : h.type === "Flota" ? "Ediciones de Flota" : h.type === "Rol" ? "Administración (crear día, candados, borrar días)" : h.type === "Extra" ? "Vueltas extra" : (h.type || "Otros")); return; }
+        if (h.tipoCambio === "Deshecho") return;
+        viajes.push(h);
+    });
+    const renglones = viajes.length;
+    const pre = [], causas = [];
+    const ts = h => cmbTs(h);
+    const hora = h => cmbHoraCambio(h);
+    const txt = h => `${h.tripTime || ""} ${String(h.route || "").replace(/\s*(➜|→)\s*/g, " - ")} · ${cmbResumen(h)}`;
+    const usados = new Set();
+    viajes.forEach(h => {
+        if (usados.has(h.id)) return;
+        const mot = String(h.reason || "");
+        if (/^corrección de captura/i.test(mot)) { usados.add(h.id); sumar("Correcciones de captura"); return; }
+        if (h.corregido) { usados.add(h.id); sumar("Cambios corregidos (cuenta el que quedó)"); return; }
+        if (h.deshecho) { usados.add(h.id); pre.push({ g: "pre", mot: "Preventivo", titulo: `${String(h.route || "").replace(/\s*(➜|→)\s*/g, " - ")} · se regresó`, sub: cmbResumen(h), movs: [{ hora: hora(h), txt: txt(h) + " · " + mot }], pre: true, ts: ts(h) }); return; }
+        // el mismo cambio partido en varios renglones (mismos operadores y unidad, poco tiempo) cuenta 1
+        const grupo = [h];
+        viajes.forEach(x => { if (x !== h && !usados.has(x.id) && !x.deshecho && !x.corregido && x.oldOp === h.oldOp && x.newOp === h.newOp && x.newUnit === h.newUnit && Math.abs(ts(x) - ts(h)) < 20 * 60000) grupo.push(x); });
+        grupo.forEach(x => usados.add(x.id));
+        const base = mot.split(":")[0].replace(/^Otros\s*/i, "").trim();
+        let g = s56GrupoDe(mot), m = /^cubrir/i.test(base) ? "Cubrir" : (g ? base : "");
+        if (/^otros:/i.test(mot)) { const o = s56MotivoDeOtros(mot); g = o[0]; m = o[1]; }
+        causas.push({ g, mot: m, titulo: /^cubrir/i.test(base) ? base.replace(/^cubrir\s*·\s*/i, "Cubre: ") : `${m || "Sin motivo claro"} · ${nombreBonito(nombreOperadorAviso(h.oldOp))}`, sub: `${String(h.route || "").replace(/\s*(➜|→)\s*/g, " - ")} · ${cmbResumen(h)}${g ? "" : ` · antes decía «${mot}»`}`, movs: grupo.map(x => ({ hora: hora(x), txt: txt(x) })), ts: ts(h), cubre: /^cubrir/i.test(base) ? base.replace(/^cubrir\s*·\s*/i, "") : "" });
+    });
+    // «Cubrir» se junta con la causa que cubre (si se encuentra)
+    const finales = [];
+    causas.forEach(c => {
+        if (c.cubre) {
+            const madre = causas.find(x => { if (x === c || x.cubre) return false; const nm = s56Norm(x.titulo.split(" · ").slice(1).join(" · ")); return nm && s56Norm(c.cubre).indexOf(nm) !== -1; });
+            if (madre) { madre.movs = madre.movs.concat(c.movs.map(m => ({ hora: m.hora, txt: m.txt + " · cubre" }))); return; }
+        }
+        finales.push(c);
+    });
+    const antes = finales.filter(c => inicio && c.ts < inicio), en = finales.filter(c => !(inicio && c.ts < inicio));
+    return { causas: finales, antes, en, pre, renglones, otros };
+}
+function s56CopiarReporte(k) {
+    const R = s56Reporte(k);
+    const l = c => `• ${c.mot || "Por elegir"}: ${c.titulo}`;
+    const t = `*Reporte de cambios · ${stuEtiquetaDia ? stuEtiquetaDia(k) : k}*\nCausas reales: ${R.causas.length} (de ${R.renglones} renglones)\nAntes de operar: ${R.antes.length}\n${R.antes.map(l).join("\n")}\nEn operación: ${R.en.length}\n${R.en.map(l).join("\n")}${R.pre.length ? `\nPreventivos (no suman): ${R.pre.length}` : ""}`;
+    s56CopiarViejo(t);
+}
+
+(function () {
+    const ini = () => { try { s56Calendario(); } catch (e) {} };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ini); else ini();
+})();
+
+// ----- Entrega de turno: borradores en la nube (para ver días pasados y no perder nada) -----
+(function () {
+    if (!window.STU_PUENTE) return;
+    const P = window.STU_PUENTE;
+    const _ent = P.entregas;
+    P.entregas = async () => {
+        let a = [];
+        try { a = (await _ent()) || []; } catch (e) { a = []; }
+        try {
+            if (stuFirebaseListo()) {
+                const snap = await firebase.database().ref(TURNO_FULL).orderByChild("borradorTs").startAt(Date.now() - 20 * 864e5).once("value");
+                snap.forEach(c => { const v = c.val(); if (!v || !v.id) return; const i = a.findIndex(x => x.id === v.id); if (i < 0) a.push(v); else if (Number(v.updated || 0) > Number(a[i].updated || 0)) a[i] = v; });
+            }
+        } catch (e) {}
+        return a;
+    };
+    let tm = null, ultimo = "";
+    P.guardarBorrador = dia => {
+        if (!dia || !dia.id || !stuPuede("turno") || !stuFirebaseListo()) return false;
+        clearTimeout(tm);
+        tm = setTimeout(() => {
+            try {
+                const limpio = JSON.parse(JSON.stringify(dia));
+                limpio.borradorTs = Date.now();
+                limpio.borradorPor = stuQuienSoy();
+                const firma = JSON.stringify([limpio.cambios, limpio.incidencias, limpio.headcount, limpio.turno, limpio.notas]);
+                if (firma === ultimo) return;
+                ultimo = firma;
+                firebase.database().ref(TURNO_FULL + "/" + fbKey(dia.id)).set(limpio).catch(e => console.warn("Borrador de entrega:", e));
+            } catch (e) {}
+        }, 1500);
+        return true;
+    };
+})();
 
 </script>
 </body>

@@ -598,6 +598,24 @@ body.mobile .sec-h h2{font-size:15px}
 @media (max-width:1180px){ .tagline{display:none} }
 @media print{ .xl-bottom,.fxbar,.ribbon-tabs,.rn,tr.xl-letters{display:none!important} }
 @media print{ .topbar .actions,.daystrip,.tabs,.toolbar,td.act{display:none!important} .tablewrap{max-height:none;overflow:visible} }
+
+/* 5.3 · barra simple dentro de Flota */
+html.en-flota .meta > label.field, html.en-flota #btnNew, html.en-flota #btnHist, html.en-flota #btnFeed, html.en-flota #btnView, html.en-flota #btnWA, html.en-flota #avisoApp, html.en-flota #btnTraer { display:none !important; }
+html.en-flota .meta { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.s56-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; flex:1; min-width:280px; }
+.s56-dia { display:inline-flex; align-items:center; gap:2px; border:1px solid #D7DEEA; border-radius:10px; padding:2px; background:#fff; }
+.s56-dia button { border:0; background:#fff; width:34px; height:34px; border-radius:8px; font:800 18px Inter,Arial,sans-serif; color:#1D3F94; cursor:pointer; }
+.s56-dia button:disabled { color:#CBD5E1; cursor:default; }
+.s56-dia b { min-width:150px; text-align:center; font-size:14px; }
+.s56-seg { display:inline-flex; background:#EEF2FB; border-radius:10px; padding:3px; }
+.s56-seg button { border:0; background:transparent; border-radius:8px; padding:7px 12px; font:700 13px Inter,Arial,sans-serif; color:#1D3F94; cursor:pointer; }
+.s56-seg button.on { background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+.s56-quien { font-size:12.5px; color:#5B6478; }
+.s56-pas { display:none; background:#FFFBEB; border:1px solid #FDE68A; color:#92400E; border-radius:8px; padding:5px 10px; font-size:12.5px; font-weight:700; }
+body.s56-pasado .s56-pas { display:inline-block; }
+body.s56-pasado #btnEntregar { display:none !important; }
+html.en-flota #btnEntregar { background:#E31B23; color:#fff; border-color:#E31B23; font-weight:800; }
+html.en-flota #btnMore { min-width:42px; font-weight:800; font-size:18px; }
 </style>
 <style>/* 4.8: en celular los botones se acomodan en dos columnas (no se salen de la pantalla) */ body.mobile .actions{flex-wrap:wrap!important;overflow:visible!important} body.mobile .actions .btn{flex:1 1 calc(50% - 8px);justify-content:center;white-space:nowrap} body.mobile .actions .btn.entrega{flex-basis:100%}</style>
 </head>
@@ -660,7 +678,7 @@ body.mobile .sec-h h2{font-size:15px}
   <section class="panel" id="p-bm" hidden></section>
   <section class="panel" id="p-rt" hidden></section>
   <section class="panel" id="p-sg" hidden></section>
-  <div class="footer-note" id="notaGuardado">Los datos se guardan en este equipo. Al tocar «Entregar turno» se guardan en la nube y llegan a todos.</div>
+  <div class="footer-note" id="notaGuardado">Se guarda en la nube al momento. «Entregar turno» además avisa a todos.</div>
 </main>
 
 <input type="file" id="fileXlsx" accept=".xlsx,.xlsm,.xls" hidden>
@@ -816,6 +834,8 @@ async function saveNow(){
   try{ await idbPut(json); ok=true; }catch(e){}
   try{ localStorage.setItem(LS_KEY, json); ok=true; }catch(e){}
   setSaveStatus(ok?'ok':'error');
+  // 5.3: también a la nube (borrador), sin esperar a «Entregar turno»
+  try { const P=window.STU_APP; if (P && P.guardarBorrador && !window._s56Pasado && D()) { if (P.guardarBorrador(clone(D()))) { const el=$('#saveStatus'); if (el) el.textContent=el.textContent.replace('Guardado','Guardado en la nube'); } } } catch(e){}
 }
 async function loadDB(){
   idb = await idbOpen();
@@ -889,7 +909,7 @@ function reindex(){
   $('#dlOps').innerHTML=opts;
   $('#dlOpsEnt').innerHTML='<option value="Pendiente" label="Aún no se sabe quién cubre"></option>'+opts;
   $('#dlRutas').innerHTML=DB.master.routes.map(r=>`<option value="${esc(r.nombre)}" label="${esc(r.codigo)}"></option>`).join('');
-  $('#dlMotivos').innerHTML=MOTIVOS.filter(m=>!(typeof EN_FLOTA!=='undefined' && EN_FLOTA && norm(m).includes('prestamo'))).map(m=>`<option value="${esc(m)}"></option>`).join('');
+  $('#dlMotivos').innerHTML=(typeof EN_FLOTA!=='undefined' && EN_FLOTA ? S56_MOTIVOS_ET : MOTIVOS).filter(m=>!(typeof EN_FLOTA!=='undefined' && EN_FLOTA && norm(m).includes('prestamo'))).map(m=>`<option value="${esc(m)}"></option>`).join('');
   $('#dlComent').innerHTML=COMENTARIOS.map(m=>`<option value="${esc(m)}"></option>`).join('');
   $('#dlHoras').innerHTML=HORAS_TAG.map(m=>`<option value="${esc(m)}"></option>`).join('');
   const units=new Set(); DB.master.fleet.forEach(f=>{const u=str(f.Unidad); if(u) units.add(u);}); DB.master.ops.forEach(o=>{const u=opUnidad(o); if(u) units.add(u);});
@@ -948,6 +968,8 @@ function renderDayStrip(){
 }
 // 5.1: dentro de Flota el Personal vive en Headcount; aquí quedan Cambios del día y Seguimiento (sin novedades/incidencias)
 const EN_FLOTA = /(^|[?&])en=flota/.test(location.search);
+// 5.3: los mismos motivos de la app (grupo › motivo)
+var S56_MOTIVOS_ET = ["Operador › Falta","Operador › Retardo","Operador › Permiso","Operador › Vacaciones","Operador › Incapacidad","Operador › Suspensión","Operador › Baja","Operador › Préstamo a otro servicio","Operador › Capacitación","Operador › Descanso por jornada","Unidad › Taller programado","Unidad › Falla en ruta","Unidad › Accidente o siniestro","Unidad › Unidad de planta","Unidad › Sin diésel","Rol › Empalme en el rol","Rol › Sin unidad o sin operador","Rol › Balancear horas","Tráfico y vía › Tráfico","Tráfico y vía › Bloqueo o manifestación","Tráfico y vía › Accidente vial (de terceros)","Tráfico y vía › Cierre u obra","Tráfico y vía › Lluvia o inundación","Operación › Cubrir","Operación › Solicitud de BUAP","Operación › Vuelta extra","Operación › Apoyo"];
 if (EN_FLOTA) { document.documentElement.classList.add('en-flota'); TAB = 'cb'; }
 if (EN_FLOTA) document.querySelectorAll('#tabs .tab').forEach(t => t.childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) { const x = n.textContent.trim().toLowerCase(); n.textContent = ' ' + x.charAt(0).toUpperCase() + x.slice(1) + ' '; } }));
 function renderTab(){
@@ -2200,11 +2222,11 @@ html.en-flota body{overflow-x:hidden}
       if (!d || !d.id) return;
       const local = DB.days[d.id];
       // En lectura manda la nube; quien edita conserva su versión si es más nueva que lo entregado
-      if (soloLectura || !local || (Number(local.updated || 0) <= Number(d.entregadoTs || 0))) { DB.days[d.id] = d; n++; }
+      if (soloLectura || !local || (Number(local.updated || 0) <= Number(d.entregadoTs || d.updated || 0))) { DB.days[d.id] = d; n++; }
       else if (local) local.entregado = local.entregado || { por: d.entregadoPor, ts: d.entregadoTs };
     });
     if (soloLectura) {
-      Object.keys(DB.days).forEach(id => { if (!DB.days[id].entregadoTs) delete DB.days[id]; });
+      Object.keys(DB.days).forEach(id => { if (!DB.days[id].entregadoTs && !DB.days[id].borradorTs) delete DB.days[id]; });
       const orden = sortedDays();
       if (orden.length) DB.currentDayId = orden[0].id;
       else { const d = newDay(todayISO(), TURNOS[0], ''); DB.days[d.id] = d; DB.currentDayId = d.id; }
@@ -2258,7 +2280,7 @@ html.en-flota body{overflow-x:hidden}
     return n + (antes !== d.headcount.length ? 0 : 0);
   }
   async function traerDeLaApp(silencioso) {
-    if (!P) return;
+    if (!P || window._s56Pasado) return;
     const datos = P.datosDelDia();
     if (!datos) { if (!silencioso) toast('No hay rol cargado en la app.'); return; }
     if (EN_FLOTA) datos.cambios = []; // 5.2: «Cambios» es lo de mañana y se escribe a mano; los cambios de hoy ya no entran solos
@@ -2280,7 +2302,7 @@ html.en-flota body{overflow-x:hidden}
 
   // 4.8: lo que registraste aquí (falta, retardo, permiso…) pasa al headcount de la app
   async function pasarALaApp(silencioso) {
-    if (!P || !P.marcarEstado) return;
+    if (!P || !P.marcarEstado || window._s56Pasado) return;
     const d = D();
     // 5.0: unidades: Cerrada aquí = ya está Activa en Flota; "Por confirmar" en Abierta = sigue fuera de servicio
     if (P.unidadDesdeEntrega) {
@@ -2347,6 +2369,7 @@ html.en-flota body{overflow-x:hidden}
       const nota = document.getElementById('notaGuardado'); if (nota) nota.textContent = 'Estas son las entregas guardadas en la nube.';
     }
     if (EN_FLOTA) enFlotaDia(editar);
+    if (EN_FLOTA) s56Barra(editar);
     syncTipos(); reindex(); renderAll();
     if (editar) scheduleSave();
     // 4.8: al abrir y mientras esté abierta, la entrega se mantiene al día con la app
@@ -2415,6 +2438,45 @@ function s52BotonAyer(editar){
     touch(); renderAll(); s52BotonAyer(true);
     toast(`✅ Traído del ${fmtShort(prev.fecha)}: ${pend.length} cambio(s) y ${inc.length} de seguimiento.`);
   };
+}
+
+/* 5.3 · Barra simple dentro de Flota: ‹ día ›, turno con un toque, quién entrega, «Entregar turno» y «⋯» */
+function s56Barra(editar){
+  const meta = document.querySelector('header .meta'); if (!meta || document.getElementById('s56Bar')) return;
+  const bar = document.createElement('div'); bar.id='s56Bar'; bar.className='s56-bar';
+  bar.innerHTML = `<div class="s56-dia"><button type="button" id="s56Ant" aria-label="Día anterior">‹</button><b id="s56Fecha"></b><button type="button" id="s56Sig" aria-label="Día siguiente">›</button></div>
+    <div class="s56-seg" id="s56Tur"></div><span class="s56-quien" id="s56Quien"></span><span class="s56-pas" id="s56Pas">Día pasado · solo lectura</span>`;
+  meta.insertBefore(bar, meta.firstChild);
+  const more = document.getElementById('btnMore'); if (more) { more.textContent = '⋯'; more.title = 'WhatsApp, exportar y respaldo'; }
+  const menu = document.getElementById('menuMore'); const wa = document.getElementById('btnWA');
+  if (menu && wa && !menu.querySelector('[data-s56wa]')) { const b=document.createElement('button'); b.dataset.s56wa='1'; b.textContent='💬 Copia para WhatsApp'; b.onclick=()=>{ menu.classList.add('hidden'); wa.click(); }; menu.insertBefore(b, menu.firstChild); }
+  const ent = document.getElementById('btnEntregar'); if (ent) ent.textContent = 'Entregar turno';
+  window._s56Editar = editar;
+  document.getElementById('s56Ant').onclick = ()=>s56Mover(1);
+  document.getElementById('s56Sig').onclick = ()=>s56Mover(-1);
+  s56PintarBarra();
+  const rd = renderDayStrip; renderDayStrip = function(){ rd.apply(this, arguments); s56PintarBarra(); };
+}
+function s56Hoy(){ const P=window.STU_APP; let iso=''; try{ iso=P && P.diaIso ? P.diaIso() : ''; }catch(e){} if(!iso){ const t=new Date(); iso=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); } return iso; }
+function s56Mover(paso){
+  const L = sortedDays(); const i = L.findIndex(d=>d.id===DB.currentDayId); const j = i + paso;
+  if (j < 0 || j >= L.length) return;
+  DB.currentDayId = L[j].id; renderAll();
+}
+function s56PintarBarra(){
+  const d = D(); if (!d || !document.getElementById('s56Bar')) return;
+  const L = sortedDays(); const i = L.findIndex(x=>x.id===DB.currentDayId);
+  const pasado = !!(d.fecha && d.fecha < s56Hoy());
+  window._s56Pasado = pasado;
+  document.body.classList.toggle('solo-lectura', pasado || !window._s56Editar);
+  document.body.classList.toggle('s56-pasado', pasado);
+  document.getElementById('s56Fecha').textContent = (typeof fmtShort==='function' ? fmtShort(d.fecha) : d.fecha) + (d.turno ? ' · ' + d.turno : '');
+  document.getElementById('s56Ant').disabled = i >= L.length - 1;
+  document.getElementById('s56Sig').disabled = i <= 0;
+  const tur = document.getElementById('s56Tur');
+  tur.innerHTML = (TURNOS||[]).map(t=>`<button type="button" class="${d.turno===t?'on':''}" ${pasado||!window._s56Editar?'disabled':''}>${esc(String(t).replace(/^Turno\s*/i,''))}</button>`).join('');
+  tur.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{ const sel=$('#fTurno'); D().turno=TURNOS[k]; if(sel) sel.value=TURNOS[k]; touch(); renderDayStrip(); });
+  const P = window.STU_APP; document.getElementById('s56Quien').innerHTML = 'Entrega: <b>' + esc(d.responsable || (P && P.quien ? P.quien() : '')) + '</b>';
 }
 </script>
 </body>
