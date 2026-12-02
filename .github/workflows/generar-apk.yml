@@ -70,6 +70,8 @@ jobs:
           for f in *.png *.webp *.ico *.svg; do [ -f "$f" ] && cp "$f" www/ || true; done
           # 4.7: módulos (Entrega de turno y los que sigan)
           [ -d modulos ] && cp -r modulos www/ || true
+          # 5.5: la app de operadores, para «Ver su app» desde Operadores › Cuentas
+          [ -d operadores ] && cp -r operadores www/ || true
           ls -la www
 
       - name: 7 · Crear el proyecto Android
@@ -101,7 +103,7 @@ jobs:
           grep -q POST_NOTIFICATIONS "$MAN" || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' "$MAN"
           GR=android/app/build.gradle
           sed -i -E "s/versionCode( =)? [0-9]+/versionCode = ${{ github.run_number }}/" "$GR"
-          sed -i -E "s/versionName( =)? \"[^\"]*\"/versionName = \"5.4.${{ github.run_number }}\"/" "$GR"
+          sed -i -E "s/versionName( =)? \"[^\"]*\"/versionName = \"5.5.${{ github.run_number }}\"/" "$GR"
           grep -E "versionCode|versionName" "$GR"
 
       - name: 10 · Ícono de la app (logo ger, carpeta android-res)
@@ -162,6 +164,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Rol Operativo · versión 5.4.${{ github.run_number }}
+          name: Rol Operativo · versión 5.5.${{ github.run_number }}
           body: APK generada automáticamente desde index.html. Descárgala en el teléfono e instálala.
           files: Rol-Operativo.apk
