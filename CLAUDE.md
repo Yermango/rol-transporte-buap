@@ -197,3 +197,28 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
 - Entrega de turno (en Flota): barra ‹ día › con días pasados (solo lectura), turno con un toque, «Entregar turno» y «⋯».
   Se guarda en la nube al momento como borrador: `operaciones_v6_turnos/{id}` con `borradorTs` (no avisa a nadie).
 - Versión: CACHE_NAME v27, módulos ?v=5.4, package 5.4.0.
+
+## Novedades 5.5 (para no romperlas) · Operadores · capa s57 (al final de index.html)
+- Todo lo de operadores vive en Firebase › `operadores_app` (nodo aparte; `operaciones_v6` no cambia). Reglas nuevas
+  en `firebase/reglas-firebase.json` (bloque `operadores_app`; lo demás igual). El operador solo lee y escribe lo suyo.
+- App de operadores: carpeta `operadores/` (index.html, sw.js propio con prefijo `erop-`, manifest.json). Fondo negro.
+  Entra con clave + PIN de 4 números: correo interno `op{clave}@<authDomain>` (o `op{clave}v{n}` tras PIN nuevo),
+  contraseña `Stu-{PIN}-{clave}` (Firebase pide 6+). Mapa público `operadores_app/login/{clave} = {e}`.
+  Cuentas en `operadores_app/cuentas/{uid} = {clave, nombre, activo, debeCambiar, ultimo, version}`.
+  Usa una app de Firebase con nombre «operadores» (no cierra la sesión de Rol Operativo en el mismo equipo).
+  Sin señal: cola local `erop_cola`; datos guardados en `erop_d_{clave}`.
+- Nodos: rol/{clave}/{día} (lo manda Rol Operativo), rep/{clave}/{día} (reportes), segdia/{día}/{clave} (conteos para
+  seguimiento), lleg/{día}/{clave}/{viaje} (YA LLEGUÉ, `sal` = YA SALÍ, `rev` = revisión), emerg, avisos (tipo trafico|voz),
+  config (puntos, limiteGeneral, pausaGpsMin, firmasSupervisores, metaKml, tolerancia, telefonos, limites, kmRutas,
+  paradas, bono, checklist, lavado), rutas (mapas de la hoja RUTAS), diesel, vx, chk, taller, perm (firmas/{uid}),
+  entregas (conf = firma con PIN de quien recibe), lavado/{día}/{hora} = clave, seg/{clave} (acciones de disciplina).
+- Rol Operativo: Menú › sección «Operadores» (se agrega después del reacomodo de la 5.2, antes de Ajustes) → `opAbrir(tab)`
+  abre `modulos/operadores.html` (pestaña en sessionStorage `stu_op_tab`). Puente `STU_PUENTE.op` y `STU_PUENTE.guardarExcesosOps`.
+- Positivo desde la app: si el operador está dentro del radio del punto (config/puntos/{lugar}) o Supervisión lo acepta,
+  la capa escribe `state/{día}/trips/{id}/m52/p/app_{clave}` (+ status/posTs/posPor si no había). YA SALÍ → `m52/f/app_{clave}`.
+- Rol a operadores: hoy y mañana, solo lo que cambió (hash en `stu57_rolHash`), cada minuto, desde equipos que no son Consulta.
+- Emergencia: franja roja fija `#s57Emerg` + alarma; se quita al marcarla atendida.
+- Reportes: `modulos/excesos.html` llama `guardarExcesosOps(día, excesos, eventos)` (guarda `stu57_exc_{día}`) y se manda solo;
+  la puntualidad se manda al guardar el día (`punGuardarDia` envuelta). Operadores › Mandar reportes para reenviar.
+- APK de operadores: `.github/workflows/generar-apk-operadores.yml` (paquete mx.estrellaroja.operadores, misma llave de firma).
+- Versión: CACHE_NAME v28, módulos ?v=5.5, package 5.5.0. sw.js principal ya no responde index.html para /operadores/.

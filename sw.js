@@ -23,13 +23,14 @@
      Activas tipo hoja de Excel en computadora, avisos solo del día con Avisar / Sin aviso / Deshacer).
    - v21: 5.0 (estilo GER, usuarios por correo o usuario, Pendientes y agenda tipo Notion,
      Tablero compacto en celular, aviso sin internet, km como 17.973,40).
+   - v28: 5.5 (Operadores: módulo nuevo y app de operadores en la carpeta operadores/, que tiene su propio service worker).
    - v10: al actualizarse ya NO borra lo guardado de tus otras apps de GitHub.
    - v9: la app ahora es un solo index.html (ya no existe extras.js) y muestra
      las notificaciones push del navegador (PC / iPhone agregado a inicio).
    ========================================================================== */
 
 const PREFIJO_CACHE = "stu-buap-pwa-";
-const CACHE_NAME = PREFIJO_CACHE + "v27";
+const CACHE_NAME = PREFIJO_CACHE + "v28";
 const ASSETS = [
   "./",
   "./index.html",
@@ -130,7 +131,7 @@ async function estrategiaApp(req, terminar) {
   const cache = await caches.open(CACHE_NAME);
   let guardado = await cache.match(req.url);
   // Solo la app principal usa index.html de respaldo; los módulos (modulos/…) abren su propio archivo
-  if (!guardado && req.mode === "navigate" && !/\/modulos\//.test(new URL(req.url).pathname)) guardado = await cache.match("./index.html");
+  if (!guardado && req.mode === "navigate" && !/\/(modulos|operadores)\//.test(new URL(req.url).pathname)) guardado = await cache.match("./index.html");
 
   const actualizar = fetch(req.url, { cache: "no-cache" })
     .then(async (res) => {
