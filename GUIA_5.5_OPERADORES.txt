@@ -1,0 +1,106 @@
+GUÍA · ROL OPERATIVO 5.5 + APP DE OPERADORES
+=============================================
+Tiempo: unos 40 minutos la primera vez. Todo gratis (Firebase Spark y GitHub).
+No reemplaza nada de tus datos: lo de operadores vive aparte en Firebase (nodo "operadores_app").
+
+
+PASO 0 · RESPALDO (5 min)
+-------------------------
+1. Rol Operativo › Menú › Ajustes › Respaldos › descarga el de hoy.
+2. GitHub › repositorio rol-transporte-buap › Code › Download ZIP. Guárdalo.
+   Si algo sale mal, con eso regresas a la 5.4 (ver PASO 7).
+
+
+PASO 1 · REGLAS DE FIREBASE (5 min) · OBLIGATORIO ANTES DE SUBIR
+----------------------------------------------------------------
+1. https://console.firebase.google.com › proyecto rutas-operaciones › Realtime Database › pestaña "Reglas".
+2. Borra todo y pega el contenido completo de: firebase/reglas-firebase.json
+3. Publicar.
+   Qué cambia: solo se AGREGA el bloque "operadores_app". Todas tus reglas de antes quedan igual.
+   El operador solo puede ver y escribir lo suyo; no puede ver nada de operaciones_v6.
+
+
+PASO 2 · SUBIR A GITHUB (10 min)
+--------------------------------
+Repositorio rol-transporte-buap › Add file › Upload files. Respeta las carpetas:
+
+  En la raíz (reemplazan):         index.html, sw.js, package.json, CLAUDE.md
+  En la carpeta modulos (nuevo):    modulos/operadores.html
+  En la carpeta modulos (reemplaza): modulos/excesos.html
+  Carpeta NUEVA operadores:        operadores/index.html, operadores/sw.js, operadores/manifest.json
+  En .github/workflows:            generar-apk.yml (reemplaza) y generar-apk-operadores.yml (nuevo)
+
+Truco para las carpetas: arrastra la carpeta "operadores" completa a la página de GitHub y se sube con su nombre.
+Mensaje: "Versión 5.5 · Operadores" › Commit changes.
+
+
+PASO 3 · REVISAR QUE YA ESTÉ LA 5.5 (2 min)
+--------------------------------------------
+1. Abre Rol Operativo con internet › sale el aviso de versión nueva › tócalo.
+2. Menú › abajo debe decir 5.5. En el Menú aparece la sección "Operadores".
+3. En 10 minutos aparecen en GitHub › Releases dos APK: Rol Operativo 5.5 y "ER Operadores" (op-apk-…).
+
+
+PASO 4 · PREPARAR ANTES DE DAR LAS CUENTAS (15 min) · Supervisión, Jefatura o Desarrollo
+-----------------------------------------------------------------------------------------
+Menú › Operadores ›
+  a) Puntos de llegada: cada lugar de inicio del rol de hoy sale en rojo hasta que le pongas ubicación.
+     · En el lugar: "Usar mi ubicación".  · Desde la oficina: "Pegar" (en Google Maps mantén presionado
+       el lugar y copia los números, o pega el link). Radio sugerido: 150 a 250 m.
+     Sin punto, el YA LLEGUÉ llega como "por revisar" y lo aceptas a mano en Asistencia.
+  b) Ajustes de la app: límite general, pausa del GPS, teléfonos de la guía, límites por ruta,
+     km y meta por ruta, paradas por ruta (salen al mandar avisos de tráfico), bono, checklist y lavado.
+     Cada tabla es "una cosa por renglón, separada con |". Toca "Guardar ajustes".
+
+
+PASO 5 · DAR DE ALTA A TODOS LOS OPERADORES (10 min)
+----------------------------------------------------
+1. Menú › Operadores › Cuentas y PIN › "Dar de alta a los … que faltan".
+2. Sale la lista con un PIN temporal para cada quien. SOLO SE VE ESA VEZ: "Imprimir" o "Copiar para WhatsApp".
+   Entrégalo en persona o por WhatsApp individual (nunca en el grupo).
+3. Firebase deja crear unas 100 cuentas por hora. Si son más, sale un aviso: espera una hora y vuelve a tocar
+   el mismo botón; sigue con los que faltan.
+4. ¿Alguien olvidó su PIN? Cuentas y PIN › "PIN nuevo" › se imprime otro temporal. El anterior deja de servir.
+5. "Ver su app": ves la app de ese operador tal como la ve él, solo para mirar (no se puede cambiar nada).
+
+
+PASO 6 · INSTALAR EN EL CELULAR DEL OPERADOR (3 min por persona)
+-----------------------------------------------------------------
+Opción A (rápida, sin APK): Chrome › https://yermango.github.io/rol-transporte-buap/operadores/
+   › menú ⋮ › "Agregar a pantalla principal".
+Opción B (APK): en el celular abre github.com/yermango/rol-transporte-buap/releases › la más nueva
+   "ER Operadores" › ER-Operadores.apk › instalar. Se instala aparte de Rol Operativo.
+Primera vez: clave de operador › PIN temporal › crea su PIN de 4 números (2 veces) › capacitación de 3 pasos.
+Luego: "?" › "Activar avisos" y dar permiso de ubicación cuando lo pida.
+Con Sophos: si bloquea la ubicación o los avisos, pide que permitan la app "ER Operadores" (o Chrome).
+
+
+QUÉ REVISAR EL FIN DE SEMANA
+----------------------------
+ 1. Un operador toca YA LLEGUÉ en su punto → en Activas sale su positivo (marca "App operador") en menos de 1 min.
+ 2. Lejos del punto → sale "Lejos" en Operadores › Asistencia; ahí lo aceptas o no.
+ 3. Torre manda un aviso de tráfico a una ruta → solo les suena a quienes traen esa ruta hoy.
+ 4. Audio para todos → les suena y se lee en voz alta.
+ 5. Botón de emergencia (3 s) → en Rol Operativo suena la alarma y sale la franja roja con "Ver mapa" y "Atender".
+ 6. Diésel: lunes o día 1 tanque lleno; los demás días repone. El km/l sale al tener dos llenos.
+ 7. Permiso: firman los 3 supervisores y Jefatura; si Jefatura no acepta, se cancela.
+ 8. Entrega de unidad: quien recibe escribe su PIN en el celular de quien entrega.
+ 9. Subes los archivos en Reportes → a cada operador le llegan sus excesos (hora, lugar, velocidad, mapa),
+    eventos y puntualidad. También en Operadores › Mandar reportes.
+10. Sin señal: lo que registre el operador queda "por subir" y se sube solo al volver la señal.
+
+
+LO QUE TODAVÍA NO HACE (para no prometerlo)
+-------------------------------------------
+- Avisos con la app CERRADA: suenan si la app está abierta o se usó hace poco. Para que suenen con la app
+  cerrada se necesita un servidor (Firebase de pago). La APK los aguanta mejor que el navegador.
+- Fotos (checklist, taller, ticket): el plan gratis de Firebase ya no guarda fotos. Por ahora se describe con texto.
+- La velocidad del celular es una guía para el operador; el reporte oficial sigue siendo el del GPS de la unidad.
+- Confirmar una vuelta extra en Operadores no la mete al rol: si va en el rol, regístrala también en Rol Operativo.
+
+
+PASO 7 · SI ALGO SALE MAL (regresar a la 5.4)
+---------------------------------------------
+Sube otra vez index.html, sw.js y modulos/excesos.html de la 5.4 (del ZIP del PASO 0).
+Los datos NO se pierden. Las reglas nuevas pueden quedarse (no afectan a la 5.4).
+La app de operadores sigue guardando sus datos; solo se deja de ver en Rol Operativo.

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operadores · Rol Operativo</title>
+<style>
+/* Módulo «Operadores» de Rol Operativo 5.5 · estilo GER (azul rey #1D3F94, rojo #E31B23)
+   Se abre desde Menú › Operadores. Usa la sesión y los permisos de Rol Operativo. */
+:root{--bg:#F3F6FB;--card:#fff;--ink:#16244A;--mut:#5B6B80;--line:#D6DFEC;--panel:#E9EEF7;--azul:#1D3F94;--azul2:#2456C4;--marino:#0F1E4A;--rojo:#E31B23;--ok:#1F8A4C;--okb:#E5F4EA;--warn:#B26A00;--warnb:#FFF1DD;--mal:#C8343C;--malb:#FDF1F1}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 14px 0}
+.grupos{display:flex;border:2px solid var(--azul);border-radius:12px;overflow:hidden;background:#fff}
+.grupos button{flex:1;border:0;background:transparent;color:var(--azul2);font-weight:800;padding:9px 6px;min-height:42px}
+.grupos button.on{background:var(--azul);color:#fff}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 10px}
+.tabs button{flex:none;border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-weight:800;min-height:40px;color:var(--mut)}
+.tabs button.on{border-color:var(--azul);color:var(--azul);background:var(--panel)}
+main{padding:4px 14px 30px;max-width:1400px;margin:0 auto}
+h1{font-size:21px;margin:4px 0 10px}h2{font-size:16px;margin:0 0 8px}
+.grid{display:grid;gap:12px}
+@media(min-width:900px){.g-pc{grid-template-columns:repeat(auto-fit,minmax(360px,1fr));align-items:start}}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.mut{color:var(--mut);font-size:13.5px}
+.nota{color:var(--mut);font-size:12.5px;margin-top:6px}
+.btn{border:0;border-radius:10px;background:var(--azul);color:#fff;font-weight:800;padding:9px 14px;min-height:42px}
+.btn.rojo{background:var(--rojo)}.btn.verde{background:var(--ok)}.btn.sec{background:#fff;color:var(--azul2);border:2px solid var(--azul)}
+.btn.mini{min-height:32px;padding:4px 10px;font-size:13px}.btn.full{width:100%}.btn:disabled{opacity:.45}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap;background:var(--panel);color:var(--azul2)}
+.chip.ok{background:var(--okb);color:var(--ok)}.chip.warn{background:var(--warnb);color:var(--warn)}.chip.mal{background:var(--malb);color:var(--mal)}.chip.rojo{background:var(--rojo);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:13.5px;font-weight:700;min-height:36px}.chips button.on{border-color:var(--azul);background:var(--azul);color:#fff}
+label{display:block;font-size:13px;font-weight:800;color:var(--mut);margin:9px 0 3px}
+input,select,textarea{width:100%;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+textarea{min-height:90px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mut);text-align:left;padding:7px 6px;border-bottom:2px solid var(--line);white-space:nowrap;position:sticky;top:0;background:#fff}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.alerta td{background:#FFF7F7}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow:auto;max-height:70vh}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-top:4px solid var(--azul);border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:24px}.kpi.r{border-top-color:var(--rojo)}.kpi.v{border-top-color:var(--ok)}.kpi.a{border-top-color:#C98A1B}
+.prev{background:var(--panel);border-left:4px solid var(--rojo);border-radius:8px;padding:10px 12px;font-weight:700;margin-top:10px}
+.vacio{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mut)}
+.emerg{background:#FDECEC;border:2px solid var(--rojo);border-radius:14px;padding:12px}
+.hoja{position:fixed;inset:0;background:#0f1e4a88;z-index:20;display:flex;align-items:center;justify-content:center;padding:14px}
+.hoja>div{background:#fff;border-radius:16px;padding:16px;max-width:760px;width:100%;max-height:92vh;overflow:auto}
+.marco{position:fixed;inset:0;z-index:30;background:#000c;display:flex;flex-direction:column;align-items:center;padding:10px}
+.marco iframe{width:min(430px,100%);flex:1;border:0;border-radius:16px;background:#000}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--marino);color:#fff;font-weight:700;border-radius:10px;padding:10px 16px;z-index:40;display:none;max-width:90%;text-align:center}
+@media print{.top,.no-imp,#toast{display:none!important}body{background:#fff}.hoja{position:static;background:none;padding:0}.hoja>div{max-height:none;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="top no-imp"><div class="grupos" id="grupos"></div><div class="tabs" id="tabs"></div></div>
+<main id="main"><p class="mut">Abriendo…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* =========================================================================
+   MÓDULO OPERADORES · Rol Operativo 5.5
+   Todo vive en Firebase › operadores_app (aparte de operaciones_v6). Reglas: firebase/reglas-firebase.json.
+   El puente con la app (STU_PUENTE.op, en index.html) da el rol del día, los operadores y manda reportes.
+   ========================================================================= */
+const RAIZ = "operadores_app";
+let PA = null, OPB = null, fb = null, db = null;
+try { PA = window.parent; OPB = PA.STU_PUENTE && PA.STU_PUENTE.op; fb = PA.firebase; db = fb && fb.apps.length ? fb.database() : null; } catch (e) {}
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fbKey = s => String(s == null ? "" : s).replace(/[.#$\/\[\]]/g, "_");
+const p2 = n => String(n).padStart(2, "0");
+const isoDe = d => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
+const hoyIso = () => isoDe(new Date());
+const sumarDias = (iso, n) => { const p = iso.split("-"); return isoDe(new Date(+p[0], +p[1] - 1, +p[2] + n)); };
+const horaTxt = ts => { if (!ts) return "—"; const d = new Date(ts); return p2(d.getHours()) + ":" + p2(d.getMinutes()); };
+const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+const fechaTxt = iso => { if (!iso) return ""; const p = String(iso).split("-"); const d = new Date(+p[0], +p[1] - 1, +p[2]); return DIAS[d.getDay()] + " " + (+p[2]) + "/" + p[1]; };
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const distM = (a, b, c, d) => { const R = 6371000, r = x => x * Math.PI / 180; const x = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return Math.round(2 * R * Math.asin(Math.sqrt(x))); };
+function toast(t, ms) { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(() => e.style.display = "none", ms || 3500); }
+const ref = p => db.ref(RAIZ + "/" + p);
+const arr = x => Array.isArray(x) ? x.filter(v => v != null) : Object.values(x || {});
+const AHORA = () => fb.database.ServerValue.TIMESTAMP;
+const AREA = (() => { try { return PA.stuAreaVerificada() || "Consulta"; } catch (e) { return "Consulta"; } })();
+const QUIEN = (() => { try { return PA.stuQuienSoy(); } catch (e) { return AREA; } })();
+const UID = (() => { try { return fb.auth().currentUser.uid; } catch (e) { return ""; } })();
+const MANDO = ["Supervisión", "Jefatura", "Desarrollo"].includes(AREA);
+const FIRMA = ["Supervisión", "Jefatura"].includes(AREA);
+const NC = AREA !== "Consulta";
+
+/* ---------- Quién ve qué ---------- */
+const TABS = {
+  asistencia: ["Asistencia", ["Torre de Control", "Despacho", "Supervisión", "Jefatura", "Desarrollo"]],
+  emergencias: ["Emergencias", ["Torre de Control", "Despacho", "Supervisión", "Jefatura", "Desarrollo"]],
+  avisos: ["Avisos de tráfico", ["Torre de Control", "Despacho", "Supervisión", "Jefatura", "Desarrollo"]],
+  voz: ["Audio para todos", ["Torre de Control", "Supervisión", "Jefatura", "Desarrollo"]],
+  permisos: ["Permisos", ["Supervisión", "Jefatura", "Desarrollo"]],
+  vextra: ["Vueltas extra", ["Despacho", "Supervisión", "Jefatura", "Desarrollo"]],
+  checklist: ["Checklist y taller", ["Torre de Control", "Supervisión", "Jefatura", "Desarrollo"]],
+  entregas: ["Entregas", ["Torre de Control", "Supervisión", "Jefatura", "Desarrollo"]],
+  diesel: ["Diésel", ["Torre de Control", "Supervisión", "Jefatura", "Desarrollo"]],
+  seguimiento: ["Seguimiento", ["Supervisión", "Jefatura", "Desarrollo"]],
+  cuentas: ["Cuentas y PIN", ["Supervisión", "Jefatura", "Desarrollo"]],
+  llegadas: ["Puntos de llegada", ["Supervisión", "Jefatura", "Desarrollo"]],
+  reportes: ["Mandar reportes", ["Torre de Control", "Supervisión", "Jefatura", "Desarrollo"]],
+  directorio: ["Directorio", ["Torre de Control", "Despacho", "Supervisión", "Jefatura", "Desarrollo"]],
+  ajustes: ["Ajustes de la app", ["Supervisión", "Jefatura", "Desarrollo"]]
+};
+const GRUPOS = [["vivo", "En vivo", ["asistencia", "emergencias", "avisos", "voz"]], ["revisar", "Por revisar", ["permisos", "vextra", "checklist", "entregas", "diesel", "seguimiento"]], ["datos", "Datos y ajustes", ["cuentas", "llegadas", "directorio", "reportes", "ajustes"]]];
+const puede = t => TABS[t] && TABS[t][1].includes(AREA);
+let TAB = "";
+try { TAB = sessionStorage.getItem("stu_op_tab") || ""; sessionStorage.removeItem("stu_op_tab"); } catch (e) {}
+if (!puede(TAB)) TAB = Object.keys(TABS).find(puede) || "";
+
+/* ---------- Datos (se escuchan solo los de la pestaña abierta) ---------- */
+const D = { config: {}, lleg: {}, emerg: {}, avisos: {}, perm: {}, vx: {}, chk: {}, taller: {}, entregas: {}, diesel: {}, segdia: {}, seg: {}, cuentas: {}, login: {}, lavado: {}, envios: {} };
+let esc_ = [];
+function oir(r, k, fn) { const cb = s => { D[k] = s.val() || {}; if (fn) fn(); pintarSuave(); }; r.on("value", cb, e => toast("Sin permiso para leer " + k + ": " + (e.message || e))); esc_.push([r, cb]); }
+function apagar() { esc_.forEach(([r, cb]) => { try { r.off("value", cb); } catch (e) {} }); esc_ = []; }
+function conectar() {
+  apagar();
+  oir(ref("config"), "config");
+  const T = TAB, h = hoyIso();
+  if (T === "asistencia") oir(ref("lleg/" + h), "lleg");
+  if (T === "emergencias") oir(ref("emerg").limitToLast(30), "emerg");
+  if (T === "avisos" || T === "voz") oir(ref("avisos").orderByChild("ts").limitToLast(40), "avisos");
+  if (T === "permisos") oir(ref("perm"), "perm");
+  if (T === "vextra") oir(ref("vx"), "vx");
+  if (T === "checklist") { oir(ref("chk"), "chk"); oir(ref("taller"), "taller"); }
+  if (T === "entregas") oir(ref("entregas"), "entregas");
+  if (T === "diesel") oir(ref("diesel"), "diesel");
+  if (T === "seguimiento") { oir(ref("segdia").orderByKey().startAt(sumarDias(h, -60)), "segdia"); oir(ref("seg"), "seg"); }
+  if (T === "cuentas") { oir(ref("cuentas"), "cuentas"); }
+  if (T === "reportes") oir(ref("envios"), "envios");
+}
+let _ps = null;
+function pintarSuave() { if (_ps) return; _ps = setTimeout(() => { _ps = null; if (document.querySelector("main input:focus, main textarea:focus, main select:focus")) return; pintar(); }, 60); }
+
+/* ---------- Ayudas ---------- */
+const OPS = () => { try { return OPB.operadores(); } catch (e) { return []; } };
+const nombreDe = c => { const o = OPS().find(x => String(x.clave) === String(c)); return o ? o.nombre : ""; };
+const opTxt = c => esc(c) + (nombreDe(c) ? " · " + esc(nombreDe(c)) : "");
+const lista = (obj, nivel) => { const out = []; Object.keys(obj || {}).forEach(c => Object.keys(obj[c] || {}).forEach(id => out.push(Object.assign({ clave: c, id }, obj[c][id])))); return out.sort((a, b) => (b.ts || 0) - (a.ts || 0)); };
+const vacio = t => '<div class="vacio">' + t + "</div>";
+const csv = (nombre, filas) => { const t = filas.map(r => r.map(x => '"' + String(x == null ? "" : x).replace(/"/g, '""') + '"').join(",")).join("\r\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + t], { type: "text/csv;charset=utf-8" })); a.download = nombre; a.click(); };
+function estadoPermiso(p) {
+  const need = +(D.config.firmasSupervisores || 3);
+  const f = Object.values(p.firmas || {});
+  const sup = f.filter(x => x.area === "Supervisión" && x.d === "acepta").length, jef = f.filter(x => x.area === "Jefatura");
+  if (p.cancel) return ["mal", "Cancelado por el operador"];
+  if (jef.some(x => x.d === "rechaza")) return ["mal", "Rechazado por Jefatura"];
+  if (sup >= need && jef.some(x => x.d === "acepta")) return ["ok", "Aprobado"];
+  return ["warn", (Math.min(sup, need) + (jef.some(x => x.d === "acepta") ? 1 : 0)) + " de " + (need + 1) + " firmas"];
+}
+function rendimientos(cargas) {
+  const c = cargas.slice().sort((a, b) => (a.f || "").localeCompare(b.f || "") || (a.tl || a.ts || 0) - (b.tl || b.ts || 0)), out = [];
+  let ini = null, litros = 0;
+  c.forEach(x => { if (ini && String(x.u) !== String(ini.u)) { ini = null; litros = 0; } if (ini) litros += +x.l || 0; if (x.lleno) { if (ini && +x.km > +ini.km && litros > 0) out.push({ desde: ini.f, hasta: x.f, u: x.u, km: +x.km - +ini.km, l: litros, r: (+x.km - +ini.km) / litros }); ini = x; litros = 0; } });
+  return out;
+}
+
+/* ---------- Pantallas ---------- */
+const V = {};
+V.asistencia = () => {
+  const vs = (OPB && OPB.vueltasDia ? OPB.vueltasDia() : []), P = D.config.puntos || {};
+  const ll = D.lleg || {};
+  let ok = 0, lejos = 0, falta = 0, sinPto = 0;
+  const filas = vs.map(v => {
+    const l = (ll[fbKey(v.clave)] || {})[fbKey(v.id)];
+    const pt = P[v.pk];
+    let est;
+    if (!l) { est = ["", "Sin llegar"]; falta++; }
+    else if (l.rev && l.rev.ok === true) { est = ["ok", "Positivo" + (l.rev.manual ? " (aceptado)" : "")]; ok++; }
+    else if (l.rev && l.rev.ok === false) { est = ["mal", "No contó"]; lejos++; }
+    else if (!pt || l.lat == null) { est = ["warn", !pt ? "Sin punto guardado" : "Sin ubicación"]; sinPto++; }
+    else { const d = distM(l.lat, l.lng, pt.lat, pt.lng); if (d <= (pt.radio || 200)) { est = ["ok", "Positivo · " + d + " m"]; ok++; } else { est = ["mal", "Lejos · " + d + " m"]; lejos++; } }
+    return { v, l, est, pt };
+  });
+  const F = V._fA || "todas";
+  const ver = filas.filter(x => F === "todas" || (F === "nov" ? x.est[0] !== "ok" && x.l : F === "sin" ? !x.l : true));
+  return '<div class="kpis"><div class="kpi v"><span class="mut">Positivos</span><b>' + ok + '</b></div><div class="kpi r"><span class="mut">Lejos / no contó</span><b>' + lejos + '</b></div><div class="kpi a"><span class="mut">Por revisar</span><b>' + sinPto + '</b></div><div class="kpi"><span class="mut">Sin llegar</span><b>' + falta + "</b></div></div>" +
+    '<div class="c"><div class="fila" style="justify-content:space-between"><h2>Ya llegué de hoy · ' + esc(fechaTxt(hoyIso())) + '</h2><div class="chips">' + [["nov", "Con novedad"], ["sin", "Sin llegar"], ["todas", "Todas"]].map(([k, t]) => '<button data-fa="' + k + '" class="' + (F === k ? "on" : "") + '">' + t + "</button>").join("") + "</div></div>" +
+    (vs.length ? '<div class="scroll"><table><tr><th>Hora</th><th>Ruta</th><th>Operador</th><th>U</th><th>Llegó</th><th>Estado</th><th></th></tr>' + ver.map(x => "<tr" + (x.est[0] === "mal" ? ' class="alerta"' : "") + "><td><b>" + esc(x.v.h) + "</b></td><td>" + esc(x.v.r) + "</td><td>" + opTxt(x.v.clave) + "</td><td>" + esc(x.v.u || "") + "</td><td>" + (x.l ? horaTxt(x.l.ts) + (x.l.sal ? '<div class="mut">Salió ' + horaTxt(x.l.sal.ts) + "</div>" : "") : "—") + '</td><td><span class="chip ' + x.est[0] + '">' + esc(x.est[1]) + "</span>" + (x.l && x.l.lat ? ' <a href="https://www.google.com/maps?q=' + x.l.lat + "," + x.l.lng + '" target="_blank" rel="noopener">mapa</a>' : "") + "</td><td>" + (x.l && NC && !(x.l.rev) && x.est[0] !== "ok" ? '<button class="btn mini verde" data-rev="' + esc(x.v.clave) + "|" + esc(x.v.id) + '|1">Dar positivo</button> <button class="btn mini sec" data-rev="' + esc(x.v.clave) + "|" + esc(x.v.id) + '|0">No cuenta</button>' : "") + "</td></tr>").join("") + "</table></div>" + (ver.length ? "" : vacio("Nada en este filtro.")) : vacio("No hay rol de hoy en Rol Operativo, o el rol no trae claves de operador.")) +
+    '<p class="nota">El positivo llega solo a Activas (marca «App operador») cuando el operador está dentro del radio del punto. Lo que salga «por revisar» o «lejos» lo decides aquí.</p></div>';
+};
+V.emergencias = () => {
+  const L = Object.keys(D.emerg || {}).map(k => Object.assign({ id: k }, D.emerg[k])).sort((a, b) => b.ts - a.ts);
+  return L.length ? '<div class="grid">' + L.map(e => '<div class="' + (e.at ? "c" : "emerg") + '"><div class="fila" style="justify-content:space-between"><b style="font-size:17px">' + (e.at ? "" : "🚨 ") + opTxt(e.clave) + " · U " + esc(e.u || "—") + '</b><span class="chip ' + (e.at ? "ok" : "rojo") + '">' + (e.at ? "Atendida por " + esc(e.at.por) : "SIN ATENDER") + '</span></div><p class="mut">' + esc(fechaTxt(isoDe(new Date(e.ts)))) + " · " + horaTxt(e.ts) + (e.ub ? " · precisión " + esc(e.ub.acc) + " m" : " · sin ubicación todavía") + '</p><div class="fila" style="margin-top:8px">' + (e.ub ? '<a class="btn" href="https://www.google.com/maps?q=' + e.ub.lat + "," + e.ub.lng + '" target="_blank" rel="noopener">Ver en mapa</a>' : "") + (!e.at && NC ? '<button class="btn rojo" data-at="' + esc(e.id) + '">Ya la atendí</button>' : "") + "</div></div>").join("") + "</div>" : vacio("Sin emergencias. Cuando un operador presione el botón, aquí sale en rojo y suena la alarma en Rol Operativo.");
+};
+const MOTIVOS = ["Marcha", "Bloqueo", "Accidente", "Obra", "Evento", "Inundación", "Semáforos sin servicio", "Operativo de tránsito", "Otro"];
+V.avisos = () => {
+  const rutas = OPB && OPB.rutasHoy ? OPB.rutasHoy() : [];
+  V._rsel = V._rsel || {};
+  const par = D.config.paradas || {};
+  const selec = Object.keys(V._rsel).filter(r => V._rsel[r]);
+  const L = Object.keys(D.avisos || {}).map(k => Object.assign({ id: k }, D.avisos[k])).filter(a => a.tipo !== "voz").sort((a, b) => b.ts - a.ts).slice(0, 20);
+  return '<div class="grid g-pc"><div class="c"><h2>Aviso de tráfico</h2><p class="mut">Formato fijo: Tráfico de [tiempo] sobre [calle] a la altura de [x] hasta [x] sentido [x], por [motivo].</p>' +
+    '<div class="fila"><div style="flex:1"><label for="t1">Tiempo</label><input id="t1" placeholder="25 min" value="' + esc((V._f || {}).t1 || "") + '"></div><div style="flex:2"><label for="t2">Sobre</label><input id="t2" placeholder="Blvd. Forjadores" value="' + esc((V._f || {}).t2 || "") + '"></div></div>' +
+    '<div class="fila"><div style="flex:1"><label for="t3">A la altura de</label><input id="t3" placeholder="Plaza San Diego" value="' + esc((V._f || {}).t3 || "") + '"></div><div style="flex:1"><label for="t4">Hasta</label><input id="t4" placeholder="Av. Zaragoza" value="' + esc((V._f || {}).t4 || "") + '"></div></div><label for="t5">Sentido</label><input id="t5" placeholder="hacia Cuautlancingo" value="' + esc((V._f || {}).t5 || "") + '">' +
+    '<label>Por qué</label><div class="chips">' + MOTIVOS.map(m => '<button data-mot="' + m + '" class="' + ((V._mot || "Marcha") === m ? "on" : "") + '">' + m + "</button>").join("") + "</div>" +
+    '<label>¿A qué rutas? (les suena solo a quienes tienen esa ruta hoy)</label><div class="chips"><button data-rtodas="1" class="' + (V._todas ? "on" : "") + '">Todas las rutas</button>' + rutas.map(r => '<button data-rsel="' + esc(r) + '" class="' + (V._rsel[r] ? "on" : "") + '">' + esc(r) + "</button>").join("") + "</div>" +
+    (selec.some(r => par[r]) ? '<div class="c" style="margin-top:8px;background:var(--panel)"><b>Paradas de las rutas elegidas:</b>' + selec.filter(r => par[r]).map(r => '<div class="mut"><b>' + esc(r) + ":</b> " + esc(par[r]) + "</div>").join("") + "</div>" : "") +
+    '<div class="prev" id="prev">' + esc(frase()) + '</div><button class="btn full" style="margin-top:10px" data-a="aviso">Mandar a operadores</button></div>' +
+    '<div class="c"><h2>Avisos de las últimas 24 h</h2>' + (L.length ? L.map(a => '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="fila" style="justify-content:space-between"><span class="mut">' + horaTxt(a.ts) + " · " + esc(a.de || "") + " · " + (a.rutas === "todas" ? "Todas" : esc(Object.values(a.rutas || {}).join(", "))) + '</span><button class="btn mini sec" data-borra="' + esc(a.id) + '">Quitar</button></div><b>' + esc(a.txt) + "</b></div>").join("") : vacio("Sin avisos.")) + "</div></div>";
+};
+function frase() {
+  const v = id => ($(id) && $(id).value.trim()) || (V._f && V._f[id]) || "";
+  return "Tráfico de " + (v("t1") || "[tiempo]") + " sobre " + (v("t2") || "[calle]") + (v("t3") ? " a la altura de " + v("t3") : "") + (v("t4") ? " hasta " + v("t4") : "") + (v("t5") ? " sentido " + v("t5") : "") + ", por " + (V._mot || "Marcha").toLowerCase() + ".";
+}
+V.voz = () => {
+  const L = Object.keys(D.avisos || {}).map(k => Object.assign({ id: k }, D.avisos[k])).filter(a => a.tipo === "voz").sort((a, b) => b.ts - a.ts).slice(0, 15);
+  return '<div class="grid g-pc"><div class="c"><h2>Aviso importante para todos los operadores</h2><p class="mut">Les suena el teléfono y la app lo lee en voz alta. Úsalo solo para lo importante.</p><label for="vt">Mensaje</label><textarea id="vt" maxlength="300" placeholder="Ej. A partir de mañana la entrada a CU es por la puerta 14."></textarea><div class="fila" style="margin-top:10px"><button class="btn sec" data-a="probar">▶ Escuchar cómo suena</button><button class="btn" data-a="voz">Mandar a todos</button></div></div>' +
+    '<div class="c"><h2>Enviados</h2>' + (L.length ? L.map(a => '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="fila" style="justify-content:space-between"><span class="mut">' + esc(fechaTxt(isoDe(new Date(a.ts)))) + " " + horaTxt(a.ts) + " · " + esc(a.por || a.de || "") + '</span><button class="btn mini sec" data-borra="' + esc(a.id) + '">Quitar</button></div><b>' + esc(a.txt) + "</b></div>").join("") : vacio("Sin avisos de audio.")) + "</div></div>";
+};
+V.permisos = () => {
+  const need = +(D.config.firmasSupervisores || 3);
+  const q = norm(V._qp || "");
+  const L = lista(D.perm).filter(p => !q || norm(p.clave + " " + nombreDe(p.clave)).includes(q));
+  const pend = L.filter(p => estadoPermiso(p)[0] === "warn");
+  const fila = p => { const e = estadoPermiso(p), mia = (p.firmas || {})[UID]; const f = Object.values(p.firmas || {});
+    return '<div class="c"><div class="fila" style="justify-content:space-between"><b>' + opTxt(p.clave) + '</b><span class="chip ' + e[0] + '">' + esc(e[1]) + "</span></div><p><b>" + esc(p.tipo) + "</b> · " + esc(fechaTxt(p.desde)) + (p.hasta && p.hasta !== p.desde ? " a " + esc(fechaTxt(p.hasta)) : "") + (p.motivo ? " · " + esc(p.motivo) : "") + '</p><p class="mut">Pedido ' + esc(fechaTxt(isoDe(new Date(p.ts)))) + " · Firmas: " + (f.length ? f.map(x => esc(x.nombre || x.area) + " " + (x.d === "acepta" ? "✓" : "✗")).join(" · ") : "ninguna") + "</p>" +
+      (FIRMA && e[0] === "warn" ? '<div class="fila" style="margin-top:8px"><button class="btn mini ' + (mia && mia.d === "acepta" ? "verde" : "sec") + '" data-firma="' + esc(p.clave) + "|" + esc(p.id) + '|acepta">Acepto</button><button class="btn mini ' + (mia && mia.d === "rechaza" ? "rojo" : "sec") + '" data-firma="' + esc(p.clave) + "|" + esc(p.id) + '|rechaza">No acepto</button>' + (AREA === "Jefatura" ? '<span class="mut">Si Jefatura no acepta, se cancela.</span>' : "") + "</div>" : "") + "</div>"; };
+  return '<div class="fila" style="margin-bottom:10px"><input id="qp" placeholder="Buscar operador (historial)" value="' + esc(V._qp || "") + '" style="max-width:340px"><span class="mut">Se necesitan ' + need + " supervisores y Jefatura." + (AREA === "Desarrollo" ? " Desarrollo solo ve: no firma." : "") + "</span></div>" +
+    '<h2>Por firmar (' + pend.length + ')</h2><div class="grid g-pc">' + (pend.length ? pend.map(fila).join("") : vacio("Nada por firmar.")) + '</div><h2 style="margin-top:16px">Historial</h2><div class="grid g-pc">' + (L.filter(p => estadoPermiso(p)[0] !== "warn").slice(0, 40).map(fila).join("") || vacio("Sin historial.")) + "</div>";
+};
+V.vextra = () => {
+  const L = lista(D.vx).filter(x => (x.f || "") >= sumarDias(hoyIso(), -14));
+  return '<div class="c"><div class="fila" style="justify-content:space-between"><h2>Vueltas extra que registraron los operadores · 14 días</h2><button class="btn mini sec" data-a="csvVx">Descargar (Excel)</button></div>' + (L.length ? '<div class="scroll"><table><tr><th>Día</th><th>Operador</th><th>Ruta</th><th>Hora</th><th>U</th><th class="n">Km</th><th>Motivo</th><th>Estado</th></tr>' + L.map(x => "<tr><td>" + esc(fechaTxt(x.f)) + "</td><td>" + opTxt(x.clave) + "</td><td>" + esc(x.r) + "</td><td>" + esc(x.h) + "</td><td>" + esc(x.u) + '</td><td class="n">' + esc(x.km || "") + "</td><td>" + esc(x.mot) + (x.quien ? '<div class="mut">' + esc(x.quien) + "</div>" : "") + "</td><td>" + (x.rev ? '<span class="chip ' + (x.rev.ok ? "ok" : "mal") + '">' + (x.rev.ok ? "Confirmada" : "No procede") + '</span><div class="mut">' + esc(x.rev.por || "") + "</div>" : NC ? '<button class="btn mini verde" data-vx="' + esc(x.clave) + "|" + esc(x.id) + '|1">Confirmar</button> <button class="btn mini sec" data-vx="' + esc(x.clave) + "|" + esc(x.id) + '|0">No procede</button>' : '<span class="chip warn">Por confirmar</span>') + "</td></tr>").join("") + "</table></div>" : vacio("Sin vueltas extra registradas.")) + '<p class="nota">Confirmar aquí no la agrega al rol: si va en el rol, regístrala también en Rol Operativo › Vuelta extra.</p></div>';
+};
+V.checklist = () => {
+  const T = lista(D.taller).slice(0, 40), C = lista(D.chk).filter(x => (x.f || "") >= sumarDias(hoyIso(), -7));
+  const ESTS = ["Pendiente", "En revisión", "Reparada"];
+  return '<div class="grid g-pc"><div class="c"><h2>Reportes a la guardia de taller</h2>' + (T.length ? '<div class="scroll"><table><tr><th>Día</th><th>U</th><th>Falla</th><th>Operador</th><th>Estado</th></tr>' + T.map(x => { const st = (x.rev && x.rev.est) || "Pendiente"; return "<tr" + (x.grav === "No puede circular" && st !== "Reparada" ? ' class="alerta"' : "") + "><td>" + esc(fechaTxt(x.f)) + " " + horaTxt(x.ts) + "</td><td><b>" + esc(x.u) + "</b></td><td><b>" + esc(x.cat) + "</b> · " + esc(x.grav) + '<div class="mut">' + esc(x.txt || "") + "</div></td><td>" + opTxt(x.clave) + "</td><td>" + (NC ? '<select data-tst="' + esc(x.clave) + "|" + esc(x.id) + '">' + ESTS.map(e => "<option" + (e === st ? " selected" : "") + ">" + e + "</option>").join("") + "</select>" : esc(st)) + "</td></tr>"; }).join("") + "</table></div>" : vacio("Sin reportes a taller.")) + "</div>" +
+    '<div class="c"><h2>Checklists · 7 días</h2>' + (C.length ? '<div class="scroll"><table><tr><th>Día</th><th>U</th><th>Operador</th><th>Fallas</th><th>Golpes</th></tr>' + C.map(x => { const fa = Object.keys(x.items || {}).filter(k => x.items[k] === "falla"); const m = Object.values(x.marcas || {}); return "<tr" + (fa.length ? ' class="alerta"' : "") + "><td>" + esc(fechaTxt(x.f)) + " " + horaTxt(x.ts) + "</td><td><b>" + esc(x.u) + "</b></td><td>" + opTxt(x.clave) + "</td><td>" + (fa.length ? '<span class="chip mal">' + esc(fa.join(", ")) + "</span>" : '<span class="chip ok">Todo bien</span>') + (x.nota ? '<div class="mut">' + esc(x.nota) + "</div>" : "") + "</td><td>" + (m.length ? m.length + " marca" + (m.length > 1 ? "s" : "") + " (" + esc([...new Set(m.map(z => ({ izq: "izquierdo", der: "derecho", frente: "frente", atras: "atrás" })[z.v]))].join(", ")) + ")" : "—") + "</td></tr>"; }).join("") + "</table></div>" : vacio("Sin checklists esta semana.")) + "</div></div>";
+};
+V.entregas = () => {
+  const L = lista(D.entregas).slice(0, 60);
+  return '<div class="c"><h2>Entregas de unidad entre operadores</h2>' + (L.length ? '<div class="scroll"><table><tr><th>Día</th><th>U</th><th>Entrega</th><th>Recibe</th><th class="n">Km</th><th>Diésel</th><th>Pendientes</th><th>Firma</th></tr>' + L.map(x => "<tr><td>" + esc(fechaTxt(x.f)) + " " + horaTxt(x.ts) + "</td><td><b>" + esc(x.u) + "</b></td><td>" + opTxt(x.clave) + "</td><td>" + opTxt(x.a) + '</td><td class="n">' + esc(x.km || "") + "</td><td>" + esc(x.dsl || "") + "</td><td>" + esc(x.pend || "") + "</td><td>" + (x.conf ? '<span class="chip ok">Con PIN ' + horaTxt(x.conf.ts) + "</span>" : '<span class="chip warn">Sin firma</span>') + "</td></tr>").join("") + "</table></div>" : vacio("Sin entregas.")) + "</div>";
+};
+V.diesel = () => {
+  const desde = V._dd || sumarDias(hoyIso(), -((new Date().getDay() + 6) % 7));
+  const todas = lista(D.diesel);
+  const L = todas.filter(x => (x.f || "") >= desde);
+  const q = norm(V._qd || "");
+  const ver = L.filter(x => !q || norm(x.clave + " " + nombreDe(x.clave) + " " + x.u).includes(q));
+  const meta = +(D.config.metaKml || 0);
+  const porOp = {}; todas.forEach(x => (porOp[x.clave] = porOp[x.clave] || []).push(x));
+  const R = Object.keys(porOp).map(c => { const r = rendimientos(porOp[c]).filter(z => z.hasta >= desde); if (!r.length) return null; const km = r.reduce((s, z) => s + z.km, 0), l = r.reduce((s, z) => s + z.l, 0); return { c, km, l, r: km / l }; }).filter(Boolean).sort((a, b) => a.r - b.r);
+  const lt = L.reduce((s, x) => s + (+x.l || 0), 0);
+  return '<div class="fila" style="margin-bottom:10px"><label for="dd" style="margin:0">Desde</label><input id="dd" type="date" value="' + desde + '" style="max-width:180px"><input id="qd" placeholder="Buscar operador o unidad" value="' + esc(V._qd || "") + '" style="max-width:260px"><button class="btn sec" data-a="csvDiesel">Descargar (Excel)</button></div>' +
+    '<div class="kpis"><div class="kpi"><span class="mut">Litros</span><b>' + Math.round(lt).toLocaleString("es-MX") + '</b></div><div class="kpi"><span class="mut">Tickets</span><b>' + L.length + '</b></div><div class="kpi ' + (R.length && meta && R.reduce((s, z) => s + z.km, 0) / R.reduce((s, z) => s + z.l, 0) < meta ? "r" : "v") + '"><span class="mut">km/l del periodo</span><b>' + (R.length ? (R.reduce((s, z) => s + z.km, 0) / R.reduce((s, z) => s + z.l, 0)).toFixed(2) : "—") + '</b></div><div class="kpi r"><span class="mut">Debajo de la meta</span><b>' + (meta ? R.filter(z => z.r < meta).length : "—") + "</b></div></div>" +
+    '<div class="grid g-pc"><div class="c"><h2>Rendimiento por operador (lleno a lleno)</h2>' + (R.length ? '<div class="scroll"><table><tr><th>Operador</th><th class="n">Km</th><th class="n">Litros</th><th class="n">km/l</th></tr>' + R.map(z => "<tr" + (meta && z.r < meta ? ' class="alerta"' : "") + "><td>" + opTxt(z.c) + '</td><td class="n">' + z.km + '</td><td class="n">' + Math.round(z.l) + '</td><td class="n"><b>' + z.r.toFixed(2) + "</b></td></tr>").join("") + "</table></div>" : vacio("Se calcula cuando un operador tiene dos llenos.")) + (meta ? '<p class="nota">Meta: ' + meta.toFixed(2) + " km/l (en Ajustes de la app).</p>" : "") + "</div>" +
+    '<div class="c"><h2>Tickets que cargaron (histórico)</h2>' + (ver.length ? '<div class="scroll"><table><tr><th>Día</th><th>Operador</th><th>U</th><th class="n">Km</th><th class="n">Litros</th><th>Tipo</th><th>Folio</th><th></th></tr>' + ver.map(x => "<tr" + (x.rev && x.rev.ok === false ? ' class="alerta"' : "") + "><td>" + esc(fechaTxt(x.f)) + "</td><td>" + opTxt(x.clave) + "</td><td>" + esc(x.u) + '</td><td class="n">' + esc(x.km) + '</td><td class="n">' + esc(x.l) + "</td><td>" + (x.lleno ? "Lleno" : "Repuso") + "</td><td>" + esc(x.folio || "") + "</td><td>" + (NC && !(x.rev) ? '<button class="btn mini sec" data-drev="' + esc(x.clave) + "|" + esc(x.id) + '">Marcar para revisar</button>' : x.rev ? '<span class="chip mal">Revisar</span>' : "") + "</td></tr>").join("") + "</table></div>" : vacio("Sin tickets en el periodo.")) + "</div></div>";
+};
+V.seguimiento = () => {
+  const T = Object.assign({ n1: 1, n2: 3, n3: 5, n4: 8, dias: 30 }, D.config.tolerancia || {});
+  const desde = sumarDias(hoyIso(), -T.dias), cuenta = {};
+  Object.keys(D.segdia || {}).filter(d => d >= desde).forEach(d => Object.keys(D.segdia[d] || {}).forEach(c => { const x = D.segdia[d][c]; const o = cuenta[c] = cuenta[c] || { exc: 0, crit: 0, tarde: 0, cond: 0 }; o.exc += +x.exc || 0; o.crit += +x.crit || 0; o.tarde += +x.tarde || 0; o.cond += +x.cond || 0; }));
+  const N = ["", "Recordatorio", "Plática", "Acta", "Jefatura"];
+  const nivel = o => o.exc >= T.n4 ? 4 : o.exc >= T.n3 ? 3 : o.exc >= T.n2 ? 2 : o.exc >= T.n1 ? 1 : 0;
+  const L = Object.keys(cuenta).map(c => Object.assign({ c, n: nivel(cuenta[c]) }, cuenta[c])).filter(x => x.n > 0 || x.tarde > 2).sort((a, b) => b.n - a.n || b.exc - a.exc);
+  const acc = c => lista({ [c]: (D.seg || {})[c] || {} });
+  return '<div class="c" style="margin-bottom:12px"><h2>Disciplina progresiva por tolerancia · últimos ' + T.dias + ' días</h2><p class="mut">Se cuenta solo cada vez que se mandan los reportes del día (Mandar reportes). Niveles: ' + [1, 2, 3, 4].map(i => "<b>" + N[i] + "</b> desde " + T["n" + i] + " excesos").join(" · ") + ". Los cambias en Ajustes de la app.</p></div>" +
+    (L.length ? '<div class="c"><div class="scroll"><table><tr><th>Operador</th><th class="n">Excesos</th><th class="n">Críticos</th><th class="n">Eventos</th><th class="n">Tarde</th><th>Le toca</th><th>Lo que se ha hecho</th><th></th></tr>' + L.map(x => { const h = acc(x.c); return "<tr" + (x.n >= 3 ? ' class="alerta"' : "") + "><td>" + opTxt(x.c) + '</td><td class="n">' + x.exc + '</td><td class="n">' + x.crit + '</td><td class="n">' + x.cond + '</td><td class="n">' + x.tarde + '</td><td><span class="chip ' + (x.n >= 3 ? "mal" : x.n === 2 ? "warn" : "") + '">' + x.n + " · " + N[x.n] + "</span></td><td>" + (h.length ? h.slice(0, 3).map(a => '<div class="mut">' + esc(fechaTxt(a.fecha)) + " · " + esc(N[a.nivel] || "") + " · " + esc(a.nota || "") + " (" + esc(a.por || "") + ")</div>").join("") : '<span class="mut">Nada</span>') + "</td><td>" + (MANDO ? '<button class="btn mini" data-seg="' + esc(x.c) + "|" + x.n + '">Registrar</button>' : "") + "</td></tr>"; }).join("") + "</table></div></div>" : vacio("Nadie pasa la tolerancia en este periodo."));
+};
+V.cuentas = () => {
+  const ops = OPS().filter(o => !o.baja), C = D.cuentas || {};
+  const porClave = {}; Object.keys(C).forEach(uid => { const c = C[uid]; if (!porClave[c.clave] || (c.activo && !porClave[c.clave].activo) || (c.alta || 0) > (porClave[c.clave].alta || 0)) porClave[c.clave] = Object.assign({ uid }, c); });
+  const q = norm(V._qc || "");
+  const ver = ops.filter(o => !q || norm(o.clave + " " + o.nombre).includes(q));
+  const sin = ops.filter(o => !porClave[o.clave] || !porClave[o.clave].activo);
+  const activos = ops.length - sin.length, entraron = ops.filter(o => porClave[o.clave] && porClave[o.clave].ultimo).length;
+  return '<div class="kpis"><div class="kpi"><span class="mut">Operadores activos</span><b>' + ops.length + '</b></div><div class="kpi v"><span class="mut">Con cuenta</span><b>' + activos + '</b></div><div class="kpi a"><span class="mut">Ya entraron</span><b>' + entraron + '</b></div><div class="kpi r"><span class="mut">Sin cuenta</span><b>' + sin.length + "</b></div></div>" +
+    '<div class="c" style="margin-bottom:12px"><div class="fila"><input id="qc" placeholder="Buscar clave o nombre" value="' + esc(V._qc || "") + '" style="max-width:300px">' + (MANDO && sin.length ? '<button class="btn" data-a="altaTodos">Dar de alta a los ' + sin.length + " que faltan</button>" : "") + '</div><p class="nota">Al dar de alta se crea un PIN temporal de 4 números que solo se ve una vez: imprímelo o mándalo por WhatsApp. Al entrar, el operador crea su propio PIN.</p></div>' +
+    '<div class="c"><div class="scroll"><table><tr><th>Clave</th><th>Nombre</th><th>Cuenta</th><th>Último ingreso</th><th></th></tr>' + ver.map(o => { const c = porClave[o.clave]; return "<tr><td><b>" + esc(o.clave) + "</b></td><td>" + esc(o.nombre) + "</td><td>" + (!c ? '<span class="chip">Sin cuenta</span>' : c.activo ? (c.debeCambiar ? '<span class="chip warn">Falta crear su PIN</span>' : '<span class="chip ok">Activa</span>') : '<span class="chip mal">Desactivada</span>') + "</td><td>" + (c && c.ultimo ? esc(fechaTxt(isoDe(new Date(c.ultimo)))) + " " + horaTxt(c.ultimo) + (c.version ? ' <span class="mut">v' + esc(c.version) + "</span>" : "") : "—") + '</td><td class="fila">' + (MANDO ? (!c ? '<button class="btn mini" data-alta="' + esc(o.clave) + '">Dar de alta</button>' : '<button class="btn mini sec" data-pinNuevo="' + esc(o.clave) + '">PIN nuevo</button>' + (c.activo ? '<button class="btn mini sec" data-act="' + esc(c.uid) + '|0">Desactivar</button>' : '<button class="btn mini sec" data-act="' + esc(c.uid) + '|1">Activar</button>')) : "") + (c ? '<button class="btn mini sec" data-ver="' + esc(o.clave) + '">Ver su app</button>' : "") + "</td></tr>"; }).join("") + "</table></div></div>";
+};
+V.llegadas = () => {
+  const P = D.config.puntos || {}, ori = OPB && OPB.origenes ? OPB.origenes() : [];
+  const todos = {}; ori.forEach(o => todos[o.pk] = { pk: o.pk, n: o.n, hoy: o.n_v }); Object.keys(P).forEach(k => { todos[k] = Object.assign(todos[k] || { pk: k, n: P[k].n || k }, { p: P[k] }); });
+  const L = Object.values(todos).sort((a, b) => (!!a.p - !!b.p) || String(a.n).localeCompare(b.n));
+  return '<div class="c" style="margin-bottom:12px"><h2>Puntos donde cuenta el YA LLEGUÉ</h2><p class="mut">Cada lugar de inicio del rol (incluye guardias, por ejemplo La Pedrera 05:30) necesita su ubicación. Si el operador está dentro del radio, el positivo entra solo a Activas. Para guardar: párate en el lugar y toca «Usar mi ubicación», o pega las coordenadas / link de Google Maps.</p></div>' +
+    '<div class="c"><div class="scroll"><table><tr><th>Lugar</th><th>Ubicación</th><th>Radio</th><th></th></tr>' + L.map(x => "<tr" + (!x.p ? ' class="alerta"' : "") + "><td><b>" + esc(x.n) + "</b>" + (x.hoy ? '<div class="mut">' + x.hoy + " vueltas hoy</div>" : "") + "</td><td>" + (x.p ? '<a href="https://www.google.com/maps?q=' + x.p.lat + "," + x.p.lng + '" target="_blank" rel="noopener">' + x.p.lat + ", " + x.p.lng + "</a>" : '<span class="chip mal">Sin ubicación</span>') + "</td><td>" + (x.p ? esc(x.p.radio || 200) + " m" : "—") + '</td><td class="fila">' + (MANDO ? '<button class="btn mini" data-pto="' + esc(x.pk) + '" data-pn="' + esc(x.n) + '" data-modo="gps">Usar mi ubicación</button><button class="btn mini sec" data-pto="' + esc(x.pk) + '" data-pn="' + esc(x.n) + '" data-modo="pegar">Pegar</button>' + (x.p ? '<button class="btn mini sec" data-pquita="' + esc(x.pk) + '">Quitar</button>' : "") : "") + "</td></tr>").join("") + "</table></div>" + (L.length ? "" : vacio("No hay rol de hoy para sacar los lugares.")) + "</div>";
+};
+V.reportes = () => {
+  const dias = OPB && OPB.diasConReportes ? OPB.diasConReportes() : [];
+  const ult = D.envios || {};
+  return '<div class="c"><h2>Mandar reportes a cada operador</h2><p class="mut">Cada operador recibe solo lo suyo: excesos (hora, lugar, velocidad, límite y mapa), eventos de conducción y puntualidad. Se manda solo al subir los archivos en Reportes; aquí lo puedes mandar otra vez.</p>' +
+    (dias.length ? '<div class="scroll" style="margin-top:8px"><table><tr><th>Día</th><th>Excesos</th><th>Eventos</th><th>Puntualidad</th><th>Último envío</th><th></th></tr>' + dias.map(d => "<tr><td><b>" + esc(fechaTxt(d.dia)) + "</b></td><td>" + (d.exc ? '<span class="chip ok">' + d.exc + "</span>" : "—") + "</td><td>" + (d.cond ? '<span class="chip ok">' + d.cond + "</span>" : "—") + "</td><td>" + (d.pun ? '<span class="chip ok">' + d.pun + "</span>" : "—") + "</td><td>" + (ult[d.dia] ? horaTxt(ult[d.dia].ts) + " · " + esc(ult[d.dia].ops) + " operadores" : "—") + '</td><td><button class="btn mini" data-mrep="' + esc(d.dia) + '">Mandar</button></td></tr>').join("") + "</table></div>" : vacio("Todavía no hay reportes en este equipo. Súbelos en Reportes › Archivos del día.")) +
+    '<p class="nota">Pesa 1 a 3 KB por operador. Si un operador no trae clave en el reporte, se busca por nombre.</p></div>' +
+    '<div class="c" style="margin-top:12px"><h2>Rol del día a la app</h2><p class="mut">Cada operador ve sus vueltas de hoy y mañana. Se manda solo cuando cambia el rol (cada minuto como máximo).</p><button class="btn sec" style="margin-top:8px" data-a="mandarRol">Mandar ahora</button></div>';
+};
+const DEV = AREA === "Desarrollo";
+const GR_DIR = ["Torre de Control", "Supervisión", "Jefatura", "Despacho", "Taller", "Emergencias", "Otro"];
+V.directorio = () => {
+  const L = arr(D.config.directorio);
+  return '<div class="grid g-pc"><div class="c"><h2>Directorio de la app de operadores</h2><p class="mut" style="margin-bottom:8px">Lo ven los operadores en su app (funciona sin señal). ' + (DEV ? "Solo Desarrollo puede cambiarlo." : "Solo Desarrollo puede cambiarlo; tú lo ves.") + '</p>' +
+    (L.length ? '<div class="scroll"><table><tr><th>Nombre</th><th>Grupo</th><th>Teléfono</th><th>WhatsApp</th><th>Lo ven</th><th></th></tr>' + L.map((c, i) => "<tr><td><b>" + esc(c.n) + '</b><div class="mut">' + esc(c.nota || "") + "</div></td><td>" + esc(c.g) + "</td><td>" + esc(c.t) + "</td><td>" + (c.wa ? "Sí" : "No") + "</td><td>" + (c.op ? '<span class="chip ok">Operadores</span>' : '<span class="chip">Solo personal</span>') + "</td><td>" + (DEV ? '<button class="btn mini sec" data-dsub="' + i + '" aria-label="Subir">↑</button> <button class="btn mini sec" data-dquita="' + i + '">Quitar</button>' : "") + "</td></tr>").join("") + "</table></div>" : vacio("Todavía no hay contactos.")) + "</div>" +
+    (DEV ? '<div class="c"><h2>Agregar contacto</h2><label for="dN">Nombre</label><input id="dN" placeholder="Ej. Torre de Control"><label for="dG">Grupo</label><select id="dG">' + GR_DIR.map(g => "<option>" + g + "</option>").join("") + '</select><label for="dT">Teléfono</label><input id="dT" inputmode="tel" placeholder="222 000 0000"><label for="dNo">Nota (horario, extensión…)</label><input id="dNo"><label style="display:flex;gap:8px;align-items:center"><input id="dW" type="checkbox" style="width:auto" checked> Tiene WhatsApp</label><label style="display:flex;gap:8px;align-items:center"><input id="dO" type="checkbox" style="width:auto" checked> Lo ven los operadores</label><button class="btn full" style="margin-top:10px" data-a="dirAdd">Agregar</button></div>' : "") + "</div>";
+};
+V.ajustes = () => {
+  const c = D.config, T = Object.assign({ n1: 1, n2: 3, n3: 5, n4: 8, dias: 30 }, c.tolerancia || {});
+  const lineas = (o, f) => Object.keys(o || {}).map(f).join("\n");
+  const tel = arr(c.telefonos).map(x => [x.n, x.d || "", x.t].join(" | ")).join("\n");
+  const lim = Object.keys(c.limites || {}).map(r => Object.values(c.limites[r] || {}).map(x => [r, x.c, x.v].join(" | ")).join("\n")).filter(Boolean).join("\n");
+  const km = lineas(c.kmRutas, r => [r, c.kmRutas[r].km, c.kmRutas[r].meta || ""].join(" | "));
+  const par = lineas(c.paradas, r => [r, c.paradas[r]].join(" | "));
+  const bono = (c.bono ? arr(c.bono) : [{ n: "Siniestros", p: 30 }, { n: "Puntualidad", p: 25 }, { n: "Asistencia", p: 20 }, { n: "Rendimiento diésel", p: 15 }, { n: "Excesos de velocidad", p: 10 }]).map(x => x.n + " | " + x.p).join("\n");
+  const chk = (c.checklist ? arr(c.checklist) : ["Luces", "Frenos", "Llantas", "Espejos", "Puertas", "Fugas / temperatura", "Motor / tablero", "Extintor y botiquín", "Documentos", "Limpieza"]).join("\n");
+  const P = ["2", "5", "10", "15", "20", "30", "45", "60"];
+  return '<div class="grid g-pc"><div class="c"><h2>Velocidad y GPS</h2><label for="aL">Límite general (km/h)</label><input id="aL" type="number" value="' + esc(c.limiteGeneral || 60) + '"><label for="aP">Pausar el GPS si la unidad lleva parada</label><select id="aP">' + P.map(m => '<option value="' + m + '"' + (String(c.pausaGpsMin || 10) === m ? " selected" : "") + ">" + m + " min</option>").join("") + '</select><p class="nota">Ahorra batería: el GPS se apaga solo y el operador lo vuelve a prender con un toque.</p></div>' +
+    '<div class="c"><h2>Permisos, diésel y seguimiento</h2><div class="fila"><div style="flex:1"><label for="aF">Supervisores que firman</label><input id="aF" type="number" min="1" max="5" value="' + esc(c.firmasSupervisores || 3) + '"></div><div style="flex:1"><label for="aM">Meta km/l</label><input id="aM" type="number" step="0.01" value="' + esc(c.metaKml || "") + '"></div></div><label>Tolerancia: excesos en ' + '<input id="aTd" type="number" value="' + T.dias + '" style="width:70px;display:inline-block"> días para cada nivel</label><div class="fila">' + [1, 2, 3, 4].map(i => '<div style="flex:1"><label for="aT' + i + '">' + ["", "Recordatorio", "Plática", "Acta", "Jefatura"][i] + '</label><input id="aT' + i + '" type="number" value="' + T["n" + i] + '"></div>').join("") + "</div></div>" +
+    '<div class="c"><h2>Límites de velocidad por ruta</h2><p class="mut">Ruta | calle o tramo | límite</p><textarea id="aLim" rows="6" placeholder="CU - Cuautlancingo | Blvd. Forjadores | 60">' + esc(lim) + "</textarea></div>" +
+    '<div class="c"><h2>Km y meta por ruta</h2><p class="mut">Ruta | km | meta km/l</p><textarea id="aKm" rows="6" placeholder="CU - Cuautlancingo | 30.4 | 3.80">' + esc(km) + "</textarea></div>" +
+    '<div class="c"><h2>Paradas por ruta (para los avisos de tráfico)</h2><p class="mut">Ruta | paradas</p><textarea id="aPar" rows="5" placeholder="CU - Cuautlancingo | Puerta 14, Plaza San Diego, Cuautlancingo centro">' + esc(par) + "</textarea></div>" +
+    '<div class="c"><h2>Bono (calculadora del operador)</h2><p class="mut">Concepto | porcentaje</p><textarea id="aBono" rows="5">' + esc(bono) + '</textarea><div class="fila"><div style="flex:1"><label for="aBp">Puntualidad mínima (%)</label><input id="aBp" type="number" value="' + esc((c.bonoReglas || {}).punt || 90) + '"></div><div style="flex:1"><label for="aBe">Excesos máximos en el periodo</label><input id="aBe" type="number" value="' + esc((c.bonoReglas || {}).exc ?? 2) + '"></div></div><p class="nota">El operador ve su bono calculado con los reportes de Rol Operativo (puntualidad, excesos y km/l contra la meta).</p></div>' +
+    '<div class="c"><h2>Checklist</h2><p class="mut">Un punto por renglón</p><textarea id="aChk" rows="6">' + esc(chk) + "</textarea></div>" +
+    '<div class="c"><h2>Lavado</h2><label for="aLav">Horas (separadas por coma)</label><input id="aLav" value="' + esc((((c.lavado || {}).horas && arr(c.lavado.horas)) || ["08:00", "09:00", "10:00", "11:00", "12:00", "14:00", "15:00"]).join(", ")) + '"><label for="aLavN">Nota</label><input id="aLavN" value="' + esc((c.lavado || {}).nota || "13:00 a 14:00 come el lavador. Una vez por semana.") + '"></div></div>' +
+    (MANDO ? '<button class="btn full" style="margin-top:12px;min-height:50px" data-a="guardarAjustes">Guardar ajustes (les llegan a los operadores al abrir la app)</button>' : "");
+};
+
+/* ---------- Pintar ---------- */
+function pintar() {
+  const grupos = GRUPOS.map(([k, t, ts]) => [k, t, ts.filter(puede)]).filter(g => g[2].length);
+  if (!grupos.length || !db) { $("main").innerHTML = '<div class="vacio">' + (!db ? "Abre este apartado desde Rol Operativo (Menú › Operadores) con tu sesión iniciada." : "Tu área no tiene permisos en Operadores.") + "</div>"; $("grupos").innerHTML = ""; $("tabs").innerHTML = ""; return; }
+  const g = grupos.find(x => x[2].includes(TAB)) || grupos[0];
+  if (!g[2].includes(TAB)) TAB = g[2][0];
+  $("grupos").innerHTML = grupos.map(([k, t, ts]) => '<button data-tab="' + ts[0] + '" class="' + (k === g[0] ? "on" : "") + '">' + t + "</button>").join("");
+  $("tabs").innerHTML = g[2].map(t => '<button data-tab="' + t + '" class="' + (t === TAB ? "on" : "") + '">' + TABS[t][0] + "</button>").join("");
+  const sc = document.scrollingElement.scrollTop;
+  $("main").innerHTML = V[TAB]();
+  document.scrollingElement.scrollTop = sc;
+}
+function irTab(t) { if (!puede(t)) return; TAB = t; V._mismo = false; conectar(); pintar(); }
+
+/* ---------- Cuentas: alta y PIN ---------- */
+function pinTemporal() { const a = new Uint32Array(1); crypto.getRandomValues(a); let p = String(1000 + a[0] % 9000); if (/^(\d)\1{3}$/.test(p) || p === "1234") p = "4" + p.slice(1, 3) + "7"; return p; }
+const claveSegura = (pin, clave) => "Stu-" + pin + "-" + clave;
+async function crearCuenta(o, version) {
+  const pin = pinTemporal(), local = "op" + fbKey(o.clave) + (version ? "v" + version : "");
+  const app2 = fb.apps.find(a => a.name === "altaop") || fb.initializeApp(fb.app().options, "altaop");
+  const r = await app2.auth().createUserWithEmailAndPassword(local + "@" + fb.app().options.authDomain, claveSegura(pin, o.clave));
+  const uid = r.user.uid;
+  try { await app2.auth().signOut(); } catch (e) {}
+  await ref("cuentas/" + uid).set({ clave: String(o.clave), nombre: o.nombre || "", activo: true, debeCambiar: true, alta: AHORA(), por: QUIEN, e: local });
+  await ref("login/" + fbKey(o.clave)).set({ e: local });
+  return pin;
+}
+async function altaVarios(ops, nuevoPin) {
+  const hechos = [], fallas = [];
+  const caja = hojaAbrir('<h1>Dando de alta…</h1><p id="avance" class="mut">0 de ' + ops.length + "</p>");
+  for (const o of ops) {
+    try {
+      let version = 0;
+      if (nuevoPin) {
+        const C = D.cuentas || {};
+        const viejas = Object.keys(C).filter(u => String(C[u].clave) === String(o.clave));
+        version = viejas.length + 1;
+        for (const u of viejas) if (C[u].activo) await ref("cuentas/" + u + "/activo").set(false);
+      }
+      let pin;
+      try { pin = await crearCuenta(o, version); }
+      catch (e) { if (String(e.code).includes("email-already-in-use") && !nuevoPin) pin = await crearCuenta(o, Date.now() % 100000); else throw e; }
+      hechos.push([o.clave, o.nombre, pin]);
+    } catch (e) {
+      const c = String(e && (e.code || e.message) || e);
+      fallas.push([o.clave, o.nombre, c]);
+      if (/too-many-requests|quota/i.test(c)) { fallas.push(["", "", "Firebase pide esperar: vuelve a tocar «Dar de alta» en una hora para seguir con los que faltan."]); break; }
+    }
+    const av = $("avance"); if (av) av.textContent = (hechos.length + fallas.length) + " de " + ops.length;
+    await new Promise(ok => setTimeout(ok, 350));
+  }
+  hojaAbrir('<h1>PIN temporales · ' + esc(fechaTxt(hoyIso())) + '</h1><p class="mut">Solo se ven esta vez. Imprímelos o cópialos y entrégalos en persona. Al entrar, cada operador crea su propio PIN.</p>' +
+    (hechos.length ? '<table style="margin-top:8px"><tr><th>Clave</th><th>Nombre</th><th>PIN temporal</th></tr>' + hechos.map(h => "<tr><td><b>" + esc(h[0]) + "</b></td><td>" + esc(h[1]) + '</td><td style="font-size:20px;font-weight:900;letter-spacing:3px">' + esc(h[2]) + "</td></tr>").join("") + "</table>" : "") +
+    (fallas.length ? '<h2 style="margin-top:12px;color:var(--mal)">No se pudieron dar de alta</h2>' + fallas.map(f => '<p class="mut">' + esc(f[0]) + " " + esc(f[1]) + " · " + esc(f[2]) + "</p>").join("") : "") +
+    '<p class="nota">La app de operadores está en: ' + esc(location.href.replace(/modulos\/operadores\.html.*$/, "operadores/")) + '</p><div class="fila no-imp" style="margin-top:12px"><button class="btn" data-a="imprimir">Imprimir</button><button class="btn sec" data-a="copiarPins">Copiar para WhatsApp</button><button class="btn sec" data-cerrar="1">Cerrar</button></div>');
+  V._pins = hechos;
+}
+function hojaAbrir(html) { hojaCerrar(); const d = document.createElement("div"); d.className = "hoja"; d.innerHTML = "<div>" + html + "</div>"; document.body.appendChild(d); return d; }
+function hojaCerrar() { document.querySelectorAll(".hoja,.marco").forEach(x => x.remove()); }
+function coordsDe(t) {
+  t = String(t || "");
+  let m = /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(t) || /[?&]q=(-?\d+\.\d+),\s*(-?\d+\.\d+)/.exec(t) || /(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/.exec(t);
+  return m ? { lat: +(+m[1]).toFixed(6), lng: +(+m[2]).toFixed(6) } : null;
+}
+const parseLineas = t => String(t || "").split(/\n/).map(l => l.split("|").map(x => x.trim())).filter(p => p[0]);
+
+/* ---------- Acciones ---------- */
+async function guardar(p, v, msg) { try { await ref(p).set(v); if (msg) toast(msg); return true; } catch (e) { toast("No se pudo guardar: " + (e.message || e), 6000); return false; } }
+document.addEventListener("input", e => {
+  if (e.target.closest("#main") && /^t[1-5]$/.test(e.target.id)) { V._f = V._f || {}; V._f[e.target.id] = e.target.value; const p = $("prev"); if (p) p.textContent = frase(); }
+  if (e.target.id === "qp") { V._qp = e.target.value; clearTimeout(V._t); V._t = setTimeout(() => { pintar(); const i = $("qp"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 300); }
+  if (e.target.id === "qc") { V._qc = e.target.value; clearTimeout(V._t); V._t = setTimeout(() => { pintar(); const i = $("qc"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 300); }
+  if (e.target.id === "qd") { V._qd = e.target.value; clearTimeout(V._t); V._t = setTimeout(() => { pintar(); const i = $("qd"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 300); }
+});
+document.addEventListener("change", async e => {
+  if (e.target.id === "dd") { V._dd = e.target.value; return pintar(); }
+  const t = e.target.dataset.tst; if (t) { const [c, id] = t.split("|"); await guardar("taller/" + fbKey(c) + "/" + id + "/rev", { est: e.target.value, por: QUIEN, ts: AHORA() }, "Estado guardado: " + e.target.value); }
+});
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.cerrar) return hojaCerrar();
+  if (d.tab) return irTab(d.tab);
+  if (d.fa) { V._fA = d.fa; return pintar(); }
+  if (d.mot) { V._mot = d.mot; document.querySelectorAll("[data-mot]").forEach(x => x.classList.toggle("on", x === b)); $("prev").textContent = frase(); return; }
+  if (d.rtodas) { V._todas = !V._todas; if (V._todas) V._rsel = {}; return pintar(); }
+  if (d.rsel) { V._rsel[d.rsel] = !V._rsel[d.rsel]; V._todas = false; return pintar(); }
+  if (d.rev) { const [c, id, ok] = d.rev.split("|"); let motivo = ""; if (ok === "0") { motivo = prompt("¿Por qué no cuenta? (lo ve el operador)", "Lejos del punto") || ""; } await guardar("lleg/" + hoyIso() + "/" + fbKey(c) + "/" + fbKey(id) + "/rev", { ok: ok === "1", manual: true, motivo, por: QUIEN, ts: AHORA() }, ok === "1" ? "Positivo dado: entra a Activas" : "Marcado como no cuenta"); return; }
+  if (d.at) return guardar("emerg/" + d.at + "/at", { por: QUIEN, ts: AHORA() }, "Emergencia marcada como atendida");
+  if (d.borra) { if (!confirm("¿Quitar este aviso? Ya no lo verán los operadores.")) return; return guardar("avisos/" + d.borra, null, "Aviso quitado"); }
+  if (d.firma) { const [c, id, dec] = d.firma.split("|"); return guardar("perm/" + fbKey(c) + "/" + id + "/firmas/" + UID, { d: dec, area: AREA, nombre: QUIEN, ts: AHORA() }, dec === "acepta" ? "Firmaste: acepto" : "Firmaste: no acepto"); }
+  if (d.vx) { const [c, id, ok] = d.vx.split("|"); return guardar("vx/" + fbKey(c) + "/" + id + "/rev", { ok: ok === "1", por: QUIEN, ts: AHORA() }, ok === "1" ? "Vuelta extra confirmada" : "Marcada como no procede"); }
+  if (d.drev) { const [c, id] = d.drev.split("|"); const n = prompt("¿Qué hay que revisar del ticket?", "El km no cuadra"); if (n === null) return; return guardar("diesel/" + fbKey(c) + "/" + id + "/rev", { ok: false, nota: n, por: QUIEN, ts: AHORA() }, "Marcado para revisar"); }
+  if (d.seg) { const [c, n] = d.seg.split("|"); const nota = prompt("¿Qué se hizo con " + c + "? (ej. Plática con el supervisor)", ""); if (nota === null) return; return guardar("seg/" + fbKey(c) + "/" + Date.now().toString(36), { nivel: +n, nota, fecha: hoyIso(), por: QUIEN, ts: AHORA() }, "Registrado en su seguimiento"); }
+  if (d.alta) { const o = OPS().find(x => String(x.clave) === d.alta); if (o) return altaVarios([o], false); return; }
+  if (d.pinnuevo) { const o = OPS().find(x => String(x.clave) === d.pinnuevo); if (!o || !confirm("¿PIN nuevo para " + o.clave + " " + o.nombre + "? Su PIN anterior deja de servir.")) return; return altaVarios([o], true); }
+  if (d.act) { const [u, a] = d.act.split("|"); return guardar("cuentas/" + u + "/activo", a === "1", a === "1" ? "Cuenta activada" : "Cuenta desactivada: ya no puede entrar"); }
+  if (d.ver) { const m = document.createElement("div"); m.className = "marco"; m.innerHTML = '<div class="fila" style="margin-bottom:8px"><b style="color:#fff">Solo vista · ' + opTxt(d.ver) + '</b><button class="btn mini" data-cerrar="1">Cerrar</button></div><iframe src="../operadores/index.html?ver=' + encodeURIComponent(d.ver) + "&nombre=" + encodeURIComponent(nombreDe(d.ver)) + '" title="App del operador"></iframe>'; document.body.appendChild(m); return; }
+  if (d.pto) {
+    let c = null;
+    if (d.modo === "gps") { toast("Buscando tu ubicación…", 15000); c = await new Promise(ok => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: p.coords.accuracy }), () => ok(null), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }) : ok(null)); if (!c) return toast("No se pudo leer la ubicación de este equipo"); if (c.acc > 80 && !confirm("La precisión es de " + Math.round(c.acc) + " m. ¿Guardar así?")) return; }
+    else { const t = prompt("Pega las coordenadas (19.0414, -98.2063) o el link de Google Maps del lugar:", ""); if (!t) return; c = coordsDe(t); if (!c) return toast("No encontré coordenadas en lo que pegaste. En Google Maps: mantén presionado el lugar y copia los números."); }
+    const radio = +(prompt("Radio en metros (qué tan cerca debe estar el operador):", String(((D.config.puntos || {})[d.pto] || {}).radio || 200)) || 200);
+    return guardar("config/puntos/" + d.pto, { n: d.pn, lat: c.lat, lng: c.lng, radio: Math.max(50, Math.min(radio, 1000)), por: QUIEN }, "Punto guardado: " + d.pn);
+  }
+  if (d.pquita) { if (!confirm("¿Quitar la ubicación de este punto?")) return; return guardar("config/puntos/" + d.pquita, null, "Punto quitado"); }
+  if (d.mrep) { b.disabled = true; try { const r = await OPB.mandarReportes(d.mrep); toast("Enviado a " + r.ops + " operadores"); await guardar("envios/" + d.mrep, { ts: AHORA(), ops: r.ops, por: QUIEN }); } catch (e) { toast("No se pudo mandar: " + (e.message || e), 6000); } b.disabled = false; return; }
+  if (d.dquita !== undefined) { if (!DEV) return; const L = arr(D.config.directorio); const c = L[+d.dquita]; if (!c || !confirm("¿Quitar a «" + c.n + "» del directorio?")) return; L.splice(+d.dquita, 1); return guardar("config/directorio", L, "Contacto quitado"); }
+  if (d.dsub !== undefined) { if (!DEV) return; const L = arr(D.config.directorio), i = +d.dsub; if (i < 1) return; [L[i - 1], L[i]] = [L[i], L[i - 1]]; return guardar("config/directorio", L); }
+  const a = d.a;
+  if (a === "dirAdd") {
+    if (!DEV) return;
+    const v = id => (($(id) || {}).value || "").trim();
+    if (!v("dN") || !v("dT")) return toast("Escribe nombre y teléfono");
+    const L = arr(D.config.directorio); L.push({ n: v("dN"), g: v("dG"), t: v("dT"), nota: v("dNo"), wa: $("dW").checked ? 1 : 0, op: $("dO").checked ? 1 : 0 });
+    return guardar("config/directorio", L, "Agregado: les llega a los operadores");
+  }
+  if (a === "aviso") {
+    const v = id => ($(id) || {}).value || "";
+    if (!v("t1") || !v("t2")) return toast("Escribe el tiempo y la calle");
+    const sel = Object.keys(V._rsel || {}).filter(r => V._rsel[r]);
+    if (!V._todas && !sel.length) return toast("Elige a qué rutas o «Todas las rutas»");
+    const rutas = V._todas ? "todas" : sel.reduce((o, r, i) => (o["r" + i] = r, o), {});
+    const ok = await guardar("avisos/" + Date.now().toString(36), { ts: AHORA(), tipo: "trafico", txt: frase(), rutas, motivo: V._mot || "Marcha", de: AREA, por: QUIEN }, "Aviso mandado");
+    if (ok) { V._f = {}; V._rsel = {}; V._todas = false; pintar(); }
+    return;
+  }
+  if (a === "probar") { try { const u = new SpeechSynthesisUtterance(($("vt") || {}).value || "Escribe el mensaje"); u.lang = "es-MX"; speechSynthesis.speak(u); } catch (e) { toast("Este equipo no lee en voz alta"); } return; }
+  if (a === "voz") { const t = (($("vt") || {}).value || "").trim(); if (!t) return toast("Escribe el mensaje"); if (!confirm("¿Mandar a TODOS los operadores?\n\n" + t)) return; return guardar("avisos/" + Date.now().toString(36), { ts: AHORA(), tipo: "voz", txt: t, rutas: "todas", de: AREA, por: QUIEN }, "Mandado: les suena y se lee en voz alta"); }
+  if (a === "altaTodos") {
+    const C = D.cuentas || {}; const con = {}; Object.values(C).forEach(c => { if (c.activo) con[c.clave] = 1; });
+    const sin = OPS().filter(o => !o.baja && !con[o.clave]);
+    if (!confirm("Se crearán " + sin.length + " cuentas con PIN temporal. Firebase permite unas 100 por hora: si son más, se sigue después. ¿Continuar?")) return;
+    return altaVarios(sin, false);
+  }
+  if (a === "imprimir") return window.print();
+  if (a === "copiarPins") { const t = (V._pins || []).map(h => h[0] + " · " + h[1] + " · PIN temporal: " + h[2]).join("\n"); try { await navigator.clipboard.writeText(t); toast("Copiado"); } catch (e) { prompt("Copia:", t); } return; }
+  if (a === "csvVx") return csv("vueltas_extra_operadores.csv", [["Día", "Clave", "Nombre", "Ruta", "Hora", "Unidad", "Km", "Motivo", "Quién la pidió", "Estado"]].concat(lista(D.vx).map(x => [x.f, x.clave, nombreDe(x.clave), x.r, x.h, x.u, x.km, x.mot, x.quien, x.rev ? (x.rev.ok ? "Confirmada" : "No procede") : "Por confirmar"])));
+  if (a === "csvDiesel") return csv("diesel_operadores.csv", [["Día", "Clave", "Nombre", "Unidad", "Km", "Litros", "Tipo", "Folio"]].concat(lista(D.diesel).map(x => [x.f, x.clave, nombreDe(x.clave), x.u, x.km, x.l, x.lleno ? "Lleno" : "Repuso", x.folio])));
+  if (a === "mandarRol") { try { const n = await OPB.mandarRol(true); toast("Rol mandado a " + n + " operadores"); } catch (e) { toast("No se pudo: " + (e.message || e)); } return; }
+  if (a === "guardarAjustes") {
+    const v = id => ($(id) || {}).value || "";
+    const c = {};
+    c.limiteGeneral = +v("aL") || 60; c.pausaGpsMin = +v("aP") || 10; c.firmasSupervisores = Math.max(1, +v("aF") || 3); c.metaKml = +v("aM") || null;
+    c.tolerancia = { dias: +v("aTd") || 30, n1: +v("aT1") || 1, n2: +v("aT2") || 3, n3: +v("aT3") || 5, n4: +v("aT4") || 8 };
+    c.limites = {}; parseLineas(v("aLim")).forEach((p, i) => { if (p.length < 3) return; const r = fbKey(p[0]); c.limites[r] = c.limites[r] || {}; c.limites[r]["l" + i] = { c: p[1], v: +p[2] || p[2] }; });
+    c.kmRutas = {}; parseLineas(v("aKm")).forEach(p => { if (p.length >= 2) c.kmRutas[fbKey(p[0])] = { km: +p[1] || p[1], meta: p[2] ? +p[2] : null }; });
+    c.paradas = {}; parseLineas(v("aPar")).forEach(p => { if (p.length >= 2) c.paradas[fbKey(p[0])] = p.slice(1).join(" | "); });
+    c.bono = parseLineas(v("aBono")).map(p => ({ n: p[0], p: +p[1] || 0 }));
+    c.bonoReglas = { punt: +v("aBp") || 90, exc: +v("aBe") >= 0 && v("aBe") !== "" ? +v("aBe") : 2 };
+    c.checklist = v("aChk").split(/\n/).map(x => x.trim()).filter(Boolean);
+    c.lavado = { horas: v("aLav").split(",").map(x => x.trim()).filter(x => /^\d{1,2}:\d{2}$/.test(x)), nota: v("aLavN") };
+    const pasos = Object.keys(c).map(k => ref("config/" + k).set(c[k]));
+    try { await Promise.all(pasos); toast("Ajustes guardados"); } catch (e) { toast("No se pudo guardar: " + (e.message || e), 6000); }
+    return;
+  }
+});
+if (db) conectar();
+pintar();
+setInterval(() => { if (TAB === "asistencia") pintarSuave(); }, 60000);
+</script>
+</body>
+</html>
