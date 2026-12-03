@@ -1897,7 +1897,7 @@ renderSlots();restoreFiles();renderSaved();renderHist();Store.init();renderGuard
     let tSP = null;
     const mandarSP = () => {
       try {
-        const d = S.day; if (!d || S.sample || !d.D) return;
+        const d = S.day; if (!d || S.sample || !d.D || d.rango) return; // 5.7: un periodo no se manda como día
         const us = [...d.units.values()];
         const lista = us.filter(U => (U.tags || []).some(t => t === 'SG' || t === 'NP')).map(U => ({ u: String(U.u), t: U.tags.includes('NP') ? 'NP' : 'SG' }));
         P.sinPosicion(d.D, lista);
@@ -1919,6 +1919,7 @@ renderSlots();restoreFiles();renderSaved();renderHist();Store.init();renderGuard
         }
       } catch (e) {}
     };
+    window.kmMandarDia = mandarSP; // 5.7: Reportes lo llama día por día al subir un archivo de varios días
     const original = renderDay;
     renderDay = function () { const r = original.apply(this, arguments); clearTimeout(tSP); tSP = setTimeout(mandarSP, 800); return r; };
   }
@@ -1978,10 +1979,139 @@ renderSlots();restoreFiles();renderSaved();renderHist();Store.init();renderGuard
     renderDay = function () {
       const r = antes.apply(this, arguments);
       clearTimeout(t);
-      t = setTimeout(async () => { try { if (S.day && !S.sample && !S.day.fromHist) await Store.put(dayRecord()); } catch (e) {} }, 1200);
+      t = setTimeout(async () => { try { if (S.day && !S.sample && !S.day.fromHist && !S.day.rango) await Store.put(dayRecord()); } catch (e) {} }, 1200);
       return r;
     };
   }
+})();
+</script>
+
+<script src="hoja.js?v=5.7"></script>
+<style>
+/* 5.7 · Dentro de Reportes por periodo: sin encabezado ni carga (todo se sube en Reportes › Archivos) y solo consulta */
+body.k58 header.top, body.k58 .navbar, body.k58 .puente-app, body.k58 #v-cargar, body.k58 #v-hist, body.k58 #v-reglas,
+body.k58 #diaTitle, body.k58 #diaSub, body.k58 #btnSaveDay, body.k58 #btnXlsDay, body.k58 #dayCmt, body.k58 .sec[data-sec="cm"] .sec-b > p { display: none !important; }
+body.k58 main.wrap { padding-top: 6px; padding-bottom: 20px; }
+body.k58 input.cmt, body.k58 textarea[data-note] { display: none !important; }
+body.k58 label.toggle { pointer-events: none; opacity: .65; }
+.k58-txt { display: block; font-size: 12.5px; line-height: 1.3; white-space: normal; min-width: 180px; color: var(--ink); }
+.k58-inc { display: inline-block; background: #FFF4E5; color: #8A4B00; border-radius: 5px; padding: 1px 6px; font-weight: 700; margin: 1px 0; }
+.k58-dia { font: 800 13px var(--f-head); color: #fff; background: var(--accent); display: inline-block; padding: 3px 12px; border-radius: 3px; margin: 10px 0 4px; }
+.k58-vacio { padding: 40px 16px; text-align: center; color: var(--muted); font-size: 15px; }
+#k58cm table { width: 100%; }
+</style>
+<script>
+/* 5.7 · Kilometraje por periodo (uno o varios días) dentro de Reportes.
+   - Cada día se calcula igual que siempre (su GPS, su Monitor o el Horario) y luego se suman unidades, rutas y operadores.
+   - Al tocar una unidad se ven sus corridas día por día.
+   - Comentarios: los de cada día y las incidencias que se anotaron en Activas (solo consulta). */
+(function () {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('rango')) return;
+  document.body.classList.add('k58', 'integrado');
+  const sigDia = d => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
+  const listaDias = (a, b) => { const o = []; for (let d = a; d <= b && o.length < 400; d = sigDia(d)) o.push(d); return o; };
+  let INC = [];
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  async function puenteListo() {
+    for (let i = 0; i < 150; i++) { const t = document.getElementById('puenteTxt'); if (!t || !/^Conectando/.test(t.textContent)) return; await espera(100); }
+  }
+  // corridas de cada día al tocar una unidad
+  const detOrig = detailHTML;
+  detailHTML = function (U) {
+    const d = S.day; if (!d || !d.rango || !U.porDia) return detOrig(U);
+    return U.porDia.map(({ D, U: Ud }) => { S.day = d.porDiaObj[D]; try { return `<div class="k58-dia">${dmy(D)}</div>` + detOrig(Ud); } catch (e) { return ''; } finally { S.day = d; } }).join('');
+  };
+  const rpOrig = runPool;
+  runPool = function () { const d = S.day; if (d && d.rango) return d.pool.filter(x => S.rt.first || !x.first); return rpOrig(); };
+  function comentarios() {
+    const d = S.day; if (!d || !d.rango) return [];
+    const out = INC.map(x => ({ d: x.d, h: x.h, u: x.u, ruta: x.ruta, txt: x.txt, inc: x.inc, org: x.inc ? 'Incidencia en Activas' : 'Nota en Activas', por: x.por }));
+    d.Ds.forEach(D => { const c = (S.dayNotes || {})[D]; if (c) out.push({ d: D, h: '', u: '', ruta: '', txt: c, inc: false, org: 'Comentario del día', por: '' });
+      Object.entries((S.notes || {})[D] || {}).forEach(([u, t]) => { if (t) out.push({ d: D, h: '', u, ruta: '', txt: t, inc: false, org: 'Comentario de la unidad', por: '' }); }); });
+    return out.sort((x, y) => (x.d + x.h).localeCompare(y.d + y.h));
+  }
+  function decorar() {
+    const d = S.day; if (!d || !d.rango) return;
+    const C = comentarios();
+    document.querySelectorAll('#tblDay tr.unit').forEach(tr => {
+      const u = tr.dataset.u, inp = tr.querySelector('input.cmt'); if (!inp) return;
+      const mios = C.filter(x => String(x.u) === String(u));
+      const span = document.createElement('span'); span.className = 'k58-txt';
+      span.innerHTML = mios.length ? mios.map(x => (x.inc ? '<span class="k58-inc">⚠ ' : '<span>') + esc(dmy(x.d).slice(0, 5) + (x.h ? ' ' + x.h : '') + ' · ' + x.txt) + '</span>').join('<br>') : '<span class="muted">—</span>';
+      inp.after(span);
+    });
+    let box = document.getElementById('k58cm');
+    if (!box) { box = document.createElement('div'); box.id = 'k58cm'; const sb = document.querySelector('.sec[data-sec="cm"] .sec-b'); if (sb) sb.appendChild(box); }
+    box.innerHTML = C.length ? `<div class="tbl-wrap" style="max-height:60vh;overflow:auto"><table class="cmp" id="tblCm"><thead><tr><th>Día</th><th>Hora</th><th>Unidad</th><th>Ruta</th><th>Comentario o incidencia</th><th>De dónde sale</th><th>Registró</th></tr></thead><tbody>${C.map(x => `<tr><td>${esc(dmy(x.d))}</td><td>${esc(x.h)}</td><td>${x.u ? `<span class="eco">${esc(x.u)}</span>` : ''}</td><td>${esc(x.ruta)}</td><td class="wrap">${x.inc ? '<span class="k58-inc">⚠ ' + esc(x.txt) + '</span>' : esc(x.txt)}</td><td>${esc(x.org)}</td><td>${esc(x.por)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted" style="margin:6px 0 0">Sin comentarios ni incidencias en el periodo.</p>';
+    const ni = C.filter(x => x.inc).length;
+    setSum('cm', C.length ? `${C.length} en el periodo · ${ni} ${ni === 1 ? 'incidencia' : 'incidencias'} de Activas` : 'Sin comentarios');
+  }
+  const rdOrig = renderDay;
+  renderDay = function () { const r = rdOrig.apply(this, arguments); try { decorar(); } catch (e) { console.error(e); } return r; };
+
+  /* cfg = { a, b, W: { name, aoa } | null, S: { name, aoa } | null, mon: { 'AAAA-MM-DD': { nombre, hojas } }, inc: [...], publicar: bool } */
+  window.kmRango = async function (cfg) {
+    await puenteListo();
+    S.sample = false; INC = cfg.inc || [];
+    for (const P of ['W', 'S']) {
+      const x = cfg[P];
+      if (x && x.aoa && x.aoa.length > 1) loadInto(P, { name: x.name || ('GPS ' + P), wb: wbFromAoa({ Viajes: x.aoa }), nameDate: null, saved: true, noRebase: true });
+      else S.files[P] = null;
+    }
+    const conGps = D => ['W', 'S'].some(k => S.files[k] && S.files[k].days && S.files[k].days[D]);
+    const L = listaDias(cfg.a, cfg.b).filter(conGps);
+    if (!L.length) {
+      S.day = null; show('dia');
+      document.getElementById('kpis').innerHTML = '<div class="k58-vacio" style="grid-column:1/-1">No hay kilometraje subido entre el ' + dmy(cfg.a) + ' y el ' + dmy(cfg.b) + '. Súbelo en Reportes › Archivos.</div>';
+      ['dayNotes'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; });
+      document.querySelectorAll('#v-dia .sec').forEach(s => s.hidden = true);
+      return { dias: 0 };
+    }
+    document.querySelectorAll('#v-dia .sec').forEach(s => s.hidden = false);
+    const merged = new Map(), pool = [], sw = [], cx = [], ledger = [], out = { W: new Map(), S: new Map() }, loaded = new Set(), porDiaObj = {}, fuentes = {};
+    let nGuard = 0;
+    const first0 = S.rt.first; S.rt.first = true;
+    for (const D of L) {
+      const m = cfg.mon && cfg.mon[D];
+      if (m && m.hojas) { try { loadInto('mon', { name: m.nombre || ('Monitor ' + D), wb: wbFromAoa(m.hojas), nameDate: D, saved: true }); } catch (e) { S.files.mon = null; } }
+      else S.files.mon = null;
+      processDay(D);
+      const d = S.day;
+      if (cfg.publicar) { try { if (window.kmMandarDia) window.kmMandarDia(); } catch (e) {} try { await Store.put(dayRecord()); } catch (e) {} }
+      porDiaObj[D] = d;
+      const pk = /^Monitor/.test(d.planLabel || '') ? 'Monitor' : /^Plantilla/.test(d.planLabel || '') ? 'Plantilla' : d.planLabel === 'Sin plan' ? 'Sin plan' : 'Horario';
+      fuentes[pk] = (fuentes[pk] || 0) + 1;
+      pool.push(...runPool().map(x => Object.assign({}, x, { D })));
+      d.swList.forEach(t => sw.push(t)); d.cxList.forEach(t => cx.push(t)); (d.planLedger || []).forEach(t => ledger.push(t));
+      nGuard += d.nGuard || 0; (d.loaded || new Set()).forEach(p => loaded.add(p));
+      for (const P of ['W', 'S']) for (const [u, n] of (d.out[P] || new Map())) out[P].set(u, (out[P].get(u) || 0) + n);
+      for (const U of d.units.values()) {
+        let M = merged.get(U.u);
+        if (!M) merged.set(U.u, M = { u: U.u, p: U.p, kp: 0, np: 0, kq: 0, nq: 0, c: [], kr: null, nv: 0, trips: [], sw: 0, cx: 0, cxKm: 0, ex: [], exKm: 0, km: null, nm: 0, op: '', gd: 0, ops: {}, porDia: [], npD: 0 });
+        M.kp += U.kp || 0; M.np += U.np || 0; M.kq += (U.kq ?? U.kp) || 0; M.nq += (U.nq ?? U.np) || 0;
+        if (U.kr != null) M.kr = (M.kr || 0) + U.kr;
+        if (U.km != null) M.km = (M.km || 0) + U.km;
+        M.nv += U.nv || 0; M.nm += U.nm || 0; M.sw += U.sw || 0; M.cx += U.cx || 0; M.cxKm += U.cxKm || 0; M.exKm += U.exKm || 0; M.gd += U.gd || 0;
+        (U.ex || []).forEach(x => M.ex.push(Object.assign({}, x, { D })));
+        if (U.op) M.ops[U.op] = (M.ops[U.op] || 0) + (U.nm || U.np || 1);
+        if ((U.tags || []).includes('NP')) M.npD++;
+        M.porDia.push({ D, U });
+      }
+      await espera(0); // la pantalla no se congela
+    }
+    S.rt.first = first0;
+    for (const M of merged.values()) { const t = Object.entries(M.ops).sort((x, y) => y[1] - x[1])[0]; M.op = t ? t[0] : ''; }
+    const planLabel = 'Por día: ' + Object.entries(fuentes).map(([k, n]) => k + ' (' + n + ' ' + (n === 1 ? 'día' : 'días') + ')').join(' · ');
+    S.day = { D: cfg.b, a: cfg.a, Ds: L, rango: true, porDiaObj, pool, units: merged, cxList: cx, swList: sw, out, loaded, emptyProv: [], otherDay: 0, planLedger: ledger, nGuard, planKind: '', planFile: '', planLabel, planDate: null, monLabel: null, src: { plan: planLabel, W: (cfg.W || {}).name || '', S: (cfg.S || {}).name || '', mon: '' }, fromHist: false };
+    tagAll();
+    for (const M of merged.values()) if (M.npD && !M.tags.includes('NP')) M.tags.push('NP');
+    S.open.clear(); show('dia');
+    if (!S.secOpen || !S.secOpen.size) setSec('units', true);
+    renderDay();
+    return { dias: L.length, unidades: merged.size };
+  };
+  window.K58_LISTO = true;
 })();
 </script>
 </body></html>

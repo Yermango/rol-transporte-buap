@@ -874,6 +874,7 @@ function resumenDia(d) {
   return r;
 }
 function publicarResumenes() {
+  if (window.E58_NOPUB) return; // 5.7: ver un periodo en Reportes no vuelve a mandar nada
   const dias = DATA.stats.dates || [];
   let guardado = {};
   try { guardado = JSON.parse(localStorage.getItem('stu_vel_resumen') || '{}') || {}; } catch (e) { }
@@ -961,7 +962,7 @@ const ICO_IG = {
 function renderIG(X, C, opsMap, uniMap) {
   const d = $('#fDate').value;
   const c = sevCount(X), tot = X.length;
-  const fecha = d ? `${['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][new Date(d + 'T12:00').getDay()]} ${fmtDate(d)}` : 'Todas las fechas';
+  const fecha = d ? `${['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][new Date(d + 'T12:00').getDay()]} ${fmtDate(d)}` : (window.E58T || 'Todas las fechas'); // 5.7: periodo de Reportes
   const top = X.reduce((a, e) => !a || e.vmax > a.vmax ? e : a, null);
   const prom = tot ? X.reduce((s, e) => s + e.exceso, 0) / tot : 0;
   const conCrit = [...opsMap.values()].filter(a => a.some(e => e.cat === 'Crítico')).length;
@@ -1512,6 +1513,69 @@ body.integrado.solo-vel nav#tabs button[data-v="conduccion"] { display: none !im
   window.excVista = () => { try { go(vista); } catch (e) {} };
   window.excExportar = () => { try { document.getElementById('bCsv').click(); } catch (e) {} };
   window.excVista();
+})();
+</script>
+
+<script src="hoja.js?v=5.7"></script>
+<style>
+/* 5.7 · Dentro de Reportes por periodo: sin logo, aviso, pestañas, filtros ni lista de archivos. Se queda la infografía y las tablas. */
+body.e58 > header, body.e58 .puente-app, body.e58 nav#tabs, body.e58 .ctrl, body.e58 .chiprow { display: none !important; }
+body.e58 .view { display: none !important; }
+body.e58.solo-vel #v-resumen, body.e58.solo-vel #v-detalle, body.e58.solo-cond #v-conduccion { display: block !important; }
+body.e58 main { padding-top: 6px; }
+body.e58 #v-detalle { margin-top: 18px; }
+.e58-vacio { padding: 40px 16px; text-align: center; color: #5B6478; font-size: 15px; }
+</style>
+<script>
+/* 5.7 · Excesos y Eventos por periodo (uno o varios días) dentro de Reportes */
+(function () {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('rango')) return;
+  document.body.classList.add('e58');
+  window.E58_NOPUB = true;
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  async function puenteListo() { for (let i = 0; i < 150; i++) { const t = document.getElementById('puenteTxt'); if (!t || !/^Conectando/.test(t.textContent)) return; await espera(100); } }
+  // El Monitor guardado trae fechas como número de Excel: al formato de este módulo
+  function fechasATexto(aoa) {
+    const hi = aoa.findIndex(r => (r || []).some(c => /fecha inicial/i.test(String(c || ''))));
+    if (hi < 0) return aoa;
+    const cols = aoa[hi].map((h, i) => /fecha/i.test(String(h || '')) ? i : -1).filter(i => i >= 0);
+    return aoa.map((r, i) => i <= hi ? r : (r || []).map((v, j) => {
+      if (cols.indexOf(j) < 0 || typeof v !== 'number' || v < 30000) return v;
+      const d = new Date(Math.round((v - 25569) * 86400000)), p = n => String(n).padStart(2, '0');
+      return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}T${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`;
+    }));
+  }
+  const goOrig = go;
+  go = function (v) {
+    if (v === 'detalle' && document.body.classList.contains('solo-vel')) { curView = 'detalle'; render(); const e = document.getElementById('v-detalle'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    return goOrig(v);
+  };
+  /* cfg = { a, b, titulo, webfleet, samsara, conduccion, conduccionSS: { name, aoa } | null, smart: { name, aoa } | null, publicar } */
+  window.excRango = async function (cfg) {
+    await puenteListo();
+    window.E58T = cfg.titulo || '';
+    window.E58_NOPUB = !cfg.publicar;
+    ['webfleet', 'samsara', 'conduccion', 'conduccionSS'].forEach(k => {
+      const x = cfg[k];
+      RAW[k] = x && x.aoa && x.aoa.length > 1 ? { name: x.name || k, sheets: { [x.hoja || 'Hoja']: x.aoa } } : { name: 'Sin cargar', sheets: { Hoja: [] } };
+    });
+    if (cfg.smart && cfg.smart.aoa && cfg.smart.aoa.length > 1) RAW.smart = { name: cfg.smart.name || 'Monitor', sheets: { Monitor: fechasATexto(cfg.smart.aoa) } };
+    rebuild();
+    const sel = document.getElementById('fDate');
+    const v = cfg.a === cfg.b ? cfg.a : '';
+    if (![...sel.options].some(o => o.value === v)) sel.insertAdjacentHTML('afterbegin', `<option value="${v}">${v || 'Todas'}</option>`);
+    sel.value = v;
+    window.E58_NOPUB = true;
+    render();
+    const vacio = !DATA.events.length && !(DATA.conduccion || []).length;
+    let av = document.getElementById('e58vacio');
+    if (!av) { av = document.createElement('div'); av.id = 'e58vacio'; av.className = 'e58-vacio'; document.querySelector('main').prepend(av); }
+    av.hidden = !vacio;
+    av.textContent = vacio ? 'No hay ' + (document.body.classList.contains('solo-cond') ? 'eventos de conducción' : 'excesos de velocidad') + ' subidos ' + (cfg.titulo || '') + '. Súbelos en Reportes › Archivos.' : '';
+    return { excesos: DATA.events.filter(e => e.esExceso).length, eventos: (DATA.conduccion || []).length };
+  };
+  window.E58_LISTO = true;
 })();
 </script>
 </body>

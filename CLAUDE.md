@@ -245,3 +245,29 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
   ya no está en Hoy), Mis reportes/Diésel/Bono con calendario; reportes por rango se bajan una vez (máx. 70 días guardados).
 - Reglas nuevas: `operadores_app/repdia` (lee personal, escribe no-Consulta) y `operadores_app/rutasLim` (leen operadores y personal).
 - Versión: CACHE_NAME v29, módulos ?v=5.6, package 5.6.0; service worker de operadores `erop-v2`.
+
+## Novedades 5.7 (para no romperlas) · Reportes nuevos
+- Todo en `capa_s58.js` (copiado dentro de index.html en su propio `<script>`, después de la capa s57) y en `modulos/reportes.html` (reescrito).
+- Periodo GLOBAL: Reportes tiene un solo calendario por rango (`S.rangos.r`, guardado en `localStorage.stu58_rango`); cambiarlo
+  cambia Cambios programados, Puntualidad, Kilometraje, Excesos, Eventos, Diésel y Operadores. Día/Semana/Mes agrupa las gráficas.
+- Archivos (solo Desarrollo sube): se parte cada archivo por día (columna de fecha) y se guarda comprimido (gzip + base64) en
+  `operaciones_v7_rep_dat/{tipo}/{día}/{ts}`; índice `operaciones_v7_rep_idx/{tipo}/{día}` = { uso: ts, vs: { ts: { n, por, ts, filas, kb } } }.
+  Tipos: PU, VW/VS (excesos Webfleet/Samsara), EW/ES (eventos), KW/KS (km), DI, MO (Monitor). Reglas: versiones y datos
+  NO se pueden cambiar ni borrar (`!data.exists()`); solo `uso` cambia (Volver a usar esta). Copia local en IndexedDB `stu58_rep`.
+- Puntualidad de varios días: `R58.pun.guardarHoja` parte por «Fecha inicial» y usa `punGuardarDia` de siempre (versión anterior
+  en operaciones_v6_expediente_vers). Motivo/comentario: `R58.pun.nota` → `puntualidadNotas` (Torre, Supervisión, Despacho,
+  Jefatura y Desarrollo; regla nueva) y recalcula `expediente_idx/{día}/puntualidad`.
+- Incidencias de Activas por periodo: `R58.incidencias(a, b)` (state/{día}/trips/{id}/torre); se cruzan con Puntualidad
+  (unidad + hora ±15 min) y salen en Kilometraje (columna de comentarios y «Comentarios del día»).
+- Cambios programados por periodo: `R58.cambios(a, b)` (getGlobalHistory, por `h.day`).
+- Kilometraje por periodo: `kilometraje.html?integrado=1&rango=1` + `window.kmRango(cfg)`: calcula día por día (su GPS y su
+  Monitor o el Horario) y suma; detalle por día al tocar una unidad; solo consulta (sin comentarios ni No pos editables).
+  Al subir, `publicar: true` manda sinPosicion/resumen y guarda el histórico de cada día (`kmMandarDia`).
+- Excesos/Eventos por periodo: `excesos.html?integrado=1&rango=1&vista=resumen|conduccion` + `window.excRango(cfg)`;
+  sin encabezado, aviso, pestañas, filtros ni lista de archivos. `E58_NOPUB` evita volver a mandar al solo ver.
+- Hojas tipo Excel: `modulos/hoja.js` (Kilometraje y Excesos) y `hoja()` en reportes.html (ordenar, ancho/alto arrastrable,
+  celda marcada, flechas/Tab/Enter/F2/Esc). Operadores: corrige Supervisión/Jefatura/Desarrollo, queda `corr/{campo}` con el dato anterior.
+- Respaldo del mes: ZIP armado en el navegador (deflate-raw) con carpeta por día y CSV por reporte + «00 Resumen del mes.csv».
+- Menú: «Reportes por periodo» ya no está en Operadores (STU_MODULOS.reportesPeriodo abre reportes.html). Despacho entra a
+  Reportes (`stuPuede("r58ver")`). Botón Aplicar del calendario azul (sin verde) en todas las copias.
+- Versión: CACHE_NAME v30, módulos ?v=5.7, package 5.7.0; service worker de operadores `erop-v3`.
