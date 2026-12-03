@@ -222,3 +222,26 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
   la puntualidad se manda al guardar el día (`punGuardarDia` envuelta). Operadores › Mandar reportes para reenviar.
 - APK de operadores: `.github/workflows/generar-apk-operadores.yml` (paquete mx.estrellaroja.operadores, misma llave de firma).
 - Versión: CACHE_NAME v28, módulos ?v=5.5, package 5.5.0. sw.js principal ya no responde index.html para /operadores/.
+
+## Novedades 5.6 (para no romperlas) · Reportes por periodo y por unidad · App de operadores 1.1
+- Reportes a operadores POR UNIDAD: `s57QuienTraia(día, unidad, hora)` busca en el rol quién traía la unidad a esa hora;
+  si ese día ya no está en el rol, se usa la clave/nombre del reporte. Aplica a excesos, eventos, puntualidad y diésel.
+- Detalle de excesos/eventos GLOBAL: el módulo Excesos llama `guardarExcesosOps` → `operadores_app/repdia/{día}` (una copia
+  para todos; subir otra vez el archivo del día la reemplaza) + `operadores_app/rutasLim` (calle → límite, para la app).
+- Diésel de la bomba a cada operador: `dieLeerArchivo` envuelta; usa `operaciones_v6_expediente_idx/{día}/diesel/cg`
+  ([unidad, litros, km, hora]). Puntualidad: `operaciones_v6_expediente/{día}/puntualidad/json`.
+- `operadores_app/rep/{clave}/{día}` = { exc, cond, pun, dsl, ts } (lo que ve el operador).
+- Rutas para la app: `operadores_app/rutas` sale de Tiempos de ruta (hoja RUTAS del «STU Germán»): n, t (Entrada/Salida),
+  kl, kv, kt, tr, ts, link.
+- Módulo nuevo `modulos/reportes-periodo.html` (STU_MODULOS.reportesPeriodo): calendario por rango, Día/Semana/Mes,
+  Excesos, Eventos, Puntualidad, Diésel, «Archivos usados» (operaciones_v6/reportesArchivos) y Excel con `ensureXLSXLoaded`
+  + `stuDescargarBlob` (por STU_PUENTE.op.xlsx / .descargar).
+- Directorio: `operadores_app/config/directorio` = [{ n, g, t, nota, wa, op }]; solo Desarrollo lo edita (Operadores › Directorio).
+- Bono: `config.bonoReglas` = { punt, exc }; el operador lo ve calculado con sus reportes del periodo.
+- Calendario por rango compartido (código igual en reportes-periodo.html y operadores/index.html): `campoRango`, `abrirRango`,
+  `clicRango`, `window.alAplicarRango`, `window.CAL_CHICO`.
+- App de operadores 1.1: filtro de velocidad nuevo (`nuevoFiltro`, ver comentario en el código), fondo configurable
+  (`erop_fondo`: negro/gris/marino/blanco; blanco gasta más batería), íconos blancos, Directorio (con el botón de emergencia;
+  ya no está en Hoy), Mis reportes/Diésel/Bono con calendario; reportes por rango se bajan una vez (máx. 70 días guardados).
+- Reglas nuevas: `operadores_app/repdia` (lee personal, escribe no-Consulta) y `operadores_app/rutasLim` (leen operadores y personal).
+- Versión: CACHE_NAME v29, módulos ?v=5.6, package 5.6.0; service worker de operadores `erop-v2`.

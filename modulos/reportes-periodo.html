@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reportes por periodo · Rol Operativo</title>
+<style>
+/* Reportes por periodo · Rol Operativo 5.6 · estilo GER. Se abre desde Menú › Operadores y reportes. Lee la nube (una copia para todos). */
+:root{--fondo:#F3F6FB;--card:#fff;--texto:#16244A;--mut:#5B6B80;--linea:#D6DFEC;--panel:#E9EEF7;--azul:#1D3F94;--azul2:#2456C4;--marino:#0F1E4A;--rojo:#E31B23;--verde:#1F8A4C;--ambar:#C98A1B}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--fondo);color:var(--texto);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+main{padding:14px;max-width:1400px;margin:0 auto}
+h2{font-size:16px;margin:0 0 8px}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:2px solid var(--azul);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{flex:1;border:0;background:transparent;color:var(--azul2);font-weight:800;padding:8px 14px;min-height:42px}
+.seg button.on{background:var(--azul);color:#fff}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
+.tabs button{flex:none;border:2px solid var(--linea);background:#fff;border-radius:10px;padding:7px 13px;font-weight:800;color:var(--mut);min-height:40px}
+.tabs button.on{border-color:var(--azul);color:var(--azul);background:var(--panel)}
+.btn{border:0;border-radius:10px;background:var(--azul);color:#fff;font-weight:800;padding:9px 14px;min-height:42px}
+.btn.sec{background:#fff;color:var(--azul2);border:2px solid var(--azul)}
+.c{background:var(--card);border:1px solid var(--linea);border-radius:14px;padding:14px}
+.mut{color:var(--mut);font-size:13.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--linea);border-top:4px solid var(--azul);border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:24px}.kpi.r{border-top-color:var(--rojo)}.kpi.a{border-top-color:var(--ambar)}.kpi.v{border-top-color:var(--verde)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mut);text-align:left;padding:7px 6px;border-bottom:2px solid var(--linea);white-space:nowrap;position:sticky;top:0;background:#fff}
+td{padding:7px 6px;border-bottom:1px solid var(--linea);vertical-align:top}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow:auto;max-height:64vh}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap;background:var(--panel);color:var(--azul2)}
+.chip.ok{background:#E5F4EA;color:var(--verde)}.chip.mal{background:#FDF1F1;color:#C8343C}.chip.warn{background:#FFF1DD;color:#9a5c00}
+.vacio{border:2px dashed var(--linea);border-radius:12px;padding:16px;text-align:center;color:var(--mut)}
+@media(min-width:960px){.dos{display:grid;grid-template-columns:.8fr 1.2fr;gap:12px;align-items:start}}
+.dos>*{margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--marino);color:#fff;font-weight:700;border-radius:10px;padding:10px 16px;z-index:60;display:none;max-width:90%;text-align:center}
+/* ---------- Calendario por rango (como tu imagen) ---------- */
+.rf{display:flex;align-items:center;gap:8px;width:100%;border:2px solid #b9d23a;border-radius:10px;background:#fff;color:#16244A;padding:8px 10px;font-weight:600;text-align:left;min-height:44px}
+.op .rf{background:var(--card);color:var(--ink);border-color:#9fbf2a}
+.rf svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.rf .fl{margin-left:auto}
+.velo{position:fixed;inset:0;background:#0f1e4a66;z-index:50;display:flex;align-items:center;justify-content:center;padding:10px}
+.cal{background:#fff;color:#16244A;border-radius:14px;box-shadow:0 20px 60px #0007;display:flex;flex-direction:column;max-width:880px;width:100%;max-height:96vh;overflow:auto}
+.cal .top{display:flex;gap:18px;padding:16px 16px 6px;flex-wrap:wrap}
+.cal .mes{flex:1;min-width:250px}
+.cal .cab{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cal .cab select,.cal .cab input{border:1.5px solid #c9d1dc;border-radius:8px;padding:6px 8px;background:#fff;width:auto}
+.cal .cab .an{width:80px;text-align:center}
+.cal .nv{border:0;background:transparent;font-size:22px;width:34px;height:34px;border-radius:8px;color:#16244A}
+.cal .nv:disabled{opacity:.25}
+.cal .dias{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:4px}
+.cal .dias b{font-size:13px;padding:4px 0}
+.cal .d{border:0;background:transparent;height:34px;font-size:14px;color:#16244A;border-radius:0}
+.cal .d.fuera{visibility:hidden}
+.cal .d.fut{color:#c3cad4;cursor:default}
+.cal .d.en{background:#5d6b7a;color:#fff}
+.cal .d.ini{background:#4B5A6B;color:#fff;border-radius:6px 0 0 6px;font-weight:900}
+.cal .d.fin{background:#4B5A6B;color:#fff;border-radius:0 6px 6px 0;font-weight:900;box-shadow:inset 0 0 0 2px #e9eef3}
+.cal .d.ini.fin{border-radius:6px}
+.cal .d.hoy{text-decoration:underline;text-underline-offset:3px}
+.cal .pre{display:flex;flex-direction:column;gap:2px;min-width:170px}
+.cal .pre button{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:6px;color:#16244A}
+.cal .pre button.on{background:#4B5A6B;color:#fff;font-weight:700}
+.cal .pie{display:flex;justify-content:flex-end;gap:10px;padding:10px 16px 16px;align-items:center}
+.cal .pie .txt{margin-right:auto;font-weight:700;color:#4B5A6B}
+.cal .pie button{border:0;border-radius:99px;padding:8px 20px;font-weight:700}
+.cal .cancel{background:#d5dade}.cal .ok{background:#b9d23a;color:#16244A}
+.cal.chico .top{flex-direction:column}
+.cal.chico .pre{flex-direction:row;flex-wrap:wrap;min-width:0}
+.cal.chico .pre button{border:1.5px solid #c9d1dc;border-radius:99px;padding:5px 10px;font-size:13px}
+</style>
+</head>
+<body>
+<main id="main"><p class="mut">Abriendo…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ---------- Calendario por rango (Hoy, Ayer, Últimos 7 días, Semana, Mes…) · igual en Rol Operativo y en la app de operadores ---------- */
+const calP2 = n => String(n).padStart(2, "0");
+const calIso = d => d.getFullYear() + "-" + calP2(d.getMonth() + 1) + "-" + calP2(d.getDate());
+const calDe = s => { const p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); };
+const calHoy = () => calIso(new Date());
+const calMas = (iso, n) => { const d = calDe(iso); d.setDate(d.getDate() + n); return calIso(d); };
+const calDmy = iso => { const p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; };
+const CAL_MS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const IC = {
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2"/>',
+  fl: '<path d="M6 9l6 6 6-6"/>'
+};
+function campoRango(k) { const [a, b] = S.rangos[k]; return '<button class="rf" data-rango="' + k + '"><svg viewBox="0 0 24 24">' + IC.cal + "</svg>" + calDmy(a) + (b && b !== a ? " – " + calDmy(b) : "") + '<svg class="fl" viewBox="0 0 24 24">' + IC.fl + "</svg></button>"; }
+const PRE = [["Hoy", () => [calHoy(), calHoy()]], ["Ayer", () => [calMas(calHoy(), -1), calMas(calHoy(), -1)]], ["Últimos 7 días", () => [calMas(calHoy(), -6), calHoy()]], ["Últimos 30 días", () => [calMas(calHoy(), -29), calHoy()]],
+  ["Semana actual", () => { const w = (calDe(calHoy()).getDay() + 6) % 7; return [calMas(calHoy(), -w), calHoy()]; }], ["Semana pasada", () => { const w = (calDe(calHoy()).getDay() + 6) % 7; return [calMas(calHoy(), -w - 7), calMas(calHoy(), -w - 1)]; }],
+  ["Mes en curso", () => [calHoy().slice(0, 8) + "01", calHoy()]], ["Mes pasado", () => { const d = calDe(calHoy()); const a = new Date(d.getFullYear(), d.getMonth() - 1, 1), b = new Date(d.getFullYear(), d.getMonth(), 0); return [calIso(a), calIso(b)]; }]];
+let CP = null;
+function abrirRango(k) {
+  const [a, b] = S.rangos[k]; const d = calDe(b || a);
+  CP = { k, a, b, y: d.getFullYear(), m: d.getMonth(), chico: window.CAL_CHICO ? CAL_CHICO() : innerWidth < 760 };
+  if (!CP.chico) { CP.m--; if (CP.m < 0) { CP.m = 11; CP.y--; } }
+  pintarRango();
+}
+function mesHtml(y, m, nav) {
+  const ini = new Date(y, m, 1), pre = (ini.getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+  const hoyD = calDe(calHoy()), maxNext = new Date(y, m + 1, 1) > hoyD;
+  let h = '<div class="mes"><div class="cab">' + (nav === "izq" || nav === "ambos" ? '<button class="nv" data-cm="-1" aria-label="Mes anterior">‹</button>' : '<span style="width:34px"></span>') +
+    '<select data-msel="' + (nav === "der" ? 1 : 0) + '">' + CAL_MS.map((t, i) => "<option value=\"" + i + "\"" + (i === m ? " selected" : "") + ">" + t + "</option>").join("") + '</select><input class="an" value="' + y + '" data-ysel="' + (nav === "der" ? 1 : 0) + '" inputmode="numeric">' +
+    (nav === "der" || nav === "ambos" ? '<button class="nv" data-cm="1" aria-label="Mes siguiente"' + (maxNext ? " disabled" : "") + ">›</button>" : "") + '</div><div class="dias">' + ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"].map(x => "<b>" + x + "</b>").join("");
+  for (let i = 0; i < pre; i++) h += '<span class="d fuera"></span>';
+  for (let i = 1; i <= n; i++) {
+    const iso = y + "-" + calP2(m + 1) + "-" + calP2(i), fut = iso > calHoy();
+    const b = CP.b || CP.a;
+    let cl = "d";
+    if (fut) cl += " fut";
+    else if (CP.a && iso >= CP.a && iso <= b) cl += iso === CP.a ? " ini" : "", cl += iso === b ? " fin" : "", cl += iso !== CP.a && iso !== b ? " en" : "";
+    if (iso === calHoy()) cl += " hoy";
+    h += '<button class="' + cl + '" ' + (fut ? "disabled" : 'data-dia="' + iso + '"') + ">" + i + "</button>";
+  }
+  return h + "</div></div>";
+}
+function pintarRango() {
+  let el = document.getElementById("velo"); if (!CP) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "velo"; el.className = "velo"; document.body.appendChild(el); }
+  const y2 = CP.m === 11 ? CP.y + 1 : CP.y, m2 = (CP.m + 1) % 12;
+  const preOn = PRE.find(([, f]) => { const r = f(); return r[0] === CP.a && r[1] === (CP.b || CP.a); });
+  el.innerHTML = '<div class="cal' + (CP.chico ? " chico" : "") + '" role="dialog" aria-label="Elegir periodo"><div class="top">' + (CP.chico ? mesHtml(CP.y, CP.m, "ambos") : mesHtml(CP.y, CP.m, "izq") + mesHtml(y2, m2, "der")) +
+    '<div class="pre">' + PRE.map(([t]) => '<button data-pre="' + t + '" class="' + (preOn && preOn[0] === t ? "on" : "") + '">' + t + "</button>").join("") + "</div></div>" +
+    '<div class="pie"><span class="txt">' + (CP.a ? calDmy(CP.a) + (CP.b && CP.b !== CP.a ? " – " + calDmy(CP.b) : CP.b ? "" : " – elige el último día") : "Elige el primer día") + '</span><button class="cancel" data-rc="0">Cancelar</button><button class="ok" data-rc="1"' + (CP.a ? "" : " disabled") + ">Aplicar</button></div></div>";
+}
+function clicRango(e) {
+  const b = e.target.closest("button"); const dentro = e.target.closest(".cal");
+  if (!dentro) { if (e.target.id === "velo") { CP = null; pintarRango(); } return true; }
+  if (!b) return true;
+  const d = b.dataset;
+  if (d.dia) { if (!CP.a || CP.b) { CP.a = d.dia; CP.b = null; } else if (d.dia < CP.a) { CP.b = CP.a; CP.a = d.dia; } else CP.b = d.dia; pintarRango(); return true; }
+  if (d.cm) { CP.m += +d.cm; if (CP.m < 0) { CP.m = 11; CP.y--; } if (CP.m > 11) { CP.m = 0; CP.y++; } pintarRango(); return true; }
+  if (d.pre) { const r = PRE.find(x => x[0] === d.pre)[1](); CP.a = r[0]; CP.b = r[1]; const dd = calDe(r[1]); CP.y = dd.getFullYear(); CP.m = dd.getMonth(); if (!CP.chico) { CP.m--; if (CP.m < 0) { CP.m = 11; CP.y--; } } pintarRango(); return true; }
+  if (d.rc !== undefined) { if (d.rc === "1" && CP.a) { S.rangos[CP.k] = [CP.a, CP.b || CP.a]; } const k = CP.k; CP = null; pintarRango(); if (window.alAplicarRango) alAplicarRango(k); else pintar(); return true; }
+  return true;
+}
+document.addEventListener("change", e => {
+  if (!CP) return;
+  if (e.target.dataset.msel !== undefined) { let m = +e.target.value; if (e.target.dataset.msel === "1") { m--; if (m < 0) { m = 11; CP.y--; } } CP.m = m; pintarRango(); }
+  if (e.target.dataset.ysel !== undefined) { const y = +e.target.value; if (y > 2000 && y < 2100) { CP.y = y - (e.target.dataset.ysel === "1" && CP.m === 11 ? 1 : 0); pintarRango(); } }
+});
+
+
+/* ================= REPORTES POR PERIODO =================
+   Fuentes (en la nube, las mismas para todos los equipos; el último archivo subido de un día reemplaza al anterior):
+   - Excesos y eventos de conducción: operadores_app/repdia/{día}
+   - Puntualidad: operaciones_v6_expediente/{día}/puntualidad (detalle) · _idx/{día}/puntualidad (resumen)
+   - Diésel (bomba): operaciones_v6_expediente_idx/{día}/diesel
+   - Archivos subidos: operaciones_v6/reportesArchivos/{día}/{tipo}
+   El operador de cada registro es quien traía la unidad a esa hora según el rol; si ese día ya no está en el rol, el del reporte. */
+let PA = null, OPB = null, db = null;
+try { PA = window.parent; OPB = PA.STU_PUENTE && PA.STU_PUENTE.op; db = PA.firebase && PA.firebase.apps.length ? PA.firebase.database() : null; } catch (e) {}
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function toast(t, ms) { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", ms || 3500); }
+const DS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+const corto = iso => { const d = calDe(iso); return DS[d.getDay()] + " " + d.getDate() + "/" + calP2(d.getMonth() + 1); };
+const arr = x => Array.isArray(x) ? x.filter(v => v != null) : Object.values(x || {});
+const RAI = (() => { try { return OPB.raices(); } catch (e) { return { idx: "operaciones_v6_expediente_idx", pun: "operaciones_v6_expediente", PI: { ord: 0, t: 1, hp: 2, hr: 3, m: 4, u: 5, ru: 6, op: 7, p: 8 } }; } })();
+const PI = RAI.PI;
+const S = { rangos: { r: [calMas(calHoy(), -6), calHoy()] }, tipo: "exc", per: "dia", cargando: false };
+const CACHE = { rep: {}, idx: {}, pun: {}, arch: {} };
+const nombreDe = c => { try { const o = OPB.operadores().find(x => String(x.clave) === String(c)); return o ? o.nombre : ""; } catch (e) { return ""; } };
+const quien = (d, u, h, cl) => { let c = ""; try { c = OPB.quienTraia(d, u, h) || ""; } catch (e) {} return c || (cl ? String(cl) : ""); };
+const opTxt = c => c ? c + (nombreDe(c) ? " · " + nombreDe(c) : "") : "—";
+
+async function cargar() {
+  const [a, b] = S.rangos.r;
+  if (!db) return;
+  S.cargando = true; pintar();
+  try {
+    const q = p => db.ref(p).orderByKey().startAt(a).endAt(b).once("value").then(s => s.val() || {});
+    const [rep, idx, arch] = await Promise.all([q("operadores_app/repdia"), q(RAI.idx), q("operaciones_v6/reportesArchivos").catch(() => ({}))]);
+    Object.assign(CACHE.rep, rep); Object.assign(CACHE.idx, idx); Object.assign(CACHE.arch, arch);
+    if (S.tipo === "pun") await cargarPun();
+  } catch (e) { toast("No se pudo leer la nube: " + (e.message || e), 6000); }
+  S.cargando = false; pintar();
+}
+async function cargarPun() {
+  const [a, b] = S.rangos.r;
+  const dias = Object.keys(CACHE.idx).filter(d => d >= a && d <= b && CACHE.idx[d] && CACHE.idx[d].puntualidad && !CACHE.pun[d]);
+  if (dias.length > 62) { toast("Puntualidad con detalle: máximo 62 días a la vez. Se muestran los resúmenes."); return; }
+  await Promise.all(dias.map(d => db.ref(RAI.pun + "/" + d + "/puntualidad/json").once("value").then(s => { try { CACHE.pun[d] = JSON.parse(s.val() || "[]"); } catch (e) { CACHE.pun[d] = []; } })));
+}
+function diasRango() { const [a, b] = S.rangos.r, out = []; for (let d = a; d <= b; d = calMas(d, 1)) out.push(d); return out; }
+function registros() {
+  const T = S.tipo, out = [];
+  diasRango().forEach(d => {
+    if (T === "exc" || T === "cond") arr((CACHE.rep[d] || {})[T]).forEach(x => out.push(Object.assign({ d }, x)));
+    if (T === "pun") (CACHE.pun[d] || []).forEach(f => out.push({ d, u: String(f[PI.u] || ""), h: String(f[PI.hp] || ""), hr: String(f[PI.hr] || ""), r: String(f[PI.ru] || ""), op: String(f[PI.op] || ""), ok: f[PI.p] === 1 }));
+    if (T === "dsl") arr(((CACHE.idx[d] || {}).diesel || {}).cg).forEach(g => out.push({ d, u: String(g[0]), l: +g[1] || 0, km: +g[2] || 0, h: g[3] || "" }));
+  });
+  out.forEach(x => { x.cl = quien(x.d, x.u, x.h, x.c); });
+  return out.sort((x, y) => y.d.localeCompare(x.d) || String(y.h || "").localeCompare(String(x.h || "")));
+}
+function lunes(iso) { const d = calDe(iso); return calMas(iso, -((d.getDay() + 6) % 7)); }
+function clavePer(iso) { return S.per === "dia" ? iso : S.per === "semana" ? lunes(iso) : iso.slice(0, 7); }
+function txtPer(k) { if (S.per === "dia") return corto(k); if (S.per === "semana") { const d = calDe(k); return "Semana del " + d.getDate() + "/" + calP2(d.getMonth() + 1); } const p = k.split("-"); const m = CAL_MS[+p[1] - 1]; return m[0].toUpperCase() + m.slice(1) + " " + p[0]; }
+function rendimiento(L) { // km entre cargas ÷ litros, por unidad (descarta tramos imposibles, igual que Diésel de la app)
+  const porU = {}; L.slice().sort((a, b) => (a.d + a.h).localeCompare(b.d + b.h)).forEach(x => (porU[x.u] = porU[x.u] || []).push(x));
+  let km = 0, lt = 0; Object.values(porU).forEach(l => { for (let i = 1; i < l.length; i++) { const dk = l[i].km - l[i - 1].km, q = l[i].l; if (q > 0 && dk > 0 && dk <= 1500 && dk / q >= 1 && dk / q <= 8) { km += dk; lt += q; } } });
+  return lt ? km / lt : null;
+}
+const T = {
+  exc: { t: "Excesos de velocidad", head: ["Día", "Hora", "Unidad", "Operador (traía la unidad)", "Lugar", "Vel.", "Lím.", "Tipo"], fila: x => [corto(x.d), x.h, x.u, opTxt(x.cl), x.loc, x.v, x.lim, x.cat],
+    xls: ["Día", "Hora", "Unidad", "Clave", "Operador", "Ruta", "Lugar", "Velocidad", "Límite", "Duración (s)", "Tipo", "Lat", "Lon"], xf: x => [x.d, x.h, x.u, x.cl, nombreDe(x.cl), x.ruta || "", x.loc, x.v, x.lim, x.dur || "", x.cat, x.lat || "", x.lon || ""],
+    res: L => [["Excesos", L.length, ""], ["Críticos", L.filter(x => x.cat === "Crítico").length, "r"], ["Operadores", new Set(L.map(x => x.cl).filter(Boolean)).size, "a"]] },
+  cond: { t: "Eventos de conducción", head: ["Día", "Hora", "Unidad", "Operador (traía la unidad)", "Evento", "Lugar"], fila: x => [corto(x.d), x.h, x.u, opTxt(x.cl), x.t, x.loc],
+    xls: ["Día", "Hora", "Unidad", "Clave", "Operador", "Evento", "Lugar", "Lat", "Lon"], xf: x => [x.d, x.h, x.u, x.cl, nombreDe(x.cl), x.t, x.loc, x.lat || "", x.lon || ""],
+    res: L => [["Eventos", L.length, ""], ["Unidades", new Set(L.map(x => x.u)).size, "a"], ["Operadores", new Set(L.map(x => x.cl).filter(Boolean)).size, "r"]] },
+  pun: { t: "Puntualidad", head: ["Día", "Unidad", "Operador (traía la unidad)", "Ruta", "Tocaba", "Real", ""], fila: x => [corto(x.d), x.u, opTxt(x.cl) + (!x.cl && x.op ? x.op : ""), x.r, x.h, x.hr || "—", x.ok ? "A tiempo" : "Tarde"],
+    xls: ["Día", "Unidad", "Clave", "Operador", "Ruta", "Programada", "Real", "Estado"], xf: x => [x.d, x.u, x.cl, nombreDe(x.cl) || x.op, x.r, x.h, x.hr, x.ok ? "A tiempo" : "Tarde"],
+    res: L => [["Vueltas", L.length, ""], ["A tiempo", (L.length ? Math.round(L.filter(x => x.ok).length / L.length * 1000) / 10 : 0) + " %", "v"], ["Tarde", L.filter(x => !x.ok).length, "r"]] },
+  dsl: { t: "Diésel", head: ["Día", "Hora", "Unidad", "Operador (traía la unidad)", "Km tablero", "Litros"], fila: x => [corto(x.d), x.h, x.u, opTxt(x.cl), x.km ? x.km.toLocaleString("es-MX") : "—", x.l],
+    xls: ["Día", "Hora", "Unidad", "Clave", "Operador", "Km tablero", "Litros"], xf: x => [x.d, x.h, x.u, x.cl, nombreDe(x.cl), x.km, x.l],
+    res: L => { const r = rendimiento(L); return [["Litros", Math.round(L.reduce((s, x) => s + x.l, 0)).toLocaleString("es-MX"), ""], ["Cargas", L.length, "a"], ["km/l", r ? r.toFixed(2) : "—", "v"]]; } }
+};
+function pintar() {
+  if (!db) { $("main").innerHTML = '<div class="vacio">Abre este apartado desde Rol Operativo con tu sesión iniciada.</div>'; return; }
+  const C = T[S.tipo], L = S.cargando ? [] : registros(), grupos = {};
+  L.forEach(x => { const k = clavePer(x.d); (grupos[k] = grupos[k] || []).push(x); });
+  const ks = Object.keys(grupos).sort().reverse(), res = C.res(L);
+  const arch = diasRango().filter(d => CACHE.arch[d]).reverse().slice(0, 40);
+  const K = { exc: "VE", cond: "EV", pun: "PU", dsl: "DI" }[S.tipo];
+  $("main").innerHTML = '<div class="fila"><div style="flex:1;min-width:250px;max-width:360px">' + campoRango("r") + '</div><div class="seg" style="min-width:230px">' + [["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"]].map(([k, t]) => '<button data-per="' + k + '" class="' + (S.per === k ? "on" : "") + '">' + t + "</button>").join("") + '</div><button class="btn" data-a="xls"' + (L.length ? "" : " disabled") + '>Descargar Excel</button></div>' +
+    '<div class="tabs">' + Object.keys(T).map(k => '<button data-tipo="' + k + '" class="' + (S.tipo === k ? "on" : "") + '">' + T[k].t + "</button>").join("") + "</div>" +
+    (S.cargando ? '<div class="vacio">Leyendo la nube…</div>' :
+    '<div class="kpis">' + res.map(r => '<div class="kpi ' + r[2] + '"><span class="mut">' + r[0] + "</span><b>" + r[1] + "</b></div>").join("") + "</div>" +
+    '<div class="dos"><div><div class="c"><h2>Por ' + ({ dia: "día", semana: "semana", mes: "mes" })[S.per] + "</h2>" + (ks.length ? '<div class="scroll"><table><tr><th>Periodo</th>' + res.map(r => '<th class="n">' + r[0] + "</th>").join("") + "</tr>" + ks.map(k => "<tr><td><b>" + txtPer(k) + "</b></td>" + C.res(grupos[k]).map(r => '<td class="n">' + r[1] + "</td>").join("") + "</tr>").join("") + "</table></div>" : '<div class="vacio">Sin datos en ese periodo.' + (S.tipo === "exc" || S.tipo === "cond" ? " El detalle de excesos se guarda desde la 5.6: los días anteriores aparecen al volver a subir su archivo." : "") + "</div>") + "</div>" +
+    '<div class="c" style="margin-top:12px"><h2>Archivos usados</h2><p class="mut" style="margin-bottom:6px">Si se sube otra vez el archivo de un día, el último reemplaza al anterior.</p>' + (arch.filter(d => CACHE.arch[d][K]).length ? "<table><tr><th>Día</th><th>Archivo</th><th>Subido</th></tr>" + arch.filter(d => CACHE.arch[d][K]).map(d => { const x = CACHE.arch[d][K]; const t = new Date(x.ts || 0); return "<tr><td>" + corto(d) + "</td><td>" + esc(x.n) + "</td><td>" + t.getDate() + "/" + calP2(t.getMonth() + 1) + " " + calP2(t.getHours()) + ":" + calP2(t.getMinutes()) + '<div class="mut">' + esc(x.por || "") + "</div></td></tr>"; }).join("") + "</table>" : '<p class="mut">Sin archivos de este tipo en el periodo.</p>') + "</div></div>" +
+    '<div class="c"><h2>Detalle (' + L.length + ' registros)</h2><p class="mut" style="margin-bottom:6px">El operador sale por <b>unidad y hora</b> según el rol: si hubo cambio de unidad, el registro es de quien la traía.</p>' + (L.length ? '<div class="scroll"><table><tr>' + C.head.map(h => "<th>" + h + "</th>").join("") + "</tr>" + L.slice(0, 300).map(x => "<tr>" + C.fila(x).map(v => "<td>" + esc(v) + "</td>").join("") + "</tr>").join("") + "</table></div>" + (L.length > 300 ? '<p class="mut">Se muestran 300; el Excel trae los ' + L.length + ".</p>" : "") : '<div class="vacio">Sin registros.</div>') + "</div></div>");
+}
+window.alAplicarRango = () => cargar();
+document.addEventListener("click", async e => {
+  if (CP) { clicRango(e); return; }
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.rango) return abrirRango(d.rango);
+  if (d.per) { S.per = d.per; return pintar(); }
+  if (d.tipo) { S.tipo = d.tipo; if (d.tipo === "pun") { S.cargando = true; pintar(); await cargarPun(); S.cargando = false; } return pintar(); }
+  if (d.a === "xls") {
+    const C = T[S.tipo], L = registros(), [a, b2] = S.rangos.r, nombre = C.t.replace(/\s+/g, "_") + "_" + calDmy(a).replace(/\//g, "-") + "_a_" + calDmy(b2).replace(/\//g, "-");
+    try {
+      const X = await OPB.xlsx();
+      const wb = X.utils.book_new();
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([C.xls].concat(L.map(C.xf))), "Detalle");
+      const grupos = {}; L.forEach(x => { const k = clavePer(x.d); (grupos[k] = grupos[k] || []).push(x); });
+      const res = C.res(L);
+      X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([["Periodo"].concat(res.map(r => r[0]))].concat(Object.keys(grupos).sort().map(k => [txtPer(k)].concat(C.res(grupos[k]).map(r => r[1]))))), "Por " + ({ dia: "día", semana: "semana", mes: "mes" })[S.per]);
+      const buf = X.write(wb, { bookType: "xlsx", type: "array" });
+      OPB.descargar(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), nombre + ".xlsx");
+      toast("Descargado: " + L.length + " registros");
+    } catch (err) { toast("No se pudo armar el Excel: " + (err.message || err), 6000); }
+  }
+});
+pintar(); cargar();
+</script>
+</body>
+</html>

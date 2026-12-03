@@ -889,7 +889,7 @@ function publicarResumenes() {
   // 5.5: a cada operador le llega su detalle (hora, lugar, velocidad, límite y mapa) en su app
   if (P && P.guardarExcesosOps) dias.forEach(d => { try {
     P.guardarExcesosOps(d,
-      DATA.events.filter(e => e.date === d && e.esExceso).map(e => ({ c: e.clave, op: e.op, h: e.hora, loc: e.loc, v: e.vmax, lim: e.lim, u: e.unit, lat: e.lat, lon: e.lon, dur: e.dur, cat: e.cat })),
+      DATA.events.filter(e => e.date === d && e.esExceso).map(e => ({ c: e.clave, op: e.op, h: e.hora, loc: e.loc, v: e.vmax, lim: e.lim, u: e.unit, lat: e.lat, lon: e.lon, dur: e.dur, cat: e.cat, ruta: e.ruta || '' })),
       (DATA.conduccion || []).filter(e => e.date === d).map(e => ({ c: e.clave, op: e.op, h: e.hora, t: e.tipo, loc: e.loc, lat: e.lat, lon: e.lon, u: e.unit })));
   } catch (e) { } });
   const k = Object.keys(guardado).sort(); k.slice(0, Math.max(0, k.length - 30)).forEach(x => delete guardado[x]);

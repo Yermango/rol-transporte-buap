@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <title>ER Operadores</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="../favicon-48.png">
@@ -15,24 +15,30 @@
 <style>
 /* App de operadores STU BUAP · Estrella Roja
    Fondo negro (ahorra batería en pantallas OLED), letras grandes y botones grandes para personas de 19 a 90 años. */
-:root{--k:1;--bg:#000;--card:#121417;--card2:#1b1f26;--line:#262b33;--ink:#f2f4f8;--mut:#a9b2c0;--azul:#1D3F94;--azul2:#9db4ff;--rojo:#E31B23;--ok:#3ccf7a;--okb:#0f2a1b;--warn:#f0b43c;--warnb:#2b2210;--mal:#ff5a60;--malb:#2d1114}
+:root{--k:1;--bg:#000;--card:#121417;--card2:#1b1f26;--line:#262b33;--ink:#f2f4f8;--mut:#a9b2c0;--ico:#ffffff;--acento:#7fa2ff;--azul:#1D3F94;--azul2:#9db4ff;--rojo:#E31B23;--ok:#3ccf7a;--okb:#0f2a1b;--warn:#f0b43c;--warnb:#2b2210;--mal:#ff5a60;--malb:#2d1114}
 *{box-sizing:border-box;margin:0;min-width:0}
-html,body{background:#000;color:var(--ink);height:100%}
+html.t-gris{--bg:#17191d;--card:#22262d;--card2:#2b3038;--line:#363c46}
+html.t-marino{--bg:#0a1430;--card:#132150;--card2:#1a2b62;--line:#26397a;--mut:#b5c1dc}
+html.t-blanco{--bg:#F3F6FB;--card:#fff;--card2:#E9EEF7;--line:#D6DFEC;--ink:#16244A;--mut:#5B6B80;--ico:#1D3F94;--acento:#1D3F94;--azul2:#1D3F94;--okb:#E5F4EA;--ok:#1F8A4C;--warnb:#FFF1DD;--warn:#9a5c00;--malb:#FDF1F1;--mal:#C8343C}
+html,body{background:var(--bg);color:var(--ink);height:100%}
 body{font:calc(17px * var(--k))/1.42 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #ffb400;outline-offset:2px}
 #app{max-width:560px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
-header.app{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;border-bottom:2px solid var(--azul);background:#000}
+header.app{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;border-bottom:2px solid var(--azul);background:var(--bg)}
 header.app img{width:36px;height:36px;border-radius:9px;background:#fff;flex:none}
 .who{font-weight:800;font-size:15px;line-height:1.2}.who small{display:block;font-weight:500;color:var(--mut);font-size:12.5px}
-.red{margin-left:auto;font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:99px;background:#1b1f26;white-space:nowrap}
+.red{margin-left:auto;font-size:12px;font-weight:800;padding:4px 8px;border-radius:99px;background:var(--card2);white-space:nowrap}
 .red.off{color:var(--warn)}
-.hbtn{border:1.5px solid #ffffff55;background:transparent;border-radius:10px;min-width:40px;min-height:40px;font-weight:900;font-size:17px}
+.hbtn{border:1.5px solid var(--ico);color:var(--ico);background:transparent;border-radius:10px;min-width:40px;min-height:40px;font-weight:900;font-size:17px;display:grid;place-items:center;flex:none}
+.hbtn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 main{flex:1;overflow:auto;padding:14px 14px 24px}
-nav.abajo{display:flex;background:#000;border-top:1px solid #1f242c;padding-bottom:env(safe-area-inset-bottom)}
-nav.abajo button{flex:1;border:0;background:transparent;padding:7px 0 8px;font-size:11px;font-weight:800;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px;white-space:nowrap;letter-spacing:-.2px}
-nav.abajo button.on{color:#7fa2ff}
+nav.abajo{display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.abajo button{flex:1;border:0;background:transparent;padding:7px 0 8px;font-size:11px;font-weight:800;color:var(--ico);opacity:.8;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px;white-space:nowrap;letter-spacing:-.2px}
+nav.abajo button.on{opacity:1}
+nav.abajo .i{display:grid;place-items:center;width:46px;height:28px;border-radius:99px}
+nav.abajo button.on .i{background:var(--azul);color:#fff}
 nav svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 h1{font-size:calc(23px * var(--k));line-height:1.15;margin:2px 0 12px}
 h2{font-size:calc(17px * var(--k));margin:0 0 8px}
@@ -43,7 +49,7 @@ button.c{color:var(--ink)}
 .mut{color:var(--mut);font-size:calc(14px * var(--k))}
 .nota{color:var(--mut);font-size:13px;margin-top:6px}
 .btn{border:0;border-radius:12px;background:var(--azul);color:#fff;font-weight:800;font-size:calc(16px * var(--k));padding:11px 14px;min-height:48px}
-.btn.rojo{background:var(--rojo)}.btn.verde{background:#1F8A4C}.btn.sec{background:transparent;color:var(--azul2);border:2px solid #34508f}
+.btn.rojo{background:var(--rojo)}.btn.verde{background:#1F8A4C}.btn.sec{background:transparent;color:var(--acento);border:2px solid currentColor}
 .btn.mini{min-height:38px;padding:6px 11px;font-size:14px}.btn.full{width:100%}
 .btn:disabled{opacity:.45}
 .chip{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12.5px;font-weight:800;white-space:nowrap;background:var(--card2);color:var(--azul2)}
@@ -51,9 +57,9 @@ button.c{color:var(--ink)}
 .seg{display:flex;border:2px solid var(--azul);border-radius:12px;overflow:hidden;margin-bottom:12px}
 .seg button{flex:1;border:0;background:transparent;color:var(--azul2);font-weight:800;font-size:15px;padding:9px 6px;min-height:44px}
 .seg button.on{background:var(--azul);color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-size:14px;font-weight:700;min-height:42px}.chips button.on{border-color:#4a6bd0;background:#18244a;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{color:var(--ink);border:2px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-size:14px;font-weight:700;min-height:42px}.chips button.on{border-color:#4a6bd0;background:#18244a;color:#fff}
 label{display:block;font-size:14px;font-weight:800;color:var(--mut);margin:10px 0 4px}
-input,select,textarea{width:100%;background:#0b0d10;border:2px solid #333a45;border-radius:12px;padding:11px 12px;font-size:calc(17px * var(--k));color:var(--ink)}
+input,select,textarea{width:100%;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 12px;font-size:calc(17px * var(--k));color:var(--ink)}
 input:focus,select:focus,textarea:focus{border-color:#4a6bd0;outline:none}
 table{width:100%;border-collapse:collapse;font-size:calc(14.5px * var(--k))}
 th{font-size:12px;color:var(--mut);text-align:left;padding:7px 6px;border-bottom:2px solid var(--line);white-space:nowrap}
@@ -73,22 +79,66 @@ td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .vuelta:last-child{border-bottom:0}
 .vuelta .h{font-weight:900;font-size:18px;width:58px;font-variant-numeric:tabular-nums}
 .vel{height:100%;min-height:440px;display:flex;flex-direction:column}
-.vel .caja{flex:1;border-radius:24px;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.vel .caja{flex:1;border-radius:24px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
 .vel .num{font-size:150px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
 .senal{position:absolute;top:14px;right:14px;width:58px;height:58px;border-radius:50%;background:#fff;border:6px solid #E31B23;display:grid;place-items:center;font-weight:900;font-size:20px;color:#16244A}
 .banner{position:fixed;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));width:min(540px,calc(100% - 16px));z-index:50;border:0;text-align:left;background:#1b1f26;color:#f2f4f8;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px #000c;border-left:6px solid var(--rojo)}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f2f4f8;color:#000;font-weight:800;border-radius:12px;padding:11px 16px;max-width:calc(100% - 24px);z-index:60;display:none;text-align:center}
 .hoja{position:fixed;inset:0;background:#000d;z-index:40;display:flex;align-items:flex-end;justify-content:center}
-.hoja>div{background:#0b0d10;border-top:2px solid var(--azul);border-radius:20px 20px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));width:min(560px,100%);max-height:92dvh;overflow:auto}
+.hoja>div{background:var(--bg);border-top:2px solid var(--azul);border-radius:20px 20px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));width:min(560px,100%);max-height:92dvh;overflow:auto}
 .pin{display:flex;gap:10px;justify-content:center;margin:14px 0}
 .pin span{width:22px;height:22px;border-radius:50%;border:3px solid #4a6bd0}
 .pin span.on{background:#7fa2ff;border-color:#7fa2ff}
 .teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.teclado button{min-height:64px;border-radius:16px;border:0;background:var(--card2);font-size:26px;font-weight:800}
+.teclado button{color:var(--ink);min-height:64px;border-radius:16px;border:0;background:var(--card2);font-size:26px;font-weight:800}
 .login{flex:1;overflow:auto;padding:max(24px,env(safe-area-inset-top)) 18px 24px;display:flex;flex-direction:column;gap:12px}
 .login img{width:96px;height:96px;border-radius:20px;background:#fff;margin:6px auto 0}
 .vacio{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;color:var(--mut)}
-.mapa-a{color:#9db4ff;font-weight:800}
+.mapa-a{color:var(--acento);font-weight:800}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:14px 8px;font-weight:800}
+.tile svg{width:30px;height:30px;stroke:var(--ico);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--azul);border-radius:12px;padding:8px}
+.kpi b{display:block;font-size:21px}.kpi.r{border-top-color:var(--rojo)}.kpi.v{border-top-color:#1F8A4C}.kpi.a{border-top-color:#C98A1B}
+.fuente{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut);margin:2px 0 10px}.fuente i{width:8px;height:8px;border-radius:50%;background:#3ccf7a;flex:none}
+/* ---------- Calendario por rango (como tu imagen) ---------- */
+.rf{display:flex;align-items:center;gap:8px;width:100%;border:2px solid #b9d23a;border-radius:10px;background:#fff;color:#16244A;padding:8px 10px;font-weight:600;text-align:left;min-height:44px}
+.op .rf{background:var(--card);color:var(--ink);border-color:#9fbf2a}
+.rf svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.rf .fl{margin-left:auto}
+.velo{position:fixed;inset:0;background:#0f1e4a66;z-index:50;display:flex;align-items:center;justify-content:center;padding:10px}
+.cal{background:#fff;color:#16244A;border-radius:14px;box-shadow:0 20px 60px #0007;display:flex;flex-direction:column;max-width:880px;width:100%;max-height:96vh;overflow:auto}
+.cal .top{display:flex;gap:18px;padding:16px 16px 6px;flex-wrap:wrap}
+.cal .mes{flex:1;min-width:250px}
+.cal .cab{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cal .cab select,.cal .cab input{border:1.5px solid #c9d1dc;border-radius:8px;padding:6px 8px;background:#fff;width:auto}
+.cal .cab .an{width:80px;text-align:center}
+.cal .nv{border:0;background:transparent;font-size:22px;width:34px;height:34px;border-radius:8px;color:#16244A}
+.cal .nv:disabled{opacity:.25}
+.cal .dias{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:4px}
+.cal .dias b{font-size:13px;padding:4px 0}
+.cal .d{border:0;background:transparent;height:34px;font-size:14px;color:#16244A;border-radius:0}
+.cal .d.fuera{visibility:hidden}
+.cal .d.fut{color:#c3cad4;cursor:default}
+.cal .d.en{background:#5d6b7a;color:#fff}
+.cal .d.ini{background:#4B5A6B;color:#fff;border-radius:6px 0 0 6px;font-weight:900}
+.cal .d.fin{background:#4B5A6B;color:#fff;border-radius:0 6px 6px 0;font-weight:900;box-shadow:inset 0 0 0 2px #e9eef3}
+.cal .d.ini.fin{border-radius:6px}
+.cal .d.hoy{text-decoration:underline;text-underline-offset:3px}
+.cal .pre{display:flex;flex-direction:column;gap:2px;min-width:170px}
+.cal .pre button{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:6px;color:#16244A}
+.cal .pre button.on{background:#4B5A6B;color:#fff;font-weight:700}
+.cal .pie{display:flex;justify-content:flex-end;gap:10px;padding:10px 16px 16px;align-items:center}
+.cal .pie .txt{margin-right:auto;font-weight:700;color:#4B5A6B}
+.cal .pie button{border:0;border-radius:99px;padding:8px 20px;font-weight:700}
+.cal .cancel{background:#d5dade}.cal .ok{background:#b9d23a;color:#16244A}
+.cal.chico .top{flex-direction:column}
+.cal.chico .pre{flex-direction:row;flex-wrap:wrap;min-width:0}
+.cal.chico .pre button{border:1.5px solid #c9d1dc;border-radius:99px;padding:5px 10px;font-size:13px}
+
+.rf{background:var(--card);color:var(--ink)}
+.cal select,.cal input{width:auto;background:#fff;color:#16244A;border:1.5px solid #c9d1dc;font-size:15px;padding:6px 8px}
+.cal .cab .an{width:80px}
 .solo-ver{background:#FFD43B;color:#16244A;font-weight:900;font-size:13px;text-align:center;padding:5px}
 </style>
 </head>
@@ -105,7 +155,7 @@ td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
    - Sin señal: muestra lo guardado y apunta lo que registres en una cola que se sube sola.
    - Ahorro de batería: GPS solo en Velocidad, YA LLEGUÉ / YA SALÍ y Emergencia; fondo negro.
    ========================================================================= */
-const VERSION = "1.0";
+const VERSION = "1.1";
 const FB_CFG = { apiKey: "AIzaSyCgRzOFk8XaCHZZV3brW9AtuJCVBP0cJhA", authDomain: "rutas-operaciones.firebaseapp.com", databaseURL: "https://rutas-operaciones-default-rtdb.firebaseio.com", projectId: "rutas-operaciones" };
 const RAIZ = "operadores_app";
 const qs = new URLSearchParams(location.search);
@@ -141,10 +191,16 @@ let fbApp = null, db = null, AU = null, SOLO_VER = false;
 let yo = LS.get("yo", null); // { uid, clave, nombre, debeCambiar }
 const S = { pant: "hoy", mt: "vel", dt: "mios", rt: "calendario", red: navigator.onLine, letra: LS.get("letra", 1), repDia: "", rutaLim: "", tPaso: 0, tCat: "", tGrav: "", chk: {}, marcas: [], bv: "der", permDe: "", velOn: false };
 let D = {};
-function cargarD() { D = Object.assign({ rol: {}, rep: {}, avisos: {}, config: {}, rutas: {}, diesel: {}, vx: {}, chk: {}, perm: {}, taller: {}, entregas: {}, lleg: {}, lavado: {} }, yo ? LS.get("d_" + yo.clave, {}) : {}); }
+function cargarD() { D = Object.assign({ rutasLim: {}, rol: {}, rep: {}, avisos: {}, config: {}, rutas: {}, diesel: {}, vx: {}, chk: {}, perm: {}, taller: {}, entregas: {}, lleg: {}, lavado: {} }, yo ? LS.get("d_" + yo.clave, {}) : {}); }
 let _guardaT = null;
 function guardarD() { if (!yo || SOLO_VER) return; clearTimeout(_guardaT); _guardaT = setTimeout(() => LS.set("d_" + yo.clave, D), 400); }
 document.documentElement.style.setProperty("--k", S.letra);
+const FONDOS = { negro: ["Negro", "#000000", "Recomendado · el que menos batería gasta"], gris: ["Gris oscuro", "#17191d", "Gasta poca batería"], marino: ["Azul marino", "#0a1430", "Gasta poca batería"], blanco: ["Blanco", "#F3F6FB", "Gasta MÁS batería"] };
+S.fondo = LS.get("fondo", "negro"); if (!FONDOS[S.fondo]) S.fondo = "negro";
+function ponerFondo() { document.documentElement.className = "t-" + S.fondo; document.documentElement.style.colorScheme = S.fondo === "blanco" ? "light" : "dark"; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = FONDOS[S.fondo][1]; }
+ponerFondo();
+S.rangos = { rep: [sumarDias(hoyIso(), -6), hoyIso()], dsl: [sumarDias(hoyIso(), -29), hoyIso()], bono: [hoyIso().slice(0, 8) + "01", hoyIso()] };
+window.CAL_CHICO = () => true;
 
 /* ---------- Cola: lo que se registra sin señal se sube solo después ---------- */
 const AHORA = "__AHORA__";
@@ -218,7 +274,8 @@ function conectarDatos() {
   const c = fbKey(yo.clave), R = p => db.ref(RAIZ + "/" + p);
   const poner = (k, procesa) => s => { D[k] = procesa ? procesa(s.val() || {}) : (s.val() || {}); guardarD(); repintar(); };
   escuchar(R("rol/" + c).orderByKey().startAt(sumarDias(hoyIso(), -20)), "value", poner("rol"));
-  escuchar(R("rep/" + c).orderByKey().startAt(sumarDias(hoyIso(), -14)), "value", poner("rep"));
+  escuchar(R("rep/" + c).orderByKey().startAt(sumarDias(hoyIso(), -14)), "value", s => { Object.assign(D.rep, s.val() || {}); guardarD(); repintar(); });
+  escuchar(R("rutasLim"), "value", poner("rutasLim"));
   escuchar(R("config"), "value", poner("config"));
   escuchar(R("rutas"), "value", poner("rutas"));
   escuchar(R("diesel/" + c).limitToLast(60), "value", poner("diesel"));
@@ -231,6 +288,22 @@ function conectarDatos() {
   escuchar(R("lavado").orderByKey().startAt(hoyIso()).limitToFirst(8), "value", poner("lavado"));
   escuchar(R("avisos").orderByChild("ts").limitToLast(30), "value", s => { const v = s.val() || {}; const nuevos = Object.keys(v).filter(k => !D.avisos[k]); D.avisos = v; guardarD(); avisosNuevos(nuevos); repintar(); });
 }
+
+/* ---------- Reportes por rango (se bajan una vez y se quedan en el teléfono) ---------- */
+const repPedidos = {};
+async function traerRango(k) {
+  const [a, b] = S.rangos[k]; const llave = a + "|" + b;
+  if (!db || !yo || repPedidos[llave]) return;
+  repPedidos[llave] = 1;
+  try {
+    const v = (await db.ref(RAIZ + "/rep/" + fbKey(yo.clave)).orderByKey().startAt(a).endAt(b).once("value")).val() || {};
+    Object.assign(D.rep, v);
+    const ks = Object.keys(D.rep).sort(); ks.slice(0, Math.max(0, ks.length - 70)).forEach(x => delete D.rep[x]); // máximo 70 días en el teléfono
+    guardarD(); repintar();
+  } catch (e) { delete repPedidos[llave]; }
+}
+window.alAplicarRango = k => { traerRango(k); pintar(); };
+function repEnRango(k) { const [a, b] = S.rangos[k]; return Object.keys(D.rep || {}).filter(d => d >= a && d <= b).sort().reverse(); }
 
 /* ---------- Mi día ---------- */
 function rolDe(iso) { return D.rol[iso] || null; }
@@ -333,26 +406,54 @@ function hablar(t) {
 function enterado(id) { const v = LS.get("avVistos", {}); v[id] = Date.now(); Object.keys(v).forEach(k => { if (Date.now() - v[k] > 3 * 864e5) delete v[k]; }); LS.set("avVistos", v); S.banner = null; repintar(); }
 
 /* ---------- Velocímetro ---------- */
-let gpsId = null, ultPos = null, paradoDesde = null, wake = null, velKm = 0, velPausa = false;
+let gpsId = null, paradoDesde = null, wake = null, velKm = null, velPausa = false, VF = null;
 function limiteGeneral() { return +((D.config && D.config.limiteGeneral) || 60); }
 function pausaMin() { return +((D.config && D.config.pausaGpsMin) || 10); }
+/* Filtro de velocidad (1.1). Antes la velocidad se calculaba con distancia ÷ tiempo entre dos lecturas del GPS;
+   el celular puede equivocarse 20–50 m y a veces manda dos lecturas casi juntas: 30 m en 0.3 s = 360 km/h.
+   Ahora: 1) se usa la velocidad que mide el chip GPS (coords.speed) solo con precisión de 35 m o menos;
+   2) si no la da, distancia ÷ tiempo solo con 2 s o más entre lecturas y precisión de 25 m o menos;
+   3) se descarta lo imposible para un camión (más de 130 km/h o subir/bajar más de 15 km/h en un segundo);
+   4) mediana de las últimas 3 lecturas + suavizado; menos de 4 km/h = 0;
+   5) sin lectura buena en 8 s se muestra «—» (buscando señal) en vez de inventar un número. */
+function nuevoFiltro() {
+  const F = { prev: null, buf: [], ema: null, ult: null, ultT: 0, rech: 0, lastT: 0, okT: 0 };
+  F.leer = fx => {
+    if (fx.t <= F.lastT) return F.mostrar(fx.t); F.lastT = fx.t;
+    let v = null;
+    if (fx.speed != null && !isNaN(fx.speed) && fx.speed >= 0 && fx.acc <= 35) v = fx.speed * 3.6;
+    else if (F.prev && fx.acc <= 25) {
+      const dt = (fx.t - F.prev.t) / 1000;
+      if (dt >= 2) { const d = distM(F.prev.lat, F.prev.lng, fx.lat, fx.lng); v = d > (fx.acc + F.prev.acc) / 2 ? d / dt * 3.6 : 0; }
+    }
+    if (fx.acc <= 25 && (!F.prev || (fx.t - F.prev.t) >= 2000)) F.prev = fx;
+    if (v === null || v > 130) return F.mostrar(fx.t);
+    if (F.ult !== null) { const dts = Math.max(1, (fx.t - F.ultT) / 1000); if (Math.abs(v - F.ult) > 15 * dts && F.rech < 2) { F.rech++; return F.mostrar(fx.t); } }
+    F.rech = 0; F.ult = v; F.ultT = fx.t; F.okT = fx.t;
+    F.buf.push(v); if (F.buf.length > 3) F.buf.shift();
+    const med = F.buf.slice().sort((a, b) => a - b)[Math.floor(F.buf.length / 2)];
+    F.ema = F.ema === null ? med : F.ema * .35 + med * .65;
+    return F.mostrar(fx.t);
+  };
+  F.mostrar = t => (t - F.okT > 8000 || F.ema === null) ? null : (F.ema < 4 ? 0 : Math.round(F.ema));
+  return F;
+}
 function velIniciar() {
   if (gpsId !== null || !navigator.geolocation) return;
-  velPausa = false; paradoDesde = null;
+  velPausa = false; paradoDesde = null; VF = nuevoFiltro(); velKm = null;
   gpsId = navigator.geolocation.watchPosition(p => {
-    let v = p.coords.speed;
-    if ((v === null || isNaN(v)) && ultPos) { const dt = (p.timestamp - ultPos.t) / 1000; if (dt > 0) v = distM(ultPos.lat, ultPos.lng, p.coords.latitude, p.coords.longitude) / dt; }
-    ultPos = { lat: p.coords.latitude, lng: p.coords.longitude, t: p.timestamp };
-    velKm = Math.max(0, Math.round((v || 0) * 3.6));
-    if (velKm < 3) { paradoDesde = paradoDesde || Date.now(); if (Date.now() - paradoDesde > pausaMin() * 60000) { velDetener(); velPausa = true; } }
-    else paradoDesde = null;
+    const c = p.coords;
+    velKm = VF.leer({ t: p.timestamp || Date.now(), lat: c.latitude, lng: c.longitude, acc: c.accuracy || 999, speed: c.speed });
+    if (velKm !== null && velKm < 4) { paradoDesde = paradoDesde || Date.now(); if (Date.now() - paradoDesde > pausaMin() * 60000) { velDetener(); velPausa = true; } }
+    else if (velKm !== null) paradoDesde = null;
     if (S.pant === "manejo" && S.mt === "vel") pintarVel();
-  }, () => { toast("Activa la ubicación del teléfono para ver tu velocidad"); }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+  }, () => { toast("Activa la ubicación del teléfono para ver tu velocidad"); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  clearInterval(S._velT); S._velT = setInterval(() => { if (VF && gpsId !== null) { const v = VF.mostrar(Date.now()); if (v === null && velKm !== null) { velKm = null; pintarVel(); } } }, 3000);
   try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(w => wake = w).catch(() => {}); } catch (e) {}
 }
-function velDetener() { if (gpsId !== null) { try { navigator.geolocation.clearWatch(gpsId); } catch (e) {} } gpsId = null; ultPos = null; try { wake && wake.release(); } catch (e) {} wake = null; }
-function colorVel(km, lim) { const r = km / lim; if (r > 1) return "#ff2a33"; const t = Math.max(0, Math.min(1, (r - .7) / .3)); return "hsl(" + Math.round(140 - 140 * t) + " 85% 55%)"; }
-function pintarVel() { const n = $("velN"), u = $("velU"); if (!n) return; const lim = limiteGeneral(), c = colorVel(velKm, lim); n.textContent = velKm; n.style.color = c; u.style.color = c; const p = $("velP"); if (p) p.hidden = !velPausa; }
+function velDetener() { if (gpsId !== null) { try { navigator.geolocation.clearWatch(gpsId); } catch (e) {} } gpsId = null; clearInterval(S._velT); try { wake && wake.release(); } catch (e) {} wake = null; }
+function colorVel(km, lim) { if (km === null) return "var(--mut)"; const r = km / lim; if (r > 1) return "#ff2a33"; const t = Math.max(0, Math.min(1, (r - .7) / .3)); return "hsl(" + Math.round(140 - 140 * t) + " 85% " + (S.fondo === "blanco" ? 36 : 55) + "%)"; }
+function pintarVel() { const n = $("velN"), u = $("velU"); if (!n) return; const lim = limiteGeneral(), c = colorVel(velKm, lim); n.textContent = velKm === null ? "—" : velKm; n.style.color = c; u.style.color = c; u.textContent = velKm === null ? "buscando señal" : "km/h"; const p = $("velP"); if (p) p.hidden = !velPausa; }
 
 /* ---------- Diésel: lleno a lleno ---------- */
 function esDiaLleno(iso) { const p = iso.split("-"); const d = new Date(+p[0], +p[1] - 1, +p[2]); return d.getDay() === 1 || +p[2] === 1; }
@@ -373,6 +474,12 @@ function rendimientos() {
   return out;
 }
 
+function metaKml() {
+  const K = (D.config && D.config.kmRutas) || {}, mias = misRutasHoy();
+  for (const r of mias) { const m = (K[r] || K[fbKey(r)] || {}).meta; if (m) return +m; }
+  return +((D.config && D.config.metaKml) || 0) || null;
+}
+
 /* ---------- Permisos ---------- */
 function estadoPermiso(p) {
   const need = +((D.config && D.config.firmasSupervisores) || 3);
@@ -385,23 +492,100 @@ function estadoPermiso(p) {
   return ["warn", (Math.min(sup, need) + (jef.some(x => x.d === "acepta") ? 1 : 0)) + " de " + (need + 1) + " firmas"];
 }
 
+/* ---------- Calendario por rango (Hoy, Ayer, Últimos 7 días, Semana, Mes…) · igual en Rol Operativo y en la app de operadores ---------- */
+const calP2 = n => String(n).padStart(2, "0");
+const calIso = d => d.getFullYear() + "-" + calP2(d.getMonth() + 1) + "-" + calP2(d.getDate());
+const calDe = s => { const p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); };
+const calHoy = () => calIso(new Date());
+const calMas = (iso, n) => { const d = calDe(iso); d.setDate(d.getDate() + n); return calIso(d); };
+const calDmy = iso => { const p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; };
+const CAL_MS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const IC = {
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2"/>',
+  fl: '<path d="M6 9l6 6 6-6"/>'
+};
+function campoRango(k) { const [a, b] = S.rangos[k]; return '<button class="rf" data-rango="' + k + '"><svg viewBox="0 0 24 24">' + IC.cal + "</svg>" + calDmy(a) + (b && b !== a ? " – " + calDmy(b) : "") + '<svg class="fl" viewBox="0 0 24 24">' + IC.fl + "</svg></button>"; }
+const PRE = [["Hoy", () => [calHoy(), calHoy()]], ["Ayer", () => [calMas(calHoy(), -1), calMas(calHoy(), -1)]], ["Últimos 7 días", () => [calMas(calHoy(), -6), calHoy()]], ["Últimos 30 días", () => [calMas(calHoy(), -29), calHoy()]],
+  ["Semana actual", () => { const w = (calDe(calHoy()).getDay() + 6) % 7; return [calMas(calHoy(), -w), calHoy()]; }], ["Semana pasada", () => { const w = (calDe(calHoy()).getDay() + 6) % 7; return [calMas(calHoy(), -w - 7), calMas(calHoy(), -w - 1)]; }],
+  ["Mes en curso", () => [calHoy().slice(0, 8) + "01", calHoy()]], ["Mes pasado", () => { const d = calDe(calHoy()); const a = new Date(d.getFullYear(), d.getMonth() - 1, 1), b = new Date(d.getFullYear(), d.getMonth(), 0); return [calIso(a), calIso(b)]; }]];
+let CP = null;
+function abrirRango(k) {
+  const [a, b] = S.rangos[k]; const d = calDe(b || a);
+  CP = { k, a, b, y: d.getFullYear(), m: d.getMonth(), chico: window.CAL_CHICO ? CAL_CHICO() : innerWidth < 760 };
+  if (!CP.chico) { CP.m--; if (CP.m < 0) { CP.m = 11; CP.y--; } }
+  pintarRango();
+}
+function mesHtml(y, m, nav) {
+  const ini = new Date(y, m, 1), pre = (ini.getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+  const hoyD = calDe(calHoy()), maxNext = new Date(y, m + 1, 1) > hoyD;
+  let h = '<div class="mes"><div class="cab">' + (nav === "izq" || nav === "ambos" ? '<button class="nv" data-cm="-1" aria-label="Mes anterior">‹</button>' : '<span style="width:34px"></span>') +
+    '<select data-msel="' + (nav === "der" ? 1 : 0) + '">' + CAL_MS.map((t, i) => "<option value=\"" + i + "\"" + (i === m ? " selected" : "") + ">" + t + "</option>").join("") + '</select><input class="an" value="' + y + '" data-ysel="' + (nav === "der" ? 1 : 0) + '" inputmode="numeric">' +
+    (nav === "der" || nav === "ambos" ? '<button class="nv" data-cm="1" aria-label="Mes siguiente"' + (maxNext ? " disabled" : "") + ">›</button>" : "") + '</div><div class="dias">' + ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"].map(x => "<b>" + x + "</b>").join("");
+  for (let i = 0; i < pre; i++) h += '<span class="d fuera"></span>';
+  for (let i = 1; i <= n; i++) {
+    const iso = y + "-" + calP2(m + 1) + "-" + calP2(i), fut = iso > calHoy();
+    const b = CP.b || CP.a;
+    let cl = "d";
+    if (fut) cl += " fut";
+    else if (CP.a && iso >= CP.a && iso <= b) cl += iso === CP.a ? " ini" : "", cl += iso === b ? " fin" : "", cl += iso !== CP.a && iso !== b ? " en" : "";
+    if (iso === calHoy()) cl += " hoy";
+    h += '<button class="' + cl + '" ' + (fut ? "disabled" : 'data-dia="' + iso + '"') + ">" + i + "</button>";
+  }
+  return h + "</div></div>";
+}
+function pintarRango() {
+  let el = document.getElementById("velo"); if (!CP) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "velo"; el.className = "velo"; document.body.appendChild(el); }
+  const y2 = CP.m === 11 ? CP.y + 1 : CP.y, m2 = (CP.m + 1) % 12;
+  const preOn = PRE.find(([, f]) => { const r = f(); return r[0] === CP.a && r[1] === (CP.b || CP.a); });
+  el.innerHTML = '<div class="cal' + (CP.chico ? " chico" : "") + '" role="dialog" aria-label="Elegir periodo"><div class="top">' + (CP.chico ? mesHtml(CP.y, CP.m, "ambos") : mesHtml(CP.y, CP.m, "izq") + mesHtml(y2, m2, "der")) +
+    '<div class="pre">' + PRE.map(([t]) => '<button data-pre="' + t + '" class="' + (preOn && preOn[0] === t ? "on" : "") + '">' + t + "</button>").join("") + "</div></div>" +
+    '<div class="pie"><span class="txt">' + (CP.a ? calDmy(CP.a) + (CP.b && CP.b !== CP.a ? " – " + calDmy(CP.b) : CP.b ? "" : " – elige el último día") : "Elige el primer día") + '</span><button class="cancel" data-rc="0">Cancelar</button><button class="ok" data-rc="1"' + (CP.a ? "" : " disabled") + ">Aplicar</button></div></div>";
+}
+function clicRango(e) {
+  const b = e.target.closest("button"); const dentro = e.target.closest(".cal");
+  if (!dentro) { if (e.target.id === "velo") { CP = null; pintarRango(); } return true; }
+  if (!b) return true;
+  const d = b.dataset;
+  if (d.dia) { if (!CP.a || CP.b) { CP.a = d.dia; CP.b = null; } else if (d.dia < CP.a) { CP.b = CP.a; CP.a = d.dia; } else CP.b = d.dia; pintarRango(); return true; }
+  if (d.cm) { CP.m += +d.cm; if (CP.m < 0) { CP.m = 11; CP.y--; } if (CP.m > 11) { CP.m = 0; CP.y++; } pintarRango(); return true; }
+  if (d.pre) { const r = PRE.find(x => x[0] === d.pre)[1](); CP.a = r[0]; CP.b = r[1]; const dd = calDe(r[1]); CP.y = dd.getFullYear(); CP.m = dd.getMonth(); if (!CP.chico) { CP.m--; if (CP.m < 0) { CP.m = 11; CP.y--; } } pintarRango(); return true; }
+  if (d.rc !== undefined) { if (d.rc === "1" && CP.a) { S.rangos[CP.k] = [CP.a, CP.b || CP.a]; } const k = CP.k; CP = null; pintarRango(); if (window.alAplicarRango) alAplicarRango(k); else pintar(); return true; }
+  return true;
+}
+document.addEventListener("change", e => {
+  if (!CP) return;
+  if (e.target.dataset.msel !== undefined) { let m = +e.target.value; if (e.target.dataset.msel === "1") { m--; if (m < 0) { m = 11; CP.y--; } } CP.m = m; pintarRango(); }
+  if (e.target.dataset.ysel !== undefined) { const y = +e.target.value; if (y > 2000 && y < 2100) { CP.y = y - (e.target.dataset.ysel === "1" && CP.m === 11 ? 1 : 0); pintarRango(); } }
+});
+
+
 /* ---------- Pantallas ---------- */
 const I = {
   hoy: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
   manejo: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 14l4-5"/>',
   registrar: '<path d="M12 5v14M5 12h14"/>',
   desempeno: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-  mirol: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
+  mirol: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  dir: '<path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11M9 8h5M9 11h5"/>',
+  tel: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  wa: '<path d="M4 20l1.5-4A8 8 0 1 1 8 18.5z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/>',
+  mapa: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'
 };
+const sv = (k, t) => '<svg viewBox="0 0 24 24" style="width:' + (t || 22) + "px;height:" + (t || 22) + 'px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">' + I[k] + "</svg>";
+const fuente = t => '<div class="fuente"><i></i>' + t + "</div>";
 const NAV = [["hoy", "Hoy"], ["manejo", "Manejo"], ["registrar", "Registrar"], ["desempeno", "Mi desempeño"], ["mirol", "Mi rol"]];
-const PADRE = { checklist: "registrar", vextra: "registrar", entrega: "registrar", taller: "registrar", lavado: "registrar", dieselReg: "registrar", permiso: "mirol", ayuda: "hoy", tel: "hoy", guia: "hoy" };
+const PADRE = { checklist: "registrar", vextra: "registrar", entrega: "registrar", taller: "registrar", lavado: "registrar", dieselReg: "registrar", permiso: "mirol", ayuda: "hoy", tel: "hoy", guia: "hoy", directorio: "hoy" };
 function seg(op, k) { return '<div class="seg">' + op.map(([v, t]) => '<button data-sub="' + k + '" data-sv="' + v + '" class="' + (S[k] === v ? "on" : "") + '">' + t + "</button>").join("") + "</div>"; }
 function vacio(t) { return '<div class="vacio">' + t + "</div>"; }
+function directorioLista() {
+  let L = arr(D.config && D.config.directorio).filter(x => x && x.t && x.op !== 0);
+  if (!L.length) L = arr(D.config && D.config.telefonos).filter(Boolean).map(x => ({ n: x.n, g: "Teléfonos", t: x.t, nota: x.d || "", wa: 0 }));
+  if (!L.some(x => String(x.t).replace(/\D/g, "") === "911")) L.push({ n: "Emergencias", g: "Emergencias", t: "911", wa: 0 });
+  return L;
+}
 function telBotones(urg) {
-  const T = arr(D.config && D.config.telefonos).filter(Boolean);
-  const lista = T.length ? T : [{ n: "Emergencias", t: "911" }];
-  if (!lista.some(x => String(x.t).replace(/\D/g, "") === "911")) lista.push({ n: "Emergencias", t: "911" });
-  return lista.slice(0, urg ? 3 : 20).map(x => '<a class="btn ' + (String(x.t).replace(/\D/g, "").length <= 3 ? "rojo" : "") + ' full" style="display:flex;justify-content:space-between;align-items:center;text-decoration:none" href="tel:' + esc(String(x.t).replace(/[^\d+]/g, "")) + '"><span>' + esc(x.n) + (x.d ? '<small style="display:block;font-weight:500;opacity:.8">' + esc(x.d) + "</small>" : "") + "</span><span>" + esc(x.t) + "</span></a>").join("");
+  return directorioLista().slice(0, urg ? 3 : 50).map(x => '<a class="btn ' + (String(x.t).replace(/\D/g, "").length <= 3 ? "rojo" : "") + ' full" style="display:flex;justify-content:space-between;align-items:center;text-decoration:none" href="tel:' + esc(String(x.t).replace(/[^\d+]/g, "")) + '"><span>' + esc(x.n) + "</span><span>" + esc(x.t) + "</span></a>").join("");
 }
 
 const P = {
@@ -423,33 +607,34 @@ const P = {
       h += '<div class="' + (a.tipo === "voz" ? "voz" : "aviso") + '"><div class="t">' + (a.tipo === "voz" ? "AVISO IMPORTANTE" : "TRÁFICO") + " · " + esc(a.de || "Torre") + " · " + horaTxt(a.ts) + "</div>" +
         '<p style="font-weight:800;margin:6px 0 10px">' + esc(a.txt) + '</p><div class="g2"><button class="btn mini" style="background:#fff;color:#0F1E4A" data-voz="' + esc(a.id) + '">▶ Escuchar</button>' + (visto ? '<span class="chip ok" style="align-self:center;justify-self:start">Enterado</span>' : '<button class="btn mini sec" data-ent="' + esc(a.id) + '">Enterado</button>') + "</div></div>";
     });
-    h += '<button class="emerg" id="emerg" aria-label="Emergencia: mantén presionado 3 segundos"><i></i><span style="position:relative">EMERGENCIA · mantén presionado</span></button>';
     if (vs.length) h += '<div class="c"><h2>Mis vueltas de hoy</h2>' + vs.map(x => { const l = llegadaDe(x.id), e = estadoLlegada(x, l); return '<div class="vuelta"><span class="h">' + esc(x.h) + '</span><div style="flex:1"><b>' + esc(x.r || "") + '</b><div class="mut">' + (x.u ? "U " + esc(x.u) : "") + "</div></div>" + (e ? '<span class="chip ' + e[0] + '">' + esc(e[1].split(" ·")[0]) + "</span>" : "") + "</div>"; }).join("") + "</div>";
-    h += '<div class="g2"><button class="btn sec" data-ir="mios">Mis reportes</button><button class="btn sec" data-ir="tel">Teléfonos</button></div></div>';
+    h += '<div class="g2"><button class="c tile" data-ir="directorio">' + sv("dir", 30) + 'Directorio</button><button class="c tile" data-ir="mios">' + sv("desempeno", 30) + "Mis reportes</button></div></div>";
     return h;
   },
-  manejo() { return seg([["vel", "Velocidad"], ["ruta", "Mapa"], ["limites", "Límites"]], "mt") + P[S.mt](); },
+  manejo() { return seg([["vel", "Velocidad"], ["ruta", "Mapas"], ["limites", "Límites"]], "mt") + P[S.mt](); },
   vel() {
     const lim = limiteGeneral();
-    return '<div class="vel"><div class="caja"><span class="senal" aria-label="Límite ' + lim + '">' + lim + '</span><div class="num" id="velN" style="color:' + colorVel(velKm, lim) + '">' + velKm + '</div><div id="velU" style="font-size:22px;font-weight:800;color:' + colorVel(velKm, lim) + '">km/h</div>' +
+    return '<div class="vel"><div class="caja"><span class="senal" aria-label="Límite ' + lim + '">' + lim + '</span><div class="num" id="velN" style="color:' + colorVel(velKm, lim) + '">' + (velKm === null ? "—" : velKm) + '</div><div id="velU" style="font-size:22px;font-weight:800;color:' + colorVel(velKm, lim) + '">' + (velKm === null ? "buscando señal" : "km/h") + '</div>' +
       '<button class="btn sec" id="velP" data-a="velSeguir" style="position:absolute;bottom:14px" ' + (velPausa ? "" : "hidden") + '>GPS en pausa · toca para seguir</button></div>' +
       '<button data-ir="mios" style="border:0;background:transparent;color:var(--mut);font-size:13px;text-decoration:underline;padding:10px;min-height:40px">Ver todo en Mis reportes</button></div>';
   },
   ruta() {
-    const mias = misRutasHoy(), R = D.rutas || {};
-    const todas = Object.keys(R).map(k => Object.assign({ k }, R[k])).sort((a, b) => (a.n || a.k).localeCompare(b.n || b.k));
-    const fila = x => '<div class="vuelta"><div style="flex:1"><b>' + esc(x.n || x.k) + "</b>" + (x.km ? '<div class="mut">' + esc(x.km) + " km</div>" : "") + "</div>" + (x.link ? '<a class="btn mini" href="' + esc(x.link) + '" target="_blank" rel="noopener">Abrir mapa</a>' : '<span class="mut">Sin mapa</span>') + "</div>";
-    const misR = todas.filter(x => mias.map(norm).includes(norm(x.n || x.k)));
-    return "<h1>Mapas de ruta</h1>" + (misR.length ? '<div class="c" style="border:2px solid var(--azul)"><h2>Mis rutas de hoy</h2>' + misR.map(fila).join("") + "</div>" : "") +
-      '<div class="c" style="margin-top:12px"><h2>Todas las rutas</h2>' + (todas.length ? todas.map(fila).join("") : vacio("Todavía no llegan los mapas de Rol Operativo.")) + '</div><p class="nota">El mapa abre en Google Maps. Si no sabes la ruta o hay desvío, ábrelo antes de salir.</p>';
+    const mias = misRutasHoy().map(norm), q = norm(S.buscaR || "");
+    const todas = Object.keys(D.rutas || {}).map(k => Object.assign({ k }, D.rutas[k])).sort((a, b) => (a.n || a.k).localeCompare(b.n || b.k));
+    const fila = x => '<div class="vuelta"><div style="flex:1"><b>' + esc(x.n || x.k) + '</b><div class="mut">' + [x.t, x.kl != null ? "lleno " + x.kl + " km" : "", x.kv != null ? "vacío " + x.kv + " km" : "", x.tr ? x.tr + " min" : ""].filter(Boolean).map(esc).join(" · ") + "</div></div>" + (x.link ? '<a class="btn mini" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + sv("mapa", 16) + " Mapa</a>" : '<span class="mut">Sin mapa</span>') + "</div>";
+    const misR = todas.filter(x => mias.includes(norm(x.n || x.k))), ver = todas.filter(x => !q || norm(x.n || x.k).includes(q));
+    if (!todas.length) return vacio("Todavía no llegan los mapas. Llegan cuando Rol Operativo sube el archivo «STU Germán» (hoja RUTAS).");
+    return fuente("De la hoja RUTAS del archivo «STU Germán» subido en Rol Operativo") + (misR.length ? '<div class="c" style="border:2px solid var(--azul);margin-bottom:10px"><h2>Mis rutas de hoy</h2>' + misR.map(fila).join("") + "</div>" : "") +
+      '<input data-busca="1" placeholder="Buscar ruta" value="' + esc(S.buscaR || "") + '" style="margin-bottom:8px"><div class="c">' + (ver.length ? ver.map(fila).join("") : '<p class="mut">Ninguna ruta con ese nombre.</p>') + '</div><p class="nota">El mapa abre en Google Maps. Si no sabes la ruta o hay desvío, ábrelo antes de salir.</p>';
   },
   limites() {
-    const L = (D.config && D.config.limites) || {}, rutas = Object.keys(L).sort();
-    if (!rutas.length) return vacio("Supervisión todavía no carga la tabla de límites. El límite general es " + limiteGeneral() + " km/h.");
-    const mias = misRutasHoy().map(norm);
-    if (!S.rutaLim || !L[S.rutaLim]) S.rutaLim = rutas.find(r => mias.includes(norm(r))) || rutas[0];
-    const filas = Object.values(L[S.rutaLim] || {}).filter(x => x && x.c);
-    return '<div class="chips" style="margin-bottom:10px">' + rutas.map(r => '<button data-rl="' + esc(r) + '" class="' + (r === S.rutaLim ? "on" : "") + '">' + esc(r) + "</button>").join("") + '</div><div class="c"><table><tr><th>Calle o tramo</th><th class="n">Límite</th></tr>' + filas.map(x => "<tr><td>" + esc(x.c) + '</td><td class="n"><b>' + esc(x.v) + "</b> km/h</td></tr>").join("") + "</table></div>";
+    const man = (D.config && D.config.limites) || {}, filas = [];
+    Object.keys(man).forEach(r => Object.values(man[r] || {}).forEach(x => x && x.c && filas.push({ c: x.c, v: x.v, r })));
+    Object.values(D.rutasLim || {}).forEach(x => { if (x && x.c && !filas.some(f => norm(f.c) === norm(x.c))) filas.push({ c: x.c, v: x.v, r: x.r || "" }); });
+    if (!filas.length) return vacio("Todavía no hay límites. Se llenan solos con los reportes de excesos que sube Rol Operativo. El límite general es " + limiteGeneral() + " km/h.");
+    const mias = misRutasHoy().map(norm), q = norm(S.buscaR || "");
+    const ver = filas.filter(f => !q || norm(f.c + " " + f.r).includes(q)).sort((a, b) => (mias.includes(norm(b.r)) - mias.includes(norm(a.r))) || String(a.c).localeCompare(b.c));
+    return fuente("De los reportes de excesos y de Supervisión") + '<input data-busca="1" placeholder="Buscar calle o ruta" value="' + esc(S.buscaR || "") + '" style="margin-bottom:8px"><div class="c"><table><tr><th>Calle o tramo</th><th class="n">Límite</th></tr>' + ver.map(x => "<tr><td><b>" + esc(x.c) + "</b>" + (x.r ? '<div class="mut">' + esc(x.r) + (mias.includes(norm(x.r)) ? " · tu ruta de hoy" : "") + "</div>" : "") + '</td><td class="n"><b>' + esc(x.v) + "</b> km/h</td></tr>").join("") + "</table></div>";
   },
   registrar() {
     const L = [["dieselReg", "Ticket de diésel", "Lunes y día 1: tanque lleno"], ["checklist", "Checklist", "Al tomar tu unidad"], ["vextra", "Vuelta extra", "Al terminarla"], ["entrega", "Entregar unidad", "Firma con PIN de quien recibe"], ["lavado", "Lavado", "Aparta tu hora"], ["permiso", "Pedir permiso", "Vacaciones o permiso"]];
@@ -464,10 +649,19 @@ const P = {
       '<label for="dF">Folio del ticket (opcional)</label><input id="dF" inputmode="numeric"><button class="btn full" style="margin-top:12px" data-a="diesel">Guardar ticket</button></div><p class="nota">Las vueltas extra suman km a tu rendimiento pero no cambian tu meta.</p>' + P.diesel(true);
   },
   diesel(corto) {
-    const c = cargasOrden().reverse(), r = rendimientos().reverse(), meta = +((D.config && D.config.metaKml) || 0);
-    let h = (corto ? "" : '<button class="btn full" style="margin-bottom:12px" data-ir="dieselReg">+ Registrar ticket</button>') + '<div class="c" style="margin-top:12px"><h2>Mi rendimiento</h2>' + (r.length ? '<table><tr><th>Periodo</th><th class="n">Km</th><th class="n">Litros</th><th class="n">km/l</th></tr>' + r.slice(0, 6).map(x => "<tr><td>" + esc(fechaTxt(x.desde)) + " → " + esc(fechaTxt(x.hasta)) + '<div class="mut">U ' + esc(x.u) + '</div></td><td class="n">' + x.km + '</td><td class="n">' + Math.round(x.l) + '</td><td class="n"><b style="color:' + (meta && x.r < meta ? "var(--warn)" : "var(--ok)") + '">' + x.r.toFixed(2) + "</b></td></tr>").join("") + "</table>" + (meta ? '<p class="nota">Meta: ' + meta.toFixed(2) + " km/l</p>" : "") : vacio("Se calcula cuando tengas dos cargas de tanque lleno.")) + "</div>";
-    h += '<div class="c" style="margin-top:12px"><h2>Mis tickets</h2>' + (c.length ? '<table><tr><th>Día</th><th>U</th><th class="n">Km</th><th class="n">Litros</th></tr>' + c.slice(0, 12).map(x => "<tr><td>" + esc(fechaTxt(x.f || "")) + "</td><td>" + esc(x.u) + '</td><td class="n">' + esc(x.km) + '</td><td class="n">' + (x.lleno ? "Lleno · " : "") + esc(x.l) + (x.rev && x.rev.ok === false ? ' <span class="chip mal">Revisar</span>' : "") + "</td></tr>").join("") + "</table>" : vacio("Sin tickets todavía.")) + "</div>";
-    return h;
+    traerRango("dsl");
+    const [a, b] = S.rangos.dsl, dias = repEnRango("dsl");
+    const rep = []; dias.forEach(d => Object.values((D.rep[d] || {}).dsl || {}).forEach(x => rep.push(Object.assign({ f: d, src: "bomba" }, x))));
+    const mios = cargasOrden().filter(x => x.f >= a && x.f <= b).map(x => Object.assign({ src: "ticket" }, x));
+    const todas = rep.concat(mios).sort((x, y) => (y.f + (y.h || "")).localeCompare(x.f + (x.h || "")));
+    // rendimiento con las cargas de la bomba (km entre cargas ÷ litros), por unidad
+    const porU = {}; rep.slice().sort((x, y) => (x.f + x.h).localeCompare(y.f + y.h)).forEach(x => (porU[x.u] = porU[x.u] || []).push(x));
+    let km = 0, lt = 0; Object.values(porU).forEach(l => { for (let i = 1; i < l.length; i++) { const dk = l[i].km - l[i - 1].km, q = +l[i].l; if (q > 0 && dk > 0 && dk <= 1500 && dk / q >= 1 && dk / q <= 8) { km += dk; lt += q; } } });
+    const r = lt ? km / lt : null, meta = metaKml(), litros = rep.reduce((s, x) => s + (+x.l || 0), 0);
+    return (corto ? "" : '<button class="btn full" style="margin-bottom:10px" data-ir="dieselReg">+ Registrar ticket</button>') + campoRango("dsl") +
+      '<div class="kpis"><div class="kpi"><span class="mut">Litros</span><b>' + Math.round(litros).toLocaleString("es-MX") + '</b></div><div class="kpi"><span class="mut">Km</span><b>' + km.toLocaleString("es-MX") + '</b></div><div class="kpi ' + (r && meta ? (r >= meta ? "v" : "r") : "") + '"><span class="mut">km/l' + (meta ? " · meta " + meta : "") + "</span><b>" + (r ? r.toFixed(2) : "—") + "</b></div></div>" +
+      fuente("Cargas de la bomba que subió Rol Operativo (de la unidad que traías) + tus tickets") +
+      '<div class="c">' + (todas.length ? '<div class="scroll"><table><tr><th>Día</th><th>U</th><th class="n">Km</th><th class="n">Litros</th><th>De dónde</th></tr>' + todas.slice(0, 80).map(x => "<tr><td>" + esc(fechaTxt(x.f)) + (x.h ? '<div class="mut">' + esc(x.h) + "</div>" : "") + "</td><td>" + esc(x.u) + '</td><td class="n">' + (x.km ? Number(x.km).toLocaleString("es-MX") : "—") + '</td><td class="n">' + (x.lleno ? "Lleno · " : "") + esc(x.l) + '</td><td><span class="chip ' + (x.src === "bomba" ? "ok" : "") + '">' + (x.src === "bomba" ? "Bomba" : "Mi ticket") + "</span>" + (x.rev && x.rev.ok === false ? ' <span class="chip mal">Revisar</span>' : "") + "</td></tr>").join("") + "</table></div>" : vacio("Sin cargas en ese periodo.")) + "</div>";
   },
   checklist() {
     const IT = ((D.config && D.config.checklist && arr(D.config.checklist)) || ["Luces", "Frenos", "Llantas", "Espejos", "Puertas", "Fugas / temperatura", "Motor / tablero", "Extintor y botiquín", "Documentos", "Limpieza"]);
@@ -512,22 +706,37 @@ const P = {
   },
   desempeno() { return seg([["mios", "Reportes"], ["diesel", "Diésel"], ["bono", "Bono"]], "dt") + P[S.dt](); },
   mios() {
-    const dias = Object.keys(D.rep || {}).sort().reverse();
-    if (!dias.length) return vacio("Todavía no llegan tus reportes. Llegan cuando Rol Operativo sube los del día.");
-    if (!S.repDia || !D.rep[S.repDia]) S.repDia = dias[0];
-    const r = D.rep[S.repDia] || {};
-    const exc = Object.values(r.exc || {}).sort((a, b) => (a.h || "").localeCompare(b.h || "")), cond = Object.values(r.cond || {}), pun = Object.values(r.pun || {});
+    traerRango("rep");
+    const dias = repEnRango("rep");
     const mapa = x => x.lat ? ' <a class="mapa-a" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + x.lat + "," + x.lon + '">mapa</a>' : "";
-    return '<div class="chips" style="margin-bottom:10px">' + dias.slice(0, 7).map(d => '<button data-rd="' + d + '" class="' + (d === S.repDia ? "on" : "") + '">' + esc(fechaTxt(d)) + "</button>").join("") + '</div><div class="grid">' +
-      '<div class="c"><h2>Excesos de velocidad</h2>' + (exc.length ? '<div class="scroll"><table><tr><th>Hora</th><th>Dónde</th><th class="n">Ibas</th><th class="n">Lím.</th></tr>' + exc.map(x => "<tr><td>" + esc(x.h) + "</td><td>" + esc(x.loc || "—") + mapa(x) + '<div class="mut">U ' + esc(x.u || "") + (x.dur ? " · " + esc(x.dur) + " s" : "") + '</div></td><td class="n"><b style="color:var(--mal)">' + esc(x.v) + '</b></td><td class="n">' + esc(x.lim) + "</td></tr>").join("") + "</table></div>" : '<p class="mut">Sin excesos. ¡Bien!</p>') + "</div>" +
-      '<div class="c"><h2>Eventos de conducción</h2>' + (cond.length ? "<table><tr><th>Hora</th><th>Qué</th><th>Dónde</th></tr>" + cond.map(x => "<tr><td>" + esc(x.h) + "</td><td>" + esc(x.t) + "</td><td>" + esc(x.loc || "—") + mapa(x) + "</td></tr>").join("") + "</table>" : '<p class="mut">Sin eventos.</p>') + "</div>" +
-      '<div class="c"><h2>Puntualidad</h2>' + (pun.length ? '<table><tr><th>Vuelta</th><th class="n">Tocaba</th><th class="n">Real</th><th></th></tr>' + pun.map(x => "<tr><td>" + esc(x.r) + '</td><td class="n">' + esc(x.hp) + '</td><td class="n">' + esc(x.hr || "—") + "</td><td>" + (x.ok ? '<span class="chip ok">A tiempo</span>' : '<span class="chip warn">Tarde</span>') + "</td></tr>").join("") + "</table>" : '<p class="mut">Sin datos de puntualidad.</p>') + "</div></div>";
+    let ne = 0, np = 0, nt = 0; dias.forEach(d => { const r = D.rep[d]; ne += Object.keys(r.exc || {}).length; const p = Object.values(r.pun || {}); np += p.length; nt += p.filter(x => !x.ok).length; });
+    return campoRango("rep") + '<div class="kpis"><div class="kpi r"><span class="mut">Excesos</span><b>' + ne + '</b></div><div class="kpi v"><span class="mut">A tiempo</span><b>' + (np ? Math.round((np - nt) / np * 100) + " %" : "—") + '</b></div><div class="kpi a"><span class="mut">Tarde</span><b>' + nt + "</b></div></div>" +
+      fuente("Solo lo de la unidad que traías, según el rol de cada día") +
+      (dias.length ? '<div class="grid">' + dias.map(d => { const r = D.rep[d] || {}; const exc = Object.values(r.exc || {}).sort((a, b) => (a.h || "").localeCompare(b.h || "")), cond = Object.values(r.cond || {}), pun = Object.values(r.pun || {});
+        return '<div class="c"><div style="display:flex;justify-content:space-between"><b>' + esc(fechaTxt(d)) + '</b><span class="mut">' + esc([...new Set(exc.concat(pun).map(x => x.u).filter(Boolean))].map(u => "U " + u).join(" · ")) + "</span></div>" +
+          (exc.length ? '<div class="scroll"><table style="margin-top:6px"><tr><th>Hora</th><th>Dónde</th><th class="n">Ibas</th><th class="n">Lím.</th></tr>' + exc.map(x => "<tr><td>" + esc(x.h) + "</td><td>" + esc(x.loc || "—") + mapa(x) + (x.dur ? '<div class="mut">' + esc(x.dur) + " s</div>" : "") + '</td><td class="n"><b style="color:var(--mal)">' + esc(x.v) + '</b></td><td class="n">' + esc(x.lim) + "</td></tr>").join("") + "</table></div>" : '<p class="mut" style="margin-top:4px">Sin excesos ✓</p>') +
+          (cond.length ? '<p class="mut" style="margin-top:6px">Eventos: ' + cond.map(x => esc(x.h + " " + x.t)).join(" · ") + "</p>" : "") +
+          (pun.length ? '<p class="mut" style="margin-top:4px">Puntualidad: ' + pun.filter(x => x.ok).length + " de " + pun.length + " a tiempo" + (pun.some(x => !x.ok) ? " · tarde: " + pun.filter(x => !x.ok).map(x => esc(x.hp + "→" + (x.hr || "?"))).join(", ") : "") + "</p>" : "") + "</div>"; }).join("") + "</div>" : vacio("Sin reportes en ese periodo. Llegan cuando Rol Operativo sube los archivos del día."));
   },
   bono() {
     const C = (D.config && D.config.bono && arr(D.config.bono)) || [{ n: "Siniestros", p: 30 }, { n: "Puntualidad", p: 25 }, { n: "Asistencia", p: 20 }, { n: "Rendimiento diésel", p: 15 }, { n: "Excesos de velocidad", p: 10 }];
-    S.bono = S.bono || {};
-    const tot = C.reduce((t, x) => t + ((S.bono[x.n] ?? 1) ? +x.p : 0), 0);
-    return '<div class="hero" style="text-align:center"><div>Llevas de tu bono</div><div style="font-size:44px;font-weight:900">' + tot + ' %</div></div><div class="grid" style="margin-top:12px">' + C.map(x => '<div class="c"><div style="display:flex;justify-content:space-between"><b>' + esc(x.n) + '</b><span class="chip">' + esc(x.p) + '%</span></div><div class="g2" style="margin-top:8px"><button class="btn mini ' + ((S.bono[x.n] ?? 1) ? "" : "sec") + '" data-bn="' + esc(x.n) + '" data-bv="1">Cumplí</button><button class="btn mini ' + ((S.bono[x.n] ?? 1) ? "sec" : "rojo") + '" data-bn="' + esc(x.n) + '" data-bv="0">No cumplí</button></div></div>').join("") + '</div><p class="nota">Es una estimación para que sepas cómo vas.</p>';
+    const RG = Object.assign({ punt: 90, exc: 2 }, (D.config && D.config.bonoReglas) || {});
+    traerRango("bono");
+    const dias = repEnRango("bono");
+    let ne = 0, np = 0, nok = 0; const dsl = [];
+    dias.forEach(d => { const r = D.rep[d] || {}; ne += Object.keys(r.exc || {}).length; Object.values(r.pun || {}).forEach(x => { np++; if (x.ok) nok++; }); Object.values(r.dsl || {}).forEach(x => dsl.push(Object.assign({ f: d }, x))); });
+    const porU = {}; dsl.sort((x, y) => (x.f + x.h).localeCompare(y.f + y.h)).forEach(x => (porU[x.u] = porU[x.u] || []).push(x));
+    let km = 0, lt = 0; Object.values(porU).forEach(l => { for (let i = 1; i < l.length; i++) { const dk = l[i].km - l[i - 1].km, q = +l[i].l; if (q > 0 && dk > 0 && dk <= 1500 && dk / q >= 1 && dk / q <= 8) { km += dk; lt += q; } } });
+    const kml = lt ? km / lt : null, meta = metaKml(), pp = np ? nok / np * 100 : null;
+    const eval_ = n => { const k = norm(n);
+      if (k.includes("puntual")) return pp === null ? [null, "Sin datos de puntualidad"] : [pp >= RG.punt, Math.round(pp) + " % a tiempo (mínimo " + RG.punt + " %)"];
+      if (k.includes("exceso")) return [ne <= RG.exc, ne + " excesos (máximo " + RG.exc + ")"];
+      if (k.includes("rendimiento") || k.includes("diesel")) return kml === null || !meta ? [null, "Sin datos suficientes de diésel"] : [kml >= meta, kml.toFixed(2) + " km/l (meta " + meta + ")"];
+      return [null, "Lo confirma Supervisión"]; };
+    const filas = C.map(x => Object.assign({ e: eval_(x.n) }, x));
+    const tot = filas.reduce((t, x) => t + (x.e[0] === false ? 0 : +x.p), 0);
+    return campoRango("bono") + '<div class="hero" style="text-align:center;margin-top:10px"><div>Llevas de tu bono</div><div style="font-size:44px;font-weight:900">' + tot + ' %</div></div>' + fuente("Calculado con los reportes de Rol Operativo del periodo") +
+      '<div class="grid">' + filas.map(x => '<div class="c"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(x.n) + '</b><span class="chip ' + (x.e[0] === true ? "ok" : x.e[0] === false ? "mal" : "") + '">' + (x.e[0] === false ? "No cumples" : (x.e[0] === true ? "Cumples · " : "") + x.p + " %") + '</span></div><div class="mut">' + esc(x.e[1]) + "</div></div>").join("") + '</div><p class="nota">Es una estimación para que sepas cómo vas; el bono final lo confirma la oficina.</p>';
   },
   mirol() { return seg([["calendario", "Calendario"], ["rutas", "Km por ruta"]], "rt") + P[S.rt](); },
   calendario() {
@@ -550,19 +759,27 @@ const P = {
     return '<h1>Pedir permiso</h1><div class="c"><label for="pT">Tipo</label><select id="pT">' + ((D.config && D.config.tiposPermiso && arr(D.config.tiposPermiso)) || ["Vacaciones", "Permiso con goce", "Permiso sin goce", "Día económico", "Cambio de descanso"]).map(t => "<option>" + esc(t) + "</option>").join("") + '</select><div class="g2"><div><label for="pD">Desde</label><input id="pD" type="date" min="' + hoyIso() + '"></div><div><label for="pH">Hasta</label><input id="pH" type="date" min="' + hoyIso() + '"></div></div><label for="pM">Motivo</label><input id="pM" maxlength="160"><button class="btn full" style="margin-top:12px" data-a="permiso">Enviar</button><p class="nota">Lo firman ' + ((D.config && D.config.firmasSupervisores) || 3) + " supervisores y Jefatura. Si Jefatura no acepta, se cancela.</p></div>";
   },
   rutas() {
-    const K = (D.config && D.config.kmRutas) || {}, L = Object.keys(K).sort();
-    if (!L.length) return vacio("Supervisión todavía no carga la tabla de km por ruta.");
-    return '<h1>Km y meta por ruta</h1><div class="c"><div class="scroll"><table><tr><th>Ruta</th><th class="n">Km</th><th class="n">Meta km/l</th></tr>' + L.map(r => "<tr><td>" + esc(r) + '</td><td class="n"><b>' + esc(K[r].km) + '</b></td><td class="n">' + esc(K[r].meta || (D.config.metaKml || "")) + "</td></tr>").join("") + "</table></div></div>";
+    const R = Object.values(D.rutas || {}).filter(x => x && x.n), K = (D.config && D.config.kmRutas) || {}, q = norm(S.buscaR || "");
+    const L = R.length ? R.map(x => Object.assign({}, x, { meta: (K[x.n] || K[fbKey(x.n)] || {}).meta })) : Object.keys(K).map(n => ({ n, kl: K[n].km, meta: K[n].meta }));
+    if (!L.length) return vacio("Todavía no llega la tabla de rutas. Llega cuando Rol Operativo sube el archivo «STU Germán» (hoja RUTAS).");
+    const ver = L.filter(x => !q || norm(x.n).includes(q)).sort((a, b) => a.n.localeCompare(b.n));
+    return fuente("De la hoja RUTAS del archivo «STU Germán»") + '<input data-busca="1" placeholder="Buscar ruta" value="' + esc(S.buscaR || "") + '" style="margin-bottom:8px"><div class="c"><div class="scroll"><table><tr><th>Ruta</th><th class="n">Lleno</th><th class="n">Vacío</th><th class="n">Total</th><th class="n">Min</th></tr>' + ver.map(x => "<tr><td><b>" + esc(x.n) + '</b><div class="mut">' + esc(x.t || "") + (x.meta || (D.config && D.config.metaKml) ? " · meta " + esc(x.meta || D.config.metaKml) + " km/l" : "") + '</div></td><td class="n">' + (x.kl ?? "—") + '</td><td class="n">' + (x.kv ?? "—") + '</td><td class="n"><b>' + (x.kt ?? x.kl ?? "—") + '</b></td><td class="n">' + (x.tr || x.ts || "—") + "</td></tr>").join("") + "</table></div></div>";
   },
   ayuda() {
-    return '<h1>Ayuda</h1><div class="grid"><button class="c" data-ir="tel"><b>Teléfonos</b><div class="mut">Torre, supervisor, taller, 911</div></button><button class="c" data-ir="guia"><b>Capacitación rápida</b><div class="mut">Cómo usar la app en 3 pasos</div></button>' +
+    return '<h1>Ayuda y ajustes</h1><div class="grid"><button class="c" data-ir="directorio"><b>Directorio y emergencia</b><div class="mut">Torre, supervisor, taller, 911</div></button><button class="c" data-ir="guia"><b>Capacitación rápida</b><div class="mut">Cómo usar la app en 3 pasos</div></button>' +
+      '<div class="c"><b>Color de fondo</b><div class="grid" style="margin-top:8px">' + Object.keys(FONDOS).map(k => '<button class="c" data-fondo="' + k + '" style="display:flex;gap:12px;align-items:center;text-align:left;color:var(--ink);border:2px solid ' + (S.fondo === k ? "var(--acento)" : "var(--line)") + '"><span style="width:36px;height:36px;border-radius:10px;background:' + FONDOS[k][1] + ';border:2px solid #888;flex:none"></span><span style="flex:1"><b>' + FONDOS[k][0] + '</b><span class="mut" style="display:block">' + FONDOS[k][2] + "</span></span>" + (S.fondo === k ? "✓" : "") + "</button>").join("") + '</div><p class="nota">⚠ El fondo blanco <b>gasta más batería</b> en la mayoría de los celulares (pantallas OLED/AMOLED). El color <b>no gasta megas</b>: no usa internet.</p></div>' +
       '<div class="c"><b>Tamaño de letra</b><div class="chips" style="margin-top:8px">' + [[1, "Normal"], [1.15, "Grande"], [1.3, "Muy grande"]].map(([v, t]) => '<button data-letra="' + v + '" class="' + (+S.letra === v ? "on" : "") + '">' + t + "</button>").join("") + "</div></div>" +
       '<div class="c"><b>Avisos en el teléfono</b><p class="mut">Para que te suene cuando Torre mande un aviso.</p><button class="btn sec full" style="margin-top:8px" data-a="permNotif">' + ("Notification" in window && Notification.permission === "granted" ? "Activados ✓" : "Activar avisos") + "</button></div>" +
       (S.instalar ? '<button class="btn full" data-a="instalar">Instalar la app en el teléfono</button>' : "") +
       (SOLO_VER ? "" : '<div class="c"><b>Mi PIN</b><button class="btn sec full" style="margin-top:8px" data-a="cambiarPin">Cambiar mi PIN</button><button class="btn sec full" style="margin-top:8px;color:var(--mal);border-color:var(--mal)" data-a="salir">Cerrar sesión</button></div>') +
       '<p class="nota" style="text-align:center">App de operadores ' + VERSION + " · clave " + esc(yo.clave) + "</p></div>";
   },
-  tel() { return '<h1>Teléfonos</h1><p class="mut" style="margin-bottom:10px">Funciona sin señal.</p><div class="grid">' + telBotones(false) + "</div>"; },
+  tel() { return P.directorio(); },
+  directorio() {
+    const G = {}; directorioLista().forEach(c => (G[c.g || "Otros"] = G[c.g || "Otros"] || []).push(c));
+    return '<h1>Directorio</h1><button class="emerg" id="emerg" aria-label="Emergencia: mantén presionado 3 segundos"><i></i><span style="position:relative">EMERGENCIA · mantén presionado 3 s</span></button><p class="nota" style="margin-bottom:10px">Avisa a Torre y Supervisión con tu ubicación.</p>' + fuente("Lo actualiza Desarrollo desde Rol Operativo · funciona sin señal") +
+      Object.keys(G).map(g => '<div class="c" style="margin-bottom:8px"><h2>' + esc(g) + "</h2>" + G[g].map(c => { const n = String(c.t).replace(/\D/g, ""); return '<div class="vuelta"><div style="flex:1"><b>' + esc(c.n) + '</b><div class="mut">' + esc(c.t) + (c.nota ? " · " + esc(c.nota) : "") + '</div></div><a class="btn mini" aria-label="Llamar a ' + esc(c.n) + '" href="tel:' + esc(String(c.t).replace(/[^\d+]/g, "")) + '">' + sv("tel", 18) + "</a>" + (c.wa && n.length >= 10 ? ' <a class="btn mini verde" aria-label="WhatsApp a ' + esc(c.n) + '" target="_blank" rel="noopener" href="https://wa.me/' + (n.length === 10 ? "52" + n : n) + '">' + sv("wa", 18) + "</a>" : "") + "</div>"; }).join("") + "</div>").join("");
+  },
   guia() {
     const G = [["Ya llegué", "Cuando llegues a tu punto de inicio, toca YA LLEGUÉ. Solo cuenta si estás cerca del punto; así se marca tu positivo en Activas."], ["Avisos de Torre", "Si hay tráfico en tu ruta te sale en rojo y suena el teléfono. Toca Escuchar y luego Enterado."], ["Emergencia", "Mantén presionado el botón rojo 3 segundos. Torre ve dónde estás y te llama."]], i = S.gp || 0;
     return '<h1>Capacitación rápida</h1><div class="c" style="text-align:center;padding:22px"><div style="font-weight:800;color:#9db4ff">Paso ' + (i + 1) + ' de 3</div><h2 style="font-size:23px;margin:8px 0">' + G[i][0] + '</h2><p style="font-size:18px">' + G[i][1] + '</p><div class="g2" style="margin-top:16px"><button class="btn sec" data-gp="0">Desde el inicio</button>' + (i < 2 ? '<button class="btn" data-gp="' + (i + 1) + '">Siguiente</button>' : '<button class="btn" data-a="finGuia">Entendido</button>') + "</div></div>";
@@ -584,15 +801,15 @@ function pintar() {
   const scroll = document.querySelector("main") ? document.querySelector("main").scrollTop : 0;
   const ban = S.banner ? '<button class="banner" data-ent="' + esc(S.banner.id) + '"><span style="font-size:12px;font-weight:900;color:#ff8a8f">' + (S.banner.tipo === "voz" ? "AVISO IMPORTANTE" : "TRÁFICO EN TU RUTA") + " · toca para enterado</span><br><b>" + esc(S.banner.txt) + "</b></button>" : "";
   app.innerHTML = (SOLO_VER ? '<div class="solo-ver">SOLO VISTA · perfil de ' + esc(yo.clave) + " · no se puede cambiar nada</div>" : "") +
-    '<header class="app"><img src="../logo-app.svg" alt="STU"><div class="who">' + esc(yo.nombre || "Operador") + "<small>Clave " + esc(yo.clave) + (unidadHoy() ? " · U " + esc(unidadHoy()) : "") + '</small></div><span id="red" class="red"></span><button class="hbtn" data-ir="ayuda" aria-label="Ayuda">?</button></header>' +
-    ban + "<main>" + (P[S.pant] ? P[S.pant]() : P.hoy()) + '</main><nav class="abajo" aria-label="Secciones">' + NAV.map(([k, t]) => '<button data-ir="' + k + '" class="' + (k === cur ? "on" : "") + '"><svg viewBox="0 0 24 24">' + I[k] + "</svg>" + t + "</button>").join("") + "</nav>";
+    '<header class="app"><img src="../logo-app.svg" alt="STU"><div class="who">' + esc(yo.nombre || "Operador") + "<small>Clave " + esc(yo.clave) + (unidadHoy() ? " · U " + esc(unidadHoy()) : "") + '</small></div><span id="red" class="red"></span><button class="hbtn" data-ir="directorio" aria-label="Directorio">' + sv("dir", 21) + '</button><button class="hbtn" data-ir="ayuda" aria-label="Ayuda y ajustes">?</button></header>' +
+    ban + "<main>" + (P[S.pant] ? P[S.pant]() : P.hoy()) + '</main><nav class="abajo" aria-label="Secciones">' + NAV.map(([k, t]) => '<button data-ir="' + k + '" class="' + (k === cur ? "on" : "") + '"><span class="i"><svg viewBox="0 0 24 24">' + I[k] + "</svg></span>" + t + "</button>").join("") + "</nav>";
   const m = document.querySelector("main"); if (m && S._mismo) m.scrollTop = scroll; S._mismo = true;
   pintarRed();
   const e = $("emerg");
   if (e) { ["pointerdown"].forEach(ev => e.addEventListener(ev, x => { x.preventDefault(); emergInicio(e); })); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => e.addEventListener(ev, () => emergFin(e))); e.addEventListener("contextmenu", x => x.preventDefault()); }
   if (S.pant === "manejo" && S.mt === "vel") { if (!velPausa) velIniciar(); } else velDetener();
 }
-function ir(p) { S.pant = p; S._mismo = false; if (p === "taller" && S.tPaso === 3) S.tPaso = 0; pintar(); }
+function ir(p) { S.pant = p; S.buscaR = ""; S._mismo = false; if (p === "taller" && S.tPaso === 3) S.tPaso = 0; pintar(); }
 
 /* ---------- Entrar ---------- */
 let L = { clave: LS.get("ultClave", ""), pin: "", paso: "clave", nuevo: "", err: "" };
@@ -752,14 +969,17 @@ async function accion(d, el) {
   }
 }
 document.addEventListener("click", ev => {
+  if (typeof CP !== "undefined" && CP) { clicRango(ev); return; }
   const bz = ev.target.closest("#bus");
   if (bz) { const r = bz.getBoundingClientRect(); S.marcas.push({ v: S.bv, x: Math.round((ev.clientX - r.left) / r.width * 344), y: Math.round((ev.clientY - r.top) / r.height * 136) }); return pintar(); }
   const b = ev.target.closest("button"); if (!b) return; const d = b.dataset;
   if (d.cerrar) { firmaE = null; return cerrarHoja(); }
+  if (d.rango) { traerRango(d.rango); return abrirRango(d.rango); }
+  if (d.fondo) { S.fondo = d.fondo; LS.set("fondo", S.fondo); ponerFondo(); if (d.fondo === "blanco") toast("Fondo blanco: se ve bien de día, pero gasta más batería"); return pintar(); }
   if (d.tk !== undefined) return teclaPin(d.tk);
   if (d.fk !== undefined) return teclaFirma(d.fk);
   if (d.ir) { const SUBS = { mios: ["desempeno", "dt"], diesel: ["desempeno", "dt"], bono: ["desempeno", "dt"], calendario: ["mirol", "rt"], rutas: ["mirol", "rt"], vel: ["manejo", "mt"] }; if (SUBS[d.ir]) { S[SUBS[d.ir][1]] = d.ir; return ir(SUBS[d.ir][0]); } return ir(d.ir); }
-  if (d.sub) { S[d.sub] = d.sv; S._mismo = false; return pintar(); }
+  if (d.sub) { S[d.sub] = d.sv; S.buscaR = ""; S._mismo = false; if (d.sub === "dt") traerRango(d.sv === "bono" ? "bono" : d.sv === "diesel" ? "dsl" : "rep"); return pintar(); }
   if (d.a) return accion(d, b);
   if (d.voz) { const a = D.avisos[d.voz]; if (a) hablar(a.txt); return; }
   if (d.ent) return enterado(d.ent);
@@ -789,6 +1009,9 @@ document.addEventListener("click", ev => {
 });
 
 /* ---------- Arranque ---------- */
+document.addEventListener("input", e => {
+  if (e.target.dataset && e.target.dataset.busca) { S.buscaR = e.target.value; clearTimeout(S._bt); S._bt = setTimeout(() => { pintar(); const i = document.querySelector("[data-busca]"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); }
+});
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); S.instalar = e; });
 document.addEventListener("visibilitychange", () => {
   if (!db || SOLO_VER) return;

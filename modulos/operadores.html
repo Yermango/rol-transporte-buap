@@ -108,9 +108,10 @@ const TABS = {
   cuentas: ["Cuentas y PIN", ["Supervisión", "Jefatura", "Desarrollo"]],
   llegadas: ["Puntos de llegada", ["Supervisión", "Jefatura", "Desarrollo"]],
   reportes: ["Mandar reportes", ["Torre de Control", "Supervisión", "Jefatura", "Desarrollo"]],
+  directorio: ["Directorio", ["Torre de Control", "Despacho", "Supervisión", "Jefatura", "Desarrollo"]],
   ajustes: ["Ajustes de la app", ["Supervisión", "Jefatura", "Desarrollo"]]
 };
-const GRUPOS = [["vivo", "En vivo", ["asistencia", "emergencias", "avisos", "voz"]], ["revisar", "Por revisar", ["permisos", "vextra", "checklist", "entregas", "diesel", "seguimiento"]], ["datos", "Datos y ajustes", ["cuentas", "llegadas", "reportes", "ajustes"]]];
+const GRUPOS = [["vivo", "En vivo", ["asistencia", "emergencias", "avisos", "voz"]], ["revisar", "Por revisar", ["permisos", "vextra", "checklist", "entregas", "diesel", "seguimiento"]], ["datos", "Datos y ajustes", ["cuentas", "llegadas", "directorio", "reportes", "ajustes"]]];
 const puede = t => TABS[t] && TABS[t][1].includes(AREA);
 let TAB = "";
 try { TAB = sessionStorage.getItem("stu_op_tab") || ""; sessionStorage.removeItem("stu_op_tab"); } catch (e) {}
@@ -293,6 +294,14 @@ V.reportes = () => {
     '<p class="nota">Pesa 1 a 3 KB por operador. Si un operador no trae clave en el reporte, se busca por nombre.</p></div>' +
     '<div class="c" style="margin-top:12px"><h2>Rol del día a la app</h2><p class="mut">Cada operador ve sus vueltas de hoy y mañana. Se manda solo cuando cambia el rol (cada minuto como máximo).</p><button class="btn sec" style="margin-top:8px" data-a="mandarRol">Mandar ahora</button></div>';
 };
+const DEV = AREA === "Desarrollo";
+const GR_DIR = ["Torre de Control", "Supervisión", "Jefatura", "Despacho", "Taller", "Emergencias", "Otro"];
+V.directorio = () => {
+  const L = arr(D.config.directorio);
+  return '<div class="grid g-pc"><div class="c"><h2>Directorio de la app de operadores</h2><p class="mut" style="margin-bottom:8px">Lo ven los operadores en su app (funciona sin señal). ' + (DEV ? "Solo Desarrollo puede cambiarlo." : "Solo Desarrollo puede cambiarlo; tú lo ves.") + '</p>' +
+    (L.length ? '<div class="scroll"><table><tr><th>Nombre</th><th>Grupo</th><th>Teléfono</th><th>WhatsApp</th><th>Lo ven</th><th></th></tr>' + L.map((c, i) => "<tr><td><b>" + esc(c.n) + '</b><div class="mut">' + esc(c.nota || "") + "</div></td><td>" + esc(c.g) + "</td><td>" + esc(c.t) + "</td><td>" + (c.wa ? "Sí" : "No") + "</td><td>" + (c.op ? '<span class="chip ok">Operadores</span>' : '<span class="chip">Solo personal</span>') + "</td><td>" + (DEV ? '<button class="btn mini sec" data-dsub="' + i + '" aria-label="Subir">↑</button> <button class="btn mini sec" data-dquita="' + i + '">Quitar</button>' : "") + "</td></tr>").join("") + "</table></div>" : vacio("Todavía no hay contactos.")) + "</div>" +
+    (DEV ? '<div class="c"><h2>Agregar contacto</h2><label for="dN">Nombre</label><input id="dN" placeholder="Ej. Torre de Control"><label for="dG">Grupo</label><select id="dG">' + GR_DIR.map(g => "<option>" + g + "</option>").join("") + '</select><label for="dT">Teléfono</label><input id="dT" inputmode="tel" placeholder="222 000 0000"><label for="dNo">Nota (horario, extensión…)</label><input id="dNo"><label style="display:flex;gap:8px;align-items:center"><input id="dW" type="checkbox" style="width:auto" checked> Tiene WhatsApp</label><label style="display:flex;gap:8px;align-items:center"><input id="dO" type="checkbox" style="width:auto" checked> Lo ven los operadores</label><button class="btn full" style="margin-top:10px" data-a="dirAdd">Agregar</button></div>' : "") + "</div>";
+};
 V.ajustes = () => {
   const c = D.config, T = Object.assign({ n1: 1, n2: 3, n3: 5, n4: 8, dias: 30 }, c.tolerancia || {});
   const lineas = (o, f) => Object.keys(o || {}).map(f).join("\n");
@@ -305,11 +314,10 @@ V.ajustes = () => {
   const P = ["2", "5", "10", "15", "20", "30", "45", "60"];
   return '<div class="grid g-pc"><div class="c"><h2>Velocidad y GPS</h2><label for="aL">Límite general (km/h)</label><input id="aL" type="number" value="' + esc(c.limiteGeneral || 60) + '"><label for="aP">Pausar el GPS si la unidad lleva parada</label><select id="aP">' + P.map(m => '<option value="' + m + '"' + (String(c.pausaGpsMin || 10) === m ? " selected" : "") + ">" + m + " min</option>").join("") + '</select><p class="nota">Ahorra batería: el GPS se apaga solo y el operador lo vuelve a prender con un toque.</p></div>' +
     '<div class="c"><h2>Permisos, diésel y seguimiento</h2><div class="fila"><div style="flex:1"><label for="aF">Supervisores que firman</label><input id="aF" type="number" min="1" max="5" value="' + esc(c.firmasSupervisores || 3) + '"></div><div style="flex:1"><label for="aM">Meta km/l</label><input id="aM" type="number" step="0.01" value="' + esc(c.metaKml || "") + '"></div></div><label>Tolerancia: excesos en ' + '<input id="aTd" type="number" value="' + T.dias + '" style="width:70px;display:inline-block"> días para cada nivel</label><div class="fila">' + [1, 2, 3, 4].map(i => '<div style="flex:1"><label for="aT' + i + '">' + ["", "Recordatorio", "Plática", "Acta", "Jefatura"][i] + '</label><input id="aT' + i + '" type="number" value="' + T["n" + i] + '"></div>').join("") + "</div></div>" +
-    '<div class="c"><h2>Teléfonos de la guía</h2><p class="mut">Uno por renglón: Nombre | detalle | teléfono</p><textarea id="aTel" rows="6" placeholder="Torre de Control | 24 horas | 222 000 0000">' + esc(tel) + "</textarea></div>" +
     '<div class="c"><h2>Límites de velocidad por ruta</h2><p class="mut">Ruta | calle o tramo | límite</p><textarea id="aLim" rows="6" placeholder="CU - Cuautlancingo | Blvd. Forjadores | 60">' + esc(lim) + "</textarea></div>" +
     '<div class="c"><h2>Km y meta por ruta</h2><p class="mut">Ruta | km | meta km/l</p><textarea id="aKm" rows="6" placeholder="CU - Cuautlancingo | 30.4 | 3.80">' + esc(km) + "</textarea></div>" +
     '<div class="c"><h2>Paradas por ruta (para los avisos de tráfico)</h2><p class="mut">Ruta | paradas</p><textarea id="aPar" rows="5" placeholder="CU - Cuautlancingo | Puerta 14, Plaza San Diego, Cuautlancingo centro">' + esc(par) + "</textarea></div>" +
-    '<div class="c"><h2>Bono (calculadora del operador)</h2><p class="mut">Concepto | porcentaje</p><textarea id="aBono" rows="5">' + esc(bono) + "</textarea></div>" +
+    '<div class="c"><h2>Bono (calculadora del operador)</h2><p class="mut">Concepto | porcentaje</p><textarea id="aBono" rows="5">' + esc(bono) + '</textarea><div class="fila"><div style="flex:1"><label for="aBp">Puntualidad mínima (%)</label><input id="aBp" type="number" value="' + esc((c.bonoReglas || {}).punt || 90) + '"></div><div style="flex:1"><label for="aBe">Excesos máximos en el periodo</label><input id="aBe" type="number" value="' + esc((c.bonoReglas || {}).exc ?? 2) + '"></div></div><p class="nota">El operador ve su bono calculado con los reportes de Rol Operativo (puntualidad, excesos y km/l contra la meta).</p></div>' +
     '<div class="c"><h2>Checklist</h2><p class="mut">Un punto por renglón</p><textarea id="aChk" rows="6">' + esc(chk) + "</textarea></div>" +
     '<div class="c"><h2>Lavado</h2><label for="aLav">Horas (separadas por coma)</label><input id="aLav" value="' + esc((((c.lavado || {}).horas && arr(c.lavado.horas)) || ["08:00", "09:00", "10:00", "11:00", "12:00", "14:00", "15:00"]).join(", ")) + '"><label for="aLavN">Nota</label><input id="aLavN" value="' + esc((c.lavado || {}).nota || "13:00 a 14:00 come el lavador. Una vez por semana.") + '"></div></div>' +
     (MANDO ? '<button class="btn full" style="margin-top:12px;min-height:50px" data-a="guardarAjustes">Guardar ajustes (les llegan a los operadores al abrir la app)</button>' : "");
@@ -421,7 +429,16 @@ document.addEventListener("click", async ev => {
   }
   if (d.pquita) { if (!confirm("¿Quitar la ubicación de este punto?")) return; return guardar("config/puntos/" + d.pquita, null, "Punto quitado"); }
   if (d.mrep) { b.disabled = true; try { const r = await OPB.mandarReportes(d.mrep); toast("Enviado a " + r.ops + " operadores"); await guardar("envios/" + d.mrep, { ts: AHORA(), ops: r.ops, por: QUIEN }); } catch (e) { toast("No se pudo mandar: " + (e.message || e), 6000); } b.disabled = false; return; }
+  if (d.dquita !== undefined) { if (!DEV) return; const L = arr(D.config.directorio); const c = L[+d.dquita]; if (!c || !confirm("¿Quitar a «" + c.n + "» del directorio?")) return; L.splice(+d.dquita, 1); return guardar("config/directorio", L, "Contacto quitado"); }
+  if (d.dsub !== undefined) { if (!DEV) return; const L = arr(D.config.directorio), i = +d.dsub; if (i < 1) return; [L[i - 1], L[i]] = [L[i], L[i - 1]]; return guardar("config/directorio", L); }
   const a = d.a;
+  if (a === "dirAdd") {
+    if (!DEV) return;
+    const v = id => (($(id) || {}).value || "").trim();
+    if (!v("dN") || !v("dT")) return toast("Escribe nombre y teléfono");
+    const L = arr(D.config.directorio); L.push({ n: v("dN"), g: v("dG"), t: v("dT"), nota: v("dNo"), wa: $("dW").checked ? 1 : 0, op: $("dO").checked ? 1 : 0 });
+    return guardar("config/directorio", L, "Agregado: les llega a los operadores");
+  }
   if (a === "aviso") {
     const v = id => ($(id) || {}).value || "";
     if (!v("t1") || !v("t2")) return toast("Escribe el tiempo y la calle");
@@ -450,11 +467,11 @@ document.addEventListener("click", async ev => {
     const c = {};
     c.limiteGeneral = +v("aL") || 60; c.pausaGpsMin = +v("aP") || 10; c.firmasSupervisores = Math.max(1, +v("aF") || 3); c.metaKml = +v("aM") || null;
     c.tolerancia = { dias: +v("aTd") || 30, n1: +v("aT1") || 1, n2: +v("aT2") || 3, n3: +v("aT3") || 5, n4: +v("aT4") || 8 };
-    c.telefonos = parseLineas(v("aTel")).map(p => ({ n: p[0], d: p.length > 2 ? p[1] : "", t: p[p.length - 1] })).filter(x => x.t);
     c.limites = {}; parseLineas(v("aLim")).forEach((p, i) => { if (p.length < 3) return; const r = fbKey(p[0]); c.limites[r] = c.limites[r] || {}; c.limites[r]["l" + i] = { c: p[1], v: +p[2] || p[2] }; });
     c.kmRutas = {}; parseLineas(v("aKm")).forEach(p => { if (p.length >= 2) c.kmRutas[fbKey(p[0])] = { km: +p[1] || p[1], meta: p[2] ? +p[2] : null }; });
     c.paradas = {}; parseLineas(v("aPar")).forEach(p => { if (p.length >= 2) c.paradas[fbKey(p[0])] = p.slice(1).join(" | "); });
     c.bono = parseLineas(v("aBono")).map(p => ({ n: p[0], p: +p[1] || 0 }));
+    c.bonoReglas = { punt: +v("aBp") || 90, exc: +v("aBe") >= 0 && v("aBe") !== "" ? +v("aBe") : 2 };
     c.checklist = v("aChk").split(/\n/).map(x => x.trim()).filter(Boolean);
     c.lavado = { horas: v("aLav").split(",").map(x => x.trim()).filter(x => /^\d{1,2}:\d{2}$/.test(x)), nota: v("aLavN") };
     const pasos = Object.keys(c).map(k => ref("config/" + k).set(c[k]));
