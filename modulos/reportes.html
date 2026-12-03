@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reportes · Rol Operativo</title>
+<style>
+
+:root{--azul:#1D3F94;--azul2:#2456C4;--marino:#0F1E4A;--rojo:#E31B23;--fondo:#F3F6FB;--panel:#E9EEF7;--linea:#D6DFEC;--texto:#16244A;--mut:#5B6B80;--verde:#1F8A4C;--ambar:#C98A1B;--morado:#7C3AED;--naranja:#C2410C;--teal:#0E7490}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+.wrap{padding:12px}
+.grupo{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:8px 12px;margin-bottom:10px}
+.grupo .t{font-size:11px;font-weight:800;letter-spacing:.6px;color:var(--mut);margin-bottom:4px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tabs button{flex:none;display:flex;align-items:center;gap:7px;border:2px solid transparent;background:transparent;border-radius:10px;padding:6px 10px;font-weight:800;color:var(--texto);white-space:nowrap}
+.tabs button.on{border-color:var(--texto);background:var(--panel)}
+.bd{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 5px;border-radius:6px;color:#fff;font:900 10.5px system-ui}
+.c{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:14px}
+.cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:3px solid var(--c,#1D3F94);margin-bottom:12px}
+.cab h2{font-size:19px;line-height:1.15}.cab .mut{display:block}
+.cab .der{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:2px solid var(--azul);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;color:var(--azul2);font-weight:800;padding:7px 12px;min-height:40px}
+.seg button.on{background:var(--azul);color:#fff}
+.btn{border:0;border-radius:10px;background:var(--azul);color:#fff;font-weight:800;padding:8px 13px;min-height:40px}
+.btn.sec{background:#fff;color:var(--texto);border:1.5px solid var(--linea)}.btn.mini{min-height:30px;padding:3px 9px;font-size:12.5px}
+.mut{color:var(--mut);font-size:13px}
+.nota{color:var(--mut);font-size:12.5px;margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:10px 12px}
+.kpi .t{font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--mut);text-transform:uppercase}
+.kpi b{display:block;font-size:26px;line-height:1.15}.kpi small{color:var(--mut);font-size:12px}
+.grande{background:#B3202A;color:#fff;border:0}.grande .t,.grande small{color:#ffe3e5}.grande.ok{background:var(--verde)}.grande.ok .t,.grande.ok small{color:#dff5e8}
+.meta{display:inline-block;background:#00000033;border-radius:6px;padding:2px 8px;font-weight:800;font-size:12px;margin-top:4px}
+.g3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-bottom:12px}
+.g2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));margin-bottom:12px}
+.st{font-size:11.5px;font-weight:800;letter-spacing:.6px;color:var(--mut);text-transform:uppercase;margin-bottom:8px}
+.rk{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eef1f6;font-size:13.5px}
+.rk:last-child{border-bottom:0}
+.rk .n{width:20px;height:20px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+.rk .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .v{font-weight:800;white-space:nowrap}
+.bar{height:7px;border-radius:4px;background:var(--panel);overflow:hidden;width:70px;flex:none}.bar i{display:block;height:100%;background:var(--rojo)}
+.graf{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:16px;position:relative}
+.graf .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;height:100%;justify-content:flex-end}
+.graf .col i{width:100%;max-width:34px;border-radius:5px 5px 0 0;display:block;min-height:2px}
+.graf .col span{font-size:10.5px;color:var(--mut);white-space:nowrap}
+.graf .col em{font-style:normal;font-size:10px;font-weight:800;color:var(--texto)}
+.graf .lm{position:absolute;left:0;right:0;border-top:1.5px dashed #94a3b8}
+.graf .lm span{position:absolute;right:0;top:-15px;font-size:10px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-size:11.5px;color:var(--mut);text-align:left;padding:7px 6px;border-bottom:2px solid var(--linea);white-space:nowrap;background:#fff;position:sticky;top:0;cursor:pointer;user-select:none}
+th.on{color:var(--azul)}
+td{padding:6px;border-bottom:1px solid #eef1f6;vertical-align:middle}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow:auto;max-height:520px;border:1px solid var(--linea);border-radius:10px}
+.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:800;white-space:nowrap;background:var(--panel);color:var(--azul2)}
+.chip.ok{background:#E5F4EA;color:var(--verde)}.chip.mal{background:#FDF1F1;color:#C8343C}.chip.warn{background:#FFF1DD;color:#9a5c00}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chips button{border:1.5px solid var(--linea);background:#fff;border-radius:99px;padding:4px 11px;font-weight:700;font-size:13px}
+.chips button.on{background:var(--texto);color:#fff;border-color:var(--texto)}
+input.bus{border:1.5px solid var(--linea);border-radius:10px;padding:7px 10px;min-width:220px;flex:1;background:#fff}
+td select,td input{width:100%;border:1.5px solid transparent;background:transparent;border-radius:6px;padding:4px 6px}
+td select:hover,td input:hover{border-color:var(--linea)}
+td select:focus,td input:focus{border-color:var(--azul);background:#fff;outline:none}
+.inc{background:#FFF7E6;color:#8a5300;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700;display:inline-block}
+.drop{border:2.5px dashed #9fb2d6;border-radius:14px;background:#fff;padding:18px;display:flex;gap:14px;align-items:center;cursor:pointer}
+.drop:hover{border-color:var(--azul)}
+.drop .ic{width:48px;height:48px;border-radius:12px;background:var(--azul);color:#fff;display:grid;place-items:center;font-size:24px;flex:none}
+.mat{border-collapse:separate;border-spacing:2px;font-size:11px}
+.mat th{position:static;font-size:10.5px;text-align:center;padding:2px;cursor:default}
+.mat td{width:24px;height:24px;text-align:center;border-radius:5px;border:0;padding:0;font-weight:800;font-size:11px}
+.mat td.si{background:#E5F4EA;color:var(--verde)}.mat td.v2{background:#DCE7FF;color:var(--azul)}.mat td.no{background:#F1F4F9;color:#c2cad6}
+.prog{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eef1f6}
+.prog .b{flex:1;height:8px;border-radius:4px;background:var(--panel);overflow:hidden}.prog .b i{display:block;height:100%;background:var(--azul);transition:width .3s}
+/* hoja tipo Excel */
+.xl{overflow:auto;max-height:560px;border:1px solid #c9d1dc;border-radius:8px;background:#fff;position:relative}
+.xl table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;font-size:13px}
+.xl th,.xl td{border-right:1px solid #e3e8ef;border-bottom:1px solid #e3e8ef;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xl th{background:#F3F6FB;color:var(--texto);font-size:12px;font-weight:800;height:32px;position:sticky;top:0;z-index:2}
+.xl th .rs{position:absolute;right:-3px;top:0;bottom:0;width:7px;cursor:col-resize;z-index:3}
+.xl th .rs:hover{background:#2456C455}
+.xl td.rn,.xl th.rn{background:#F3F6FB;color:var(--mut);text-align:center;font-size:11px;position:sticky;left:0;z-index:1;width:44px;cursor:default}
+.xl th.rn{z-index:4}
+.xl td.rn .rr{position:absolute;left:0;right:0;bottom:-3px;height:7px;cursor:row-resize}
+.xl td.rn{position:sticky}
+.xl td.rn:hover .rr{background:#2456C455}
+.xl td{cursor:cell;position:relative}
+.xl td.foco{outline:2.5px solid var(--azul);outline-offset:-2px;background:#EEF3FF}
+.xl td.ed{padding:0}.xl td.ed input{width:100%;height:100%;border:0;padding:0 7px;outline:2.5px solid var(--azul);outline-offset:-2px;background:#fff}
+.xl tr.sel td{background:#F7F9FD}
+.xl .num{text-align:right}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--marino);color:#fff;font-weight:700;border-radius:10px;padding:10px 16px;z-index:60;display:none;max-width:90%;text-align:center}
+
+
+/* hoja tipo Excel: mismo look que las tablas de Kilometraje */
+.xlbar{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:2px 0 6px;font-size:12.5px}
+.xl th{background:#1D3F94!important;color:#fff!important;border-right:1px solid #2c4fa8!important;cursor:pointer;user-select:none}
+.xl th.on{background:#16306f!important}
+.xl th.rn{background:#16306f!important}
+.xl tbody tr:nth-child(even) td{background:#F4F7FC}
+.xl tbody tr.sel td{background:#FFF6D6!important}
+.xl tbody tr.sel td.rn{box-shadow:inset 4px 0 #E0A21B}
+.xl td.edc{background:#FFFBEA!important}
+.xl tbody tr:nth-child(even) td.edc{background:#FFF6DA!important}
+.xl td.foco{outline:2.5px solid #1D3F94!important;outline-offset:-2px;background:#E8EFFF!important}
+.xl td.ed select,.xl td.ed input{width:100%;height:100%;border:0;padding:0 6px;outline:2.5px solid #1D3F94;outline-offset:-2px;background:#fff;font:inherit}
+.xl td{font-size:13px}
+.dif{display:inline-block;min-width:58px;text-align:right;padding:2px 7px;border-radius:5px;font-weight:800}
+.wf{font-size:10px;font-weight:900;color:#1D3F94;background:#E6ECFA;border-radius:4px;padding:1px 4px}
+b.az{color:#1D3F94}
+.cbx{display:inline-block;width:16px;height:16px;border:1.5px solid #8A97AA;border-radius:3px;vertical-align:middle;background:#fff}
+.chip.rojo{background:#D92D20;color:#fff}
+.chips .pt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+/* tarjetas de kilometraje (como el módulo actual) */
+/* dona de motivos */
+.dona{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ley{display:flex;flex-direction:column;gap:3px;flex:1;min-width:210px}
+.ley button{display:flex;align-items:center;gap:8px;border:1.5px solid transparent;background:transparent;border-radius:8px;padding:4px 8px;text-align:left;font-size:13px}
+.ley button:hover{background:var(--panel)}.ley button.on{border-color:var(--texto);background:var(--panel)}
+.ley i{width:12px;height:12px;border-radius:3px;flex:none}.ley span{flex:1}.ley em{color:var(--mut);font-style:normal;width:38px;text-align:right}
+/* infografía GER (igual que el módulo de Excesos) */
+.resp pre{background:#0F1E4A;color:#E6ECFA;border-radius:10px;padding:12px 14px;font-size:12.5px;overflow:auto;line-height:1.55}
+
+/* ---------- Calendario por rango (como tu imagen) ---------- */
+.rf{display:flex;align-items:center;gap:8px;width:100%;border:2px solid #9fb2d6;border-radius:10px;background:#fff;color:#16244A;padding:8px 10px;font-weight:600;text-align:left;min-height:44px}
+.op .rf{background:var(--card);color:var(--ink);border-color:#9fbf2a}
+.rf svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.rf .fl{margin-left:auto}
+.velo{position:fixed;inset:0;background:#0f1e4a66;z-index:50;display:flex;align-items:center;justify-content:center;padding:10px}
+.cal{background:#fff;color:#16244A;border-radius:14px;box-shadow:0 20px 60px #0007;display:flex;flex-direction:column;max-width:880px;width:100%;max-height:96vh;overflow:auto}
+.cal .top{display:flex;gap:18px;padding:16px 16px 6px;flex-wrap:wrap}
+.cal .mes{flex:1;min-width:250px}
+.cal .cab{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cal .cab select,.cal .cab input{border:1.5px solid #c9d1dc;border-radius:8px;padding:6px 8px;background:#fff;width:auto}
+.cal .cab .an{width:80px;text-align:center}
+.cal .nv{border:0;background:transparent;font-size:22px;width:34px;height:34px;border-radius:8px;color:#16244A}
+.cal .nv:disabled{opacity:.25}
+.cal .dias{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:4px}
+.cal .dias b{font-size:13px;padding:4px 0}
+.cal .d{border:0;background:transparent;height:34px;font-size:14px;color:#16244A;border-radius:0}
+.cal .d.fuera{visibility:hidden}
+.cal .d.fut{color:#c3cad4;cursor:default}
+.cal .d.en{background:#5d6b7a;color:#fff}
+.cal .d.ini{background:#4B5A6B;color:#fff;border-radius:6px 0 0 6px;font-weight:900}
+.cal .d.fin{background:#4B5A6B;color:#fff;border-radius:0 6px 6px 0;font-weight:900;box-shadow:inset 0 0 0 2px #e9eef3}
+.cal .d.ini.fin{border-radius:6px}
+.cal .d.hoy{text-decoration:underline;text-underline-offset:3px}
+.cal .pre{display:flex;flex-direction:column;gap:2px;min-width:170px}
+.cal .pre button{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:6px;color:#16244A}
+.cal .pre button.on{background:#4B5A6B;color:#fff;font-weight:700}
+.cal .pie{display:flex;justify-content:flex-end;gap:10px;padding:10px 16px 16px;align-items:center}
+.cal .pie .txt{margin-right:auto;font-weight:700;color:#4B5A6B}
+.cal .pie button{border:0;border-radius:99px;padding:8px 20px;font-weight:700}
+.cal .cancel{background:#d5dade}.cal .ok{background:#1D3F94;color:#fff}.cal .ok:disabled{opacity:.45}
+.cal.chico .top{flex-direction:column}
+.cal.chico .pre{flex-direction:row;flex-wrap:wrap;min-width:0}
+.cal.chico .pre button{border:1.5px solid #c9d1dc;border-radius:99px;padding:5px 10px;font-size:13px}
+
+/* 5.7 · Reportes */
+.wrap{padding:12px;max-width:1600px;margin:0 auto}
+.cargando{display:flex;align-items:center;gap:10px;color:var(--mut);font-weight:700;margin-top:6px}
+.giro{width:18px;height:18px;border-radius:50%;border:3px solid #C9D5EA;border-top-color:var(--azul);animation:giro .8s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+.vacio{text-align:center;color:var(--mut);padding:34px 16px;font-size:15px}
+.marco{width:100%;min-height:500px;border:0;display:block;background:#fff;border-radius:12px}
+.drop.on{border-color:var(--azul);background:#EEF3FF}
+.prog .pn{flex:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog .pt{flex:2;min-width:0;color:var(--mut);font-size:12.5px}.prog .pt.mal{color:#C8343C;font-weight:700}
+@media (max-width:760px){.cab .der{margin-left:0;width:100%}.cab .der>div[style]{width:100%!important}.g2,.g3{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+.xl:focus,.xl:focus-visible{outline:none}
+
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div id="tabs"></div>
+  <div id="cuerpo"></div>
+  <div id="modulo" hidden><div id="cabMod"></div><div id="estadoMarco"></div><div id="marcos"></div></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Calendario por rango (el mismo de la app de operadores) */
+/* ---------- Calendario por rango (Hoy, Ayer, Últimos 7 días, Semana, Mes…) · igual en Rol Operativo y en la app de operadores ---------- */
+const calP2 = n => String(n).padStart(2, "0");
+const calIso = d => d.getFullYear() + "-" + calP2(d.getMonth() + 1) + "-" + calP2(d.getDate());
+const calDe = s => { const p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); };
+const calHoy = () => calIso(new Date());
+const calMas = (iso, n) => { const d = calDe(iso); d.setDate(d.getDate() + n); return calIso(d); };
+const calDmy = iso => { const p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; };
+const CAL_MS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const IC = {
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2"/>',
+  fl: '<path d="M6 9l6 6 6-6"/>'
+};
+function campoRango(k) { const [a, b] = S.rangos[k]; return '<button class="rf" data-rango="' + k + '"><svg viewBox="0 0 24 24">' + IC.cal + "</svg>" + calDmy(a) + (b && b !== a ? " – " + calDmy(b) : "") + '<svg class="fl" viewBox="0 0 24 24">' + IC.fl + "</svg></button>"; }
+const PRE = [["Hoy", () => [calHoy(), calHoy()]], ["Ayer", () => [calMas(calHoy(), -1), calMas(calHoy(), -1)]], ["Últimos 7 días", () => [calMas(calHoy(), -6), calHoy()]], ["Últimos 30 días", () => [calMas(calHoy(), -29), calHoy()]],
+  ["Semana actual", () => { const w = (calDe(calHoy()).getDay() + 6) % 7; return [calMas(calHoy(), -w), calHoy()]; }], ["Semana pasada", () => { const w = (calDe(calHoy()).getDay() + 6) % 7; return [calMas(calHoy(), -w - 7), calMas(calHoy(), -w - 1)]; }],
+  ["Mes en curso", () => [calHoy().slice(0, 8) + "01", calHoy()]], ["Mes pasado", () => { const d = calDe(calHoy()); const a = new Date(d.getFullYear(), d.getMonth() - 1, 1), b = new Date(d.getFullYear(), d.getMonth(), 0); return [calIso(a), calIso(b)]; }]];
+let CP = null;
+function abrirRango(k) {
+  const [a, b] = S.rangos[k]; const d = calDe(b || a);
+  CP = { k, a, b, y: d.getFullYear(), m: d.getMonth(), chico: window.CAL_CHICO ? CAL_CHICO() : innerWidth < 760 };
+  if (!CP.chico) { CP.m--; if (CP.m < 0) { CP.m = 11; CP.y--; } }
+  pintarRango();
+}
+function mesHtml(y, m, nav) {
+  const ini = new Date(y, m, 1), pre = (ini.getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+  const hoyD = calDe(calHoy()), maxNext = new Date(y, m + 1, 1) > hoyD;
+  let h = '<div class="mes"><div class="cab">' + (nav === "izq" || nav === "ambos" ? '<button class="nv" data-cm="-1" aria-label="Mes anterior">‹</button>' : '<span style="width:34px"></span>') +
+    '<select data-msel="' + (nav === "der" ? 1 : 0) + '">' + CAL_MS.map((t, i) => "<option value=\"" + i + "\"" + (i === m ? " selected" : "") + ">" + t + "</option>").join("") + '</select><input class="an" value="' + y + '" data-ysel="' + (nav === "der" ? 1 : 0) + '" inputmode="numeric">' +
+    (nav === "der" || nav === "ambos" ? '<button class="nv" data-cm="1" aria-label="Mes siguiente"' + (maxNext ? " disabled" : "") + ">›</button>" : "") + '</div><div class="dias">' + ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"].map(x => "<b>" + x + "</b>").join("");
+  for (let i = 0; i < pre; i++) h += '<span class="d fuera"></span>';
+  for (let i = 1; i <= n; i++) {
+    const iso = y + "-" + calP2(m + 1) + "-" + calP2(i), fut = iso > calHoy();
+    const b = CP.b || CP.a;
+    let cl = "d";
+    if (fut) cl += " fut";
+    else if (CP.a && iso >= CP.a && iso <= b) cl += iso === CP.a ? " ini" : "", cl += iso === b ? " fin" : "", cl += iso !== CP.a && iso !== b ? " en" : "";
+    if (iso === calHoy()) cl += " hoy";
+    h += '<button class="' + cl + '" ' + (fut ? "disabled" : 'data-dia="' + iso + '"') + ">" + i + "</button>";
+  }
+  return h + "</div></div>";
+}
+function pintarRango() {
+  let el = document.getElementById("velo"); if (!CP) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "velo"; el.className = "velo"; document.body.appendChild(el); }
+  const y2 = CP.m === 11 ? CP.y + 1 : CP.y, m2 = (CP.m + 1) % 12;
+  const preOn = PRE.find(([, f]) => { const r = f(); return r[0] === CP.a && r[1] === (CP.b || CP.a); });
+  el.innerHTML = '<div class="cal' + (CP.chico ? " chico" : "") + '" role="dialog" aria-label="Elegir periodo"><div class="top">' + (CP.chico ? mesHtml(CP.y, CP.m, "ambos") : mesHtml(CP.y, CP.m, "izq") + mesHtml(y2, m2, "der")) +
+    '<div class="pre">' + PRE.map(([t]) => '<button data-pre="' + t + '" class="' + (preOn && preOn[0] === t ? "on" : "") + '">' + t + "</button>").join("") + "</div></div>" +
+    '<div class="pie"><span class="txt">' + (CP.a ? calDmy(CP.a) + (CP.b && CP.b !== CP.a ? " – " + calDmy(CP.b) : CP.b ? "" : " – elige el último día") : "Elige el primer día") + '</span><button class="cancel" data-rc="0">Cancelar</button><button class="ok" data-rc="1"' + (CP.a ? "" : " disabled") + ">Aplicar</button></div></div>";
+}
+function clicRango(e) {
+  const b = e.target.closest("button"); const dentro = e.target.closest(".cal");
+  if (!dentro) { if (e.target.id === "velo") { CP = null; pintarRango(); } return true; }
+  if (!b) return true;
+  const d = b.dataset;
+  if (d.dia) { if (!CP.a || CP.b) { CP.a = d.dia; CP.b = null; } else if (d.dia < CP.a) { CP.b = CP.a; CP.a = d.dia; } else CP.b = d.dia; pintarRango(); return true; }
+  if (d.cm) { CP.m += +d.cm; if (CP.m < 0) { CP.m = 11; CP.y--; } if (CP.m > 11) { CP.m = 0; CP.y++; } pintarRango(); return true; }
+  if (d.pre) { const r = PRE.find(x => x[0] === d.pre)[1](); CP.a = r[0]; CP.b = r[1]; const dd = calDe(r[1]); CP.y = dd.getFullYear(); CP.m = dd.getMonth(); if (!CP.chico) { CP.m--; if (CP.m < 0) { CP.m = 11; CP.y--; } } pintarRango(); return true; }
+  if (d.rc !== undefined) { if (d.rc === "1" && CP.a) { S.rangos[CP.k] = [CP.a, CP.b || CP.a]; } const k = CP.k; CP = null; pintarRango(); if (window.alAplicarRango) alAplicarRango(k); else pintar(); return true; }
+  return true;
+}
+document.addEventListener("change", e => {
+  if (!CP) return;
+  if (e.target.dataset.msel !== undefined) { let m = +e.target.value; if (e.target.dataset.msel === "1") { m--; if (m < 0) { m = 11; CP.y--; } } CP.m = m; pintarRango(); }
+  if (e.target.dataset.ysel !== undefined) { const y = +e.target.value; if (y > 2000 && y < 2100) { CP.y = y - (e.target.dataset.ysel === "1" && CP.m === 11 ? 1 : 0); pintarRango(); } }
+});
+
+
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   REPORTES 5.7 · Rol Operativo STU BUAP
+   - Un solo periodo para todos los reportes (calendario por rango; Día · Semana · Mes).
+   - Archivos: único lugar para subir. Un archivo de varios días (mes completo) se parte día por día.
+     Lo que se sube nunca se borra: cada día guarda todas sus versiones y se usa la última (o la que elijas).
+   - Puntualidad: resumen para gerencia, motivos (gráfica) y justificación por Torre, Supervisión, Despacho y Desarrollo.
+   - Kilometraje, Excesos y Eventos: los módulos de siempre, sin su encabezado, con el periodo elegido.
+   - Diésel, Cambios programados y Operadores (vueltas extra y tickets) en hojas tipo Excel.
+   ===================================================================== */
+const A = (() => { try { return window.parent !== window ? window.parent : null; } catch (e) { return null; } })();
+const R58 = (() => { try { return A && A.R58; } catch (e) { return null; } })();
+try { if (A && A.STU_PUENTE) window.STU_PUENTE = A.STU_PUENTE; } catch (e) {}
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const n0 = v => Math.round(v || 0).toLocaleString("es-MX");
+const n1 = v => (Math.round((v || 0) * 10) / 10).toLocaleString("es-MX", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const DSN = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+const corto = iso => { const d = calDe(iso); return DSN[d.getDay()] + " " + d.getDate() + "/" + calP2(d.getMonth() + 1); };
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const sumar = (o, k, v) => { o[k] = (o[k] || 0) + v; };
+function toast(t) { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 3800); }
+/* ---------------- 5.7.1 · Ninguna lectura de la nube puede dejar la pantalla cargando para siempre ---------------- */
+const DIAG = [];
+function diag(que, ms, err) { DIAG.unshift({ que, ms, err: err ? String(err.message || err) : "", t: new Date().toTimeString().slice(0, 8) }); DIAG.length = Math.min(DIAG.length, 60); }
+function explica(e) {
+  const m = String(e && (e.code || e.message) || e);
+  if (/permission|denied|PERMISSION/i.test(m)) return "Firebase no dejó leer: falta publicar las reglas de la 5.7 (paso 1 de la guía)";
+  if (/tard[oó]/.test(m)) return m + " · revisa el internet o vuelve a intentar";
+  return m;
+}
+async function conTiempo(p, ms, que) {
+  const t0 = Date.now(); let h;
+  try { const r = await Promise.race([p, new Promise((_, mal) => { h = setTimeout(() => mal(new Error("tardó más de " + Math.round(ms / 1000) + " s en " + que)), ms); })]); diag(que, Date.now() - t0); return r; }
+  catch (e) { diag(que, Date.now() - t0, explica(e)); throw new Error(explica(e)); }
+  finally { clearTimeout(h); }
+}
+const AVISOS = new Set();
+const nube = () => { try { return !!(R58 && R58.nube()); } catch (e) { return false; } };
+const fb = () => A.firebase.database();
+const quien = () => { try { return R58.quien(); } catch (e) { return ""; } };
+const area = () => { try { return R58.area(); } catch (e) { return "Consulta"; } };
+const puedeSubir = () => { try { return R58.puedeSubir(); } catch (e) { return false; } };
+const puedeJust = () => { try { return R58.puedeJustificar(); } catch (e) { return false; } };
+const puedeOp = () => ["Supervisión", "Jefatura", "Desarrollo"].includes(area());
+
+/* ---------------- Estado (el periodo es GLOBAL para todos los reportes) ---------------- */
+const RANGO_LS = "stu58_rango";
+const S = (() => {
+  let r = null; try { r = JSON.parse(localStorage.getItem(RANGO_LS) || "null"); } catch (e) {}
+  if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(r[0] || "")) { const ay = calMas(calHoy(), -1); r = [ay, ay]; }
+  let tab = "PU"; try { tab = sessionStorage.getItem("stu58_tab") || "PU"; } catch (e) {}
+  return { tab, per: "dia", rangos: { r }, orden: {}, pf: "todas", pq: "", pm: "", of: "todas", selA: null, subidas: [], verResp: false };
+})();
+const enRango = d => !!d && d >= S.rangos.r[0] && d <= S.rangos.r[1];
+const llaveRango = () => S.rangos.r.join("|");
+const diasRango = () => { const o = []; for (let d = S.rangos.r[0]; d <= S.rangos.r[1] && o.length < 400; d = calMas(d, 1)) o.push(d); return o; };
+const txtRango = () => S.rangos.r[0] === S.rangos.r[1] ? "del " + corto(S.rangos.r[0]) : "del " + corto(S.rangos.r[0]) + " al " + corto(S.rangos.r[1]);
+const PERS = { dia: "día", semana: "semana", mes: "mes" };
+function lunes(iso) { const d = calDe(iso); return calMas(iso, -((d.getDay() + 6) % 7)); }
+const clavePer = iso => S.per === "dia" ? iso : S.per === "semana" ? lunes(iso) : iso.slice(0, 7);
+function txtPer(k) { if (S.per === "dia") return corto(k); if (S.per === "semana") { const d = calDe(k); return "Sem " + d.getDate() + "/" + calP2(d.getMonth() + 1); } const m = CAL_MS[+k.slice(5, 7) - 1]; return m[0].toUpperCase() + m.slice(1, 3) + " " + k.slice(2, 4); }
+function grupos(L, f) { const g = {}; L.forEach(x => { const k = clavePer(x.d); (g[k] = g[k] || []).push(x); }); return Object.keys(g).sort().map(k => [k, f(g[k])]); }
+
+/* ---------------- Gráficas, rankings y tarjetas ---------------- */
+function graf(pares, color, opt) {
+  opt = opt || {}; if (!pares.length) return '<p class="mut">Sin datos en el periodo.</p>';
+  const mx = Math.max(opt.max || 0, ...pares.map(p => p[1])) || 1, fmt = opt.fmt || n0, etq = opt.etq || txtPer;
+  return '<div class="graf">' + (opt.linea != null ? '<div class="lm" style="bottom:calc(' + (opt.linea / mx * 100) + '% * .82 + 18px)"><span>' + opt.lineaT + "</span></div>" : "") +
+    pares.map(([k, v]) => '<div class="col" title="' + esc(etq(k) + ": " + fmt(v)) + '"><em>' + fmt(v) + '</em><i style="height:' + Math.max(2, v / mx * 82) + "%;background:" + (typeof color === "function" ? color(v) : color) + '"></i><span>' + esc(etq(k)) + "</span></div>").join("") + "</div>";
+}
+function ranking(L, opt) {
+  if (!L.length) return '<p class="mut">Sin datos.</p>';
+  const mx = Math.max(...L.map(x => x[1])) || 1;
+  return L.map((x, i) => '<div class="rk"><span class="n">' + (i + 1) + '</span><span class="nm" title="' + esc(x[0]) + '">' + esc(x[0]) + '</span><span class="bar"><i style="width:' + (x[1] / mx * 100) + "%;background:" + (opt && opt.c || "var(--rojo)") + '"></i></span><span class="v">' + esc(x[2] == null ? x[1] : x[2]) + "</span></div>").join("");
+}
+const kpi = (t, v, s, cl) => '<div class="kpi ' + (cl || "") + '"><span class="t">' + t + "</span><b>" + v + "</b>" + (s ? "<small>" + s + "</small>" : "") + "</div>";
+const cargando = t => '<div class="c cargando"><span class="giro"></span>' + esc(t || "Cargando el periodo…") + "</div>";
+
+/* ---------------- Hoja tipo Excel (la misma en todos los reportes) ---------------- */
+const XG = {}, XD = {}; let XA = null;
+function hoja(id, cols, filas, opt) {
+  opt = opt || {}; const g = XG[id] = XG[id] || { f: 0, c: 0, ed: false, anchos: {}, altos: {}, max: 300 };
+  const o = S.orden[id] || {}; let L = filas.slice();
+  if (o.k) { const col = cols.find(c => c.k === o.k), val = r => col && col.v ? col.v(r) : r[o.k];
+    L.sort((a, b) => { const x = val(a), y = val(b); if (x === "" || x == null) return 1; if (y === "" || y == null) return -1; return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "es", { numeric: true })) * o.dir; }); }
+  XD[id] = { cols, L, opt }; g.f = Math.min(g.f, Math.max(0, Math.min(L.length, g.max) - 1)); g.ed = false;
+  const act = XA === id;
+  if (!L.length) return '<p class="mut" style="padding:10px 2px">' + (opt.vacio || "Sin registros en el periodo.") + "</p>";
+  return '<div class="xlbar">' + (opt.titulo ? "<b>" + opt.titulo + "</b>" : "") + '<span class="mut">' + n0(L.length) + " renglones · toca un encabezado para ordenar de menor a mayor o al revés" + (opt.puede ? ' · <b style="color:#9a5c00">las columnas amarillas se editan</b> (Enter o doble clic)' : " · solo consulta") + "</span></div>" +
+    '<div class="xl" data-g="' + id + '" tabindex="0"><table><colgroup><col style="width:46px">' + cols.map(c => '<col style="width:' + (g.anchos[c.k] || c.w || 110) + 'px">').join("") + '</colgroup><thead><tr><th class="rn"></th>' +
+    cols.map(c => '<th data-ord="' + id + "|" + c.k + '" class="' + (c.num ? "num" : "") + (o.k === c.k ? " on" : "") + '">' + c.t + (o.k === c.k ? (o.dir > 0 ? " ▲" : " ▼") : "") + '<span class="rs" data-rs="' + id + "|" + c.k + '"></span></th>').join("") + "</tr></thead><tbody>" +
+    L.slice(0, g.max).map((r, i) => '<tr style="height:' + (g.altos[i] || 30) + 'px"' + (act && i === g.f ? ' class="sel"' : "") + '><td class="rn">' + (i + 1) + '<span class="rr" data-rr="' + id + "|" + i + '"></span></td>' +
+      cols.map((c, j) => '<td data-x="' + id + "|" + i + "|" + j + '" class="' + (c.num ? "num " : "") + (c.ed && opt.puede ? "edc " : "") + (act && i === g.f && j === g.c ? "foco" : "") + '">' + celda(c, r) + "</td>").join("") + "</tr>").join("") +
+    "</tbody></table></div>" + (L.length > g.max ? '<button class="btn sec mini" data-mas="' + id + '" style="margin-top:6px">Ver ' + Math.min(300, L.length - g.max) + " renglones más · faltan " + n0(L.length - g.max) + " (el Excel trae todos)</button>" : "") + (opt.nota ? '<p class="nota">' + opt.nota + "</p>" : "");
+}
+const celda = (c, r) => c.f ? c.f(r) : esc(r[c.k] == null ? "" : r[c.k]);
+function editor(c, r) { return c.opts ? '<select id="xin">' + c.opts.map(([v, t]) => "<option" + (v === (r[c.k] || "") ? " selected" : "") + ' value="' + esc(v) + '">' + esc(t) + "</option>").join("") + "</select>" : '<input id="xin" value="' + esc(r[c.k] == null ? "" : r[c.k]) + '">'; }
+const xlTd = id => document.querySelector('[data-x="' + id + "|" + XG[id].f + "|" + XG[id].c + '"]');
+function xlMarcar(id) { document.querySelectorAll(".xl td.foco").forEach(t => t.classList.remove("foco")); document.querySelectorAll(".xl tr.sel").forEach(t => t.classList.remove("sel")); const td = xlTd(id); if (td) { td.classList.add("foco"); td.parentNode.classList.add("sel"); td.scrollIntoView({ block: "nearest", inline: "nearest" }); } }
+async function xlMover(df, dc) { const g = XG[XA], D = XD[XA]; if (g.ed) await xlGuardar(); g.f = Math.max(0, Math.min(Math.min(D.L.length, g.max) - 1, g.f + df)); g.c = Math.max(0, Math.min(D.cols.length - 1, g.c + dc)); xlMarcar(XA); }
+function xlEditar(letra) {
+  const g = XG[XA], D = XD[XA], c = D.cols[g.c];
+  if (!D.opt.puede) return toast(D.opt.porque || "Esta tabla es solo de consulta");
+  if (!c.ed) return toast("En esta tabla solo se editan las columnas amarillas");
+  g.ed = true; const td = xlTd(XA); td.classList.add("ed"); td.innerHTML = editor(c, D.L[g.f]); const i = $("xin"); i.focus();
+  if (letra != null && i.tagName === "INPUT") i.value = letra; else if (i.select) i.select();
+}
+async function xlGuardar() {
+  const g = XG[XA], D = XD[XA], i = $("xin"); g.ed = false; if (!i) return;
+  const c = D.cols[g.c], r = D.L[g.f], v = i.value.trim(), td = xlTd(XA), antes = r[c.k];
+  td.classList.remove("ed");
+  if (v !== String(antes == null ? "" : antes)) {
+    r[c.k] = c.num && v !== "" && !isNaN(+v) ? +v : v;
+    td.innerHTML = celda(c, r);
+    try { if (D.opt.alGuardar) await D.opt.alGuardar(r, c, antes); toast("Guardado · queda registrado quién lo cambió (" + quien() + ")"); }
+    catch (e) { r[c.k] = antes; toast("No se guardó: " + (e && e.message || e)); }
+  }
+  const t2 = xlTd(XA); if (t2) { t2.classList.remove("ed"); t2.innerHTML = celda(c, r); const x = t2.closest(".xl"); x && x.focus({ preventScroll: true }); }
+}
+function xlCancelar() { const g = XG[XA], D = XD[XA], td = xlTd(XA); g.ed = false; td.classList.remove("ed"); td.innerHTML = celda(D.cols[g.c], D.L[g.f]); td.closest(".xl").focus({ preventScroll: true }); }
+const pctTxt = p => p == null ? "" : '<b style="color:' + (Math.abs(p) > 15 ? "#C8343C" : Math.abs(p) > 8 ? "#B4610B" : "#1F8A4C") + '">' + (p > 0 ? "+" : "") + n1(p) + "%</b>";
+
+/* =====================================================================
+   ARCHIVOS POR DÍA CON VERSIONES (nube: operaciones_v7_rep_idx / operaciones_v7_rep_dat)
+   Tipos guardados: PU puntualidad · VW/VS excesos Webfleet/Samsara · EW/ES eventos · KW/KS kilometraje · DI diésel · MO monitor
+   ===================================================================== */
+const IDX = "operaciones_v7_rep_idx", DAT = "operaciones_v7_rep_dat";
+const GRUPO = { PU: ["PU"], KM: ["KW", "KS"], VE: ["VW", "VS"], EV: ["EW", "ES"], DI: ["DI"], MO: ["MO"] };
+const SUB = { PU: "Puntualidad", KW: "Kilometraje Webfleet", KS: "Kilometraje Samsara", VW: "Excesos Webfleet", VS: "Excesos Samsara", EW: "Eventos Webfleet", ES: "Eventos Samsara", DI: "Diésel", MO: "Monitor de servicio" };
+const ST = { idx: {}, cargado: {}, mem: {} };
+// guardado en este equipo para no volver a bajar lo mismo (IndexedDB)
+const IDB = (() => {
+  let db = null;
+  const abrir = () => db || (db = new Promise(ok => { try { const r = indexedDB.open("stu58_rep", 1); r.onupgradeneeded = () => r.result.createObjectStore("d"); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } }));
+  return {
+    async get(k) { const d = await Promise.race([abrir(), espera(3000).then(() => null)]); if (!d) return null; return new Promise(ok => { try { const q = d.transaction("d").objectStore("d").get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (e) { ok(null); } }); },
+    async put(k, v) { const d = await Promise.race([abrir(), espera(3000).then(() => null)]); if (!d) return; try { d.transaction("d", "readwrite").objectStore("d").put(v, k); } catch (e) {} }
+  };
+})();
+function aB64(buf) { const b = new Uint8Array(buf); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+function deB64(t) { const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+async function comprimir(o) {
+  const t = JSON.stringify(o);
+  if (typeof CompressionStream === "undefined") return "j:" + t;
+  const buf = await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+  return "g:" + aB64(buf);
+}
+async function descomprimir(z) {
+  if (!z) return null;
+  if (z.slice(0, 2) === "j:") return JSON.parse(z.slice(2));
+  const txt = await new Response(new Blob([deB64(z.slice(2))]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  return JSON.parse(txt);
+}
+async function idxRango(k, a, b) {
+  const llave = k + "|" + a + "|" + b;
+  ST.idx[k] = ST.idx[k] || {};
+  if (ST.cargado[llave] && Date.now() - ST.cargado[llave] < 60000) return ST.idx[k];
+  if (nube()) { try { const v = (await conTiempo(fb().ref(IDX + "/" + k).orderByKey().startAt(a).endAt(b).once("value"), 15000, "leer qué hay subido de " + SUB[k])).val() || {}; Object.keys(v).forEach(d => ST.idx[k][d] = v[d]); ST.cargado[llave] = Date.now(); } catch (e) { AVISOS.add(e.message); } }
+  return ST.idx[k];
+}
+async function datoDe(k, d, ts) {
+  const llave = k + "|" + d + "|" + ts;
+  if (ST.mem[llave]) return ST.mem[llave];
+  let z = await IDB.get(llave);
+  if (!z && nube()) { try { z = (await conTiempo(fb().ref(DAT + "/" + k + "/" + d + "/" + ts).once("value"), 30000, "bajar " + SUB[k] + " del " + d)).val(); if (z) IDB.put(llave, z); } catch (e) { AVISOS.add(e.message); } }
+  if (!z) return null;
+  const o = await descomprimir(z); ST.mem[llave] = o; return o;
+}
+// días del periodo de un tipo, pegados en una sola tabla (encabezado del primero + renglones de todos)
+async function rangoDe(k, a, b) {
+  const ix = await idxRango(k, a, b), dias = Object.keys(ix).filter(d => d >= a && d <= b && ix[d] && ix[d].uso).sort();
+  const partes = []; let i = 0;
+  const trabajo = async () => { while (i < dias.length) { const d = dias[i++]; const o = await datoDe(k, d, ix[d].uso); if (o) partes.push([d, o]); } };
+  await Promise.all([trabajo(), trabajo(), trabajo(), trabajo()]);
+  partes.sort((x, y) => x[0].localeCompare(y[0]));
+  if (!partes.length) return null;
+  const nombres = [...new Set(dias.map(d => ((ix[d].vs || {})[ix[d].uso] || {}).n).filter(Boolean))];
+  const aoa = partes[0][1].h.slice(); partes.forEach(([, o]) => o.r.forEach(r => aoa.push(r)));
+  return { k, aoa, hoja: partes[0][1].s || "Hoja", dias: partes.map(p => p[0]), name: nombres.length === 1 ? nombres[0] : nombres.length + " archivos", porDia: Object.fromEntries(partes) };
+}
+async function guardarDia(k, d, payload, nombre) {
+  const ix = (ST.idx[k] = ST.idx[k] || {}), previo = ix[d] && ix[d].uso;
+  const ts = Date.now() * 10 + Math.floor(Math.random() * 10);
+  const z = await comprimir(payload);
+  const meta = { n: String(nombre || "archivo").slice(0, 120), por: quien(), ts: Math.floor(ts / 10), filas: payload.r.length, kb: Math.max(1, Math.round(z.length / 1024)) };
+  if (nube()) {
+    await fb().ref(DAT + "/" + k + "/" + d + "/" + ts).set(z);
+    await fb().ref(IDX + "/" + k + "/" + d + "/vs/" + ts).set(meta);
+    await fb().ref(IDX + "/" + k + "/" + d + "/uso").set(ts);
+  }
+  IDB.put(k + "|" + d + "|" + ts, z); ST.mem[k + "|" + d + "|" + ts] = payload;
+  ix[d] = ix[d] || { vs: {} }; ix[d].vs = ix[d].vs || {}; ix[d].vs[ts] = meta; ix[d].uso = ts;
+  Object.keys(ST.cargado).forEach(x => { if (x.startsWith(k + "|")) delete ST.cargado[x]; });
+  return { reemplazo: !!previo };
+}
+async function usarVersion(k, d, ts) {
+  if (nube()) await fb().ref(IDX + "/" + k + "/" + d + "/uso").set(+ts);
+  ST.idx[k][d].uso = +ts; RES.limpiar();
+}
+
+/* ---------------- Leer Excel (lectores propios de la app; sin internet si se puede) ---------------- */
+const esFechaObj = v => Object.prototype.toString.call(v) === "[object Date]";
+const serialDe = v => (Date.UTC(v.getFullYear(), v.getMonth(), v.getDate(), v.getHours(), v.getMinutes(), v.getSeconds()) - Date.UTC(1899, 11, 30)) / 86400000;
+async function leerHojas(f) {
+  const bytes = await A.punBytes(f);
+  let hojas = null;
+  if (bytes[0] === 0xD0 && bytes[1] === 0xCF) { try { hojas = A.stuLeerXls(bytes); } catch (e) { hojas = null; } }
+  else if (bytes[0] === 0x50 && bytes[1] === 0x4B && typeof DecompressionStream !== "undefined") { try { hojas = await A.punLeerXlsxPropio(bytes); } catch (e) { hojas = null; } }
+  if (!hojas) {
+    const X = await A.punLectorInternet();
+    const wb = /\.csv$/i.test(f.name) ? X.read(new TextDecoder().decode(bytes), { type: "string", raw: true }) : X.read(bytes, { type: "array", cellDates: false });
+    hojas = wb.SheetNames.map(n => X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }));
+  }
+  return hojas.map(h => Array.from(h || [], r => Array.from(r || [], v => v === undefined ? null : esFechaObj(v) ? serialDe(v) : v)));
+}
+const hdrNorm = r => (r || []).map(c => norm(c).trim());
+function filaEncabezado(h, prueba) { for (let i = 0; i < Math.min(h.length, 20); i++) if (prueba(hdrNorm(h[i]))) return i; return -1; }
+function isoDe(v) {
+  if (v == null || v === "") return "";
+  if (typeof v === "number") { if (v < 20000 || v > 80000) return ""; const d = new Date(Math.round((v - 25569) * 86400000)); return d.getUTCFullYear() + "-" + calP2(d.getUTCMonth() + 1) + "-" + calP2(d.getUTCDate()); }
+  const t = String(v).trim(); let m;
+  if ((m = t.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/))) return m[1] + "-" + calP2(m[2]) + "-" + calP2(m[3]);
+  if ((m = t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/))) return m[3] + "-" + calP2(m[2]) + "-" + calP2(m[1]);
+  return "";
+}
+// Excesos y Eventos: el módulo trabaja con fechas y horas en texto (igual que cuando lee el archivo él mismo)
+function aTextoExcesos(aoa, hi) {
+  const cols = hdrNorm(aoa[hi]).map((h, i) => /fecha|hora|\[h\]|tiempo/.test(h) && !/\[s\]|\[km|\[g\]|segundo/.test(h) ? i : -1).filter(i => i >= 0);
+  for (let i = hi + 1; i < aoa.length; i++) { const r = aoa[i]; if (!r) continue; cols.forEach(j => { const v = r[j]; if (typeof v !== "number") return;
+    if (v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 86400000)); r[j] = d.getUTCFullYear() + "-" + calP2(d.getUTCMonth() + 1) + "-" + calP2(d.getUTCDate()) + "T" + calP2(d.getUTCHours()) + ":" + calP2(d.getUTCMinutes()) + ":" + calP2(d.getUTCSeconds()); }
+    else if (v >= 0 && v < 1) { const s = Math.round(v * 86400); r[j] = calP2(Math.floor(s / 3600)) + ":" + calP2(Math.floor(s / 60) % 60) + ":" + calP2(s % 60); } }); }
+  return aoa;
+}
+
+/* ---------------- Qué archivo es ---------------- */
+const TIPOS_A = { PL: ["Plantilla del día", "#1D3F94"], MO: ["Monitor de servicio", "#C2610F"], VE: ["Excesos de velocidad", "#E31B23"], EV: ["Eventos de conducción", "#C2410C"], KM: ["Kilometraje", "#0052CC"], PU: ["Puntualidad", "#0F1E4A"], DI: ["Diésel", "#0E7490"] };
+function porNombre(n) {
+  n = norm(n);
+  if (/plantilla|ordenes?[ _-]*(de[ _-]*)?servicio/.test(n)) return "PL";
+  if (/monitor/.test(n)) return "MO";
+  if (/puntualidad|indicador/.test(n)) return "PU";
+  if (/diesel|consumo|bomba/.test(n)) return "DI";
+  if (/evento|conduccion/.test(n)) return "EV";
+  if (/velocidad|excesiv|exceso/.test(n)) return "VE";
+  if (/kilometr|informe.?de.?viajes|reporte.?(de.?)?viajes|(^|[^a-z])km([^a-z]|$)/.test(n)) return "KM";
+  return "";
+}
+function porContenido(hojas) {
+  const t = norm(hojas.map(h => h.slice(0, 25).map(r => (r || []).join(" ")).join(" ")).join(" "));
+  if (/tipo de indicador|primera parada/.test(t)) return "PU";
+  if (/velocidad maxima/.test(t)) return "VE";
+  if (/evento/.test(t) && /vehiculo/.test(t)) return "EV";
+  if (/operador/.test(t) && /vehiculo/.test(t) && /fecha inicial/.test(t)) return "MO";
+  if (/marca/.test(t) && /cantidad/.test(t)) return "DI";
+  if (/kilometr|distancia/.test(t)) return "KM";
+  if (/orden|servicio/.test(t) && /ruta/.test(t)) return "PL";
+  return "";
+}
+function esSamsara(nombre, aoa, hi) {
+  const n = norm(nombre); if (/samsara/.test(n)) return true; if (/webfleet/.test(n)) return false;
+  const us = aoa.slice(hi + 1, hi + 400).map(r => +(String((r || [])[0] == null ? "" : r[0]).match(/\d{4}/) || [0])[0]).filter(Boolean);
+  return us.filter(u => u >= 8105).length > us.length / 2;
+}
+const fechaDeNombre = n => { const m = String(n).match(/(\d{1,2})[-_.](\d{1,2})[-_.](\d{4})/); return m ? m[3] + "-" + calP2(m[2]) + "-" + calP2(m[1]) : ""; };
+// Parte una hoja por día: { 'AAAA-MM-DD': { s, h, r } }
+function partirPorDia(aoa, prueba, nombre, colFecha) {
+  const hi = filaEncabezado(aoa, prueba);
+  if (hi < 0) throw new Error("no encontré el encabezado de la tabla");
+  const enc = hdrNorm(aoa[hi]);
+  let cf = colFecha ? enc.findIndex(colFecha) : -1;
+  if (cf < 0) cf = enc.findIndex(h => /^fecha/.test(h));
+  if (cf < 0) cf = enc.findIndex(h => /fecha|date/.test(h));
+  const porDia = {}, fijo = fechaDeNombre(nombre);
+  for (let i = hi + 1; i < aoa.length; i++) {
+    const r = aoa[i]; if (!r || !r.some(v => v !== null && v !== "")) continue;
+    let d = cf >= 0 ? isoDe(r[cf]) : "";
+    if (!d && cf < 0) d = fijo;
+    if (!d) continue;
+    (porDia[d] = porDia[d] || { h: aoa.slice(0, hi + 1), r: [] }).r.push(r);
+  }
+  if (!Object.keys(porDia).length) throw new Error(cf < 0 ? "no trae columna de fecha ni la fecha en el nombre (dd-mm-aaaa)" : "no trae renglones con fecha");
+  return { porDia, hi };
+}
+
+/* ---------------- Subir (solo Desarrollo) ---------------- */
+async function enApp(f) { const buf = await f.arrayBuffer(); return new A.File([new A.Uint8Array(buf)], f.name, { type: f.type || "application/octet-stream" }); }
+function registrarViejo(k, d, nombre) { try { if (nube()) fb().ref("operaciones_v6/reportesArchivos/" + d + "/" + k).set({ n: nombre, ts: Date.now(), por: quien(), x: "5.7" }).catch(() => {}); } catch (e) {} }
+const MARCOS = {};
+function marcoOculto(nombre, q, listo) {
+  return new Promise((ok, mal) => {
+    const k = nombre + q;
+    if (MARCOS[k] && MARCOS[k]._w) return ok(MARCOS[k]._w);
+    const fr = document.createElement("iframe");
+    fr.src = nombre + ".html?" + q + "&v=5.7"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
+    fr.style.cssText = "position:fixed;left:-10000px;top:0;width:1300px;height:900px;border:0;visibility:hidden";
+    const t = setTimeout(() => mal(new Error("el módulo " + nombre + " no cargó")), 45000);
+    fr.onload = async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !listo(w); i++) await espera(100); clearTimeout(t); if (!listo(w)) return mal(new Error("el módulo " + nombre + " no está listo")); fr._w = w; ok(w); };
+    MARCOS[k] = fr; document.body.appendChild(fr);
+  });
+}
+async function procesar(files) {
+  if (!puedeSubir()) return toast("Por ahora solo Desarrollo sube archivos.");
+  files = [...files].filter(f => f && f.size);
+  if (!files.length) return;
+  const nuevosVE = new Set(), nuevosKM = new Set(), plantillas = [];
+  for (const f of files) {
+    const s = { n: f.name, t: "", p: 2, txt: "Leyendo…", dias: 0, reemp: 0, ok: false, mal: "" }; S.subidas.unshift(s); pintar();
+    const paso = (t, p) => { s.txt = t; if (p != null) s.p = Math.max(s.p, Math.round(p)); pintarSubidas(); };
+    try {
+      let k = porNombre(f.name);
+      if (k === "PL") { s.t = "PL"; s.ok = true; s.p = 100; s.txt = "Plantilla: toca «Crear día» para armar el rol"; plantillas.push(f); s.pl = f; pintarSubidas(); continue; }
+      const hojas = await leerHojas(f);
+      if (!k) k = porContenido(hojas);
+      s.t = k;
+      if (!k) throw new Error("no reconocí qué reporte es");
+      paso("Separando por día…", 10);
+      const res = await guardarArchivo(k, f, hojas, paso);
+      s.dias = res.dias; s.reemp = res.reemp; s.ok = true; s.p = 100;
+      s.txt = "✓ " + res.dias + " día" + (res.dias === 1 ? "" : "s") + (res.rango ? " (" + corto(res.rango[0]) + " a " + corto(res.rango[1]) + ")" : "") + (res.reemp ? " · " + res.reemp + " ya tenían archivo: la versión anterior quedó guardada" : "");
+      (res.ve || []).forEach(d => nuevosVE.add(d)); (res.km || []).forEach(d => nuevosKM.add(d));
+    } catch (e) { s.mal = e && e.message || String(e); s.p = 100; s.txt = "No se pudo: " + s.mal; console.error(e); }
+    pintarSubidas();
+  }
+  // Excesos y Eventos de los días nuevos: se calculan y se mandan (operadores e Indicadores) como siempre
+  if (nuevosVE.size) await publicarExcesos([...nuevosVE].sort());
+  if (nuevosKM.size) await publicarKm([...nuevosKM].sort());
+  RES.limpiar(); pintar();
+  toast("Listo: los reportes ya toman lo que subiste");
+}
+async function guardarArchivo(k, f, hojas, paso) {
+  let elegida = null, prueba = null, colF = null, kk = k;
+  const busca = fn => { for (const h of hojas) { const i = filaEncabezado(h, fn); if (i >= 0) return h; } return null; };
+  if (k === "PU") { elegida = hojas.find(h => { for (let i = 0; i < Math.min(15, h.length); i++) if (A.punColumnas(h[i])) return true; return false; }); prueba = e => e.includes("fecha inicial") && e.includes("tipo de indicador"); colF = h => h === "fecha inicial"; }
+  else if (k === "DI") { prueba = e => e.includes("cantidad") && (e.includes("marca") || e.includes("identificador")) && e.some(x => /fecha/.test(x)); elegida = busca(prueba); }
+  else if (k === "MO") { prueba = e => e.some(x => /fecha inicial/.test(x)) && e.some(x => /operador/.test(x)); elegida = busca(prueba); colF = h => /fecha inicial/.test(h); }
+  else if (k === "VE") { prueba = e => e.some(x => /vehiculo/.test(x)) && e.some(x => /velocidad maxima|vmax|velocidad/.test(x)); elegida = busca(prueba); }
+  else if (k === "EV") { prueba = e => e.some(x => /vehiculo/.test(x)) && e.some(x => /evento/.test(x)); elegida = busca(prueba); }
+  else if (k === "KM") { prueba = e => e.some(x => /vehiculo|unidad|asset|activo/.test(x)) && e.some(x => /distancia|km|kilomet/.test(x)) && e.some(x => /fecha|inicio|date/.test(x)); elegida = busca(prueba); }
+  if (!elegida) throw new Error("no encontré la tabla del reporte en el archivo");
+  const { porDia, hi } = partirPorDia(elegida, prueba, f.name, colF);
+  if (k === "VE" || k === "EV" || k === "KM") kk = (k === "VE" ? "V" : k === "EV" ? "E" : "K") + (esSamsara(f.name, elegida, hi) ? "S" : "W");
+  if (kk === "VW" || kk === "VS" || kk === "EW" || kk === "ES") Object.values(porDia).forEach(o => { const a = o.h.concat(o.r); aTextoExcesos(a, hi); o.r = a.slice(o.h.length); });
+  const dias = Object.keys(porDia).sort(); let reemp = 0;
+  await idxRango(kk, dias[0], dias[dias.length - 1]);
+  for (let i = 0; i < dias.length; i++) {
+    const d = dias[i]; paso("Guardando día " + (i + 1) + " de " + dias.length + "…", 10 + i / dias.length * (k === "PU" ? 40 : 85));
+    const r = await guardarDia(kk, d, Object.assign({ s: kk }, porDia[d]), f.name); if (r.reemplazo) reemp++;
+    registrarViejo(k, d, f.name);
+    if (k === "MO") { try { R58.guardarMonitor(porDia[d].h.concat(porDia[d].r), f.name, d); } catch (e) {} }
+    await espera(0);
+  }
+  if (k === "PU") { paso("Calculando puntualidad día por día…", 55); await R58.pun.guardarHoja(elegida, f.name, (t, p) => paso("Puntualidad: " + t, 55 + p * 44)); }
+  if (k === "DI") { try { A.dieLeerArchivo(await enApp(f)); } catch (e) {} }
+  return { dias: dias.length, reemp, rango: [dias[0], dias[dias.length - 1]], ve: k === "VE" || k === "EV" ? dias : [], km: k === "KM" ? dias : [] };
+}
+// Monitor de cada día (para Kilometraje y para saber quién traía la unidad en Excesos)
+async function monitoresDe(dias) {
+  const out = {}; if (!dias.length) return out;
+  const r = await rangoDe("MO", dias[0], dias[dias.length - 1]);
+  dias.forEach(d => { const o = r && r.porDia[d]; if (o) out[d] = { nombre: "Monitor " + d, hojas: { Monitor: o.h.concat(o.r) } }; });
+  for (const d of dias) if (!out[d]) { try { const m = await conTiempo(A.STU_PUENTE.monitor(d), 12000, "leer el Monitor del " + d); if (m && m.hojas) out[d] = { nombre: m.nombre, hojas: m.hojas }; } catch (e) {} }
+  return out;
+}
+function smartUnido(mons) {
+  const ds = Object.keys(mons).sort(); if (!ds.length) return null;
+  let aoa = null;
+  ds.forEach(d => { const g = Object.values(mons[d].hojas)[0] || []; const hi = filaEncabezado(g, e => e.some(x => /fecha inicial/.test(x))); if (!aoa) aoa = g.slice(); else aoa = aoa.concat(g.slice(hi + 1)); });
+  return aoa && { name: "Monitor (" + ds.length + " días)", aoa };
+}
+async function cfgExcesos(a, b, publicar) {
+  const [vw, vs, ew, es] = await Promise.all(["VW", "VS", "EW", "ES"].map(k => rangoDe(k, a, b)));
+  const dias = [...new Set([vw, vs, ew, es].filter(Boolean).flatMap(x => x.dias))].sort();
+  const sm = smartUnido(await monitoresDe(dias));
+  const t = x => x && { name: x.name, aoa: x.aoa, hoja: x.hoja };
+  return { a, b, titulo: a === b ? "" : "del " + corto(a) + " al " + corto(b), webfleet: t(vw), samsara: t(vs), conduccion: t(ew), conduccionSS: t(es), smart: sm, publicar };
+}
+async function cfgKm(a, b, publicar) {
+  const [kw, ks] = await Promise.all([rangoDe("KW", a, b), rangoDe("KS", a, b)]);
+  const dias = [...new Set([kw, ks].filter(Boolean).flatMap(x => x.dias))].sort();
+  let inc = []; try { inc = R58.incidencias(a, b); } catch (e) {}
+  return { a, b, W: kw && { name: kw.name, aoa: kw.aoa }, S: ks && { name: ks.name, aoa: ks.aoa }, mon: await monitoresDe(dias), inc, publicar };
+}
+async function publicarExcesos(dias) {
+  try { const w = await marcoOculto("excesos", "integrado=1&rango=1&carga=1", w => w.E58_LISTO && typeof w.excRango === "function"); await w.excRango(await cfgExcesos(dias[0], dias[dias.length - 1], true)); }
+  catch (e) { toast("Excesos: " + e.message); }
+}
+async function publicarKm(dias) {
+  try { const w = await marcoOculto("kilometraje", "integrado=1&rango=1&carga=1", w => w.K58_LISTO && typeof w.kmRango === "function"); await w.kmRango(await cfgKm(dias[0], dias[dias.length - 1], true)); }
+  catch (e) { toast("Kilometraje: " + e.message); }
+}
+
+/* =====================================================================
+   DATOS DE CADA REPORTE (se bajan una vez por periodo)
+   ===================================================================== */
+const RES = { datos: {}, limpiar() { this.datos = {}; } };
+async function datos(t, fn) {
+  const k = t + "|" + llaveRango();
+  if (!RES.datos[k]) RES.datos[k] = fn().catch(e => { delete RES.datos[k]; throw e; });
+  return RES.datos[k];
+}
+// Puntualidad
+const PI = () => R58.pun.PI;
+const motTxt = k => k === "sin" ? "Sin justificar" : k === "sinreg" ? "Sin registro en la geocerca" : ((R58.pun.motivos.find(m => m.k === k) || {}).t || (A.punCausaTxt ? A.punCausaTxt(k) : k));
+const MOT_COL = { sin: "#C8343C", sinreg: "#8A97AA", gps1: "#5B6B80", gps2: "#2F80ED", tra: "#1D3F94", mec: "#7C3AED", ope: "#E8731A", cam: "#0E7490", otro: "#C98A1B", sinpos: "#94A3B8" };
+async function datosPU() {
+  const [a, b] = S.rangos.r, idx = await conTiempo(R58.pun.indice(a, b), 20000, "leer el resumen de puntualidad"), dias = Object.keys(idx).sort();
+  let inc = []; try { inc = R58.incidencias(a, b); } catch (e) {}
+  const filas = [], porDia = {}; let i = 0;
+  const trabajo = async () => { while (i < dias.length) { const d = dias[i++]; const R = idx[d]; if (R && R.tot - R.ok <= 0) continue; let x = null; try { x = await conTiempo(R58.pun.dia(d), 30000, "bajar la puntualidad del " + d); } catch (e) { AVISOS.add(e.message); } if (x) porDia[d] = x; } };
+  await Promise.all([trabajo(), trabajo(), trabajo(), trabajo()]);
+  const P = PI(), hm = t => { const m = String(t || "").match(/(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+  Object.keys(porDia).sort().forEach(d => {
+    const X = porDia[d];
+    X.filas.forEach(f => {
+      if (R58.pun.ok(f, X.sp)) return;
+      const clave = R58.pun.clave(f), n = R58.pun.notaEf(f, X.notas, X.sp) || {};
+      const hp = String(f[P.hp] || ""), u = String(f[P.u] || ""), ruta = String(f[P.ru] || "");
+      const ic = inc.find(x => x.d === d && x.u === u && Math.abs((hm(x.h) || 0) - (hm(hp) || 0)) <= 15) || inc.find(x => x.d === d && norm(x.ruta) === norm(ruta) && x.h === hp.slice(0, 5));
+      filas.push({ id: d + "|" + clave, d, clave, u, ind: f[P.t] === "I" ? "IDA" : "VUELTA", hp, hr: String(f[P.hr] || "").slice(0, 5), min: f[P.m], ruta, op: f[P.op] || "",
+        m: (X.notas[clave] || {}).m || (n.auto ? n.m : "") || "", auto: !!n.auto && !(X.notas[clave] || {}).m, t: (X.notas[clave] || {}).t || "", por: (X.notas[clave] || {}).por || "", ts: (X.notas[clave] || {}).ts || 0,
+        inc: ic ? (ic.inc ? "Incidencia: " : "Nota: ") + (ic.txt || "") + (ic.por ? " · " + ic.por : "") : "" });
+    });
+  });
+  return { idx, dias, filas };
+}
+const motDe = r => r.m || (!r.hr ? "sinreg" : "sin");
+function donaMot(filas) {
+  const c = {}; filas.forEach(x => sumar(c, motDe(x), 1));
+  const L = Object.entries(c).sort((a, b) => (a[0] === "sin") - (b[0] === "sin") || b[1] - a[1]), tot = filas.length || 1;
+  let ang = 0; const R = 70, r = 44, arc = (a0, a1) => { const p = (a, rr) => [100 + rr * Math.sin(a), 100 - rr * Math.cos(a)], g = a1 - a0 > Math.PI ? 1 : 0, [x0, y0] = p(a0, R), [x1, y1] = p(a1, R), [x2, y2] = p(a1, r), [x3, y3] = p(a0, r); return "M" + x0 + " " + y0 + "A" + R + " " + R + " 0 " + g + " 1 " + x1 + " " + y1 + "L" + x2 + " " + y2 + "A" + r + " " + r + " 0 " + g + " 0 " + x3 + " " + y3 + "Z"; };
+  const just = filas.filter(x => x.m).length, sj = filas.length - just;
+  if (!filas.length) return '<p class="mut">No hubo impuntuales en el periodo.</p>';
+  const svg = '<svg viewBox="0 0 200 200" width="190" height="190" role="img" aria-label="Motivos de impuntualidad">' + (L.length === 1 ? '<circle cx="100" cy="100" r="57" fill="none" stroke="' + (MOT_COL[L[0][0]] || "#999") + '" stroke-width="26"/>' : L.map(([k, v]) => { const a0 = ang, a1 = ang + v / tot * Math.PI * 2 - 0.001; ang += v / tot * Math.PI * 2; return '<path d="' + arc(a0, a1) + '" fill="' + (MOT_COL[k] || "#999") + '" opacity="' + (S.pm && S.pm !== k ? .25 : 1) + '" data-pm="' + esc(k) + '" style="cursor:pointer"><title>' + esc(motTxt(k)) + ": " + v + "</title></path>"; }).join("")) +
+    '<text x="100" y="96" text-anchor="middle" font-size="30" font-weight="900" fill="#0F1E4A">' + Math.round(just / tot * 100) + '%</text><text x="100" y="118" text-anchor="middle" font-size="12" fill="#5B6B80">justificadas</text></svg>';
+  return '<div class="dona">' + svg + '<div class="ley">' + L.map(([k, v]) => '<button data-pm="' + esc(k) + '" class="' + (S.pm === k ? "on" : "") + '"><i style="background:' + (MOT_COL[k] || "#999") + '"></i><span>' + esc(motTxt(k)) + "</span><b>" + v + "</b><em>" + Math.round(v / tot * 100) + "%</em></button>").join("") + (S.pm ? '<button data-pm="">✕ Quitar filtro</button>' : "") + '</div></div><p class="nota">' + (sj ? '<b style="color:#C8343C">Faltan ' + sj + " por justificar.</b> " : "✓ Todas justificadas. ") + "Toca un motivo para ver solo esas vueltas en la tabla. La gráfica se mueve sola al justificar.</p>";
+}
+async function vistaPU() {
+  const D = await datos("PU", datosPU), idx = D.idx;
+  let tot = 0, ok = 0, g = 0, sr = 0; const rut = {}, op = {}, uni = {}, hr = {};
+  D.dias.forEach(d => { const R = idx[d]; tot += R.tot; ok += R.ok; g += R.g || 0; sr += R.sinReg || 0;
+    Object.entries(R.r || {}).forEach(([k, v]) => { const o = rut[k] = rut[k] || [0, 0]; o[0] += v[0]; o[1] += v[1]; });
+    Object.entries(R.o || {}).forEach(([k, v]) => { const o = op[k] = op[k] || [0, 0]; o[0] += v[0]; o[1] += v[1]; });
+    Object.entries(R.u || {}).forEach(([k, v]) => { const o = uni[k] = uni[k] || [0, 0]; o[0] += v[0] + v[2]; o[1] += v[1] + v[3]; });
+    Object.entries(R.h || {}).forEach(([k, v]) => { const o = hr[k.replace(/^h/, "")] = hr[k.replace(/^h/, "")] || [0, 0]; o[0] += v[0]; o[1] += v[1]; }); });
+  if (!tot) return cab("PU") + '<div class="c vacio">No hay puntualidad subida ' + txtRango() + ". Súbela en <b>Archivos</b> (puede ser el archivo del día o del mes completo).</div>";
+  const pct = ok / tot * 100, tarde = tot - ok, falta = Math.max(0, Math.ceil(tot * .98 - ok));
+  const peor = o => Object.entries(o).map(([k, v]) => [k, v[0] - v[1], v[0]]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, t, n]) => [k, t, t + " tarde · " + n1(100 - t / n * 100) + " %"]);
+  const porDia = grupos(D.dias.map(d => ({ d })), L => { let t = 0, k = 0; L.forEach(x => { t += idx[x.d].tot; k += idx[x.d].ok; }); return t ? k / t * 100 : 0; });
+  const q = norm(S.pq), F = S.pf, puede = puedeJust();
+  const ver = D.filas.filter(x => (F === "todas" || (F === "sinmot" && !x.m) || (F === "inc" && x.inc) || (F === "sr" && !x.hr)) && (!S.pm || motDe(x) === S.pm) && (!q || norm(x.u + " " + x.ruta + " " + x.op).includes(q)));
+  const opcs = [["", "— Sin justificar —"]].concat(R58.pun.motivos.filter(m => !m.auto).map(m => [m.k, m.t]));
+  return cab("PU") +
+    '<div class="kpis">' + kpi("Puntualidad del periodo", n1(pct) + " %", n0(ok) + " de " + n0(tot) + ' a tiempo<br><span class="meta">Meta ' + R58.pun.META + " % · " + (falta ? "faltaron " + n0(falta) + " corridas" : "meta cumplida ✓") + "</span>", "grande" + (pct >= R58.pun.META ? " ok" : "")) +
+    kpi("Llegaron tarde", n0(tarde), "de " + n0(tot) + " vueltas") + kpi("Sin registro en la geocerca", n0(sr), "no se sabe si llegó tarde") + kpi("Sin contar fallas de GPS", n1((ok + g) / tot * 100) + " %", "puntualidad real probable") + kpi("Por justificar", D.filas.filter(x => !x.m).length, "de " + D.filas.length + " impuntuales") + "</div>" +
+    '<div class="c" style="margin-bottom:12px"><div class="st">Puntualidad por ' + PERS[S.per] + " · línea = meta " + R58.pun.META + " %</div>" + graf(porDia, v => v >= 98 ? "#1F8A4C" : v >= 95 ? "#C98A1B" : "#E31B23", { max: 100, linea: 98, lineaT: "meta 98 %", fmt: v => n1(v) }) + "</div>" +
+    '<div class="g3"><div class="c"><div class="st">Rutas más impuntuales</div>' + ranking(peor(rut)) + '</div><div class="c"><div class="st">Operadores más impuntuales</div>' + ranking(peor(op)) + '</div><div class="c"><div class="st">Unidades más impuntuales</div>' + ranking(peor(uni)) + "</div></div>" +
+    '<div class="g2"><div class="c"><div class="st">¿Por qué llegaron tarde?</div><div id="donaMot">' + donaMot(D.filas) + '</div></div><div class="c"><div class="st">Vueltas tarde por hora de salida</div>' + graf(Object.keys(hr).sort().map(h => [h, hr[h][0] - hr[h][1]]), "#E31B23", { etq: h => h + ":00" }) + "</div></div>" +
+    '<div class="c"><div class="st">Justificación de impuntuales</div><div class="chips" style="margin-bottom:8px">' + [["todas", "Todas (" + D.filas.length + ")"], ["sinmot", "Por justificar (" + D.filas.filter(x => !x.m).length + ")"], ["inc", "Con incidencia en Activas (" + D.filas.filter(x => x.inc).length + ")"], ["sr", "Sin registro (" + D.filas.filter(x => !x.hr).length + ")"]].map(([k, t]) => '<button data-pf="' + k + '" class="' + (F === k ? "on" : "") + '">' + t + "</button>").join("") + (S.pm ? '<span class="chip" style="background:#FFF1DD;color:#9a5c00">Motivo: ' + esc(motTxt(S.pm)) + "</span>" : "") + '<input class="bus" data-pq="1" placeholder="Buscar unidad, ruta u operador…" value="' + esc(S.pq) + '"></div>' +
+    hoja("pun", [{ k: "d", t: "Día", w: 84, f: r => corto(r.d) }, { k: "u", t: "Unidad", w: 70, f: r => "<b>" + esc(r.u) + "</b>" }, { k: "ind", t: "Ida/Vuelta", w: 84 }, { k: "hp", t: "Programada", w: 92, num: 1 }, { k: "hr", t: "Real", w: 80, num: 1, f: r => r.hr || '<span class="mut">Sin registro</span>' }, { k: "min", t: "Min tarde", w: 80, num: 1, f: r => r.min == null ? "" : '<b style="color:#C8343C">+' + n1(r.min) + "</b>" }, { k: "ruta", t: "Ruta", w: 190 }, { k: "op", t: "Operador", w: 200 },
+      { k: "inc", t: "Incidencia reportada (Activas)", w: 260, f: r => r.inc ? '<span class="inc">⚠ ' + esc(r.inc) + "</span>" : '<span class="mut">—</span>' },
+      { k: "m", t: "Motivo ✎", w: 190, ed: 1, opts: opcs, v: r => motTxt(motDe(r)), f: r => r.m ? '<span class="chip" style="background:' + (MOT_COL[r.m] || "#999") + "22;color:" + (MOT_COL[r.m] || "#333") + '">' + esc(motTxt(r.m)) + (r.auto ? " (auto)" : "") + "</span>" : '<span style="color:#C8343C;font-weight:800">Por justificar</span>' + (r.inc ? ' <span class="mut" style="font-size:11px">· ver incidencia</span>' : "") },
+      { k: "t", t: "Comentario ✎", w: 260, ed: 1, f: r => esc(r.t || "") + (r.por ? ' <span class="mut" style="font-size:11px">· ' + esc(r.por) + (r.ts ? " " + new Date(r.ts).toTimeString().slice(0, 5) : "") + "</span>" : "") }],
+      ver, { puede, porque: area() + " solo puede ver. Justifican: Torre de Control, Supervisión, Despacho y Desarrollo.",
+        alGuardar: async (r, c) => { const n = await R58.pun.nota(r.d, r.clave, c.k, r[c.k]); r.por = (n && n.por) || quien(); r.ts = (n && n.ts) || Date.now(); r.auto = false; const el = $("donaMot"); if (el) el.innerHTML = donaMot(D.filas); },
+        nota: "«Incidencia reportada» sale sola de lo que se anotó en Activas a esa vuelta. Cada motivo o comentario guarda quién y a qué hora, y se ve igual en la pantalla de Puntualidad de la app." }) + "</div>";
+}
+// Diésel (de la bomba)
+function leerDiesel(aoa) {
+  const hi = filaEncabezado(aoa, e => e.includes("cantidad")), e = hdrNorm(aoa[hi]), c = n => e.findIndex(x => x === n || x.startsWith(n));
+  const ci = { marca: c("marca"), id: c("identificador"), prod: c("producto"), pre: c("precio"), l: c("cantidad"), imp: c("importe"), tk: c("ticket"), km: c("km"), f: e.findIndex(x => /^fecha/.test(x)) };
+  const out = [];
+  for (let i = hi + 1; i < aoa.length; i++) { const r = aoa[i] || []; if (ci.prod >= 0 && r[ci.prod] && !/diesel/.test(norm(r[ci.prod]))) continue;
+    const u = (String(r[ci.marca] == null ? "" : r[ci.marca]).match(/\d{4}/) || String(r[ci.id] == null ? "" : r[ci.id]).match(/\d{4}/) || [""])[0]; const d = isoDe(r[ci.f]); if (!u || !d) continue;
+    const fv = r[ci.f]; let h = ""; if (typeof fv === "number") { const s = Math.round((fv % 1) * 86400); h = calP2(Math.floor(s / 3600)) + ":" + calP2(Math.floor(s / 60) % 60); } else { const m = String(fv).match(/(\d{1,2}):(\d{2})/); h = m ? calP2(m[1]) + ":" + m[2] : ""; }
+    out.push({ d, h, u, l: +r[ci.l] || 0, km: +r[ci.km] || 0, imp: +r[ci.imp] || 0, pr: +r[ci.pre] || 0, tk: r[ci.tk] == null ? "" : String(r[ci.tk]).replace(/\.0$/, "") }); }
+  return out;
+}
+async function vistaDI() {
+  const R = await datos("DI", async () => { const [a, b] = S.rangos.r; const x = await rangoDe("DI", a, b); return x ? leerDiesel(x.aoa) : []; });
+  const L = R.filter(x => enRango(x.d));
+  if (!L.length) return cab("DI") + '<div class="c vacio">No hay consumos de diésel subidos ' + txtRango() + ". Súbelos en <b>Archivos</b>.</div>";
+  const porU = {}; L.forEach(x => (porU[x.u] = porU[x.u] || []).push(x));
+  let kmT = 0, ltT = 0; const cargas = [];
+  const filas = Object.keys(porU).map(u => { const l = porU[u].slice().sort((a, b) => (a.d + a.h).localeCompare(b.d + b.h)); let km = 0, q = 0;
+    l.forEach((x, i) => { const dk = i ? x.km - l[i - 1].km : null, ok = dk > 0 && dk <= 1500 && x.l > 0 && dk / x.l >= 1 && dk / x.l <= 8; if (ok) { km += dk; q += x.l; } cargas.push(Object.assign({}, x, { rec: ok ? dk : "", r: ok ? Math.round(dk / x.l * 100) / 100 : "" })); });
+    kmT += km; ltT += q; return { u, cargas: l.length, l: Math.round(l.reduce((s, x) => s + x.l, 0) * 10) / 10, imp: Math.round(l.reduce((s, x) => s + x.imp, 0)), km, r: q ? Math.round(km / q * 100) / 100 : "" }; });
+  const lt = L.reduce((s, x) => s + x.l, 0), imp = L.reduce((s, x) => s + x.imp, 0);
+  return cab("DI") + '<div class="kpis">' + kpi("Litros", n0(lt), n0(L.length) + " cargas") + kpi("Importe", "$" + n0(imp), "precio prom. $" + (lt ? (imp / lt).toFixed(2) : "—")) + kpi("Rendimiento", ltT ? (kmT / ltT).toFixed(2) + " km/l" : "—", "km del odómetro ÷ litros") + kpi("Unidades", filas.length) + "</div>" +
+    '<div class="g2"><div class="c"><div class="st">Litros por ' + PERS[S.per] + "</div>" + graf(grupos(L, g => g.reduce((s, x) => s + x.l, 0)), "#0E7490") + '</div><div class="c"><div class="st">Unidades con peor rendimiento</div>' + ranking(filas.filter(x => x.r).sort((a, b) => a.r - b.r).slice(0, 7).map(x => ["U " + x.u, 8 - x.r, x.r.toFixed(2) + " km/l"]), { c: "#0E7490" }) + "</div></div>" +
+    '<div class="c"><div class="st">Por unidad</div>' + hoja("dslU", [{ k: "u", t: "Unidad", w: 80, f: r => "<b>" + r.u + "</b>" }, { k: "cargas", t: "Cargas", w: 80, num: 1 }, { k: "l", t: "Litros", w: 90, num: 1, f: r => n1(r.l) }, { k: "imp", t: "Importe", w: 110, num: 1, f: r => "$" + n0(r.imp) }, { k: "km", t: "Km recorridos", w: 120, num: 1, f: r => n0(r.km) }, { k: "r", t: "km/l", w: 80, num: 1, f: r => r.r ? "<b>" + r.r.toFixed(2) + "</b>" : "—" }], filas) +
+    '<div class="st" style="margin-top:14px">Cada carga</div>' + hoja("dsl", [{ k: "d", t: "Día", w: 84, f: r => corto(r.d) }, { k: "h", t: "Hora", w: 64 }, { k: "u", t: "Unidad", w: 72, f: r => "<b>" + r.u + "</b>" }, { k: "l", t: "Litros", w: 80, num: 1, f: r => n1(r.l) }, { k: "km", t: "Odómetro", w: 100, num: 1, f: r => n0(r.km) }, { k: "rec", t: "Km desde la carga anterior", w: 190, num: 1, f: r => r.rec === "" ? '<span class="mut">—</span>' : n0(r.rec) }, { k: "r", t: "km/l", w: 70, num: 1, f: r => r.r === "" ? "" : "<b>" + r.r.toFixed(2) + "</b>" }, { k: "pr", t: "Precio", w: 80, num: 1, f: r => r.pr ? "$" + r.pr.toFixed(2) : "" }, { k: "imp", t: "Importe", w: 100, num: 1, f: r => "$" + n0(r.imp) }, { k: "tk", t: "Ticket", w: 110 }], cargas) + "</div>";
+}
+// Cambios programados (bitácora de cada día)
+async function vistaCP() {
+  let L = []; try { L = R58.cambios(S.rangos.r[0], S.rangos.r[1]); } catch (e) {}
+  const nU = L.filter(x => x.tipo === "Unidad").length, hechos = L.filter(x => x.est === "Realizado").length, mots = {}; L.forEach(x => sumar(mots, x.mot || "Sin motivo", 1));
+  return cab("CP") + '<div class="kpis">' + kpi("Cambios", L.length, txtRango()) + kpi("De unidad", nU, "taller, falla, siniestro…") + kpi("De operador", L.length - nU, "falta, préstamo, permiso…") + kpi("Realizados", hechos, (L.length - hechos) + " deshechos o corregidos") + kpi("Vueltas movidas", L.reduce((s, x) => s + x.vueltas, 0), "corridas que cambiaron de mano") + "</div>" +
+    '<div class="g2"><div class="c"><div class="st">Por qué se cambió</div>' + ranking(Object.entries(mots).sort((a, b) => b[1] - a[1]).slice(0, 10), { c: "#7C3AED" }) + '</div><div class="c"><div class="st">Cambios por ' + PERS[S.per] + "</div>" + graf(grupos(L, g => g.length), "#7C3AED") + "</div></div>" +
+    '<div class="c"><div class="st">Bitácora</div>' + hoja("cp", [{ k: "d", t: "Día", w: 84, f: r => corto(r.d) }, { k: "h", t: "Hora vuelta", w: 90 }, { k: "ruta", t: "Ruta", w: 210 }, { k: "tipo", t: "Cambio", w: 96, f: r => '<span class="chip">' + r.tipo + "</span>" }, { k: "u", t: "Unidad", w: 120, f: r => r.u2 ? esc(r.u) + " → <b>" + esc(r.u2) + "</b>" : esc(r.u) }, { k: "opSal", t: "Sale", w: 180 }, { k: "opEnt", t: "Entra", w: 180 }, { k: "mot", t: "Motivo", w: 170 }, { k: "vueltas", t: "Vueltas", w: 74, num: 1 }, { k: "est", t: "Estado", w: 110, f: r => '<span class="chip ' + (r.est === "Realizado" ? "ok" : "warn") + '">' + r.est + "</span>" }, { k: "por", t: "Lo registró", w: 150 }], L, { vacio: "No hubo cambios programados " + txtRango() + ".", nota: "Sale de la bitácora de cambios de cada día (Activas, Tablero y Flota). Solo aparecen los días que la app todavía tiene guardados." }) + "</div>";
+}
+// Operadores: lo que registran en su app (vueltas extra y tickets de diésel)
+async function datosOP() {
+  const [vx, dsl] = nube() ? await Promise.all(["vx", "diesel"].map(n => conTiempo(fb().ref("operadores_app/" + n).once("value"), 20000, "leer lo que registran los operadores (" + n + ")").then(s => s.val() || {}).catch(e => { AVISOS.add(e.message); return {}; }))) : [{}, {}];
+  const nombres = {}; try { A.STU_PUENTE.op.operadores().forEach(o => nombres[o.clave] = o.nombre); } catch (e) {}
+  const L = [];
+  Object.entries(vx).forEach(([c, xs]) => Object.entries(xs || {}).forEach(([id, x]) => { if (x && x.f) L.push({ nodo: "vx", c, id, tipo: "Vuelta extra", d: x.f, h: x.h || "", cl: c, op: nombres[c] || "", u: x.u || "", ruta: x.r || "", k1: x.k1 || "", k2: x.k2 || "", km: x.km || (x.k2 > x.k1 ? x.k2 - x.k1 : ""), l: "", folio: "", mot: x.mot || "", est: x.rev ? (x.rev.ok ? "Confirmado" : "No procede") : "Por confirmar", corr: x.corr || null }); }));
+  Object.entries(dsl).forEach(([c, xs]) => Object.entries(xs || {}).forEach(([id, x]) => { if (x && x.f) L.push({ nodo: "diesel", c, id, tipo: "Ticket diésel", d: x.f, h: x.ts ? new Date(x.ts).toTimeString().slice(0, 5) : "", cl: c, op: nombres[c] || "", u: x.u || "", ruta: "", k1: "", k2: x.km || "", km: "", l: x.l || "", folio: x.folio || "", mot: x.lleno ? "Tanque lleno" : "Repuso", est: x.rev ? (x.rev.ok === false ? "Revisar" : "Confirmado") : "Por confirmar", corr: x.corr || null }); }));
+  return L.sort((a, b) => (a.d + a.h).localeCompare(b.d + b.h));
+}
+const CAMPO_OP = { vx: { h: "h", u: "u", ruta: "r", k1: "k1", k2: "k2", mot: "mot" }, diesel: { u: "u", k2: "km", l: "l", folio: "folio" } };
+async function vistaOP() {
+  const T = await datos("OP", datosOP);
+  const L = T.filter(x => enRango(x.d) && (S.of === "todas" || (S.of === "vx" ? x.nodo === "vx" : x.nodo === "diesel")));
+  const vx = L.filter(x => x.nodo === "vx"), tk = L.filter(x => x.nodo === "diesel");
+  return cab("OP") + '<div class="kpis">' + kpi("Vueltas extra", vx.length, n0(vx.reduce((s, x) => s + (+x.km || 0), 0)) + " km") + kpi("Tickets de diésel", tk.length, n0(tk.reduce((s, x) => s + (+x.l || 0), 0)) + " litros") + kpi("Por confirmar", L.filter(x => x.est === "Por confirmar").length, "falta revisarlos") + kpi("Operadores", new Set(L.map(x => x.cl)).size, "registraron algo") + "</div>" +
+    '<div class="c"><div class="chips" style="margin-bottom:8px">' + [["todas", "Todo"], ["vx", "Vueltas extra"], ["tk", "Tickets de diésel"]].map(([k, t]) => '<button data-of="' + k + '" class="' + (S.of === k ? "on" : "") + '">' + t + "</button>").join("") + "</div>" +
+    hoja("op", [{ k: "tipo", t: "Tipo", w: 112, f: r => '<span class="chip">' + esc(r.tipo) + "</span>" }, { k: "d", t: "Día", w: 90, f: r => corto(r.d) }, { k: "h", t: "Hora", w: 64, ed: 1 }, { k: "cl", t: "Clave", w: 74 }, { k: "op", t: "Operador", w: 210 }, { k: "u", t: "Unidad", w: 70, ed: 1 }, { k: "ruta", t: "Ruta", w: 180, ed: 1 }, { k: "k1", t: "Km inicial", w: 92, num: 1, ed: 1 }, { k: "k2", t: "Km final / odómetro", w: 140, num: 1, ed: 1 }, { k: "km", t: "Km", w: 62, num: 1 }, { k: "l", t: "Litros", w: 70, num: 1, ed: 1 }, { k: "folio", t: "Ticket", w: 120, ed: 1 }, { k: "mot", t: "Motivo", w: 150, ed: 1 }, { k: "est", t: "Estado", w: 120, f: r => '<span class="chip ' + (r.est === "Confirmado" ? "ok" : r.est === "Por confirmar" ? "warn" : "mal") + '">' + esc(r.est) + "</span>" }, { k: "cx", t: "Corregido", w: 170, v: r => r.corr ? 1 : 0, f: r => r.corr ? '<span class="mut" style="font-size:11.5px">' + esc(Object.entries(r.corr).map(([k, x]) => k + ": antes " + x.antes + " · " + (x.por || "")).join(" / ")) + "</span>" : "" }], L,
+      { puede: puedeOp(), porque: area() + " solo puede ver (corrigen Supervisión, Jefatura y Desarrollo)",
+        alGuardar: async (r, c, antes) => {
+          const campo = (CAMPO_OP[r.nodo] || {})[c.k]; if (!campo) throw new Error("ese dato no se corrige en " + r.tipo.toLowerCase());
+          if (r.nodo === "vx" && (c.k === "k1" || c.k === "k2")) { r.km = +r.k2 > +r.k1 ? r.k2 - r.k1 : 0; }
+          const corr = { antes: antes == null ? "" : antes, por: quien(), ts: Date.now() };
+          r.corr = Object.assign({}, r.corr || {}, { [c.t.replace(" ✎", "")]: corr });
+          if (nube()) { const base = "operadores_app/" + r.nodo + "/" + r.c + "/" + r.id; const up = { [campo]: r[c.k], ["corr/" + campo]: corr }; if (r.nodo === "vx" && (c.k === "k1" || c.k === "k2")) up.km = r.km; await fb().ref(base).update(up); }
+        }, vacio: "Ningún operador registró vueltas extra ni tickets " + txtRango() + ".", nota: "Solo lo que registran los operadores en su app. Lo que se corrija aquí se guarda con quién lo cambió y el dato anterior, y el operador lo ve corregido." }) + "</div>";
+}
+
+/* =====================================================================
+   KILOMETRAJE, EXCESOS Y EVENTOS: los módulos de siempre (sin su encabezado) con el periodo elegido
+   ===================================================================== */
+const MOD = {
+  KM: { arch: "kilometraje", q: "integrado=1&rango=1", listo: w => w.K58_LISTO && typeof w.kmRango === "function", correr: (w, a, b) => cfgKm(a, b, false).then(c => w.kmRango(c)), excel: w => w.kmExportarExcel && w.kmExportarExcel(), tabla: "#tblDay" },
+  VE: { arch: "excesos", q: "integrado=1&rango=1&vista=resumen", listo: w => w.E58_LISTO && typeof w.excRango === "function", correr: (w, a, b) => cfgExcesos(a, b, false).then(c => w.excRango(c)), excel: w => w.excExportar && w.excExportar(), tabla: "#tDet" },
+  EV: { arch: "excesos", q: "integrado=1&rango=1&vista=conduccion", listo: w => w.E58_LISTO && typeof w.excRango === "function", correr: (w, a, b) => cfgExcesos(a, b, false).then(c => w.excRango(c)), excel: w => w.excExportar && w.excExportar(), tabla: "#tCond" }
+};
+const MV = {}; // marcos visibles: { fr, w, rango }
+function marcoVisible(t) {
+  const M = MOD[t]; let x = MV[t];
+  if (!x) {
+    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = TIPOS[t][0]; fr.src = M.arch + ".html?" + M.q + "&v=5.7";
+    x = MV[t] = { fr, w: null, rango: "", listo: null };
+    x.listo = new Promise(ok => fr.addEventListener("load", async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !M.listo(w); i++) await espera(100); x.w = w; ok(w); }));
+    $("marcos").appendChild(fr);
+    // el marco crece con su contenido (sin doble barra de desplazamiento)
+    setInterval(() => { try { if (fr.style.display !== "none" && x.w) { const h = x.w.document.documentElement.scrollHeight; if (Math.abs(h - fr.offsetHeight) > 8) fr.style.height = Math.max(500, h) + "px"; } } catch (e) {} }, 700);
+  }
+  return x;
+}
+async function mostrarModulo(t) {
+  const x = marcoVisible(t);
+  Object.entries(MV).forEach(([k, m]) => m.fr.style.display = k === t ? "block" : "none");
+  const llave = llaveRango(); if (x.rango === llave) return;
+  x.rango = llave; $("estadoMarco").innerHTML = cargando("Calculando " + TIPOS[t][0].toLowerCase() + " " + txtRango() + "…");
+  try { const w = await conTiempo(x.listo, 45000, "abrir " + TIPOS[t][0]); if (x.rango !== llave) return; await conTiempo(MOD[t].correr(w, S.rangos.r[0], S.rangos.r[1]), 180000, "calcular " + TIPOS[t][0].toLowerCase()); }
+  catch (e) { x.rango = ""; $("estadoMarco").innerHTML = '<div class="c vacio">No se pudo calcular: ' + esc(e.message || e) + '<br><button class="btn" data-a="reintentar" style="margin-top:10px">Volver a intentar</button></div>'; return; }
+  if (x.rango === llave) $("estadoMarco").innerHTML = "";
+}
+
+/* =====================================================================
+   ARCHIVOS · subir, ver por día, versiones y respaldo del mes
+   ===================================================================== */
+const TIPOS = { CP: ["Cambios programados", "#7C3AED"], PU: ["Puntualidad", "#0F1E4A"], KM: ["Kilometraje", "#0052CC"], VE: ["Excesos", "#E31B23"], EV: ["Eventos", "#C2410C"], DI: ["Diésel", "#0E7490"], OP: ["Operadores", "#1F8A4C"] };
+const MAT = ["PU", "KM", "VE", "EV", "DI", "MO"];
+const NOM_MAT = { PU: "Puntualidad", KM: "Kilometraje", VE: "Excesos", EV: "Eventos", DI: "Diésel", MO: "Monitor" };
+const COL_MAT = { PU: "#0F1E4A", KM: "#0052CC", VE: "#E31B23", EV: "#C2410C", DI: "#0E7490", MO: "#C2610F" };
+async function vistaARCH() {
+  const [a, b] = S.rangos.r, ds = diasRango().slice(0, 62);
+  const kinds = [].concat(...MAT.map(t => GRUPO[t]));
+  await Promise.all(kinds.map(k => idxRango(k, a, b)));
+  const versiones = (t, d) => [].concat(...GRUPO[t].map(k => { const e = (ST.idx[k] || {})[d]; return e && e.vs ? Object.entries(e.vs).map(([ts, m]) => Object.assign({}, m, { k, vts: ts, uso: String(e.uso) === String(ts) })) : []; })).sort((x, y) => String(x.vts).localeCompare(String(y.vts)));
+  const mes = CAL_MS[+b.slice(5, 7) - 1], sel = S.selA;
+  let h = '<div class="cab" style="--c:#1D3F94"><span class="bd" style="background:#1D3F94;height:34px;min-width:34px;border-radius:9px">⇪</span><div><h2>Archivos</h2><span class="mut">El único lugar donde se suben archivos · alimenta todos los reportes y la app de operadores</span></div><div class="der"><div style="width:250px">' + campoRango("r") + '</div><button class="btn" data-a="respaldo">⬇ Respaldo de ' + mes + "</button></div></div>";
+  h += puedeSubir() ? '<label class="drop" id="drop" for="arch"><span class="ic">⇪</span><div><b>Suelta aquí los archivos del día… o del mes completo</b><br><span class="mut">Puntualidad, Kilometraje, Excesos, Eventos y Diésel (Webfleet o Samsara), Monitor y Plantilla. Si traen varios días, se reparten solos día por día. Si un día ya tenía archivo, el nuevo se usa y el anterior queda guardado: no se borra nada.</span></div><input type="file" id="arch" multiple accept=".xlsx,.xls,.csv" hidden></label>'
+    : '<div class="c mut">Por ahora solo Desarrollo sube archivos. Aquí ves qué hay subido por día.</div>';
+  h += '<div id="subidas">' + htmlSubidas() + "</div>";
+  h += '<div class="c" style="margin-top:12px"><div class="st">Qué hay subido por día · toca un cuadro para ver sus versiones</div><div class="scroll" style="max-height:none"><table class="mat"><tr><th></th>' + ds.map(d => "<th>" + d.slice(8) + "<br>" + DSN[calDe(d).getDay()].slice(0, 2) + "</th>").join("") + "</tr>" +
+    MAT.map(t => '<tr><th style="text-align:left;white-space:nowrap"><span class="bd" style="background:' + COL_MAT[t] + '">' + t + "</span> " + NOM_MAT[t] + "</th>" + ds.map(d => { const v = versiones(t, d); return '<td data-celda="' + t + "|" + d + '" class="' + (!v.length ? "no" : v.length > GRUPO[t].filter(k => (ST.idx[k] || {})[d]).length ? "v2" : "si") + '" style="cursor:pointer' + (sel === t + "|" + d ? ";outline:2px solid var(--texto)" : "") + '" title="' + (v.length ? esc(v.filter(x => x.uso).map(x => x.n).join(" + ")) + (v.length > 1 ? " · " + v.length + " versiones guardadas" : "") : "Sin archivo") + '">' + (!v.length ? "·" : v.length > 1 ? v.length : "✓") + "</td>"; }).join("") + "</tr>").join("") +
+    '</table></div><p class="nota"><span class="chip ok">✓</span> un archivo &nbsp; <span class="chip" style="background:#DCE7FF">2</span> se volvió a subir (número de versiones; se usa la última y las otras quedan guardadas) &nbsp; <span class="chip">·</span> falta. Cambios programados no se suben: se registran solos en la app.</p></div>';
+  if (sel) { const [t, d] = sel.split("|"), v = versiones(t, d);
+    h += '<div class="c" style="margin-top:12px"><div class="st">' + NOM_MAT[t] + " · " + corto(d) + " · versiones (ninguna se puede borrar ni cambiar)</div>" + (v.length ? '<div class="scroll"><table><tr><th>#</th><th>Tipo</th><th>Archivo</th><th>Subido</th><th>Por</th><th class="num">Renglones</th><th class="num">KB</th><th></th></tr>' + v.map((x, i) => "<tr><td>" + (i + 1) + "</td><td>" + esc(SUB[x.k]) + "</td><td>" + esc(x.n) + "</td><td>" + (x.ts ? new Date(+x.ts).toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" }) : "") + "</td><td>" + esc(x.por) + '</td><td class="num">' + n0(x.filas) + '</td><td class="num">' + (x.kb || "") + "</td><td>" + (x.uso ? '<span class="chip ok">En uso</span>' : puedeSubir() ? '<button class="btn sec mini" data-rest="' + x.k + "|" + d + "|" + x.vts + '">Volver a usar esta</button>' : "") + "</td></tr>").reverse().join("") + "</table></div>" : '<p class="mut">No hay archivo de ese día.</p>') + "</div>"; }
+  if (S.verResp) h += htmlRespaldo(b);
+  return h;
+}
+function htmlSubidas() {
+  if (!S.subidas.length) return "";
+  return '<div class="c" style="margin-top:10px"><div class="st">Subiendo · se parte por día sin congelar la app</div>' + S.subidas.slice(0, 12).map((s, i) => '<div class="prog"><span class="bd" style="background:' + (s.t && TIPOS_A[s.t] ? TIPOS_A[s.t][1] : "#94A3B8") + '">' + (s.t || "…") + '</span><span class="pn" title="' + esc(s.n) + '">' + esc(s.n) + '</span><span class="b"><i style="width:' + s.p + "%;" + (s.mal ? "background:#C8343C" : "") + '"></i></span><span class="pt' + (s.mal ? " mal" : "") + '">' + esc(s.txt) + "</span>" + (s.pl ? '<button class="btn mini" data-pl="' + i + '">Crear día</button>' : "") + "</div>").join("") + "</div>";
+}
+function pintarSubidas() { const e = $("subidas"); if (e) e.innerHTML = htmlSubidas(); }
+function htmlRespaldo(b) {
+  const ym = b.slice(0, 7), mes = CAL_MS[+ym.slice(5) - 1], Mes = mes[0].toUpperCase() + mes.slice(1), d1 = ym + "-01";
+  return '<div class="c resp" style="margin-top:10px"><div class="st">Respaldo de ' + mes + " · así viene el ZIP</div><pre>Respaldo STU BUAP - " + Mes + " " + ym.slice(0, 4) + ".zip\n├─ 00 Resumen del mes.csv        ← cuántos registros hay por día y reporte\n├─ LEEME.txt\n├─ " + d1 + " " + DSN[calDe(d1).getDay()] + "/\n│   ├─ " + d1 + " Cambios programados.csv\n│   ├─ " + d1 + " Puntualidad.csv          ← con motivo, comentario e incidencia\n│   ├─ " + d1 + " Kilometraje Webfleet.csv\n│   ├─ " + d1 + " Excesos de velocidad Webfleet.csv\n│   ├─ " + d1 + " Eventos de conducción Webfleet.csv\n│   ├─ " + d1 + " Diésel.csv\n│   └─ " + d1 + " Operadores (vueltas extra y tickets).csv\n└─ …una carpeta por día hasta fin de mes</pre>" +
+    '<button class="btn" data-a="zip">Descargar ZIP de ' + mes + '</button> <span class="mut" id="zipTxt"></span><p class="nota">CSV: se abre con doble clic en Excel y pesa mucho menos que el .xlsx. Generarlo no cambia ni borra nada.</p></div>';
+}
+
+/* ---------------- Respaldo del mes (ZIP con CSV por día) ---------------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }; })();
+async function zipArmar(archivos) {
+  const enc = new TextEncoder(), partes = [], central = []; let off = 0;
+  const desinflar = async b => { if (typeof CompressionStream === "undefined") return null; try { return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); } catch (e) { return null; } };
+  const now = new Date(), dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF, dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+  for (const [nombre, datosA] of archivos) {
+    const n = enc.encode(nombre), b = typeof datosA === "string" ? enc.encode(datosA) : datosA, crc = CRC(b), z = await desinflar(b), met = z ? 8 : 0, cuerpo = z || b;
+    const lh = new DataView(new ArrayBuffer(30)); lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, met, true); lh.setUint16(10, dt, true); lh.setUint16(12, dd, true); lh.setUint32(14, crc, true); lh.setUint32(18, cuerpo.length, true); lh.setUint32(22, b.length, true); lh.setUint16(26, n.length, true);
+    partes.push(new Uint8Array(lh.buffer), n, cuerpo);
+    const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, met, true); ch.setUint16(12, dt, true); ch.setUint16(14, dd, true); ch.setUint32(16, crc, true); ch.setUint32(20, cuerpo.length, true); ch.setUint32(24, b.length, true); ch.setUint16(28, n.length, true); ch.setUint32(42, off, true);
+    central.push(new Uint8Array(ch.buffer), n); off += 30 + n.length + cuerpo.length;
+    await espera(0);
+  }
+  const tamC = central.reduce((s, x) => s + x.length, 0), fin = new DataView(new ArrayBuffer(22));
+  fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, archivos.length, true); fin.setUint16(10, archivos.length, true); fin.setUint32(12, tamC, true); fin.setUint32(16, off, true);
+  return new Blob(partes.concat(central, [new Uint8Array(fin.buffer)]), { type: "application/zip" });
+}
+const csvCelda = v => { v = v == null ? "" : String(v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const csv = filas => "﻿" + filas.map(r => (r || []).map(csvCelda).join(",")).join("\r\n");
+async function respaldoMes() {
+  const ym = S.rangos.r[1].slice(0, 7), a = ym + "-01", fin = new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate(), b = ym + "-" + calP2(fin);
+  const mes = CAL_MS[+ym.slice(5) - 1], Mes = mes[0].toUpperCase() + mes.slice(1), raiz = "Respaldo STU BUAP - " + Mes + " " + ym.slice(0, 4) + "/";
+  const txt = t => { const e = $("zipTxt"); if (e) e.textContent = t; };
+  txt("Juntando el mes…");
+  const out = [], resumen = [["Fecha", "Día", "Cambios programados", "Puntualidad (vueltas)", "Kilometraje (viajes)", "Excesos", "Eventos", "Diésel (cargas)", "Operadores (registros)"]];
+  const kinds = ["KW", "KS", "VW", "VS", "EW", "ES", "DI"], NOMK = { KW: "Kilometraje Webfleet", KS: "Kilometraje Samsara", VW: "Excesos de velocidad Webfleet", VS: "Excesos de velocidad Samsara", EW: "Eventos de conducción Webfleet", ES: "Eventos de conducción Samsara", DI: "Diésel" };
+  const rr = {}; for (const k of kinds) { rr[k] = await rangoDe(k, a, b); txt("Juntando " + NOMK[k] + "…"); }
+  let cps = []; try { cps = R58.cambios(a, b); } catch (e) {}
+  let ops = []; try { ops = await datosOP(); } catch (e) {}
+  const pidx = await R58.pun.indice(a, b), P = PI();
+  for (let d = a; d <= b; d = calMas(d, 1)) {
+    const carp = raiz + d + " " + DSN[calDe(d).getDay()] + "/", cuenta = { cp: 0, pu: 0, km: 0, ve: 0, ev: 0, di: 0, op: 0 };
+    const cp = cps.filter(x => x.d === d); cuenta.cp = cp.length;
+    if (cp.length) out.push([carp + d + " Cambios programados.csv", csv([["Fecha", "Hora vuelta", "Ruta", "Cambio", "Unidad", "Unidad nueva", "Sale", "Entra", "Motivo", "Vueltas", "Estado", "Registró"]].concat(cp.map(x => [x.d, x.h, x.ruta, x.tipo, x.u, x.u2, x.opSal, x.opEnt, x.mot, x.vueltas, x.est, x.por])))]);
+    if (pidx[d]) { txt("Puntualidad " + corto(d) + "…"); const X = await R58.pun.dia(d); if (X) { cuenta.pu = X.filas.length;
+      out.push([carp + d + " Puntualidad.csv", csv([["Fecha", "Ida/Vuelta", "Hora programada", "Hora real", "Min tarde", "Puntual", "Ruta", "Unidad", "Operador", "Motivo", "Comentario", "Justificó"]].concat(X.filas.map(f => { const n = X.notas[R58.pun.clave(f)] || {}, ok = R58.pun.ok(f, X.sp); return [d, f[P.t] === "I" ? "IDA" : "VUELTA", f[P.hp], f[P.hr], ok ? "" : f[P.m], ok ? "Sí" : "No", f[P.ru], f[P.u], f[P.op], ok ? "" : n.m ? motTxt(n.m) : "", n.t || "", n.por || ""]; })))]); } }
+    kinds.forEach(k => { const x = rr[k] && rr[k].porDia[d]; if (!x) return; const n = x.r.length; if (/^K/.test(k)) cuenta.km += n; else if (/^V/.test(k)) cuenta.ve += n; else if (/^E/.test(k)) cuenta.ev += n; else cuenta.di += n;
+      out.push([carp + d + " " + NOMK[k] + ".csv", csv(x.h.slice(-1).concat(x.r))]); });
+    const od = ops.filter(x => x.d === d); cuenta.op = od.length;
+    if (od.length) out.push([carp + d + " Operadores (vueltas extra y tickets).csv", csv([["Tipo", "Fecha", "Hora", "Clave", "Operador", "Unidad", "Ruta", "Km inicial", "Km final / odómetro", "Km", "Litros", "Ticket", "Motivo", "Estado"]].concat(od.map(x => [x.tipo, x.d, x.h, x.cl, x.op, x.u, x.ruta, x.k1, x.k2, x.km, x.l, x.folio, x.mot, x.est])))]);
+    resumen.push([d, DSN[calDe(d).getDay()], cuenta.cp, cuenta.pu, cuenta.km, cuenta.ve, cuenta.ev, cuenta.di, cuenta.op]);
+    await espera(0);
+  }
+  out.unshift([raiz + "00 Resumen del mes.csv", csv(resumen)], [raiz + "LEEME.txt", "Respaldo mensual de Reportes · Rol Operativo STU BUAP\r\nPeriodo: " + calDmy(a) + " al " + calDmy(b) + "\r\nGenerado: " + new Date().toLocaleString("es-MX") + " por " + quien() + "\r\n\r\nUna carpeta por día (AAAA-MM-DD día). Dentro, un archivo por reporte con la fecha en el nombre.\r\nFormato CSV: se abre con doble clic en Excel y pesa mucho menos que un .xlsx.\r\n«00 Resumen del mes.csv» dice cuántos registros tiene cada reporte por día.\r\nSe usa la versión «En uso» de cada día. Motivo y comentario de puntualidad salen como quedaron justificados.\r\nGuárdalo en tu Drive. Generarlo no cambia ni borra nada de la app.\r\n"]);
+  txt("Comprimiendo " + out.length + " archivos…");
+  const blob = await zipArmar(out);
+  const nombre = "Respaldo STU BUAP - " + Mes + " " + ym.slice(0, 4) + ".zip";
+  try { A.STU_PUENTE.op.descargar(blob, nombre); } catch (e) { const l = document.createElement("a"); l.href = URL.createObjectURL(blob); l.download = nombre; l.click(); }
+  txt("Listo: " + nombre + " · " + (blob.size / 1048576).toFixed(2) + " MB");
+}
+
+/* =====================================================================
+   PANTALLA
+   ===================================================================== */
+function cab(t) {
+  const T = TIPOS[t], sub = { CP: "Cada cambio de unidad u operador que se hace en la app · se registra solo", PU: "IDA y VUELTA · punto inicial (geocercas) · meta 98 %", KM: "Webfleet (8002–8104) + Samsara (8105–8127) · se calcula solo con el periodo", VE: "Webfleet + Samsara · Periférico Ecológico a 90 km/h", EV: "Frenados, aceleraciones y giros bruscos del GPS", DI: "Consumos de la bomba · rendimiento por km del odómetro", OP: "Lo que registran los operadores en su app: vueltas extra y tickets de diésel" }[t];
+  return '<div class="cab" style="--c:' + T[1] + '"><span class="bd" style="background:' + T[1] + ';height:34px;min-width:34px;border-radius:9px">' + t + '</span><div><h2>' + T[0] + '</h2><span class="mut">' + sub + '</span></div><div class="der"><div style="width:250px" title="El periodo es el mismo para todos los reportes">' + campoRango("r") + '</div><div class="seg">' + [["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"]].map(([k, x]) => '<button data-per="' + k + '" class="' + (S.per === k ? "on" : "") + '">' + x + "</button>").join("") + '</div><button class="btn sec" data-a="copiar">Copiar</button><button class="btn" data-a="excel">Descargar Excel</button></div></div>';
+}
+const VISTAS = { ARCH: vistaARCH, CP: vistaCP, PU: vistaPU, DI: vistaDI, OP: vistaOP, RI: async () => '<div id="r-img"></div>' };
+let turno = 0;
+async function pintar() {
+  if (!R58) { $("app").innerHTML = '<div class="c vacio">Abre Reportes desde la app Rol Operativo.</div>'; return; }
+  if (!R58.puedeVer()) { $("app").innerHTML = '<div class="c vacio">Reportes es para Supervisión, Torre de Control, Despacho, Jefatura y Desarrollo.</div>'; return; }
+  try { sessionStorage.setItem("stu58_tab", S.tab); } catch (e) {}
+  const tab = (k, t, c, ic) => '<button data-tab="' + k + '" class="' + (S.tab === k ? "on" : "") + '"><span class="bd" style="background:' + c + '">' + (ic || k) + "</span>" + t + "</button>";
+  $("tabs").innerHTML = '<div class="grupo"><div class="t">GENERAL</div><div class="tabs">' + tab("ARCH", "Archivos", "#1D3F94", "⇪") + tab("RI", "Rol en imagen", "#15803D", "IM") + "</div></div>" +
+    '<div class="grupo"><div class="t">REPORTES · periodo ' + esc(txtRango()) + '</div><div class="tabs">' + Object.keys(TIPOS).map(k => tab(k, TIPOS[k][0], TIPOS[k][1])).join("") + "</div></div>";
+  const esMod = !!MOD[S.tab];
+  $("cuerpo").hidden = esMod; $("modulo").hidden = !esMod;
+  if (esMod) { $("cabMod").innerHTML = cab(S.tab); mostrarModulo(S.tab); return; }
+  Object.values(MV).forEach(m => m.fr.style.display = "none");
+  const yo = ++turno, y = scrollY;
+  if (!$("cuerpo").innerHTML || $("cuerpo").dataset.tab !== S.tab) $("cuerpo").innerHTML = cargando();
+  $("cuerpo").dataset.tab = S.tab;
+  let html; AVISOS.clear();
+  try { html = await conTiempo(VISTAS[S.tab](), 90000, "armar " + (TIPOS[S.tab] ? TIPOS[S.tab][0] : "Archivos")); }
+  catch (e) { console.error(e); html = (TIPOS[S.tab] ? cab(S.tab) : "") + '<div class="c vacio">No se pudo armar el reporte: ' + esc(e.message || e) + '<br><button class="btn" data-a="reintentar" style="margin-top:10px">Volver a intentar</button></div>'; }
+  if (yo !== turno) return;
+  const av = AVISOS.size ? '<div class="c" style="border-left:4px solid #C98A1B;background:#FFF8EC;margin-bottom:10px"><b>Parte del periodo no se pudo leer:</b><ul style="margin:4px 0 0 18px">' + [...AVISOS].slice(0, 4).map(x => "<li>" + esc(x) + "</li>").join("") + '</ul><button class="btn sec mini" data-a="reintentar" style="margin-top:6px">Volver a intentar</button></div>' : "";
+  $("cuerpo").innerHTML = av + html + '<p class="nota" style="text-align:right"><a href="#" data-a="diag">Diagnóstico de carga</a></p><div id="diag"></div>'; scrollTo(0, y);
+  if (S.tab === "RI") pintarImg();
+}
+window.CAL_CHICO = () => innerWidth < 760;
+window.alAplicarRango = () => {
+  try { localStorage.setItem(RANGO_LS, JSON.stringify(S.rangos.r)); } catch (e) {}
+  S.selA = null; S.pm = ""; Object.values(XG).forEach(g => { g.f = 0; g.max = 300; });
+  pintar(); toast("Periodo aplicado a todos los reportes: " + txtRango());
+};
+
+/* Rol en imagen (igual que antes: del día abierto en la app) */
+let imgModo = "ruta", imgSel = "";
+function pintarImg() {
+  const el = $("r-img"); if (!el) return;
+  if (!A || typeof A.s53Grupos !== "function") { el.innerHTML = '<div class="c">Abre Reportes desde la app para armar las imágenes del rol.</div>'; return; }
+  const gs = A.s53Grupos(imgModo === "op" ? "op" : "ruta");
+  if (!gs.some(g => g.titulo === imgSel)) imgSel = gs.length ? gs[0].titulo : "";
+  const vista = imgSel ? A.s53VistaImagen(imgModo === "op" ? "op" : "ruta", imgSel) : "";
+  el.innerHTML = '<div class="c"><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start"><div style="flex:1 1 260px;max-width:340px;display:flex;flex-direction:column;gap:8px"><div style="font-weight:800;font-size:16px">Rol en imagen</div><div class="mut">Del día abierto en la app. Naranja = con cambio · rosa = vuelta extra.</div>' +
+    '<div class="seg"><button data-img="ruta" class="' + (imgModo === "ruta" ? "on" : "") + '">Por ruta</button><button data-img="op" class="' + (imgModo === "op" ? "on" : "") + '">Por operador</button></div>' +
+    '<select id="imgSel" class="bus">' + gs.map(g => '<option value="' + esc(g.titulo) + '"' + (g.titulo === imgSel ? " selected" : "") + ">" + esc(g.titulo) + " · " + g.filas.length + "</option>").join("") + "</select>" +
+    '<button class="btn" data-img1="1"' + (imgSel ? "" : " disabled") + '>Descargar esta imagen</button><button class="btn sec" data-imgall="1"' + (gs.length ? "" : " disabled") + ">Descargar todas (" + gs.length + ")</button></div>" +
+    '<div style="flex:2 1 320px;min-width:0;background:#F3F5FA;border-radius:12px;padding:12px;display:flex;justify-content:center">' + (vista ? '<img src="' + vista + '" alt="Vista de la imagen del rol" style="max-width:100%;height:auto;box-shadow:0 2px 10px rgba(0,0,0,.12)">' : '<p class="mut">No hay corridas en el día abierto.</p>') + "</div></div></div>";
+}
+
+/* ---------------- Copiar y Excel ---------------- */
+async function descargarExcel() {
+  const [a, b] = S.rangos.r, nombre = "Reporte_" + TIPOS[S.tab][0].replace(/\s+/g, "_") + "_" + a + (b !== a ? "_a_" + b : "") + ".xlsx";
+  if (MOD[S.tab]) { const x = MV[S.tab]; try { MOD[S.tab].excel(x && x.w); } catch (e) { toast("No se pudo: " + e.message); } return; }
+  const ids = [...document.querySelectorAll("#cuerpo .xl[data-g]")].map(e => e.dataset.g);
+  if (!ids.length) return toast("No hay tabla que descargar en este periodo");
+  const X = await A.STU_PUENTE.op.xlsx(), wb = X.utils.book_new(), plano = s => String(s == null ? "" : s).replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+  ids.forEach((id, i) => { const D = XD[id]; const aoa = [D.cols.map(c => c.t.replace(" ✎", ""))].concat(D.L.map(r => D.cols.map(c => { const v = c.k === "d" ? r.d : c.f ? plano(c.f(r)) : r[c.k]; return v == null ? "" : v; }))); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(aoa), (["Detalle", "Por unidad", "Cargas"][i] || "Hoja" + (i + 1)) + (ids.length > 1 ? "" : "")); });
+  const buf = X.write(wb, { bookType: "xlsx", type: "array" });
+  A.STU_PUENTE.op.descargar(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), nombre);
+  toast("Excel del periodo " + calDmy(a) + " – " + calDmy(b));
+}
+function copiar() {
+  let tb = null;
+  if (MOD[S.tab]) { try { tb = MV[S.tab].w.document.querySelector(MOD[S.tab].tabla); } catch (e) {} }
+  else tb = document.querySelector("#cuerpo .xl table");
+  if (!tb) return toast("No hay tabla que copiar");
+  const txt = [...tb.rows].map(r => [...r.cells].filter(c => !c.classList.contains("rn")).map(c => c.innerText.replace(/\s+/g, " ").trim()).join("\t")).join("\n");
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("Tabla copiada: pégala en Excel o WhatsApp")).catch(() => toast("No se pudo copiar"));
+}
+
+/* ---------------- Eventos ---------------- */
+document.addEventListener("click", async e => {
+  if (CP) { clicRango(e); return; }
+  const t = e.target.closest("[data-rango],[data-tab],[data-per],[data-pf],[data-pm],[data-of],[data-mas],[data-ord],[data-a],[data-celda],[data-rest],[data-x],[data-img],[data-img1],[data-imgall],[data-pl]"); if (!t) return;
+  const d = t.dataset;
+  if (d.rango) return abrirRango(d.rango);
+  if (d.tab) { S.tab = d.tab; XA = null; return pintar(); }
+  if (d.per) { S.per = d.per; return pintar(); }
+  if (d.pf) { S.pf = d.pf; return pintar(); }
+  if (d.pm !== undefined) { S.pm = S.pm === d.pm ? "" : d.pm; if (XG.pun) XG.pun.f = 0; return pintar(); }
+  if (d.of) { S.of = d.of; return pintar(); }
+  if (d.mas) { XG[d.mas].max += 300; return pintar(); }
+  if (d.ord) { if (e.target.closest(".rs")) return; const [id, k] = d.ord.split("|"), o = S.orden[id]; S.orden[id] = { k, dir: o && o.k === k ? -o.dir : 1 }; return pintar(); }
+  if (d.celda) { S.selA = S.selA === d.celda ? null : d.celda; return pintar(); }
+  if (d.rest) { const [k, dd, ts] = d.rest.split("|"); try { await usarVersion(k, dd, ts); if (k === "PU") { const o = await datoDe("PU", dd, ts); if (o) await R58.pun.guardarHoja(o.h.concat(o.r), "Versión anterior"); } if (/^[VE]/.test(k)) await publicarExcesos([dd]); if (/^K/.test(k)) await publicarKm([dd]); toast("Se volvió a usar esa versión. Las demás siguen guardadas."); } catch (er) { toast("No se pudo: " + er.message); } return pintar(); }
+  if (d.pl !== undefined) { const s = S.subidas[+d.pl]; if (!s || !s.pl) return; try { const fA = await enApp(s.pl); try { A.stuCerrarModulo(); } catch (er) {} A.cdAbrir(); A.setTimeout(() => A.cdLeerArchivo({ files: [fA], value: "" }), 450); } catch (er) { toast("No se pudo abrir Crear día"); } return; }
+  if (d.x) { const [id, i, j] = d.x.split("|"); if (XA && XG[XA] && XG[XA].ed) { if (XA === id && +i === XG[id].f && +j === XG[id].c) return; await xlGuardar(); } XA = id; XG[id].f = +i; XG[id].c = +j; xlMarcar(id); t.closest(".xl").focus({ preventScroll: true }); return; }
+  if (d.img) { imgModo = d.img; imgSel = ""; return pintarImg(); }
+  if (d.img1) return A.s53DescargarImagenes(imgModo === "op" ? "op" : "ruta", imgSel);
+  if (d.imgall) return A.s53DescargarImagenes(imgModo === "op" ? "op" : "ruta", "*");
+  if (d.a === "excel") return descargarExcel().catch(er => toast("No se pudo: " + er.message));
+  if (d.a === "copiar") return copiar();
+  if (d.a === "respaldo") { S.verResp = !S.verResp; return pintar(); }
+  if (d.a === "reintentar") { e.preventDefault(); RES.limpiar(); ST.cargado = {}; Object.values(MV).forEach(m => m.rango = ""); return pintar(); }
+  if (d.a === "diag") { e.preventDefault(); const el = $("diag"); if (el) el.innerHTML = el.innerHTML ? "" : '<div class="c"><div class="st">Diagnóstico · últimas lecturas (más reciente arriba)</div><table><tr><th>Hora</th><th>Qué</th><th class="num">Tardó</th><th>Resultado</th></tr>' + DIAG.map(x => "<tr><td>" + x.t + "</td><td>" + esc(x.que) + '</td><td class="num">' + (x.ms / 1000).toFixed(1) + " s</td><td>" + (x.err ? '<b style="color:#C8343C">' + esc(x.err) + "</b>" : "✓") + "</td></tr>").join("") + "</table><p class=\"nota\">Nube conectada: " + (nube() ? "sí" : "no") + " · puesto: " + esc(area()) + " · usuario: " + esc(quien()) + "</p></div>"; return; }
+  if (d.a === "zip") return respaldoMes().catch(er => { const z = $("zipTxt"); if (z) z.textContent = "No se pudo: " + er.message; });
+});
+document.addEventListener("dblclick", e => { const t = e.target.closest("[data-x]"); if (t && XA && !XG[XA].ed) xlEditar(); });
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "arch") { procesar(t.files); setTimeout(() => { t.value = ""; }, 0); return; }
+  if (t.id === "xin" && t.tagName === "SELECT") { xlGuardar(); return; }
+  if (t.id === "imgSel") { imgSel = t.value; pintarImg(); }
+});
+let tq; document.addEventListener("input", e => { if (e.target.dataset.pq) { S.pq = e.target.value; clearTimeout(tq); tq = setTimeout(async () => { await pintar(); const i = document.querySelector("[data-pq]"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); } });
+document.addEventListener("keydown", e => {
+  if (CP || !XA || !XG[XA] || !XD[XA]) return; const g = XG[XA];
+  if (g.ed) { if (e.key === "Escape") xlCancelar(); else if (e.key === "Enter") { e.preventDefault(); xlMover(1, 0); } else if (e.key === "Tab") { e.preventDefault(); xlMover(0, e.shiftKey ? -1 : 1); } return; }
+  if (!e.target.closest || !e.target.closest('.xl[data-g="' + XA + '"]')) return;
+  const m = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+  if (m) { e.preventDefault(); return xlMover(m[0], m[1]); }
+  if (e.key === "Tab") { e.preventDefault(); return xlMover(0, e.shiftKey ? -1 : 1); }
+  if (e.key === "Enter" || e.key === "F2") { e.preventDefault(); return xlEditar(); }
+  if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && XD[XA].opt.puede && XD[XA].cols[g.c].ed && !XD[XA].cols[g.c].opts) { e.preventDefault(); xlEditar(e.key); }
+});
+document.addEventListener("mousedown", e => {
+  const rs = e.target.closest("[data-rs]"), rr = e.target.closest("[data-rr]"); if (!rs && !rr) return; e.preventDefault(); e.stopPropagation();
+  const x0 = e.clientX, y0 = e.clientY, fin = mv => { const up = () => { removeEventListener("mousemove", mv); removeEventListener("mouseup", up); }; addEventListener("mousemove", mv); addEventListener("mouseup", up); };
+  if (rs) { const [id, k] = rs.dataset.rs.split("|"), ix = XD[id].cols.findIndex(c => c.k === k), col = rs.closest(".xl").querySelectorAll("col")[ix + 1], w0 = col.getBoundingClientRect().width || parseInt(col.style.width);
+    fin(ev => { XG[id].anchos[k] = Math.max(40, Math.round(w0 + ev.clientX - x0)); col.style.width = XG[id].anchos[k] + "px"; }); }
+  else { const [id, i] = rr.dataset.rr.split("|"), tr = rr.closest("tr"), h0 = tr.getBoundingClientRect().height;
+    fin(ev => { XG[id].altos[i] = Math.max(22, Math.round(h0 + ev.clientY - y0)); tr.style.height = XG[id].altos[i] + "px"; }); }
+}, true);
+document.addEventListener("dragover", e => { const z = e.target.closest(".drop"); if (z) { e.preventDefault(); z.classList.add("on"); } });
+document.addEventListener("dragleave", e => { const z = e.target.closest(".drop"); if (z) z.classList.remove("on"); });
+document.addEventListener("drop", e => { const z = e.target.closest(".drop"); if (z) { e.preventDefault(); z.classList.remove("on"); procesar(e.dataTransfer.files); } });
+window.repProcesarArchivos = procesar; // compatibilidad con 5.1
+window.R58UI = { S, ST, procesar, guardarArchivo, rangoDe, respaldoMes, zipArmar, pintar, RES };
+pintar();
+
+</script>
+</body>
+</html>
