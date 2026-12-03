@@ -1,0 +1,34 @@
+/* ---------- Calendario por rango (como tu imagen) ---------- */
+.rf{display:flex;align-items:center;gap:8px;width:100%;border:2px solid #9fb2d6;border-radius:10px;background:#fff;color:#16244A;padding:8px 10px;font-weight:600;text-align:left;min-height:44px}
+.op .rf{background:var(--card);color:var(--ink);border-color:#9fbf2a}
+.rf svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.rf .fl{margin-left:auto}
+.velo{position:fixed;inset:0;background:#0f1e4a66;z-index:50;display:flex;align-items:center;justify-content:center;padding:10px}
+.cal{background:#fff;color:#16244A;border-radius:14px;box-shadow:0 20px 60px #0007;display:flex;flex-direction:column;max-width:880px;width:100%;max-height:96vh;overflow:auto}
+.cal .top{display:flex;gap:18px;padding:16px 16px 6px;flex-wrap:wrap}
+.cal .mes{flex:1;min-width:250px}
+.cal .cab{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cal .cab select,.cal .cab input{border:1.5px solid #c9d1dc;border-radius:8px;padding:6px 8px;background:#fff;width:auto}
+.cal .cab .an{width:80px;text-align:center}
+.cal .nv{border:0;background:transparent;font-size:22px;width:34px;height:34px;border-radius:8px;color:#16244A}
+.cal .nv:disabled{opacity:.25}
+.cal .dias{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:4px}
+.cal .dias b{font-size:13px;padding:4px 0}
+.cal .d{border:0;background:transparent;height:34px;font-size:14px;color:#16244A;border-radius:0}
+.cal .d.fuera{visibility:hidden}
+.cal .d.fut{color:#c3cad4;cursor:default}
+.cal .d.en{background:#5d6b7a;color:#fff}
+.cal .d.ini{background:#4B5A6B;color:#fff;border-radius:6px 0 0 6px;font-weight:900}
+.cal .d.fin{background:#4B5A6B;color:#fff;border-radius:0 6px 6px 0;font-weight:900;box-shadow:inset 0 0 0 2px #e9eef3}
+.cal .d.ini.fin{border-radius:6px}
+.cal .d.hoy{text-decoration:underline;text-underline-offset:3px}
+.cal .pre{display:flex;flex-direction:column;gap:2px;min-width:170px}
+.cal .pre button{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:6px;color:#16244A}
+.cal .pre button.on{background:#4B5A6B;color:#fff;font-weight:700}
+.cal .pie{display:flex;justify-content:flex-end;gap:10px;padding:10px 16px 16px;align-items:center}
+.cal .pie .txt{margin-right:auto;font-weight:700;color:#4B5A6B}
+.cal .pie button{border:0;border-radius:99px;padding:8px 20px;font-weight:700}
+.cal .cancel{background:#d5dade}.cal .ok{background:#1D3F94;color:#fff}.cal .ok:disabled{opacity:.45}
+.cal.chico .top{flex-direction:column}
+.cal.chico .pre{flex-direction:row;flex-wrap:wrap;min-width:0}
+.cal.chico .pre button{border:1.5px solid #c9d1dc;border-radius:99px;padding:5px 10px;font-size:13px}
