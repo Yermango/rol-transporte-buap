@@ -95,6 +95,7 @@ td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .login img{width:96px;height:96px;border-radius:20px;background:#fff;margin:6px auto 0}
 .vacio{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;color:var(--mut)}
 .mapa-a{color:var(--acento);font-weight:800}
+.g4h{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}.th .te{font-size:30px;line-height:1}.th{font-size:14px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:14px 8px;font-weight:800}
 .tile svg{width:30px;height:30px;stroke:var(--ico);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
@@ -333,6 +334,13 @@ function vueltasDe(iso) { const r = rolDe(iso); if (!r || !r.v) return []; retur
 function misRutasHoy() { return [...new Set(vueltasDe(hoyIso()).map(v => v.r).filter(Boolean))]; }
 function unidadHoy() { const r = rolDe(hoyIso()); return r && r.u ? String(r.u) : (LS.get("ultU", "") || ""); }
 function llegadaDe(tid) { return D.lleg && D.lleg.dia === hoyIso() ? (D.lleg.v || {})[fbKey(tid)] : null; }
+// 5.20 · Navegar: Google Maps con el camino trazado, de donde estás → inicio → final (las paradas del mapa no se tocan)
+function navUrl(x) {
+  const n = String(x.n || x.k || ""), pr = n.split(/\s+[-–]\s+/), P = (D.config && D.config.puntos) || {};
+  const lugar = t => { const q = P[ptoKey(t)]; return q && q.lat != null ? q.lat + "," + q.lng : t + ", Puebla"; };
+  const o = pr[0] || n, d = pr.length > 1 ? pr[pr.length - 1] : "";
+  return "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=" + encodeURIComponent(lugar(d || o)) + (d ? "&waypoints=" + encodeURIComponent(lugar(o)) : "");
+}
 function puntoDe(v) { const P = (D.config && D.config.puntos) || {}; return P[v.pk || ptoKey(v.o)] || null; }
 function vueltaParaLlegar() {
   const vs = vueltasDe(hoyIso()), m = ahoraMin();
@@ -680,23 +688,24 @@ const P = {
   _hoy() {
     const vs = vueltasDe(hoyIso()), u = unidadHoy(), sig = vs.find(v => (minDe(v.h) || 0) >= ahoraMin() - 10);
     const r = rolDe(hoyIso());
-    let h = '<div class="grid"><div class="hero">' + (u ? '<span class="pill">UNIDAD ' + esc(u) + "</span>" : "") + "<h1>Hola, " + esc((yo.nombre || "").split(" ")[0] || "operador") + "</h1>" +
-      (vs.length ? "<p>Hoy tienes <b>" + vs.length + " vuelta" + (vs.length > 1 ? "s" : "") + "</b>." + (sig ? " Siguiente: <b>" + esc(sig.h) + "</b> " + esc(sig.r || "") : "") + "</p>" : "<p>" + (r ? "Hoy no tienes vueltas en el rol." : "Todavía no llega tu rol de hoy.") + "</p>") + "</div>";
+    let h = '<div class="grid"><div class="hero">' + (u ? '<span class="pill">UNIDAD ' + esc(u) + "</span>" : "") + "<h1>" + (ahoraMin() < 720 ? "☀️ Buenos días, " : ahoraMin() < 1140 ? "🌤️ Buenas tardes, " : "🌙 Buenas noches, ") + esc((yo.nombre || "").split(" ")[0] || "operador") + "</h1>" +
+      (vs.length ? "<p>🚌 Hoy tienes <b>" + vs.length + " vuelta" + (vs.length > 1 ? "s" : "") + "</b>." + (sig ? " ⏭️ Siguiente: <b>" + esc(sig.h) + "</b> " + esc(sig.r || "") : "") + "</p>" : "<p>" + (r ? "😌 Hoy no tienes vueltas en el rol." : "⏳ Todavía no llega tu rol de hoy.") + "</p>") + "</div>";
     const v = vueltaParaLlegar();
     if (v) {
       const l = llegadaDe(v.id), e = estadoLlegada(v, l);
       h += '<div class="c" style="border:2px solid ' + (e ? (e[0] === "ok" ? "var(--ok)" : e[0] === "mal" ? "var(--mal)" : "var(--warn)") : "var(--ok)") + '"><div class="mut">' + esc(v.h) + " · " + esc(v.r || v.o || "") + '</div><b style="font-size:19px">' + esc(v.o || "Punto de inicio") + "</b>" +
-        (!l ? '<button class="btn verde full" style="font-size:21px;min-height:60px;margin-top:10px" data-a="llegue" data-id="' + esc(v.id) + '">YA LLEGUÉ</button>' :
+        (!l ? '<button class="btn verde full" style="font-size:21px;min-height:60px;margin-top:10px" data-a="llegue" data-id="' + esc(v.id) + '">📍 YA LLEGUÉ</button>' :
           '<p style="margin-top:8px"><span class="chip ' + e[0] + '">' + esc(e[1]) + "</span> " + esc(e[2]) + "</p>" + (e[0] === "mal" && !(l.rev) ? '<button class="btn sec full" style="margin-top:8px" data-a="llegue" data-id="' + esc(v.id) + '">Intentar otra vez</button>' : "") +
-          (!l.sal ? '<button class="btn full" style="font-size:19px;min-height:56px;margin-top:10px" data-a="sali" data-id="' + esc(v.id) + '">YA SALÍ</button>' : '<p class="mut" style="margin-top:6px">Saliste a las ' + horaTxt(l.sal.ts || l.sal.tl) + "</p>")) + "</div>";
+          (!l.sal ? '<button class="btn full" style="font-size:19px;min-height:56px;margin-top:10px" data-a="sali" data-id="' + esc(v.id) + '">🚀 YA SALÍ</button>' : '<p class="mut" style="margin-top:6px">Saliste a las ' + horaTxt(l.sal.ts || l.sal.tl) + "</p>")) + "</div>";
     }
     avisosLista(true).forEach(a => {
       const visto = LS.get("avVistos", {})[a.id];
-      h += '<div class="' + (a.tipo === "voz" ? "voz" : "aviso") + '"><div class="t">' + (a.tipo === "voz" ? "AVISO IMPORTANTE" : "TRÁFICO") + " · " + esc(a.de || "Torre") + " · " + horaTxt(a.ts) + "</div>" +
+      h += '<div class="' + (a.tipo === "voz" ? "voz" : "aviso") + '"><div class="t">' + (a.tipo === "voz" ? "📢 AVISO IMPORTANTE" : "🚦 TRÁFICO") + " · " + esc(a.de || "Torre") + " · " + horaTxt(a.ts) + "</div>" +
         '<p style="font-weight:800;margin:6px 0 10px">' + esc(a.txt) + '</p><div class="g2"><button class="btn mini" style="background:#fff;color:#0F1E4A" data-voz="' + esc(a.id) + '">▶ Escuchar</button>' + (visto ? '<span class="chip ok" style="align-self:center;justify-self:start">Enterado</span>' : '<button class="btn mini sec" data-ent="' + esc(a.id) + '">Enterado</button>') + "</div></div>";
     });
-    if (vs.length) h += '<div class="c"><h2>Mis vueltas de hoy</h2>' + vs.map(x => { const l = llegadaDe(x.id), e = estadoLlegada(x, l); return '<div class="vuelta"><span class="h">' + esc(x.h) + '</span><div style="flex:1"><b>' + esc(x.r || "") + '</b><div class="mut">' + (x.u ? "U " + esc(x.u) : "") + "</div></div>" + (e ? '<span class="chip ' + e[0] + '">' + esc(e[1].split(" ·")[0]) + "</span>" : "") + "</div>"; }).join("") + "</div>";
-    h += '<div class="g2"><button class="c tile" data-ir="directorio">' + sv("dir", 30) + 'Directorio</button><button class="c tile" data-ir="mios">' + sv("desempeno", 30) + "Mis reportes</button></div></div>";
+    if (vs.length) h += '<div class="c"><h2>🗓️ Mis vueltas de hoy</h2>' + vs.map(x => { const l = llegadaDe(x.id), e = estadoLlegada(x, l); return '<div class="vuelta"><span class="h">' + esc(x.h) + '</span><div style="flex:1"><b>' + esc(x.r || "") + '</b><div class="mut">' + (x.u ? "U " + esc(x.u) : "") + "</div></div>" + (e ? '<span class="chip ' + e[0] + '">' + esc(e[1].split(" ·")[0]) + "</span>" : "") + "</div>"; }).join("") + "</div>";
+    h += '<div class="g4h"><button class="c tile th" data-ir="vel"><span class="te">🏎️</span>Velocidad</button><button class="c tile th" data-ir="ruta"><span class="te">🗺️</span>Mapas</button><button class="c tile th" data-ir="registrar"><span class="te">📝</span>Registrar</button><button class="c tile th" data-ir="calendario"><span class="te">📅</span>Mi rol</button></div>' +
+      '<div class="g2"><button class="c tile th" data-ir="directorio"><span class="te">📇</span>Directorio</button><button class="c tile th" data-ir="mios"><span class="te">📊</span>Mis reportes</button></div></div>';
     return h;
   },
   manejo() { return seg([["vel", "Velocidad"], ["ruta", "Mapas"], ["limites", "Límites"], ["velex", "Mis excesos"]], "mt") + P[S.mt](); },
@@ -716,11 +725,11 @@ const P = {
   ruta() {
     const mias = misRutasHoy().map(norm), q = norm(S.buscaR || "");
     const todas = Object.keys(D.rutas || {}).map(k => Object.assign({ k }, D.rutas[k])).sort((a, b) => (a.n || a.k).localeCompare(b.n || b.k));
-    const fila = x => '<div class="vuelta"><div style="flex:1"><b>' + esc(x.n || x.k) + '</b><div class="mut">' + [x.t, x.kl != null ? "lleno " + x.kl + " km" : "", x.kv != null ? "vacío " + x.kv + " km" : "", x.tr ? x.tr + " min" : ""].filter(Boolean).map(esc).join(" · ") + "</div></div>" + (x.link ? '<a class="btn mini" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + sv("mapa", 16) + " Mapa</a>" : '<span class="mut">Sin mapa</span>') + "</div>";
+    const fila = x => '<div class="vuelta"><div style="flex:1"><b>' + esc(x.n || x.k) + '</b><div class="mut">' + [x.t, x.kl != null ? "lleno " + x.kl + " km" : "", x.kv != null ? "vacío " + x.kv + " km" : "", x.tr ? x.tr + " min" : ""].filter(Boolean).map(esc).join(" · ") + "</div></div>" + '<div style="display:flex;flex-direction:column;gap:6px">' + (x.link ? '<a class="btn mini" href="' + esc(x.link) + '" target="_blank" rel="noopener">🗺️ Paradas</a>' : '<span class="mut">Sin mapa</span>') + '<a class="btn mini verde" href="' + esc(navUrl(x)) + '" target="_blank" rel="noopener">🧭 Navegar</a></div></div>';
     const misR = todas.filter(x => mias.includes(norm(x.n || x.k))), ver = todas.filter(x => !q || norm(x.n || x.k).includes(q));
     if (!todas.length) return vacio("Todavía no llegan los mapas. Llegan cuando Rol Operativo sube el archivo «STU Germán» (hoja RUTAS).");
     return '<input data-busca="1" placeholder="🔎 Buscar ruta" value="' + esc(S.buscaR || "") + '" style="margin-bottom:10px;font-size:17px;padding:12px 14px">' + fuente("De la hoja RUTAS del archivo «STU Germán» subido en Rol Operativo") + (misR.length ? '<div class="c" style="border:2px solid var(--azul);margin-bottom:10px"><h2>Mis rutas de hoy</h2>' + misR.map(fila).join("") + "</div>" : "") +
-      '<div class="c">' + (ver.length ? ver.map(fila).join("") : '<p class="mut">Ninguna ruta con ese nombre.</p>') + '</div><p class="nota">El mapa abre en Google Maps. Si no sabes la ruta o hay desvío, ábrelo antes de salir.</p>';
+      '<div class="c">' + (ver.length ? ver.map(fila).join("") : '<p class="mut">Ninguna ruta con ese nombre.</p>') + '</div><p class="nota">🗺️ <b>Paradas</b>: abre el mapa de la ruta con todas sus paradas (no se cambia nada). 🧭 <b>Navegar</b>: Google Maps te lleva desde donde estás al inicio de la ruta y luego al final, con el camino trazado.</p>';
   },
   limites() {
     const man = (D.config && D.config.limites) || {}, filas = [];
@@ -818,7 +827,7 @@ const P = {
   mios() {
     traerRango("rep");
     const dias = repEnRango("rep");
-    const mapa = x => x.lat ? ' <a class="mapa-a" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + x.lat + "," + x.lon + '">mapa</a>' : "";
+    const mapa = x => x.lat ? '<div style="margin-top:6px"><button class="btn mini" data-vermapa="' + x.lat + "," + x.lon + '">📍 Ver dónde fue</button> <a class="btn mini sec" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + x.lat + "," + x.lon + '">Abrir en Maps</a></div>' : "";
     let ne = 0, np = 0, nt = 0; dias.forEach(d => { const r = D.rep[d]; ne += Object.keys(r.exc || {}).length; const p = Object.values(r.pun || {}); np += p.length; nt += p.filter(x => !x.ok).length; });
     return campoRango("rep") + '<div class="kpis"><div class="kpi r"><span class="mut">Excesos</span><b>' + ne + '</b></div><div class="kpi v"><span class="mut">A tiempo</span><b>' + (np ? Math.round((np - nt) / np * 100) + " %" : "—") + '</b></div><div class="kpi a"><span class="mut">Tarde</span><b>' + nt + "</b></div></div>" +
       fuente("Solo lo de la unidad que traías, según el rol de cada día") +
@@ -1093,6 +1102,15 @@ async function accion(d, el) {
     apuntar(RAIZ + "/perm/" + fbKey(yo.clave) + "/" + id, reg, "Permiso"); toast("Enviado: lo firman Supervisión y Jefatura"); S.rt = "calendario"; return ir("mirol");
   }
 }
+// 5.20 · «📍 Ver dónde fue»: el mapa se abre ahí mismo, solo al tocarlo (así no gasta datos de más)
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-vermapa]"); if (!b) return;
+  ev.stopPropagation(); const sig = b.parentNode.nextElementSibling;
+  if (sig && sig.classList.contains("minimapa")) { sig.remove(); b.textContent = "📍 Ver dónde fue"; return; }
+  const f = document.createElement("div"); f.className = "minimapa";
+  f.innerHTML = '<iframe loading="lazy" style="width:100%;height:230px;border:0;border-radius:12px;margin-top:6px" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + encodeURIComponent(b.dataset.vermapa) + '&z=16&output=embed"></iframe>';
+  b.parentNode.after(f); b.textContent = "✕ Cerrar mapa";
+}, true);
 document.addEventListener("click", ev => {
   if (typeof CP !== "undefined" && CP) { clicRango(ev); return; }
   const bz = ev.target.closest("#bus");
@@ -1103,7 +1121,7 @@ document.addEventListener("click", ev => {
   if (d.fondo) { S.fondo = d.fondo; LS.set("fondo", S.fondo); ponerFondo(); if (d.fondo === "blanco") toast("Fondo blanco: se ve bien de día, pero gasta más batería"); return pintar(); }
   if (d.tk !== undefined) return teclaPin(d.tk);
   if (d.fk !== undefined) return teclaFirma(d.fk);
-  if (d.ir) { const SUBS = { mios: ["desempeno", "dt"], diesel: ["desempeno", "dt"], bono: ["desempeno", "dt"], calendario: ["mirol", "rt"], rutas: ["mirol", "rt"], vel: ["manejo", "mt"] }; if (SUBS[d.ir]) { S[SUBS[d.ir][1]] = d.ir; return ir(SUBS[d.ir][0]); } return ir(d.ir); }
+  if (d.ir) { const SUBS = { mios: ["desempeno", "dt"], diesel: ["desempeno", "dt"], bono: ["desempeno", "dt"], calendario: ["mirol", "rt"], rutas: ["mirol", "rt"], vel: ["manejo", "mt"], ruta: ["manejo", "mt"] }; if (SUBS[d.ir]) { S[SUBS[d.ir][1]] = d.ir; return ir(SUBS[d.ir][0]); } return ir(d.ir); }
   if (d.sub) { S[d.sub] = d.sv; S.buscaR = ""; S._mismo = false; if (d.sub === "dt") traerRango(d.sv === "bono" ? "bono" : d.sv === "diesel" ? "dsl" : "rep"); return pintar(); }
   if (d.a) return accion(d, b);
   if (d.voz) { const a = D.avisos[d.voz]; if (a) { if (a.au) oirAudio(d.voz, a.txt); else hablar(a.txt); } return; }

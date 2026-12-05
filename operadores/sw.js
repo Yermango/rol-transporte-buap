@@ -3,7 +3,7 @@
    - Firebase se baja una sola vez y se guarda.
    - Solo limpia SUS versiones viejas (prefijo "erop-"); no toca Rol Operativo ni otras apps. */
 const PREFIJO = "erop-";
-const CACHE = PREFIJO + "v7"; // 5.8: velocímetro de pantalla completa, Mis excesos, Registrar, 45 días
+const CACHE = PREFIJO + "v8"; // 5.20: Hoy con emojis, Navegar, mapa en Mis reportes · 5.8: velocímetro de pantalla completa, Mis excesos, Registrar, 45 días
 const BASE = ["./", "./index.html", "./manifest.json", "../logo-app.svg", "../icon-192.png", "../icon-512.png"];
 const UNA_VEZ = ["www.gstatic.com"];
 
