@@ -1,0 +1,30 @@
+# Borra archivos viejos del repositorio sin entrar uno por uno.
+# Cómo se usa: sube un archivo BORRAR.txt en la raíz con una ruta por renglón (ej.: modulos/viejo.html).
+# GitHub borra esas rutas solito y luego borra el BORRAR.txt. Nunca toca la carpeta .github.
+name: Borrar archivos viejos
+on:
+  push:
+    paths: ['BORRAR.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  borrar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Borrar lo que dice BORRAR.txt
+        run: |
+          [ -f BORRAR.txt ] || { echo "No hay BORRAR.txt"; exit 0; }
+          n=0
+          while IFS= read -r f || [ -n "$f" ]; do
+            f="$(printf '%s' "$f" | sed 's/\r$//;s/^ *//;s/ *$//')"
+            [ -z "$f" ] && continue
+            case "$f" in \#*) continue;; esac
+            case "$f" in *..*|/*|.github*|.git/*|BORRAR.txt) echo "No permitido: $f"; continue;; esac
+            if [ -e "$f" ]; then git rm -r -q -- "$f" && echo "Borrado: $f" && n=$((n+1)); else echo "No existe: $f"; fi
+          done < BORRAR.txt
+          git rm -q BORRAR.txt
+          git config user.name "limpieza-automatica"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Limpieza: $n archivo(s) borrado(s) según BORRAR.txt" && git push
