@@ -271,3 +271,64 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
 - Menú: «Reportes por periodo» ya no está en Operadores (STU_MODULOS.reportesPeriodo abre reportes.html). Despacho entra a
   Reportes (`stuPuede("r58ver")`). Botón Aplicar del calendario azul (sin verde) en todas las copias.
 - Versión: CACHE_NAME v30, módulos ?v=5.7, package 5.7.0; service worker de operadores `erop-v3`.
+
+## 5.7.2 · Blindaje de la nube (capa_s59.js, inline al final de index.html)
+- Punto medio: el rol ya no se carga ni se guarda en stu_buap_cache_v7 (saveLocalCacheDebounced vacío; la llave se borra al llegar la nube). Lo pendiente sigue en stu54_cola. PUN_CACHE_DIAS = 3.
+- saveStore envuelto: no corre sin la primera foto de la nube (S59.lista) y se bloquea si este equipo tiene menos historial, permisos (estadosRango), estadosDia o state que la nube. Excepción: subir datos con «borrar cambios» (window._s59BorraEstDia).
+- Foto previa antes de saveStore: operaciones_v6_previos/{ts} (1 cada 30 min, 90 días). Bitácora: operaciones_v6_previos_bitacora.
+- Respaldos: diario 30 días (expediente/{día}/respaldo) + mensual operaciones_v6_respaldo_mes/{AAAA-MM} (12 meses). Restaurar (Desarrollo) agrega solo lo que falta con db.update por rutas.
+- Subir rol ya no borra los otros días ni las marcas de un día que ya tenía.
+- Menú › Ajustes › «Revisar mi información» (todos). Reportes: botón ✕ Cancelar en cada «Cargando».
+- Reglas: /home/claude/gen_reglas59.py.
+
+## 5.8 · Menú nuevo, Bloque B y Bloque D
+- capa_s60.js (inline al final de index.html): menú armado por puesto según el Organizador (S60_MENU: ve / edita / destacado). Colores por puesto (S60_COL, --s60-puesto). Permisos de fondo alineados (S57_PUEDE, stuPuede('folios') + Despacho). «Estados del personal» pasa a Flota. Descargas como pestaña en Reportes. Reloj con segundos (updateClock).
+- Rutas por tramo: s57GuardarExcesosOps también escribe operadores_app/rutasLimG/{lat*1000}_{lon*1000} = {v,c,r,d}.
+- Reportes (build/app58.js): si un día ya tenía archivo se pregunta (preguntarChoque; guardarDia(..., usar)). Reanudar: días con el mismo archivo y filas se saltan. ✕ Cancelar (S.cancelar). Matriz: archivos anteriores (reportesArchivos + expediente_idx) y fila «¿Ya les llegó a los operadores?» (segdia) con botón Mandar (A.s57MandarReportes por día; _sinOps si nadie).
+- s57MandarReportes manda km por unidad (expediente_idx/{día}/km/pu del módulo Kilometraje) repartido por vueltas. Tope de excesos 8000.
+- App de operadores: texto blanco, velocímetro sin promedio (≈1 s), límite por tramo (rutasLimG), pantalla roja al pasar, pantalla completa (doble toque muestra menús), Mis excesos (operadores_app/velex/{clave}), buscador arriba en Mapas, Registrar con botones grandes, «Mis rutas: km y rendimiento», aviso para activar notificaciones, Enterado → operadores_app/leido/{aviso}/{clave}; Rol › Operadores › Avisos muestra cuántos leyeron. Mis reportes 45 días (+ km).
+- Reglas: /home/claude/gen_reglas60.py (velex, leido, rutasLimG).
+
+## 5.9 · Tanda A (rapidez, batería, sin internet, envío automático)
+- capa_s61.js (inline al final): procesarDatosDeNube no recalcula si la pestaña está oculta (lo hace al volver). Firebase ya manda solo deltas; el costo era CPU/batería.
+- Copia de solo lectura de hoy y mañana en localStorage «stu61_lectura» (≤1.5 MB); se muestra si la nube no responde en 2.5 s, con franja «Sin internet». No se sube nunca; lo marcado va a stu54_cola.
+- Revisar mi información › ⚡ Velocidad: peso de cada sección de la nube, tiempo de apertura y de cada actualización.
+- Reportes: al subir archivos se manda solo a operadores (A.s57MandarReportes por día). Sin internet no deja subir.
+
+## 5.10 · Tanda B1 (capa_s62.js)
+- pdPuedeEditarPermiso: solo Desarrollo/Jefatura/Supervisión. «+» con Aviso de tráfico y Audio para todos (s57Puede). Agenda en pantalla completa (#sheet.s62-full). Anotar muestra quién anota + emoji (localStorage stu62_emoji, aún no se guarda en el pendiente). Reportes › Operadores color verde azulado.
+- modulos/operadores.html: Audio para todos con 5 s para cancelar (sin confirm()).
+
+## 5.11 · capa_s63.js
+- Pendientes: el emoji de quien anota (stu62_emoji) se guarda en p.emo y al inicio del texto; Pendientes abre en «Todos»; aviso discreto (toast + globo) a todos por cada pendiente nuevo de otro equipo; botón «📝 Pendientes y agenda» en Flota.
+
+## 5.12 · Tanda C (app de operadores)
+- Registrar sin Checklist ni Entregar unidad (las pantallas siguen existiendo, solo no aparecen); botones más grandes. Taller con emojis por categoría.
+- Lavado: cambiar/quitar tu reserva, «✅ Ya quedó limpia» (operadores_app/lavOk/{día}/{HHMM}), «Ayudaré al lavador» = 30 min (claves HH30); sin ayudar se apartan las dos medias horas.
+- Pedir permiso: aviso de que no es obligatorio y se pide con anticipación. «Mis rutas» en tarjetas con km con pasaje, vacío, tiempo y meta.
+- Reglas: /home/claude/gen_reglas61.py (lavOk).
+
+## 5.13 · Tanda B2 (capa_s64.js)
+- Hacer un cambio › «🚫 Cancelar ruta» (3 s): state/{día}/trips/{id}/cancelada = {por, ts}; en la tarjeta la ruta dice «CANCELADA» (la unidad/operador no cambian). Mismo botón quita la cancelación.
+- Flota › Rutas: ✏️ editar y ＋ agregar (Desarrollo) en tiemposRutas/{O|D}; ⬇ Descargar CSV.
+- Taller: la hoja Taller ya no pone unidades «en taller» (se revierten los «Taller» nuevos de la subida e isUnidadEnTallerOInhabil ignora tallerDB). ✏️ Editar taller (DE/JE/SU) → tallerEdit/{u} encima de la hoja.
+- Turismo: stuPlantilla ya excluye esTurismo (la fila con TURISMO en Nomenclatura, col. M de DATOS OP) → Headcount no los cuenta.
+
+## 5.14 · capa_s65.js + audio
+- Audio para todos (modulos/operadores.html): mantener presionado #vRec graba (MediaRecorder opus, ≤30 s, ≤600 KB); el audio va aparte en operadores_app/avisosAu/{id} y el aviso lleva au:1. App de operadores: oirAudio() lo baja solo al escucharlo (si falla, lee el texto). Iframe de módulos con allow="microphone". Reglas: gen_reglas62.py (avisosAu).
+- Flota › Entrega de turno: bloque con pendientes abiertos (de todos) y quién no está hoy (estadosRango), con botones a Pendientes y Calendario.
+
+## 5.15 · capa_s66.js
+- Flota › Unidades en tarjetas: número, placas, estado con color (🟢 Operando / 🔧 motivo) y corridas de hoy con quién. Solo cambia cómo se ve.
+
+## 5.16 · capa_s67.js
+- Permisos por cuenta: Ajustes › Permisos › «👤 Por cuenta» (Desarrollo). config/permCuenta/{uid} = {seccion: "-"|"V"|"VE"} gana sobre el puesto en s52Tiene (solo para la propia cuenta).
+
+## 5.17 · App de operadores: calendario BUAP
+- Mi rol › Calendario: meses con ‹ ›, días inhábiles (🎓) y vacaciones (🏖️) BUAP 2026 y 2027 (const BUAP en operadores/index.html; fuente: Milenio y N+), lista del mes.
+- «Editar Extras»: descartado por Germán. «Eliminar botón Flota de abajo»: pendiente de confirmar (quitarlo esconde toda la pantalla Flota).
+
+## 5.18 · Reportes en un solo lugar
+- build/app58.js: grupos nuevos en Reportes. «CAMBIOS Y GRUPO» (MH Historial → verCambios; MR Reporte de cambios → s56AbrirReporte, solo DE; MG Para el grupo → mnParaElGrupo, solo DE): cierran Reportes y abren la pantalla de la app. «OPERADORES» (turquesa #0F9488; OA/OE/OV) = marco con modulos/operadores.html?tab=asistencia|emergencias|avisos&solo=1, en vivo (no depende del periodo).
+- modulos/operadores.html: ?tab= y solo=1 (oculta su barra de pestañas). PA sube un nivel si el padre no tiene firebase (cuando está dentro de Reportes).
+- sw.js v41, STU_VERSION 5.18, módulos ?v=5.18.

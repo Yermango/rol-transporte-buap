@@ -256,7 +256,7 @@ function s57QuienTraia(dia, u, hm) {
 }
 function s57GuardarExcesosOps(dia, exc, cond) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dia || ""))) return;
-    const L = { exc: (exc || []).slice(0, 1500), cond: (cond || []).slice(0, 1500), ts: Date.now() };
+    const L = { exc: (exc || []).slice(0, 8000), cond: (cond || []).slice(0, 8000), ts: Date.now() }; // 5.8: sin el tope de 1,500
     try { localStorage.setItem("stu57_exc_" + dia, JSON.stringify(L)); } catch (e) {}
     const dias = JSON.parse(localStorage.getItem("stu57_exc_dias") || "[]").filter(d => d !== dia); dias.push(dia);
     while (dias.length > 15) localStorage.removeItem("stu57_exc_" + dias.shift());
@@ -284,7 +284,10 @@ async function s57DatosReporte(dia) {
     try { dsl = ((stuDieRes || {})[dia] || {}).cg || []; } catch (e) {}
     if (!dsl.length && s57Nube()) { try { dsl = ((await firebase.database().ref(PUN_IDX + "/" + dia + "/diesel/cg").once("value")).val()) || []; } catch (e) {} }
     const arr = x => Array.isArray(x) ? x : Object.values(x || {});
-    return { exc: arr(ex.exc), cond: arr(ex.cond), pun: arr(pun), dsl: arr(dsl) };
+    let km = {};
+    try { km = (stuKmRes[dia] && stuKmRes[dia].pu) || {}; } catch (e) {}
+    if (!Object.keys(km).length && s57Nube()) { try { km = ((await firebase.database().ref(PUN_IDX + "/" + dia + "/km/pu").once("value")).val()) || {}; } catch (e) {} }
+    return { exc: arr(ex.exc), cond: arr(ex.cond), pun: arr(pun), dsl: arr(dsl), km };
 }
 async function s57MandarReportes(dia) {
     if (!s57Nube()) throw new Error("Sin conexión con la nube");
@@ -297,9 +300,12 @@ async function s57MandarReportes(dia) {
     R.cond.forEach((e, i) => { const c = clave(e.c, e.op, e.u, e.h); if (!c) return; const o = de(c); o.cond["c" + i] = { h: e.h || "", t: e.t || "", loc: String(e.loc || "").slice(0, 90), lat: e.lat || null, lon: e.lon || null, u: e.u || "" }; o.n.cond++; });
     R.pun.forEach((f, i) => { try { const c = clave("", f[PI.op], f[PI.u], f[PI.hp]); if (!c) return; const o = de(c); const ok = punOkF(f, punSP(dia)); o.pun["p" + i] = { r: String(f[PI.ru] || ""), hp: String(f[PI.hp] || ""), hr: String(f[PI.hr] || ""), ok: ok ? 1 : 0, u: String(f[PI.u] || "") }; o.n.pun++; if (!ok) o.n.tarde++; } catch (e) {} });
     R.dsl.forEach((g, i) => { if (!g) return; const c = clave("", "", g[0], g[3]); if (!c) return; de(c).dsl["d" + i] = { u: String(g[0]), l: g[1], km: g[2], h: g[3] }; });
+    // 5.8: kilometraje de cada unidad, repartido entre quienes la trajeron ese día (por número de vueltas)
+    try { const vs = s57VueltasCache(dia); Object.entries(R.km || {}).forEach(([u, kr]) => { const mias = vs.filter(v => String(v.u) === String(u)); const tot = mias.length; const porC = {}; mias.forEach(v => { if (v.clave) porC[v.clave] = (porC[v.clave] || 0) + 1; }); Object.entries(porC).forEach(([c, n]) => { const o = de(c); o.km = o.km || {}; o.km[fbKey(u)] = { kr: +kr, parte: Math.round(n / tot * 100) / 100 }; }); }); } catch (e) {}
     const parche = {}, seg = {};
-    Object.keys(por).forEach(c => { const o = por[c]; parche[fbKey(c) + "/" + dia] = { exc: o.exc, cond: o.cond, pun: o.pun, dsl: o.dsl, ts: firebase.database.ServerValue.TIMESTAMP }; seg[fbKey(c)] = o.n; });
+    Object.keys(por).forEach(c => { const o = por[c]; parche[fbKey(c) + "/" + dia] = { exc: o.exc, cond: o.cond, pun: o.pun, dsl: o.dsl, km: o.km || null, ts: firebase.database.ServerValue.TIMESTAMP }; seg[fbKey(c)] = o.n; });
     if (Object.keys(parche).length) { await s57Ref("rep").update(parche); await s57Ref("segdia/" + dia).set(seg); }
+    else await s57Ref("segdia/" + dia).set({ _sinOps: true }); // 5.8: se intentó, pero no se encontró a qué operador le toca
     return { ops: Object.keys(por).length };
 }
 function s57DiasConReportes() {

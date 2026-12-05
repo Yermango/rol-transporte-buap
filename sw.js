@@ -25,14 +25,14 @@
      Tablero compacto en celular, aviso sin internet, km como 17.973,40).
    - v29: 5.6 (Reportes por periodo; app de operadores en operadores/ con su propio service worker).
    - v30: 5.7 (Reportes: periodo global, archivos por día con versiones, Kilometraje/Excesos/Eventos por periodo, respaldo del mes).
-   - v31: 5.7.1 (Reportes con tiempo límite en cada lectura y diagnóstico de carga).
+   - v32: 5.7.1 (Reportes con tiempo límite en cada lectura y diagnóstico de carga).
    - v10: al actualizarse ya NO borra lo guardado de tus otras apps de GitHub.
    - v9: la app ahora es un solo index.html (ya no existe extras.js) y muestra
      las notificaciones push del navegador (PC / iPhone agregado a inicio).
    ========================================================================== */
 
 const PREFIJO_CACHE = "stu-buap-pwa-";
-const CACHE_NAME = PREFIJO_CACHE + "v31";
+const CACHE_NAME = PREFIJO_CACHE + "v41";
 const ASSETS = [
   "./",
   "./index.html",
