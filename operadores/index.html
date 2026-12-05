@@ -15,10 +15,10 @@
 <style>
 /* App de operadores STU BUAP · Estrella Roja
    Fondo negro (ahorra batería en pantallas OLED), letras grandes y botones grandes para personas de 19 a 90 años. */
-:root{--k:1;--bg:#000;--card:#121417;--card2:#1b1f26;--line:#262b33;--ink:#f2f4f8;--mut:#a9b2c0;--ico:#ffffff;--acento:#7fa2ff;--azul:#1D3F94;--azul2:#9db4ff;--rojo:#E31B23;--ok:#3ccf7a;--okb:#0f2a1b;--warn:#f0b43c;--warnb:#2b2210;--mal:#ff5a60;--malb:#2d1114}
+:root{--k:1;--bg:#000;--card:#121417;--card2:#1b1f26;--line:#262b33;--ink:#ffffff;--mut:#dfe4ec;--ico:#ffffff;--acento:#7fa2ff;--azul:#1D3F94;--azul2:#9db4ff;--rojo:#E31B23;--ok:#3ccf7a;--okb:#0f2a1b;--warn:#f0b43c;--warnb:#2b2210;--mal:#ff5a60;--malb:#2d1114}
 *{box-sizing:border-box;margin:0;min-width:0}
 html.t-gris{--bg:#17191d;--card:#22262d;--card2:#2b3038;--line:#363c46}
-html.t-marino{--bg:#0a1430;--card:#132150;--card2:#1a2b62;--line:#26397a;--mut:#b5c1dc}
+html.t-marino{--bg:#0a1430;--card:#132150;--card2:#1a2b62;--line:#26397a;--mut:#e3e9f5}
 html.t-blanco{--bg:#F3F6FB;--card:#fff;--card2:#E9EEF7;--line:#D6DFEC;--ink:#16244A;--mut:#5B6B80;--ico:#1D3F94;--acento:#1D3F94;--azul2:#1D3F94;--okb:#E5F4EA;--ok:#1F8A4C;--warnb:#FFF1DD;--warn:#9a5c00;--malb:#FDF1F1;--mal:#C8343C}
 html,body{background:var(--bg);color:var(--ink);height:100%}
 body{font:calc(17px * var(--k))/1.42 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
@@ -140,6 +140,25 @@ td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .cal select,.cal input{width:auto;background:#fff;color:#16244A;border:1.5px solid #c9d1dc;font-size:15px;padding:6px 8px}
 .cal .cab .an{width:80px}
 .solo-ver{background:#FFD43B;color:#16244A;font-weight:900;font-size:13px;text-align:center;padding:5px}
+
+/* 5.8 · velocímetro, registrar */
+body.vexc,body.vexc main,body.vexc .vel .caja{background:#E31B23!important}
+body.vexc .vtramo{color:#fff}
+.vtramo{position:absolute;top:24px;left:16px;font-weight:800;font-size:14px;color:var(--mut);max-width:60%}
+.vfull-btn{margin-top:10px}
+.vsalir{display:none;position:absolute;top:110px;left:50%;transform:translateX(-50%);z-index:45;white-space:nowrap}
+body.vfull header.app,body.vfull nav.abajo,body.vfull .seg,body.vfull .vlink,body.vfull .vfull-btn,body.vfull .solo-ver{display:none!important}
+body.vfull .vel .caja{position:fixed;inset:0;border-radius:0;z-index:40;background:#000}
+body.vfull.vexc .vel .caja{background:#E31B23}
+body.vfull .vel .num{font-size:min(44vw,300px)}
+body.vfull.vfull-ver header.app,body.vfull.vfull-ver nav.abajo{display:flex!important;position:relative;z-index:41}
+body.vfull.vfull-ver .vsalir{display:block}
+.regs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.reg{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 14px;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:150px;font:inherit;cursor:pointer}
+.reg .ri{font-size:46px;line-height:1}.reg b{font-size:19px}.reg small{color:var(--mut);font-size:14px}
+.temo{display:block;font-size:40px;line-height:1;margin-bottom:6px}button[data-cat] svg{display:none!important}
+.lavok{display:inline-block;margin-left:8px}
+.reg:nth-child(-n+2){border:2px solid var(--azul2)}
 </style>
 </head>
 <body>
@@ -274,8 +293,10 @@ function conectarDatos() {
   const c = fbKey(yo.clave), R = p => db.ref(RAIZ + "/" + p);
   const poner = (k, procesa) => s => { D[k] = procesa ? procesa(s.val() || {}) : (s.val() || {}); guardarD(); repintar(); };
   escuchar(R("rol/" + c).orderByKey().startAt(sumarDias(hoyIso(), -20)), "value", poner("rol"));
-  escuchar(R("rep/" + c).orderByKey().startAt(sumarDias(hoyIso(), -14)), "value", s => { Object.assign(D.rep, s.val() || {}); guardarD(); repintar(); });
+  escuchar(R("rep/" + c).orderByKey().startAt(sumarDias(hoyIso(), -45)), "value", s => { Object.assign(D.rep, s.val() || {}); guardarD(); repintar(); });
   escuchar(R("rutasLim"), "value", poner("rutasLim"));
+  escuchar(R("rutasLimG"), "value", poner("rutasLimG"));
+  escuchar(R("velex/" + c).limitToLast(100), "value", poner("velex"));
   escuchar(R("config"), "value", poner("config"));
   escuchar(R("rutas"), "value", poner("rutas"));
   escuchar(R("diesel/" + c).limitToLast(60), "value", poner("diesel"));
@@ -286,6 +307,7 @@ function conectarDatos() {
   escuchar(R("entregas/" + c).limitToLast(10), "value", poner("entregas"));
   escuchar(R("lleg/" + hoyIso() + "/" + c), "value", s => { D.lleg = { dia: hoyIso(), v: s.val() || {} }; guardarD(); repintar(); });
   escuchar(R("lavado").orderByKey().startAt(hoyIso()).limitToFirst(8), "value", poner("lavado"));
+  escuchar(R("lavOk").orderByKey().startAt(sumarDias(hoyIso(), -3)).limitToFirst(8), "value", poner("lavOk"));
   escuchar(R("avisos").orderByChild("ts").limitToLast(30), "value", s => { const v = s.val() || {}; const nuevos = Object.keys(v).filter(k => !D.avisos[k]); D.avisos = v; guardarD(); avisosNuevos(nuevos); repintar(); });
 }
 
@@ -390,7 +412,7 @@ function avisosNuevos(ids) {
     vibrar(a.tipo === "voz" ? [400, 150, 400] : [200, 100, 200]);
     S.banner = a; repintar();
     notificar((a.tipo === "voz" ? "Aviso importante · " : "Tráfico · ") + (a.de || "Torre de Control"), a.txt);
-    if (a.tipo === "voz" && document.visibilityState === "visible") hablar(a.txt);
+    if (a.tipo === "voz" && document.visibilityState === "visible") { if (a.au) oirAudio(a.id, a.txt); else hablar(a.txt); }
   });
 }
 function notificar(t, b) {
@@ -400,10 +422,31 @@ function notificar(t, b) {
     else new Notification(t, { body: b, icon: "../icon-192.png" });
   } catch (e) {}
 }
+// 5.14: el audio de voz se baja solo cuando se va a escuchar (así no se gastan datos)
+const AU_CACHE = {};
+function oirAudio(id, txt) {
+  const play = src => { try { const au = new Audio(src); au.play().catch(() => hablar(txt)); } catch (e) { hablar(txt); } };
+  if (AU_CACHE[id]) return play(AU_CACHE[id]);
+  if (!db) return hablar(txt);
+  db.ref(RAIZ + "/avisosAu/" + fbKey(id)).once("value").then(s => { const v = s.val(); if (v) { AU_CACHE[id] = v; play(v); } else hablar(txt); }).catch(() => hablar(txt));
+}
+// 5.17 · Calendario escolar BUAP (días inhábiles y vacaciones) 2026 y 2027
+const BUAP = {
+  inh: ["2026-01-01", "2026-02-02", "2026-03-13", "2026-03-16", "2026-04-02", "2026-04-03", "2026-04-04", "2026-05-01", "2026-05-05", "2026-05-10", "2026-05-15", "2026-09-16", "2026-11-01", "2026-11-02", "2026-11-16", "2026-12-25",
+        "2027-01-01", "2027-02-01", "2027-03-12", "2027-03-15", "2027-03-25", "2027-03-26", "2027-03-27", "2027-05-01", "2027-05-05", "2027-05-10", "2027-05-15", "2027-09-16", "2027-11-01", "2027-11-02", "2027-11-15", "2027-12-25"],
+  vac: [["2026-03-30", "2026-04-10", "Semana Santa"], ["2026-07-20", "2026-08-07", "Verano"], ["2026-12-22", "2026-12-31", "Invierno"], ["2027-03-22", "2027-04-02", "Semana Santa"], ["2027-07-19", "2027-08-06", "Verano"], ["2027-12-23", "2027-12-31", "Invierno"]]
+};
+function buapDe(iso) { if (BUAP.inh.includes(iso)) return "inh"; return BUAP.vac.some(v => iso >= v[0] && iso <= v[1]) ? "vac" : null; }
+function buapMes(y, m) {
+  const pre = y + "-" + p2(m + 1) + "-", out = [];
+  BUAP.vac.forEach(v => { if (v[0].slice(0, 8) <= pre && v[1].slice(0, 8) >= pre) out.push(["🏖️ Vacaciones BUAP (" + v[2] + ")", "Del " + fechaTxt(v[0]) + " al " + fechaTxt(v[1]) + " · sin clases: menos vueltas"]); });
+  BUAP.inh.filter(d => d.startsWith(pre)).forEach(d => out.push(["🎓 Día inhábil BUAP", fechaTxt(d) + " · sin clases"]));
+  return out;
+}
 function hablar(t) {
   try { const u = new SpeechSynthesisUtterance(t); u.lang = "es-MX"; u.rate = 0.95; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { toast("Este teléfono no puede leer en voz alta"); }
 }
-function enterado(id) { const v = LS.get("avVistos", {}); v[id] = Date.now(); Object.keys(v).forEach(k => { if (Date.now() - v[k] > 3 * 864e5) delete v[k]; }); LS.set("avVistos", v); S.banner = null; repintar(); }
+function enterado(id) { try { if (db && yo && !SOLO_VER) db.ref(RAIZ + "/leido/" + fbKey(id) + "/" + fbKey(yo.clave)).set(Date.now()).catch(() => {}); } catch (e) {} const v = LS.get("avVistos", {}); v[id] = Date.now(); Object.keys(v).forEach(k => { if (Date.now() - v[k] > 3 * 864e5) delete v[k]; }); LS.set("avVistos", v); S.banner = null; repintar(); }
 
 /* ---------- Velocímetro ---------- */
 let gpsId = null, paradoDesde = null, wake = null, velKm = null, velPausa = false, VF = null;
@@ -421,7 +464,7 @@ function nuevoFiltro() {
   F.leer = fx => {
     if (fx.t <= F.lastT) return F.mostrar(fx.t); F.lastT = fx.t;
     let v = null;
-    if (fx.speed != null && !isNaN(fx.speed) && fx.speed >= 0 && fx.acc <= 35) v = fx.speed * 3.6;
+    if (fx.speed != null && !isNaN(fx.speed) && fx.speed >= 0 && fx.acc <= 50) v = fx.speed * 3.6;
     else if (F.prev && fx.acc <= 25) {
       const dt = (fx.t - F.prev.t) / 1000;
       if (dt >= 2) { const d = distM(F.prev.lat, F.prev.lng, fx.lat, fx.lng); v = d > (fx.acc + F.prev.acc) / 2 ? d / dt * 3.6 : 0; }
@@ -430,9 +473,8 @@ function nuevoFiltro() {
     if (v === null || v > 130) return F.mostrar(fx.t);
     if (F.ult !== null) { const dts = Math.max(1, (fx.t - F.ultT) / 1000); if (Math.abs(v - F.ult) > 15 * dts && F.rech < 2) { F.rech++; return F.mostrar(fx.t); } }
     F.rech = 0; F.ult = v; F.ultT = fx.t; F.okT = fx.t;
-    F.buf.push(v); if (F.buf.length > 3) F.buf.shift();
-    const med = F.buf.slice().sort((a, b) => a - b)[Math.floor(F.buf.length / 2)];
-    F.ema = F.ema === null ? med : F.ema * .35 + med * .65;
+    // 5.8: sin promedio de 3 lecturas (daba 2–3 s de retraso); solo un suavizado ligero
+    F.ema = F.ema === null ? v : F.ema * .2 + v * .8;
     return F.mostrar(fx.t);
   };
   F.mostrar = t => (t - F.okT > 8000 || F.ema === null) ? null : (F.ema < 4 ? 0 : Math.round(F.ema));
@@ -444,6 +486,8 @@ function velIniciar() {
   gpsId = navigator.geolocation.watchPosition(p => {
     const c = p.coords;
     velKm = VF.leer({ t: p.timestamp || Date.now(), lat: c.latitude, lng: c.longitude, acc: c.accuracy || 999, speed: c.speed });
+    if ((c.accuracy || 999) <= 60) S.pos = { lat: c.latitude, lng: c.longitude };
+    try { excesoVigilar(); } catch (e) {}
     if (velKm !== null && velKm < 4) { paradoDesde = paradoDesde || Date.now(); if (Date.now() - paradoDesde > pausaMin() * 60000) { velDetener(); velPausa = true; } }
     else if (velKm !== null) paradoDesde = null;
     if (S.pant === "manejo" && S.mt === "vel") pintarVel();
@@ -452,8 +496,46 @@ function velIniciar() {
   try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(w => wake = w).catch(() => {}); } catch (e) {}
 }
 function velDetener() { if (gpsId !== null) { try { navigator.geolocation.clearWatch(gpsId); } catch (e) {} } gpsId = null; clearInterval(S._velT); try { wake && wake.release(); } catch (e) {} wake = null; }
+/* 5.8 · Límite del tramo donde vas (se alimenta solo con los excesos que sube Rol Operativo) */
+function limiteAqui() {
+  const G = D.rutasLimG || {}, gen = { v: limiteGeneral(), c: "General" };
+  if (!S.pos) return gen;
+  const la = Math.round(S.pos.lat * 1000), lo = Math.round(S.pos.lng * 1000); let mejor = null, md = 1e9;
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const x = G[(la + i) + "_" + (lo + j)]; if (x && +x.v) { const d = i * i + j * j; if (d < md) { md = d; mejor = x; } } }
+  return mejor ? { v: +mejor.v, c: String(mejor.c || "Tramo").split(",")[0].slice(0, 28) } : gen;
+}
+/* 5.8 · Mis excesos: si pasas el límite 3 segundos o más, queda registrado */
+let EXC = null;
+function excesoVigilar() {
+  if (velKm === null || !yo) return;
+  const L = limiteAqui(), ahora = Date.now();
+  if (velKm > L.v) {
+    if (!EXC) { EXC = { ini: ahora, max: velKm, lim: L.v, c: L.c, lat: S.pos ? +S.pos.lat.toFixed(5) : null, lng: S.pos ? +S.pos.lng.toFixed(5) : null }; vibrar([120, 80, 120]); }
+    else EXC.max = Math.max(EXC.max, velKm);
+  } else if (EXC) {
+    const e = EXC; EXC = null; e.dur = Math.round((ahora - e.ini) / 1000);
+    if (e.dur >= 3) {
+      e.f = hoyIso(); e.h = new Date(e.ini).toTimeString().slice(0, 5); e.u = unidadHoy() || "";
+      const L2 = LS.get("velex", []); L2.unshift(e); LS.set("velex", L2.slice(0, 200));
+      try { if (db && !SOLO_VER) db.ref(RAIZ + "/velex/" + fbKey(yo.clave)).push(Object.assign({ ts: e.ini }, e)).catch(() => {}); } catch (x) {}
+    }
+  }
+}
+/* 5.8 · Pantalla completa del velocímetro: todo negro, sin menús. Doble toque = ver menús unos segundos */
+function velPantallaCompleta(on) {
+  document.body.classList.toggle("vfull", !!on); document.body.classList.remove("vfull-ver");
+  try { if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
+}
+(function () {
+  let ult = 0;
+  const doble = () => { if (!document.body.classList.contains("vfull")) return; document.body.classList.add("vfull-ver"); clearTimeout(S._vv); S._vv = setTimeout(() => document.body.classList.remove("vfull-ver"), 6000); };
+  document.addEventListener("dblclick", doble);
+  document.addEventListener("touchend", () => { const t = Date.now(); if (t - ult < 320) doble(); ult = t; }, { passive: true });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("vfull")) document.body.classList.remove("vfull", "vfull-ver"); });
+})();
 function colorVel(km, lim) { if (km === null) return "var(--mut)"; const r = km / lim; if (r > 1) return "#ff2a33"; const t = Math.max(0, Math.min(1, (r - .7) / .3)); return "hsl(" + Math.round(140 - 140 * t) + " 85% " + (S.fondo === "blanco" ? 36 : 55) + "%)"; }
-function pintarVel() { const n = $("velN"), u = $("velU"); if (!n) return; const lim = limiteGeneral(), c = colorVel(velKm, lim); n.textContent = velKm === null ? "—" : velKm; n.style.color = c; u.style.color = c; u.textContent = velKm === null ? "buscando señal" : "km/h"; const p = $("velP"); if (p) p.hidden = !velPausa; }
+function pintarVel() { const n = $("velN"), u = $("velU"); if (!n) return; const LA = limiteAqui(), lim = LA.v, c = document.body.classList.toggle("vexc", velKm !== null && velKm > lim) ? "#fff" : colorVel(velKm, lim);
+  const sg = $("velS"); if (sg) sg.textContent = lim; const tr = $("velT"); if (tr) tr.textContent = LA.c + " · " + lim; n.textContent = velKm === null ? "—" : velKm; n.style.color = c; u.style.color = c; u.textContent = velKm === null ? "buscando señal" : "km/h"; const p = $("velP"); if (p) p.hidden = !velPausa; }
 
 /* ---------- Diésel: lleno a lleno ---------- */
 function esDiaLleno(iso) { const p = iso.split("-"); const d = new Date(+p[0], +p[1] - 1, +p[2]); return d.getDay() === 1 || +p[2] === 1; }
@@ -590,6 +672,12 @@ function telBotones(urg) {
 
 const P = {
   hoy() {
+    const notif = !SOLO_VER && "Notification" in window && Notification.permission !== "granted"
+      ? '<div class="c" style="border:2px solid var(--warn);margin-bottom:10px"><b style="font-size:17px">🔔 Activa las notificaciones</b><p class="mut" style="margin:4px 0 8px">Así te llegan los avisos de Torre aunque no tengas la app abierta.</p>' +
+        (Notification.permission === "denied" ? '<p style="font-weight:700">Están bloqueadas. Ve a Ajustes del teléfono › Aplicaciones › Operadores STU › Notificaciones y actívalas.</p>' : '<button class="btn full" data-a="permNotif">Activar ahora</button>') + "</div>" : "";
+    return notif + P._hoy();
+  },
+  _hoy() {
     const vs = vueltasDe(hoyIso()), u = unidadHoy(), sig = vs.find(v => (minDe(v.h) || 0) >= ahoraMin() - 10);
     const r = rolDe(hoyIso());
     let h = '<div class="grid"><div class="hero">' + (u ? '<span class="pill">UNIDAD ' + esc(u) + "</span>" : "") + "<h1>Hola, " + esc((yo.nombre || "").split(" ")[0] || "operador") + "</h1>" +
@@ -611,12 +699,19 @@ const P = {
     h += '<div class="g2"><button class="c tile" data-ir="directorio">' + sv("dir", 30) + 'Directorio</button><button class="c tile" data-ir="mios">' + sv("desempeno", 30) + "Mis reportes</button></div></div>";
     return h;
   },
-  manejo() { return seg([["vel", "Velocidad"], ["ruta", "Mapas"], ["limites", "Límites"]], "mt") + P[S.mt](); },
+  manejo() { return seg([["vel", "Velocidad"], ["ruta", "Mapas"], ["limites", "Límites"], ["velex", "Mis excesos"]], "mt") + P[S.mt](); },
+  velex() {
+    const loc = LS.get("velex", []), nube = Object.values(D.velex || {});
+    const todos = nube.concat(loc.filter(l => !nube.some(n => n.ini === l.ini))).sort((a, b) => b.ini - a.ini).slice(0, 100);
+    if (!todos.length) return vacio("Aquí se guarda cada vez que el velocímetro te marque arriba del límite 3 segundos o más. ¡Vas bien!");
+    return fuente("Lo que marcó tu velocímetro (no es el reporte oficial de Webfleet)") + '<div class="c"><div class="scroll"><table><tr><th>Día</th><th>Hora</th><th class="n">Máx.</th><th class="n">Límite</th><th class="n">Seg.</th><th>Dónde</th></tr>' +
+      todos.map(e => "<tr><td>" + esc(fechaTxt(e.f)) + "</td><td>" + esc(e.h) + '</td><td class="n"><b style="color:var(--mal)">' + e.max + '</b></td><td class="n">' + e.lim + '</td><td class="n">' + e.dur + "</td><td>" + esc(e.c || "") + (e.lat ? ' <a href="https://maps.google.com/?q=' + e.lat + "," + e.lng + '" target="_blank" rel="noopener">mapa</a>' : "") + "</td></tr>").join("") + "</table></div></div>";
+  },
   vel() {
-    const lim = limiteGeneral();
-    return '<div class="vel"><div class="caja"><span class="senal" aria-label="Límite ' + lim + '">' + lim + '</span><div class="num" id="velN" style="color:' + colorVel(velKm, lim) + '">' + (velKm === null ? "—" : velKm) + '</div><div id="velU" style="font-size:22px;font-weight:800;color:' + colorVel(velKm, lim) + '">' + (velKm === null ? "buscando señal" : "km/h") + '</div>' +
+    const LA = limiteAqui(), lim = LA.v;
+    return '<div class="vel"><div class="caja" id="velCaja"><span class="senal" id="velS" aria-label="Límite ' + lim + '">' + lim + '</span><button class="btn vsalir" data-a="velSalir">✕ Salir de pantalla completa</button><div class="vtramo" id="velT">' + esc(LA.c) + " · " + lim + '</div><div class="num" id="velN" style="color:' + colorVel(velKm, lim) + '">' + (velKm === null ? "—" : velKm) + '</div><div id="velU" style="font-size:22px;font-weight:800;color:' + colorVel(velKm, lim) + '">' + (velKm === null ? "buscando señal" : "km/h") + '</div>' +
       '<button class="btn sec" id="velP" data-a="velSeguir" style="position:absolute;bottom:14px" ' + (velPausa ? "" : "hidden") + '>GPS en pausa · toca para seguir</button></div>' +
-      '<button data-ir="mios" style="border:0;background:transparent;color:var(--mut);font-size:13px;text-decoration:underline;padding:10px;min-height:40px">Ver todo en Mis reportes</button></div>';
+      '<button class="btn full vfull-btn" data-a="velFull">⛶ Pantalla completa (sin distracciones)</button><button data-ir="mios" class="vlink" style="border:0;background:transparent;color:var(--mut);font-size:13px;text-decoration:underline;padding:10px;min-height:40px">Ver todo en Mis reportes</button></div>';
   },
   ruta() {
     const mias = misRutasHoy().map(norm), q = norm(S.buscaR || "");
@@ -624,8 +719,8 @@ const P = {
     const fila = x => '<div class="vuelta"><div style="flex:1"><b>' + esc(x.n || x.k) + '</b><div class="mut">' + [x.t, x.kl != null ? "lleno " + x.kl + " km" : "", x.kv != null ? "vacío " + x.kv + " km" : "", x.tr ? x.tr + " min" : ""].filter(Boolean).map(esc).join(" · ") + "</div></div>" + (x.link ? '<a class="btn mini" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + sv("mapa", 16) + " Mapa</a>" : '<span class="mut">Sin mapa</span>') + "</div>";
     const misR = todas.filter(x => mias.includes(norm(x.n || x.k))), ver = todas.filter(x => !q || norm(x.n || x.k).includes(q));
     if (!todas.length) return vacio("Todavía no llegan los mapas. Llegan cuando Rol Operativo sube el archivo «STU Germán» (hoja RUTAS).");
-    return fuente("De la hoja RUTAS del archivo «STU Germán» subido en Rol Operativo") + (misR.length ? '<div class="c" style="border:2px solid var(--azul);margin-bottom:10px"><h2>Mis rutas de hoy</h2>' + misR.map(fila).join("") + "</div>" : "") +
-      '<input data-busca="1" placeholder="Buscar ruta" value="' + esc(S.buscaR || "") + '" style="margin-bottom:8px"><div class="c">' + (ver.length ? ver.map(fila).join("") : '<p class="mut">Ninguna ruta con ese nombre.</p>') + '</div><p class="nota">El mapa abre en Google Maps. Si no sabes la ruta o hay desvío, ábrelo antes de salir.</p>';
+    return '<input data-busca="1" placeholder="🔎 Buscar ruta" value="' + esc(S.buscaR || "") + '" style="margin-bottom:10px;font-size:17px;padding:12px 14px">' + fuente("De la hoja RUTAS del archivo «STU Germán» subido en Rol Operativo") + (misR.length ? '<div class="c" style="border:2px solid var(--azul);margin-bottom:10px"><h2>Mis rutas de hoy</h2>' + misR.map(fila).join("") + "</div>" : "") +
+      '<div class="c">' + (ver.length ? ver.map(fila).join("") : '<p class="mut">Ninguna ruta con ese nombre.</p>') + '</div><p class="nota">El mapa abre en Google Maps. Si no sabes la ruta o hay desvío, ábrelo antes de salir.</p>';
   },
   limites() {
     const man = (D.config && D.config.limites) || {}, filas = [];
@@ -637,8 +732,9 @@ const P = {
     return fuente("De los reportes de excesos y de Supervisión") + '<input data-busca="1" placeholder="Buscar calle o ruta" value="' + esc(S.buscaR || "") + '" style="margin-bottom:8px"><div class="c"><table><tr><th>Calle o tramo</th><th class="n">Límite</th></tr>' + ver.map(x => "<tr><td><b>" + esc(x.c) + "</b>" + (x.r ? '<div class="mut">' + esc(x.r) + (mias.includes(norm(x.r)) ? " · tu ruta de hoy" : "") + "</div>" : "") + '</td><td class="n"><b>' + esc(x.v) + "</b> km/h</td></tr>").join("") + "</table></div>";
   },
   registrar() {
-    const L = [["dieselReg", "Ticket de diésel", "Lunes y día 1: tanque lleno"], ["checklist", "Checklist", "Al tomar tu unidad"], ["vextra", "Vuelta extra", "Al terminarla"], ["entrega", "Entregar unidad", "Firma con PIN de quien recibe"], ["lavado", "Lavado", "Aparta tu hora"], ["permiso", "Pedir permiso", "Vacaciones o permiso"]];
-    return '<h1>Registrar</h1><div class="grid"><button class="c" style="border:2px solid #34508f" data-ir="taller"><b>Reportar a la guardia de taller</b><div class="mut">Falla de la unidad, en 3 pasos</div></button>' + L.map(([k, t, d]) => '<button class="c" data-ir="' + k + '"><b>' + t + '</b><div class="mut">' + d + "</div></button>").join("") + "</div>";
+    // 5.8: botones grandes con icono; lo más usado arriba
+    const L = [["dieselReg", "⛽", "Ticket de diésel", "Lunes y día 1: tanque lleno"], ["taller", "🔧", "Falla de la unidad", "A la guardia de taller"], ["vextra", "➕", "Vuelta extra", "Al terminarla"], ["lavado", "🧽", "Lavado", "Aparta tu hora"], ["permiso", "📅", "Pedir permiso", "Vacaciones o permiso"]];
+    return '<h1>Registrar</h1><p class="mut" style="margin:-4px 0 10px">¿Qué quieres registrar?</p><div class="regs">' + L.map(([k, i, t, d]) => '<button class="reg" data-ir="' + k + '"><span class="ri">' + i + "</span><b>" + t + "</b><small>" + d + "</small></button>").join("") + "</div>";
   },
   dieselReg() {
     const hoy = hoyIso(), u = unidadHoy(), r = rolDe(hoy), taller = r && r.taller && u && r.taller[u];
@@ -688,7 +784,7 @@ const P = {
     const CAT = [["Motor", "M12 3v4M12 17v4M3 12h4M17 12h4"], ["Frenos", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8v4"], ["Llantas", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6"], ["Luces", "M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5V16h8v-2.5A6 6 0 0 0 12 3"], ["Puertas", "M5 3h14v18H5zM15 12h.01"], ["Fugas o calor", "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11"], ["Ruido", "M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"], ["Otro", "M12 5v14M5 12h14"]];
     const p = S.tPaso, pasos = ["Qué falla", "¿Puede circular?", "Cuéntalo", "Listo"];
     let h = '<h1>Reportar a la guardia de taller</h1><p class="mut" style="margin-bottom:8px">Le llega a la guardia de taller antes de que entre la unidad.</p><div style="display:flex;gap:4px;margin-bottom:12px">' + pasos.map((t, i) => '<span style="flex:1;height:6px;border-radius:3px;background:' + (i <= p ? "#4a6bd0" : "var(--line)") + '"></span>').join("") + '</div><b style="display:block;margin-bottom:8px">Paso ' + (p + 1) + " · " + pasos[p] + "</b>";
-    if (p === 0) h += '<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + CAT.map(([t, d]) => '<button class="c" style="text-align:center;font-weight:800;min-height:96px" data-paso="1" data-cat="' + t + '"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#9db4ff" stroke-width="2" style="display:block;margin:0 auto 6px"><path d="' + d + '"/></svg>' + t + "</button>").join("") + "</div>";
+    if (p === 0) h += '<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + CAT.map(([t, d]) => '<button class="c" style="text-align:center;font-weight:800;min-height:96px" data-paso="1" data-cat="' + t + '"><span class="temo">' + ({ Motor: "⚙️", Frenos: "🛑", Llantas: "🛞", Luces: "💡", Puertas: "🚪", "Fugas o calor": "🔥", Ruido: "🔊", Otro: "🔧" }[t] || "🔧") + '</span><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#9db4ff" stroke-width="2" style="display:block;margin:0 auto 6px"><path d="' + d + '"/></svg>' + t + "</button>").join("") + "</div>";
     if (p === 1) h += '<div class="grid">' + [["No puede circular", "rojo"], ["Circula pero urge", ""], ["Circula sin problema", "sec"]].map(([t, c]) => '<button class="btn ' + c + ' full" style="min-height:60px;font-size:18px" data-paso="2" data-grav="' + t + '">' + t + "</button>").join("") + "</div>";
     if (p === 2) h += '<div class="c"><label for="tU">Unidad</label><input id="tU" inputmode="numeric" value="' + esc(unidadHoy()) + '"><label for="tD">Cuéntalo con tus palabras</label><textarea id="tD" rows="3" placeholder="Ej. Rechina al frenar del lado derecho"></textarea><button class="btn full" style="margin-top:10px" data-a="taller">Enviar a la guardia</button></div>';
     if (p === 3) h += '<div class="c" style="text-align:center"><b style="font-size:20px">Enviado</b><p style="margin:6px 0">' + esc(S.tCat) + " · " + esc(S.tGrav) + '</p><p class="mut">Aquí ves cómo va: <span class="chip warn">Pendiente</span> → <span class="chip">En revisión</span> → <span class="chip ok">Reparada</span></p><button class="btn sec full" style="margin-top:10px" data-paso="0">Reportar otra falla</button></div>';
@@ -698,11 +794,25 @@ const P = {
     return h;
   },
   lavado() {
+    // 5.12: editar tu reserva, confirmar que quedó limpia y «ayudo al lavador» = 30 min (la otra media hora la usa otro compañero)
     const cfg = (D.config && D.config.lavado) || {}, horas = (cfg.horas && arr(cfg.horas)) || ["08:00", "09:00", "10:00", "11:00", "12:00", "14:00", "15:00"];
-    const dia = S.lavDia || sumarDias(hoyIso(), 1), ocup = (D.lavado || {})[dia] || {};
-    const mio = Object.keys(ocup).find(h => String(ocup[h]) === String(yo.clave));
+    const dia = S.lavDia || sumarDias(hoyIso(), 1), ocup = (D.lavado || {})[dia] || {}, ok = ((D.lavOk || {})[dia]) || {};
+    const ayudo = !!S.lavAyudo, yoC = String(yo.clave), K = h => h.replace(":", ""), media = k => k.slice(0, 2) + "30";
+    const slots = ayudo ? [].concat(...horas.map(h => [h, h.slice(0, 2) + ":30"])) : horas;
+    const mios = Object.keys(ocup).filter(k => String(ocup[k]) === yoC);
     const dias = [0, 1, 2, 3].map(n => sumarDias(hoyIso(), n));
-    return '<h1>Lavado</h1><div class="chips" style="margin-bottom:10px">' + dias.map(d => '<button data-lavdia="' + d + '" class="' + (d === dia ? "on" : "") + '">' + esc(fechaTxt(d)) + "</button>").join("") + '</div><div class="grid">' + horas.map(h => { const k = h.replace(":", ""), o = ocup[k], m = String(o) === String(yo.clave); return '<button class="c" style="display:flex;gap:12px;align-items:center;border:2px solid ' + (m ? "#4a6bd0" : o ? "var(--line)" : "#1F8A4C") + ";opacity:" + (o && !m ? .5 : 1) + '" ' + (o || mio ? "disabled" : 'data-lav="' + k + '"') + '><b style="font-size:18px;width:58px">' + h + "</b><span>" + (m ? "<b>Tu lavado</b>" : o ? "Ocupado" : '<b style="color:var(--ok)">LIBRE</b> · toca para apartar') + "</span></button>"; }).join("") + '</div><p class="nota">' + esc(cfg.nota || "Una vez por semana.") + "</p>";
+    const fila = h => {
+      const k = K(h), o = ocup[k] || (!ayudo && ocup[media(k)]), m = String(ocup[k]) === yoC || (!ayudo && String(ocup[media(k)]) === yoC);
+      if (m) { const lim = ok[k] || ok[media(k)];
+        return '<div class="c" style="border:2px solid #4a6bd0"><div style="display:flex;gap:12px;align-items:center"><b style="font-size:18px;width:58px">' + h + '</b><b style="flex:1">🧽 Tu lavado</b></div><div class="g2" style="margin-top:8px"><button class="btn sec" data-lavq="' + k + '">Cambiar o quitar</button>' +
+          (dia <= hoyIso() ? (lim ? '<span class="chip ok" style="align-self:center">✅ Quedó limpia</span>' : '<button class="btn" data-lavok="' + k + '">✅ Ya quedó limpia</button>') : "") + "</div></div>"; }
+      if (o) return '<button class="c" disabled style="display:flex;gap:12px;align-items:center;opacity:.5"><b style="font-size:18px;width:58px">' + h + "</b><span>Ocupado</span></button>";
+      if (mios.length) return '<button class="c" disabled style="display:flex;gap:12px;align-items:center;opacity:.6"><b style="font-size:18px;width:58px">' + h + '</b><span class="mut">Libre · ya tienes lavado este día</span></button>';
+      return '<button class="c" data-lav="' + k + '" style="display:flex;gap:12px;align-items:center;border:2px solid #1F8A4C"><b style="font-size:18px;width:58px">' + h + '</b><span><b style="color:var(--ok)">LIBRE</b> · toca para apartar' + (ayudo ? " (30 min)" : "") + "</span></button>";
+    };
+    return '<h1>Lavado</h1><div class="chips" style="margin-bottom:10px">' + dias.map(d => '<button data-lavdia="' + d + '" class="' + (d === dia ? "on" : "") + '">' + esc(fechaTxt(d)) + "</button>").join("") + "</div>" +
+      '<button class="c" data-lavayudo="1" style="display:flex;gap:12px;align-items:center;text-align:left;border:2px solid ' + (ayudo ? "var(--ok)" : "var(--line)") + ';margin-bottom:10px"><span style="font-size:30px">' + (ayudo ? "✅" : "🤝") + '</span><span><b>Ayudaré al lavador</b><div class="mut">Si ayudas, tu lavado dura <b>media hora</b> y otro compañero puede usar la otra media hora.</div></span></button>' +
+      '<div class="grid">' + slots.map(fila).join("") + '</div><p class="nota">' + esc(cfg.nota || "Una vez por semana.") + "</p>";
   },
   desempeno() { return seg([["mios", "Reportes"], ["diesel", "Diésel"], ["bono", "Bono"]], "dt") + P[S.dt](); },
   mios() {
@@ -716,6 +826,7 @@ const P = {
         return '<div class="c"><div style="display:flex;justify-content:space-between"><b>' + esc(fechaTxt(d)) + '</b><span class="mut">' + esc([...new Set(exc.concat(pun).map(x => x.u).filter(Boolean))].map(u => "U " + u).join(" · ")) + "</span></div>" +
           (exc.length ? '<div class="scroll"><table style="margin-top:6px"><tr><th>Hora</th><th>Dónde</th><th class="n">Ibas</th><th class="n">Lím.</th></tr>' + exc.map(x => "<tr><td>" + esc(x.h) + "</td><td>" + esc(x.loc || "—") + mapa(x) + (x.dur ? '<div class="mut">' + esc(x.dur) + " s</div>" : "") + '</td><td class="n"><b style="color:var(--mal)">' + esc(x.v) + '</b></td><td class="n">' + esc(x.lim) + "</td></tr>").join("") + "</table></div>" : '<p class="mut" style="margin-top:4px">Sin excesos ✓</p>') +
           (cond.length ? '<p class="mut" style="margin-top:6px">Eventos: ' + cond.map(x => esc(x.h + " " + x.t)).join(" · ") + "</p>" : "") +
+          (Object.keys(r.km || {}).length ? '<p class="mut" style="margin-top:4px">Kilometraje: ' + Object.entries(r.km).map(([u, k]) => "U " + esc(u) + " · " + (+k.kr).toLocaleString("es-MX") + " km" + (k.parte && k.parte < 1 ? " (tu parte ≈ " + Math.round(k.kr * k.parte) + " km)" : "")).join(" · ") + "</p>" : "") +
           (pun.length ? '<p class="mut" style="margin-top:4px">Puntualidad: ' + pun.filter(x => x.ok).length + " de " + pun.length + " a tiempo" + (pun.some(x => !x.ok) ? " · tarde: " + pun.filter(x => !x.ok).map(x => esc(x.hp + "→" + (x.hr || "?"))).join(", ") : "") + "</p>" : "") + "</div>"; }).join("") + "</div>" : vacio("Sin reportes en ese periodo. Llegan cuando Rol Operativo sube los archivos del día."));
   },
   bono() {
@@ -738,31 +849,43 @@ const P = {
     return campoRango("bono") + '<div class="hero" style="text-align:center;margin-top:10px"><div>Llevas de tu bono</div><div style="font-size:44px;font-weight:900">' + tot + ' %</div></div>' + fuente("Calculado con los reportes de Rol Operativo del periodo") +
       '<div class="grid">' + filas.map(x => '<div class="c"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(x.n) + '</b><span class="chip ' + (x.e[0] === true ? "ok" : x.e[0] === false ? "mal" : "") + '">' + (x.e[0] === false ? "No cumples" : (x.e[0] === true ? "Cumples · " : "") + x.p + " %") + '</span></div><div class="mut">' + esc(x.e[1]) + "</div></div>").join("") + '</div><p class="nota">Es una estimación para que sepas cómo vas; el bono final lo confirma la oficina.</p>';
   },
-  mirol() { return seg([["calendario", "Calendario"], ["rutas", "Km por ruta"]], "rt") + P[S.rt](); },
+  mirol() { return seg([["calendario", "Calendario"], ["rutas", "Mis rutas: km y rendimiento"]], "rt") + P[S.rt](); },
   calendario() {
-    const hoy = new Date(), y = hoy.getFullYear(), m = hoy.getMonth(), ini = new Date(y, m, 1), dias = new Date(y, m + 1, 0).getDate(), pre = (ini.getDay() + 6) % 7;
+    const hoy = new Date(); hoy.setDate(1); hoy.setMonth(hoy.getMonth() + (S.calOff || 0));
+    const y = hoy.getFullYear(), m = hoy.getMonth(), ini = new Date(y, m, 1), dias = new Date(y, m + 1, 0).getDate(), pre = (ini.getDay() + 6) % 7;
     const perms = Object.keys(D.perm || {}).map(k => Object.assign({ id: k }, D.perm[k]));
     const enPerm = iso => perms.find(p => !p.cancel && p.desde <= iso && (p.hasta || p.desde) >= iso);
     let cel = "";
     for (let i = 0; i < pre; i++) cel += "<span></span>";
     for (let d = 1; d <= dias; d++) {
       const iso = y + "-" + p2(m + 1) + "-" + p2(d), r = rolDe(iso), pe = enPerm(iso), st = pe ? estadoPermiso(pe) : null;
-      const [bg, co, tx] = pe ? (st[0] === "ok" ? ["var(--okb)", "var(--ok)", "Perm."] : st[0] === "mal" ? ["transparent", "var(--mut)", ""] : ["var(--warnb)", "var(--warn)", "Pend."]) : r ? (vueltasDe(iso).length ? ["#18244a", "#9db4ff", "Rol"] : ["transparent", "var(--mut)", "Desc."]) : ["transparent", "var(--mut)", ""];
+      const bu = buapDe(iso);
+      let [bg, co, tx] = pe ? (st[0] === "ok" ? ["var(--okb)", "var(--ok)", "Perm."] : st[0] === "mal" ? ["transparent", "var(--mut)", ""] : ["var(--warnb)", "var(--warn)", "Pend."]) : r ? (vueltasDe(iso).length ? ["#18244a", "#9db4ff", "Rol"] : ["transparent", "var(--mut)", "Desc."]) : ["transparent", "var(--mut)", ""];
+      if (bu && !pe && !(r && vueltasDe(iso).length)) [bg, co, tx] = bu === "inh" ? ["#3a1d4d", "#e9c6ff", "🎓 Inháb."] : ["#123a2a", "#9ef0c4", "🏖️ Vac."];
+      else if (bu) tx += bu === "inh" ? " 🎓" : " 🏖️";
       cel += '<span style="border:' + (iso === hoyIso() ? "2px solid #fff" : "1px solid var(--line)") + ";border-radius:8px;padding:4px 0;background:" + bg + ";color:" + co + ';font-size:14px">' + d + '<small style="display:block;font-size:10px;min-height:12px">' + tx + "</small></span>";
     }
     const L = perms.sort((a, b) => b.ts - a.ts).slice(0, 10);
-    return "<h1>" + MESES[m][0].toUpperCase() + MESES[m].slice(1) + '</h1><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:12px;font-weight:800;color:var(--mut)">' + "LMMJVSD".split("").map(x => "<span>" + x + "</span>").join("") + cel + "</div>" +
+    const bmes = buapMes(y, m);
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><button class="btn sec mini" data-calm="-1" aria-label="Mes anterior">‹</button><h1 style="margin:0">' + MESES[m][0].toUpperCase() + MESES[m].slice(1) + " " + y + '</h1><button class="btn sec mini" data-calm="1" aria-label="Mes siguiente">›</button></div>' +
+      '<p class="mut" style="margin:6px 0 8px">🎓 día inhábil BUAP · 🏖️ vacaciones BUAP · Rol = tienes vueltas</p><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:12px;font-weight:800;color:var(--mut)">' + "LMMJVSD".split("").map(x => "<span>" + x + "</span>").join("") + cel + "</div>" +
+      (bmes.length ? '<div class="c" style="margin-top:12px"><h2>📅 Calendario BUAP de este mes</h2>' + bmes.map(x => '<div class="vuelta"><div style="flex:1"><b>' + x[0] + "</b><div class=\"mut\">" + x[1] + "</div></div></div>").join("") + '<p class="nota">Fuente: calendario escolar BUAP 2026 y 2027 publicado en medios (Milenio y N+). Puede cambiar si la BUAP lo modifica.</p></div>' : "") +
       '<button class="btn full" style="margin-top:12px" data-ir="permiso">Pedir permiso o vacaciones</button>' +
       '<div class="c" style="margin-top:12px"><h2>Mis permisos</h2>' + (L.length ? L.map(p => { const e = estadoPermiso(p); return '<div class="vuelta"><div style="flex:1"><b>' + esc(p.tipo) + '</b><div class="mut">' + esc(fechaTxt(p.desde)) + (p.hasta && p.hasta !== p.desde ? " a " + esc(fechaTxt(p.hasta)) : "") + '</div></div><span class="chip ' + e[0] + '">' + esc(e[1]) + "</span>" + (e[0] === "warn" ? '<button class="btn mini sec" data-pcan="' + esc(p.id) + '">Cancelar</button>' : "") + "</div>"; }).join("") : vacio("Sin permisos pedidos.")) + "</div>";
   },
   permiso() {
-    return '<h1>Pedir permiso</h1><div class="c"><label for="pT">Tipo</label><select id="pT">' + ((D.config && D.config.tiposPermiso && arr(D.config.tiposPermiso)) || ["Vacaciones", "Permiso con goce", "Permiso sin goce", "Día económico", "Cambio de descanso"]).map(t => "<option>" + esc(t) + "</option>").join("") + '</select><div class="g2"><div><label for="pD">Desde</label><input id="pD" type="date" min="' + hoyIso() + '"></div><div><label for="pH">Hasta</label><input id="pH" type="date" min="' + hoyIso() + '"></div></div><label for="pM">Motivo</label><input id="pM" maxlength="160"><button class="btn full" style="margin-top:12px" data-a="permiso">Enviar</button><p class="nota">Lo firman ' + ((D.config && D.config.firmasSupervisores) || 3) + " supervisores y Jefatura. Si Jefatura no acepta, se cancela.</p></div>";
+    return '<h1>Pedir permiso</h1><div class="c" style="border:2px solid var(--warn);margin-bottom:10px"><b>ℹ️ Antes de pedirlo</b><p class="mut" style="margin-top:4px">El permiso <b>no es obligatorio que te lo den</b>: depende de la operación de esos días. <b>Pídelo con anticipación</b>, entre más antes, más fácil es acomodarte.</p></div><div class="c"><label for="pT">Tipo</label><select id="pT">' + ((D.config && D.config.tiposPermiso && arr(D.config.tiposPermiso)) || ["Vacaciones", "Permiso con goce", "Permiso sin goce", "Día económico", "Cambio de descanso"]).map(t => "<option>" + esc(t) + "</option>").join("") + '</select><div class="g2"><div><label for="pD">Desde</label><input id="pD" type="date" min="' + hoyIso() + '"></div><div><label for="pH">Hasta</label><input id="pH" type="date" min="' + hoyIso() + '"></div></div><label for="pM">Motivo</label><input id="pM" maxlength="160"><button class="btn full" style="margin-top:12px" data-a="permiso">Enviar</button><p class="nota">Lo firman ' + ((D.config && D.config.firmasSupervisores) || 3) + " supervisores y Jefatura. Si Jefatura no acepta, se cancela.</p></div>";
   },
   rutas() {
     const R = Object.values(D.rutas || {}).filter(x => x && x.n), K = (D.config && D.config.kmRutas) || {}, q = norm(S.buscaR || "");
     const L = R.length ? R.map(x => Object.assign({}, x, { meta: (K[x.n] || K[fbKey(x.n)] || {}).meta })) : Object.keys(K).map(n => ({ n, kl: K[n].km, meta: K[n].meta }));
     if (!L.length) return vacio("Todavía no llega la tabla de rutas. Llega cuando Rol Operativo sube el archivo «STU Germán» (hoja RUTAS).");
     const ver = L.filter(x => !q || norm(x.n).includes(q)).sort((a, b) => a.n.localeCompare(b.n));
+    const mias = misRutasHoy().map(norm);
+    const tarjeta = x => '<div class="c ruta-c' + (mias.includes(norm(x.n)) ? " mia" : "") + '"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:18px">🚌 ' + esc(x.n) + "</b>" + (mias.includes(norm(x.n)) ? '<span class="chip ok">tu ruta hoy</span>' : "") + "</div>" + (x.t ? '<div class="mut">' + esc(x.t) + "</div>" : "") +
+      '<div class="kpis" style="margin-top:8px"><div class="kpi"><span class="mut">🟢 Con pasaje</span><b>' + (x.kl ?? "—") + ' km</b></div><div class="kpi"><span class="mut">⚪ Vacío</span><b>' + (x.kv ?? "—") + ' km</b></div><div class="kpi"><span class="mut">⏱️ Tiempo</span><b>' + (x.tr || x.ts || "—") + ' min</b></div></div>' +
+      ((x.meta || (D.config && D.config.metaKml)) ? '<p class="mut" style="margin-top:6px">⛽ Meta de rendimiento: <b>' + esc(x.meta || D.config.metaKml) + " km/l</b></p>" : "") + "</div>";
+    return '<input data-busca="1" placeholder="🔎 Buscar ruta" value="' + esc(S.buscaR || "") + '" style="margin-bottom:10px;font-size:17px;padding:12px 14px">' + fuente("De la hoja RUTAS del archivo «STU Germán»") + ver.slice().sort((a, b) => mias.includes(norm(b.n)) - mias.includes(norm(a.n))).map(tarjeta).join("");
     return fuente("De la hoja RUTAS del archivo «STU Germán»") + '<input data-busca="1" placeholder="Buscar ruta" value="' + esc(S.buscaR || "") + '" style="margin-bottom:8px"><div class="c"><div class="scroll"><table><tr><th>Ruta</th><th class="n">Lleno</th><th class="n">Vacío</th><th class="n">Total</th><th class="n">Min</th></tr>' + ver.map(x => "<tr><td><b>" + esc(x.n) + '</b><div class="mut">' + esc(x.t || "") + (x.meta || (D.config && D.config.metaKml) ? " · meta " + esc(x.meta || D.config.metaKml) + " km/l" : "") + '</div></td><td class="n">' + (x.kl ?? "—") + '</td><td class="n">' + (x.kv ?? "—") + '</td><td class="n"><b>' + (x.kt ?? x.kl ?? "—") + '</b></td><td class="n">' + (x.tr || x.ts || "—") + "</td></tr>").join("") + "</table></div></div>";
   },
   ayuda() {
@@ -807,7 +930,7 @@ function pintar() {
   pintarRed();
   const e = $("emerg");
   if (e) { ["pointerdown"].forEach(ev => e.addEventListener(ev, x => { x.preventDefault(); emergInicio(e); })); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => e.addEventListener(ev, () => emergFin(e))); e.addEventListener("contextmenu", x => x.preventDefault()); }
-  if (S.pant === "manejo" && S.mt === "vel") { if (!velPausa) velIniciar(); } else velDetener();
+  if (S.pant === "manejo" && S.mt === "vel") { if (!velPausa) velIniciar(); } else { velDetener(); document.body.classList.remove("vexc", "vfull", "vfull-ver"); }
 }
 function ir(p) { S.pant = p; S.buscaR = ""; S._mismo = false; if (p === "taller" && S.tPaso === 3) S.tPaso = 0; pintar(); }
 
@@ -917,6 +1040,8 @@ async function accion(d, el) {
   if (a === "salir") { if (confirm("¿Cerrar sesión? Para volver a entrar necesitas tu PIN.")) return salir(); return; }
   if (a === "cambiarPin") { yo.debeCambiar = true; L = { clave: yo.clave, pin: "", paso: "nuevo", err: "" }; return pintarLogin(); }
   if (a === "finGuia") { LS.set("guia", 1); S.gp = 0; return ir("hoy"); }
+  if (a === "velFull") { velPantallaCompleta(true); return; }
+  if (a === "velSalir") { velPantallaCompleta(false); return; }
   if (a === "permNotif") { try { await Notification.requestPermission(); } catch (e) {} return pintar(); }
   if (a === "instalar") { try { S.instalar.prompt(); S.instalar = null; } catch (e) {} return pintar(); }
   if (SOLO_VER) return toast("Solo vista: no se puede guardar");
@@ -981,7 +1106,7 @@ document.addEventListener("click", ev => {
   if (d.ir) { const SUBS = { mios: ["desempeno", "dt"], diesel: ["desempeno", "dt"], bono: ["desempeno", "dt"], calendario: ["mirol", "rt"], rutas: ["mirol", "rt"], vel: ["manejo", "mt"] }; if (SUBS[d.ir]) { S[SUBS[d.ir][1]] = d.ir; return ir(SUBS[d.ir][0]); } return ir(d.ir); }
   if (d.sub) { S[d.sub] = d.sv; S.buscaR = ""; S._mismo = false; if (d.sub === "dt") traerRango(d.sv === "bono" ? "bono" : d.sv === "diesel" ? "dsl" : "rep"); return pintar(); }
   if (d.a) return accion(d, b);
-  if (d.voz) { const a = D.avisos[d.voz]; if (a) hablar(a.txt); return; }
+  if (d.voz) { const a = D.avisos[d.voz]; if (a) { if (a.au) oirAudio(d.voz, a.txt); else hablar(a.txt); } return; }
   if (d.ent) return enterado(d.ent);
   if (d.ck) { S.chk[d.ck] = d.ce; return pintar(); }
   if (d.vista) { S.bv = d.vista; return pintar(); }
@@ -993,11 +1118,26 @@ document.addEventListener("click", ev => {
   if (d.paso !== undefined) { if (d.cat) S.tCat = d.cat; if (d.grav) S.tGrav = d.grav; S.tPaso = +d.paso; return pintar(); }
   if (d.letra) { S.letra = +d.letra; LS.set("letra", S.letra); document.documentElement.style.setProperty("--k", S.letra); return pintar(); }
   if (d.lavdia) { S.lavDia = d.lavdia; return pintar(); }
+  if (d.calm) { S.calOff = (S.calOff || 0) + (+d.calm); return pintar(); }
+  if (d.lavayudo) { S.lavAyudo = !S.lavAyudo; return pintar(); }
+  if (d.lavq || d.lavok) {
+    if (SOLO_VER) return toast("Solo vista");
+    if (!S.red) return toast("Se necesita señal");
+    const dia = S.lavDia || sumarDias(hoyIso(), 1), ocup = (D.lavado || {})[dia] || {}, yoC = String(yo.clave);
+    if (d.lavok) { db.ref(RAIZ + "/lavOk/" + dia + "/" + d.lavok).set({ c: yoC, ts: Date.now() }).then(() => toast("¡Gracias! Quedó registrado que la unidad quedó limpia")).catch(() => toast("No se pudo guardar")); return; }
+    const ks = [d.lavq, d.lavq.slice(0, 2) + "30"].filter(k => String(ocup[k]) === yoC);
+    Promise.all(ks.map(k => db.ref(RAIZ + "/lavado/" + dia + "/" + k).remove())).then(() => toast("Listo: tu horario quedó libre. Elige otro si quieres")).catch(() => toast("No se pudo quitar"));
+    return;
+  }
   if (d.lav) {
     if (SOLO_VER) return toast("Solo vista");
     const dia = S.lavDia || sumarDias(hoyIso(), 1);
     if (!S.red) return toast("Para apartar se necesita señal");
-    db.ref(RAIZ + "/lavado/" + dia + "/" + d.lav).set(String(yo.clave)).then(() => toast("Lavado apartado a las " + d.lav.slice(0, 2) + ":" + d.lav.slice(2))).catch(() => toast("Ese horario ya lo apartó alguien"));
+    const ref = k => db.ref(RAIZ + "/lavado/" + dia + "/" + k), yoC = String(yo.clave), m = d.lav.slice(0, 2) + "30";
+    const hora = d.lav.slice(0, 2) + ":" + d.lav.slice(2);
+    if (S.lavAyudo || d.lav.endsWith("30")) { ref(d.lav).set(yoC).then(() => toast("Lavado apartado a las " + hora + " (30 min)")).catch(() => toast("Ese horario ya lo apartó alguien")); return; }
+    // la hora completa aparta también la media hora siguiente
+    ref(d.lav).set(yoC).then(() => ref(m).set(yoC).then(() => toast("Lavado apartado a las " + hora)).catch(() => { ref(d.lav).remove().catch(() => {}); toast("La segunda media hora ya está apartada: activa «Ayudaré al lavador» para usar solo 30 min"); })).catch(() => toast("Ese horario ya lo apartó alguien"));
     return;
   }
   if (d.pcan) {
