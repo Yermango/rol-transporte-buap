@@ -1,0 +1,80 @@
+# Arregla solito los archivos duplicados que aparecen al subir a GitHub.
+#  - "index (1).html", "sw (3).js", "index - copia.html", "index 2.html"  → se quedan con el nombre bueno (index.html, sw.js…)
+#  - Archivos de módulos que cayeron en la raíz (ej. reportes.html)       → se mueven a su carpeta (modulos/, comun/, firebase/)
+# Regla: gana el que se subió MÁS RECIENTE. Si la copia es más vieja, solo se borra la copia.
+# Todo queda en el historial de GitHub: si algo sale mal, se puede recuperar.
+# Nunca toca la carpeta .github.
+name: Arreglar duplicados
+on:
+  push:
+    paths-ignore: ['.github/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  arreglar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Buscar y arreglar duplicados
+        shell: bash
+        run: |
+          set -u
+          cambios=0
+          F=$(mktemp)
+          # fecha de subida; si ya se reemplazó en esta corrida, vale la fecha del ganador
+          fecha() { local x; x=$(grep -F -x -m1 -A1 -- "$1" "$F" | tail -n1); if [ -n "$x" ] && grep -qFx -- "$1" "$F"; then echo "$x"; else git log -1 --format=%ct -- "$1" 2>/dev/null || echo 0; fi; }
+
+          # Junta "copia" con "bueno": gana el más reciente; con la misma fecha se queda el bueno.
+          juntar() {
+            local copia="$1" bueno="$2"
+            [ "$copia" = "$bueno" ] && return
+            [ -f "$copia" ] || return
+            case "$copia$bueno" in *.github/*) return;; esac
+            if [ ! -e "$bueno" ]; then
+              mkdir -p "$(dirname "$bueno")" && git mv -f -- "$copia" "$bueno" && echo "Renombrado: $copia → $bueno"
+            elif cmp -s -- "$copia" "$bueno"; then
+              git rm -f -q -- "$copia" && echo "Borrado (era igual): $copia"
+            elif [ "$(fecha "$copia")" -gt "$(fecha "$bueno")" ]; then
+              local t; t=$(fecha "$copia")
+              git rm -f -q -- "$bueno" && mkdir -p "$(dirname "$bueno")" && git mv -f -- "$copia" "$bueno" \
+                && printf '%s\n%s\n' "$bueno" "$t" >> "$F" && echo "Reemplazado con el más nuevo: $copia → $bueno"
+            else
+              git rm -f -q -- "$copia" && echo "Borrado (era más viejo): $copia"
+            fi
+            cambios=$((cambios+1))
+          }
+
+          # 1) Copias con nombre raro: "x (1).html", "x - copia.html", "Copia de x.html", "x 2.html"
+          git ls-files -z | while IFS= read -r -d '' f; do
+            case "$f" in .github/*) continue;; esac
+            d=$(dirname "$f"); b=$(basename "$f")
+            if [[ "$b" == *.* ]]; then n="${b%.*}"; e=".${b##*.}"; else n="$b"; e=""; fi
+            base=""; solo_si_existe=0
+            if   [[ "$n" =~ ^(.+)\ \([0-9]+\)$ ]]; then base="${BASH_REMATCH[1]}"
+            elif [[ "$n" =~ ^(.+)\ -\ ([Cc]opia|[Cc]opy)(\ \([0-9]+\))?$ ]]; then base="${BASH_REMATCH[1]}"
+            elif [[ "$n" =~ ^([Cc]opia\ de|[Cc]opy\ of)\ (.+)$ ]]; then base="${BASH_REMATCH[2]}"
+            elif [[ "$n" =~ ^(.+)\ [0-9]+$ ]]; then base="${BASH_REMATCH[1]}"; solo_si_existe=1
+            fi
+            [ -z "$base" ] && continue
+            if [ "$d" = "." ]; then bueno="$base$e"; else bueno="$d/$base$e"; fi
+            [ "$solo_si_existe" = 1 ] && [ ! -e "$bueno" ] && continue
+            echo "$f|$bueno"
+          done | sort -t'|' -k2,2 | while IFS='|' read -r copia bueno; do juntar "$copia" "$bueno"; done
+
+          # 2) Archivos de carpetas que cayeron en la raíz
+          for par in reportes.html:modulos kilometraje.html:modulos operadores.html:modulos excesos.html:modulos \
+                     entrega-turno.html:modulos reportes-periodo.html:modulos hoja.js:modulos \
+                     cal.css:comun cal.js:comun reglas-firebase.json:firebase; do
+            f="${par%%:*}"; carpeta="${par##*:}"
+            [ -f "$f" ] && juntar "$f" "$carpeta/$f"
+          done
+          git status --short
+      - name: Guardar cambios
+        run: |
+          git config user.name "limpieza-automatica"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --cached --quiet; then echo "Todo limpio, no había duplicados."; exit 0; fi
+          git commit -q -m "Limpieza automática: duplicados arreglados" && git push
