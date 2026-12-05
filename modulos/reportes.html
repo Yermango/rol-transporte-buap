@@ -306,6 +306,7 @@ const AVISOS = new Set();
 const nube = () => { try { return !!(R58 && R58.nube()); } catch (e) { return false; } };
 const fb = () => A.firebase.database();
 const quien = () => { try { return R58.quien(); } catch (e) { return ""; } };
+const sinClave = t => { try { return A.stuSinClave(t); } catch (e) { return String(t == null ? "" : t).replace(/\d{5,}/g, "•••"); } };
 const area = () => { try { return R58.area(); } catch (e) { return "Consulta"; } };
 const puedeSubir = () => { try { return R58.puedeSubir(); } catch (e) { return false; } };
 const puedeJust = () => { try { return R58.puedeJustificar(); } catch (e) { return false; } };
@@ -488,8 +489,10 @@ function filaEncabezado(h, prueba) { for (let i = 0; i < Math.min(h.length, 20);
 function isoDe(v) {
   if (v == null || v === "") return "";
   if (typeof v === "number") { if (v < 20000 || v > 80000) return ""; const d = new Date(Math.round((v - 25569) * 86400000)); return d.getUTCFullYear() + "-" + calP2(d.getUTCMonth() + 1) + "-" + calP2(d.getUTCDate()); }
-  const t = String(v).trim(); let m;
+  // 5.19: Samsara trae «ma. 03/11/26» (día de la semana + año de 2 cifras)
+  const t = String(v).trim().replace(/^[a-záéíóúñ]{1,4}\.?,?\s+(?=\d)/i, ""); let m;
   if ((m = t.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/))) return m[1] + "-" + calP2(m[2]) + "-" + calP2(m[3]);
+  if ((m = t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2})(?!\d)/))) return "20" + m[3] + "-" + calP2(m[2]) + "-" + calP2(m[1]);
   if ((m = t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/))) return m[3] + "-" + calP2(m[2]) + "-" + calP2(m[1]);
   return "";
 }
@@ -544,6 +547,7 @@ function partirPorDia(aoa, prueba, nombre, colFecha) {
   for (let i = hi + 1; i < aoa.length; i++) {
     const r = aoa[i]; if (!r || !r.some(v => v !== null && v !== "")) continue;
     let d = cf >= 0 ? isoDe(r[cf]) : "";
+    if (d && typeof r[cf] === "string" && !/^\d{4}-|^\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4}/.test(r[cf].trim())) r[cf] = d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4) + r[cf].replace(/^.*?\d{1,2}[-\/.]\d{1,2}[-\/.]\d{2}(?!\d)/, ""); /* 5.19: «ma. 03/11/26» → «03/11/2026» */
     if (!d && cf < 0) d = fijo;
     if (!d) continue;
     (porDia[d] = porDia[d] || { h: aoa.slice(0, hi + 1), r: [] }).r.push(r);
@@ -561,7 +565,7 @@ function marcoOculto(nombre, q, listo) {
     const k = nombre + q;
     if (MARCOS[k] && MARCOS[k]._w) return ok(MARCOS[k]._w);
     const fr = document.createElement("iframe");
-    fr.src = nombre + ".html?" + q + "&v=5.18"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
+    fr.src = nombre + ".html?" + q + "&v=5.20"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
     fr.style.cssText = "position:fixed;left:-10000px;top:0;width:1300px;height:900px;border:0;visibility:hidden";
     const t = setTimeout(() => mal(new Error("el módulo " + nombre + " no cargó")), 45000);
     fr.onload = async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !listo(w); i++) await espera(100); clearTimeout(t); if (!listo(w)) return mal(new Error("el módulo " + nombre + " no está listo")); fr._w = w; ok(w); };
@@ -721,7 +725,7 @@ async function datosPU() {
       const ic = inc.find(x => x.d === d && x.u === u && Math.abs((hm(x.h) || 0) - (hm(hp) || 0)) <= 15) || inc.find(x => x.d === d && norm(x.ruta) === norm(ruta) && x.h === hp.slice(0, 5));
       filas.push({ id: d + "|" + clave, d, clave, u, ind: f[P.t] === "I" ? "IDA" : "VUELTA", hp, hr: String(f[P.hr] || "").slice(0, 5), min: f[P.m], ruta, op: f[P.op] || "",
         m: (X.notas[clave] || {}).m || (n.auto ? n.m : "") || "", auto: !!n.auto && !(X.notas[clave] || {}).m, t: (X.notas[clave] || {}).t || "", por: (X.notas[clave] || {}).por || "", ts: (X.notas[clave] || {}).ts || 0,
-        inc: ic ? (ic.inc ? "Incidencia: " : "Nota: ") + (ic.txt || "") + (ic.por ? " · " + ic.por : "") : "" });
+        inc: ic ? (ic.inc ? "Incidencia: " : "Nota: ") + (ic.txt || "") + (ic.por ? " · " + sinClave(ic.por) : "") : "" });
     });
   });
   return { idx, dias, filas };
@@ -762,7 +766,7 @@ async function vistaPU() {
     hoja("pun", [{ k: "d", t: "Día", w: 84, f: r => corto(r.d) }, { k: "u", t: "Unidad", w: 70, f: r => "<b>" + esc(r.u) + "</b>" }, { k: "ind", t: "Ida/Vuelta", w: 84 }, { k: "hp", t: "Programada", w: 92, num: 1 }, { k: "hr", t: "Real", w: 80, num: 1, f: r => r.hr || '<span class="mut">Sin registro</span>' }, { k: "min", t: "Min tarde", w: 80, num: 1, f: r => r.min == null ? "" : '<b style="color:#C8343C">+' + n1(r.min) + "</b>" }, { k: "ruta", t: "Ruta", w: 190 }, { k: "op", t: "Operador", w: 200 },
       { k: "inc", t: "Incidencia reportada (Activas)", w: 260, f: r => r.inc ? '<span class="inc">⚠ ' + esc(r.inc) + "</span>" : '<span class="mut">—</span>' },
       { k: "m", t: "Motivo ✎", w: 190, ed: 1, opts: opcs, v: r => motTxt(motDe(r)), f: r => r.m ? '<span class="chip" style="background:' + (MOT_COL[r.m] || "#999") + "22;color:" + (MOT_COL[r.m] || "#333") + '">' + esc(motTxt(r.m)) + (r.auto ? " (auto)" : "") + "</span>" : '<span style="color:#C8343C;font-weight:800">Por justificar</span>' + (r.inc ? ' <span class="mut" style="font-size:11px">· ver incidencia</span>' : "") },
-      { k: "t", t: "Comentario ✎", w: 260, ed: 1, f: r => esc(r.t || "") + (r.por ? ' <span class="mut" style="font-size:11px">· ' + esc(r.por) + (r.ts ? " " + new Date(r.ts).toTimeString().slice(0, 5) : "") + "</span>" : "") }],
+      { k: "t", t: "Comentario ✎", w: 260, ed: 1, f: r => esc(r.t || "") + (r.por ? ' <span class="mut" style="font-size:11px">· ' + esc(sinClave(r.por)) + (r.ts ? " " + new Date(r.ts).toTimeString().slice(0, 5) : "") + "</span>" : "") }],
       ver, { puede, porque: area() + " solo puede ver. Justifican: Torre de Control, Supervisión, Despacho y Desarrollo.",
         alGuardar: async (r, c) => { const n = await R58.pun.nota(r.d, r.clave, c.k, r[c.k]); r.por = (n && n.por) || quien(); r.ts = (n && n.ts) || Date.now(); r.auto = false; const el = $("donaMot"); if (el) el.innerHTML = donaMot(D.filas); },
         nota: "«Incidencia reportada» sale sola de lo que se anotó en Activas a esa vuelta. Cada motivo o comentario guarda quién y a qué hora, y se ve igual en la pantalla de Puntualidad de la app." }) + "</div>";
@@ -787,10 +791,38 @@ async function vistaDI() {
   const filas = Object.keys(porU).map(u => { const l = porU[u].slice().sort((a, b) => (a.d + a.h).localeCompare(b.d + b.h)); let km = 0, q = 0;
     l.forEach((x, i) => { const dk = i ? x.km - l[i - 1].km : null, ok = dk > 0 && dk <= 1500 && x.l > 0 && dk / x.l >= 1 && dk / x.l <= 8; if (ok) { km += dk; q += x.l; } cargas.push(Object.assign({}, x, { rec: ok ? dk : "", r: ok ? Math.round(dk / x.l * 100) / 100 : "" })); });
     kmT += km; ltT += q; return { u, cargas: l.length, l: Math.round(l.reduce((s, x) => s + x.l, 0) * 10) / 10, imp: Math.round(l.reduce((s, x) => s + x.imp, 0)), km, r: q ? Math.round(km / q * 100) / 100 : "" }; });
-  const lt = L.reduce((s, x) => s + x.l, 0), imp = L.reduce((s, x) => s + x.imp, 0);
-  return cab("DI") + '<div class="kpis">' + kpi("Litros", n0(lt), n0(L.length) + " cargas") + kpi("Importe", "$" + n0(imp), "precio prom. $" + (lt ? (imp / lt).toFixed(2) : "—")) + kpi("Rendimiento", ltT ? (kmT / ltT).toFixed(2) + " km/l" : "—", "km del odómetro ÷ litros") + kpi("Unidades", filas.length) + "</div>" +
-    '<div class="g2"><div class="c"><div class="st">Litros por ' + PERS[S.per] + "</div>" + graf(grupos(L, g => g.reduce((s, x) => s + x.l, 0)), "#0E7490") + '</div><div class="c"><div class="st">Unidades con peor rendimiento</div>' + ranking(filas.filter(x => x.r).sort((a, b) => a.r - b.r).slice(0, 7).map(x => ["U " + x.u, 8 - x.r, x.r.toFixed(2) + " km/l"]), { c: "#0E7490" }) + "</div></div>" +
-    '<div class="c"><div class="st">Por unidad</div>' + hoja("dslU", [{ k: "u", t: "Unidad", w: 80, f: r => "<b>" + r.u + "</b>" }, { k: "cargas", t: "Cargas", w: 80, num: 1 }, { k: "l", t: "Litros", w: 90, num: 1, f: r => n1(r.l) }, { k: "imp", t: "Importe", w: 110, num: 1, f: r => "$" + n0(r.imp) }, { k: "km", t: "Km recorridos", w: 120, num: 1, f: r => n0(r.km) }, { k: "r", t: "km/l", w: 80, num: 1, f: r => r.r ? "<b>" + r.r.toFixed(2) + "</b>" : "—" }], filas) +
+  const lt = L.reduce((s, x) => s + x.l, 0), imp = L.reduce((s, x) => s + x.imp, 0), prom = ltT ? kmT / ltT : 0;
+  // 5.20 · lugar por rendimiento (🥇🥈🥉), colores tipo semáforo y gráficas
+  const conR = filas.filter(x => x.r).sort((a, b) => b.r - a.r); conR.forEach((x, i) => { x.lugar = i + 1; });
+  const n = conR.length, tercio = Math.max(1, Math.round(n / 3));
+  const nivel = x => !x.r ? "" : x.lugar <= tercio ? "bien" : x.lugar > n - tercio ? "mal" : "medio";
+  const COL = { bien: ["#E7F6EC", "#14703A"], medio: ["#FFF6E0", "#8A5A00"], mal: ["#FDECEC", "#B42318"] };
+  const chipR = x => { const c = COL[nivel(x)]; return x.r ? '<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-weight:800;background:' + c[0] + ";color:" + c[1] + '">' + x.r.toFixed(2) + "</span>" : "—"; };
+  const medalla = x => x.lugar === 1 ? "🥇" : x.lugar === 2 ? "🥈" : x.lugar === 3 ? "🥉" : x.lugar ? x.lugar : "—";
+  filas.forEach(x => { x.dif = x.r && prom ? Math.round((x.r - prom) / prom * 1000) / 10 : ""; x.pkm = x.km ? Math.round(x.imp / x.km * 100) / 100 : ""; });
+  filas.sort((a, b) => (a.lugar || 999) - (b.lugar || 999));
+  // rendimiento por día / semana / mes (solo cargas que se pudieron medir)
+  const med = cargas.filter(x => x.r !== "" && enRango(x.d));
+  const porPer = grupos(med, g => { const k = g.reduce((s, x) => s + x.rec, 0), l = g.reduce((s, x) => s + x.l, 0); return l ? Math.round(k / l * 100) / 100 : 0; }).filter(p => p[1] > 0);
+  const porDia = {}; med.forEach(x => { const o = porDia[x.d] = porDia[x.d] || { k: 0, l: 0 }; o.k += x.rec; o.l += x.l; });
+  const dias = Object.keys(porDia).map(d => ({ d, r: porDia[d].k / porDia[d].l, n: 0 })).filter(x => isFinite(x.r)).sort((a, b) => b.r - a.r);
+  const mejorD = dias[0], peorD = dias[dias.length - 1], mejorU = conR[0], peorU = conR[n - 1];
+  const DSEM = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"], semana = {};
+  med.forEach(x => { const w = DSEM[calDe(x.d).getDay()], o = semana[w] = semana[w] || { k: 0, l: 0 }; o.k += x.rec; o.l += x.l; });
+  const porSemana = DSEM.slice(1).concat(DSEM[0]).filter(w => semana[w]).map(w => [w, Math.round(semana[w].k / semana[w].l * 100) / 100]);
+  const colR = v => !prom ? "#0E7490" : v >= prom * 1.03 ? "#1F8A4C" : v <= prom * .97 ? "#E31B23" : "#C98A1B";
+  const info = (ic, t, v, sub, c) => '<div class="kpi" style="border-top:4px solid ' + c + '"><span class="t">' + ic + " " + t + "</span><b>" + v + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>";
+  return cab("DI") + '<div class="kpis">' + kpi("Litros", n0(lt), n0(L.length) + " cargas") + kpi("Importe", "$" + n0(imp), "precio prom. $" + (lt ? (imp / lt).toFixed(2) : "—")) + kpi("Rendimiento", ltT ? prom.toFixed(2) + " km/l" : "—", "km del odómetro ÷ litros") + kpi("Costo por km", kmT ? "$" + (imp / kmT).toFixed(2) : "—", "importe ÷ km recorridos") + kpi("Unidades", filas.length) + "</div>" +
+    '<div class="c" style="margin-bottom:12px"><div class="st">⛽ Así va el diésel ' + txtRango() + '</div><div class="kpis" style="margin:0">' +
+      info("🏆", "Mejor unidad", mejorU ? "U " + mejorU.u : "—", mejorU ? mejorU.r.toFixed(2) + " km/l" : "", "#1F8A4C") +
+      info("⚠️", "Unidad a revisar", peorU && n > 1 ? "U " + peorU.u : "—", peorU && n > 1 ? peorU.r.toFixed(2) + " km/l" : "", "#E31B23") +
+      info("📈", "Mejor día", mejorD ? corto(mejorD.d) : "—", mejorD ? mejorD.r.toFixed(2) + " km/l" : "", "#1F8A4C") +
+      info("📉", "Peor día", peorD && dias.length > 1 ? corto(peorD.d) : "—", peorD && dias.length > 1 ? peorD.r.toFixed(2) + " km/l" : "", "#E31B23") +
+      info("🟢", "Arriba del promedio", conR.filter(x => x.r >= prom).length + " de " + n, "unidades", "#0E7490") + "</div></div>" +
+    '<div class="g2"><div class="c"><div class="st">Rendimiento por ' + PERS[S.per] + " (km/l) · verde = arriba del promedio</div>" + graf(porPer, colR, { fmt: v => v.toFixed(2), linea: prom || null, lineaT: "promedio " + prom.toFixed(2) }) + '</div><div class="c"><div class="st">Rendimiento según el día de la semana</div>' + graf(porSemana, colR, { fmt: v => v.toFixed(2), etq: w => w.slice(0, 3), linea: prom || null, lineaT: "promedio" }) + "</div></div>" +
+    '<div class="g2"><div class="c"><div class="st">🏆 Mejor rendimiento</div>' + ranking(conR.slice(0, 7).map(x => ["U " + x.u, x.r, x.r.toFixed(2) + " km/l"]), { c: "#1F8A4C" }) + '</div><div class="c"><div class="st">⚠️ Peor rendimiento</div>' + ranking(conR.slice(-7).reverse().map(x => ["U " + x.u, 8 - x.r, x.r.toFixed(2) + " km/l"]), { c: "#E31B23" }) + "</div></div>" +
+    '<div class="g2"><div class="c"><div class="st">Litros por ' + PERS[S.per] + "</div>" + graf(grupos(L, g => g.reduce((s, x) => s + x.l, 0)), "#0E7490") + '</div><div class="c"><div class="st">Importe por ' + PERS[S.per] + "</div>" + graf(grupos(L, g => g.reduce((s, x) => s + x.imp, 0)), "#7C3AED", { fmt: v => "$" + n0(v) }) + "</div></div>" +
+    '<div class="c"><div class="st">Por unidad · toca un título para ordenar (como en Excel)</div>' + hoja("dslU", [{ k: "lugar", t: "Lugar", w: 70, num: 1, f: r => medalla(r) }, { k: "u", t: "Unidad", w: 80, f: r => "<b>" + r.u + "</b>" }, { k: "r", t: "km/l", w: 90, num: 1, f: r => chipR(r) }, { k: "dif", t: "vs promedio", w: 110, num: 1, f: r => r.dif === "" ? "—" : '<span style="font-weight:700;color:' + (r.dif >= 0 ? "#14703A" : "#B42318") + '">' + (r.dif > 0 ? "+" : "") + r.dif + " %</span>" }, { k: "cargas", t: "Cargas", w: 80, num: 1 }, { k: "l", t: "Litros", w: 90, num: 1, f: r => n1(r.l) }, { k: "km", t: "Km recorridos", w: 120, num: 1, f: r => n0(r.km) }, { k: "imp", t: "Importe", w: 110, num: 1, f: r => "$" + n0(r.imp) }, { k: "pkm", t: "$ por km", w: 90, num: 1, f: r => r.pkm === "" ? "—" : "$" + r.pkm.toFixed(2) }], filas) +
     '<div class="st" style="margin-top:14px">Cada carga</div>' + hoja("dsl", [{ k: "d", t: "Día", w: 84, f: r => corto(r.d) }, { k: "h", t: "Hora", w: 64 }, { k: "u", t: "Unidad", w: 72, f: r => "<b>" + r.u + "</b>" }, { k: "l", t: "Litros", w: 80, num: 1, f: r => n1(r.l) }, { k: "km", t: "Odómetro", w: 100, num: 1, f: r => n0(r.km) }, { k: "rec", t: "Km desde la carga anterior", w: 190, num: 1, f: r => r.rec === "" ? '<span class="mut">—</span>' : n0(r.rec) }, { k: "r", t: "km/l", w: 70, num: 1, f: r => r.r === "" ? "" : "<b>" + r.r.toFixed(2) + "</b>" }, { k: "pr", t: "Precio", w: 80, num: 1, f: r => r.pr ? "$" + r.pr.toFixed(2) : "" }, { k: "imp", t: "Importe", w: 100, num: 1, f: r => "$" + n0(r.imp) }, { k: "tk", t: "Ticket", w: 110 }], cargas) + "</div>";
 }
 // Cambios programados (bitácora de cada día)
@@ -799,7 +831,7 @@ async function vistaCP() {
   const nU = L.filter(x => x.tipo === "Unidad").length, hechos = L.filter(x => x.est === "Realizado").length, mots = {}; L.forEach(x => sumar(mots, x.mot || "Sin motivo", 1));
   return cab("CP") + '<div class="kpis">' + kpi("Cambios", L.length, txtRango()) + kpi("De unidad", nU, "taller, falla, siniestro…") + kpi("De operador", L.length - nU, "falta, préstamo, permiso…") + kpi("Realizados", hechos, (L.length - hechos) + " deshechos o corregidos") + kpi("Vueltas movidas", L.reduce((s, x) => s + x.vueltas, 0), "corridas que cambiaron de mano") + "</div>" +
     '<div class="g2"><div class="c"><div class="st">Por qué se cambió</div>' + ranking(Object.entries(mots).sort((a, b) => b[1] - a[1]).slice(0, 10), { c: "#7C3AED" }) + '</div><div class="c"><div class="st">Cambios por ' + PERS[S.per] + "</div>" + graf(grupos(L, g => g.length), "#7C3AED") + "</div></div>" +
-    '<div class="c"><div class="st">Bitácora</div>' + hoja("cp", [{ k: "d", t: "Día", w: 84, f: r => corto(r.d) }, { k: "h", t: "Hora vuelta", w: 90 }, { k: "ruta", t: "Ruta", w: 210 }, { k: "tipo", t: "Cambio", w: 96, f: r => '<span class="chip">' + r.tipo + "</span>" }, { k: "u", t: "Unidad", w: 120, f: r => r.u2 ? esc(r.u) + " → <b>" + esc(r.u2) + "</b>" : esc(r.u) }, { k: "opSal", t: "Sale", w: 180 }, { k: "opEnt", t: "Entra", w: 180 }, { k: "mot", t: "Motivo", w: 170 }, { k: "vueltas", t: "Vueltas", w: 74, num: 1 }, { k: "est", t: "Estado", w: 110, f: r => '<span class="chip ' + (r.est === "Realizado" ? "ok" : "warn") + '">' + r.est + "</span>" }, { k: "por", t: "Lo registró", w: 150 }], L, { vacio: "No hubo cambios programados " + txtRango() + ".", nota: "Sale de la bitácora de cambios de cada día (Activas, Tablero y Flota). Solo aparecen los días que la app todavía tiene guardados." }) + "</div>";
+    '<div class="c"><div class="st">Bitácora</div>' + hoja("cp", [{ k: "d", t: "Día", w: 84, f: r => corto(r.d) }, { k: "h", t: "Hora vuelta", w: 90 }, { k: "ruta", t: "Ruta", w: 210 }, { k: "tipo", t: "Cambio", w: 96, f: r => '<span class="chip">' + r.tipo + "</span>" }, { k: "u", t: "Unidad", w: 120, f: r => r.u2 ? esc(r.u) + " → <b>" + esc(r.u2) + "</b>" : esc(r.u) }, { k: "opSal", t: "Sale", w: 180 }, { k: "opEnt", t: "Entra", w: 180 }, { k: "mot", t: "Motivo", w: 170 }, { k: "vueltas", t: "Vueltas", w: 74, num: 1 }, { k: "est", t: "Estado", w: 110, f: r => '<span class="chip ' + (r.est === "Realizado" ? "ok" : "warn") + '">' + r.est + "</span>" }, { k: "por", t: "Lo registró", w: 150, f: r => esc(sinClave(r.por)) }], L, { vacio: "No hubo cambios programados " + txtRango() + ".", nota: "Sale de la bitácora de cambios de cada día (Activas, Tablero y Flota). Solo aparecen los días que la app todavía tiene guardados." }) + "</div>";
 }
 // Operadores: lo que registran en su app (vueltas extra y tickets de diésel)
 async function datosOP() {
@@ -845,11 +877,39 @@ function grupoOps(tab) { if (!OPS_AREAS.includes(areaYo())) return ""; return '<
 const MAS_T = { MH: ["Historial de cambios", "#7C3AED", "HC", "verCambios", null], MR: ["Reporte de cambios", "#7C3AED", "RC", "s56AbrirReporte", ["Desarrollo"]], MG: ["Para el grupo", "#B45309", "GR", "mnParaElGrupo", ["Desarrollo"]] };
 function grupoMas(tab) { const a = areaYo(); const ks = Object.keys(MAS_T).filter(k => !MAS_T[k][4] || MAS_T[k][4].includes(a)); if (!ks.length) return ""; return '<div class="grupo"><div class="t">CAMBIOS Y GRUPO · se abren en la app</div><div class="tabs">' + ks.map(k => tab(k, MAS_T[k][0], MAS_T[k][1], MAS_T[k][2])).join("") + "</div></div>"; }
 function abrirMas(k) { const f = MAS_T[k][3]; try { A.stuCerrarModulo(); } catch (e) {} try { A.setTimeout(() => { try { A[f](); } catch (e) {} }, 350); } catch (e) { toast("No se pudo abrir " + MAS_T[k][0]); } }
+/* 5.20 · Kilometraje: qué unidad cuenta cada GPS, desde qué día (se guarda en la nube: config/kmProv) */
+function kmProvLista() { try { return Object.entries((A.store.config || {}).kmProv || {}).map(([id, x]) => Object.assign({ id }, x)).sort((a, b) => (+a.u - +b.u) || String(a.desde).localeCompare(String(b.desde))); } catch (e) { return []; } }
+const KMP_TXT = { W: "La cuenta Webfleet", S: "La cuenta Samsara", X: "No se cuenta (excluir)" };
+function kmProvAbrir() {
+  const L = kmProvLista(), fondo = document.createElement("div"); fondo.className = "s58-fondo";
+  const fila = x => '<tr><td><b>' + esc(x.u) + '</b></td><td>' + esc(KMP_TXT[x.p] || x.p) + '</td><td>desde ' + corto(x.desde) + '</td><td class="mut" style="font-size:11px">' + esc(sinClave(x.por || "")) + '</td><td><button class="btn sec" data-kq="' + esc(x.id) + '" style="padding:4px 10px">✕</button></td></tr>';
+  fondo.innerHTML = '<div class="s58-modal" style="max-width:640px"><h2>⚙️ Unidades por GPS</h2><p class="mut">Por regla, Webfleet cuenta de la 8002 a la 8104 y Samsara de la 8105 a la 8127. Aquí anotas los ajustes del mes: una unidad que cambió de GPS o que no se debe contar, <b>a partir de qué día</b>. Los días anteriores no cambian.</p>' +
+    (L.length ? '<div class="scroll"><table><tr><th>Unidad</th><th>Qué pasa</th><th>Desde</th><th>Lo anotó</th><th></th></tr>' + L.map(fila).join("") + '</table></div>' : '<p class="mut">Todavía no hay ajustes.</p>') +
+    '<div class="c" style="margin-top:10px"><b>Agregar ajuste</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="kpU" type="number" placeholder="Unidad (ej. 8010)" style="width:150px"><select id="kpP"><option value="X">No se cuenta (excluir)</option><option value="W">La cuenta Webfleet</option><option value="S">La cuenta Samsara</option></select><input id="kpD" type="date" value="' + (S.rangos.r[0] || calHoy()) + '"><button class="btn" data-kq="+">Agregar</button></div></div>' +
+    '<button class="btn sec" data-kq="cerrar" style="width:100%;margin-top:10px">Cerrar</button></div>';
+  document.body.appendChild(fondo);
+  fondo.addEventListener("click", e => {
+    const b = e.target.closest("[data-kq]"); if (!b) return; const k = b.dataset.kq;
+    if (k === "cerrar") return fondo.remove();
+    try {
+      A.store.config = A.store.config || {}; A.store.config.kmProv = A.store.config.kmProv || {};
+      if (k === "+") {
+        const u = +($("kpU").value || 0), p = $("kpP").value, de = $("kpD").value;
+        if (!(u > 8000 && u < 9999)) return toast("Escribe la unidad (4 números, ej. 8010)");
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(de)) return toast("Elige desde qué día");
+        const id = "k" + Date.now().toString(36), x = { u, p, desde: de, por: quien(), ts: Date.now() };
+        A.store.config.kmProv[id] = x; A.savePatch({ ["config/kmProv/" + id]: x });
+      } else { delete A.store.config.kmProv[k]; A.savePatch({ ["config/kmProv/" + k]: null }); }
+    } catch (er) { return toast("No se pudo guardar: " + er.message); }
+    fondo.remove(); kmProvAbrir();
+    Object.keys(MV).forEach(t => { if (MV[t]) MV[t].rango = ""; }); try { RES.limpiar(); } catch (er) {} if (S.tab === "KM") pintar();
+  });
+}
 const MV = {}; // marcos visibles: { fr, w, rango }
 function marcoVisible(t) {
   const M = MOD[t]; let x = MV[t];
   if (!x) {
-    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.18";
+    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.20";
     x = MV[t] = { fr, w: null, rango: "", listo: null };
     x.listo = new Promise(ok => fr.addEventListener("load", async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !M.listo(w); i++) await espera(100); x.w = w; ok(w); }));
     $("marcos").appendChild(fr);
@@ -895,7 +955,7 @@ async function vistaARCH() {
   h += '<div class="c" style="margin-top:10px"><div class="st" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>📲 ¿Ya les llegó a los operadores?</span>' + (puedeSubir() && falta.length ? '<button class="btn mini" data-a="mandarOps">📲 Mandar a operadores (' + falta.length + " día" + (falta.length > 1 ? "s" : "") + " faltan)</button>" : "") + '</div><div class="scroll" style="max-height:none"><table class="mat"><tr>' +
     ds.map(d => "<th>" + d.slice(8) + "</th>").join("") + "</tr><tr>" + ds.map(d => '<td class="' + (ST.ops[d] ? "si" : conDatos(d) ? "falta" : "no") + '" title="' + (ST.ops[d] === "0" ? "Se mandó, pero no se encontró a qué operador le toca (revisa el rol de ese día)" : ST.ops[d] ? "Ya les llegó a " + ST.ops[d] + " operadores" : conDatos(d) ? "Falta mandarlo" : "Sin datos") + '">' + (ST.ops[d] === "0" ? "0" : ST.ops[d] ? "✓" : conDatos(d) ? "!" : "·") + "</td>").join("") + '</tr></table></div><div id="opsProg"></div><p class="nota">✓ ya lo ven en su app · ! hay datos pero falta mandar · Se manda desde la copia de la nube, aunque este equipo se trabe.</p></div>';
   if (sel) { const [t, d] = sel.split("|"), v = versiones(t, d);
-    h += '<div class="c" style="margin-top:12px"><div class="st">' + NOM_MAT[t] + " · " + corto(d) + " · versiones (ninguna se puede borrar ni cambiar)</div>" + (v.length ? '<div class="scroll"><table><tr><th>#</th><th>Tipo</th><th>Archivo</th><th>Subido</th><th>Por</th><th class="num">Renglones</th><th class="num">KB</th><th></th></tr>' + v.map((x, i) => "<tr><td>" + (i + 1) + "</td><td>" + esc(SUB[x.k]) + "</td><td>" + esc(x.n) + "</td><td>" + (x.ts ? new Date(+x.ts).toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" }) : "") + "</td><td>" + esc(x.por) + '</td><td class="num">' + n0(x.filas) + '</td><td class="num">' + (x.kb || "") + "</td><td>" + (x.uso ? '<span class="chip ok">En uso</span>' : puedeSubir() ? '<button class="btn sec mini" data-rest="' + x.k + "|" + d + "|" + x.vts + '">Volver a usar esta</button>' : "") + "</td></tr>").reverse().join("") + "</table></div>" : '<p class="mut">No hay archivo de ese día.</p>') + "</div>"; }
+    h += '<div class="c" style="margin-top:12px"><div class="st">' + NOM_MAT[t] + " · " + corto(d) + " · versiones (ninguna se puede borrar ni cambiar)</div>" + (v.length ? '<div class="scroll"><table><tr><th>#</th><th>Tipo</th><th>Archivo</th><th>Subido</th><th>Por</th><th class="num">Renglones</th><th class="num">KB</th><th></th></tr>' + v.map((x, i) => "<tr><td>" + (i + 1) + "</td><td>" + esc(SUB[x.k]) + "</td><td>" + esc(x.n) + "</td><td>" + (x.ts ? new Date(+x.ts).toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" }) : "") + "</td><td>" + esc(sinClave(x.por)) + '</td><td class="num">' + n0(x.filas) + '</td><td class="num">' + (x.kb || "") + "</td><td>" + (x.uso ? '<span class="chip ok">En uso</span>' : puedeSubir() ? '<button class="btn sec mini" data-rest="' + x.k + "|" + d + "|" + x.vts + '">Volver a usar esta</button>' : "") + "</td></tr>").reverse().join("") + "</table></div>" : '<p class="mut">No hay archivo de ese día.</p>') + "</div>"; }
   if (S.verResp) h += htmlRespaldo(b);
   return h;
 }
@@ -1005,7 +1065,7 @@ async function respaldoMes() {
 function cab(t) {
   if (OPS_T[t]) return '<div class="cab" style="--c:#0F9488"><span class="bd" style="background:#0F9488;height:34px;min-width:34px;border-radius:9px">' + OPS_T[t][2] + '</span><div><h2>' + OPS_T[t][1] + '</h2><span class="mut">Lo que mandan los operadores desde su app · en vivo (se actualiza solo)</span></div></div>';
   const T = TIPOS[t], sub = { CP: "Cada cambio de unidad u operador que se hace en la app · se registra solo", PU: "IDA y VUELTA · punto inicial (geocercas) · meta 98 %", KM: "Webfleet (8002–8104) + Samsara (8105–8127) · se calcula solo con el periodo", VE: "Webfleet + Samsara · Periférico Ecológico a 90 km/h", EV: "Frenados, aceleraciones y giros bruscos del GPS", DI: "Consumos de la bomba · rendimiento por km del odómetro", OP: "Lo que registran los operadores en su app: vueltas extra y tickets de diésel" }[t];
-  return '<div class="cab" style="--c:' + T[1] + '"><span class="bd" style="background:' + T[1] + ';height:34px;min-width:34px;border-radius:9px">' + t + '</span><div><h2>' + T[0] + '</h2><span class="mut">' + sub + '</span></div><div class="der"><div style="width:250px" title="El periodo es el mismo para todos los reportes">' + campoRango("r") + '</div><div class="seg">' + [["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"]].map(([k, x]) => '<button data-per="' + k + '" class="' + (S.per === k ? "on" : "") + '">' + x + "</button>").join("") + '</div><button class="btn sec" data-a="copiar">Copiar</button><button class="btn" data-a="excel">Descargar Excel</button></div></div>';
+  return '<div class="cab" style="--c:' + T[1] + '"><span class="bd" style="background:' + T[1] + ';height:34px;min-width:34px;border-radius:9px">' + t + '</span><div><h2>' + T[0] + '</h2><span class="mut">' + sub + '</span></div><div class="der"><div style="width:250px" title="El periodo es el mismo para todos los reportes">' + campoRango("r") + '</div><div class="seg">' + [["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"]].map(([k, x]) => '<button data-per="' + k + '" class="' + (S.per === k ? "on" : "") + '">' + x + "</button>").join("") + '</div>' + (t === "KM" ? '<button class="btn sec" data-a="kmprov" title="Qué unidades cuenta Webfleet y cuáles Samsara, desde qué día">⚙️ Unidades por GPS</button>' : "") + '<button class="btn sec" data-a="copiar">Copiar</button><button class="btn" data-a="excel">Descargar Excel</button></div></div>';
 }
 const VISTAS = { ARCH: vistaARCH, CP: vistaCP, PU: vistaPU, DI: vistaDI, OP: vistaOP, RI: async () => '<div id="r-img"></div>' };
 let turno = 0;
@@ -1099,6 +1159,7 @@ document.addEventListener("click", async e => {
   if (d.img) { imgModo = d.img; imgSel = ""; return pintarImg(); }
   if (d.img1) return A.s53DescargarImagenes(imgModo === "op" ? "op" : "ruta", imgSel);
   if (d.imgall) return A.s53DescargarImagenes(imgModo === "op" ? "op" : "ruta", "*");
+  if (d.a === "kmprov") return kmProvAbrir();
   if (d.a === "excel") return descargarExcel().catch(er => toast("No se pudo: " + er.message));
   if (d.a === "copiar") return copiar();
   if (d.a === "respaldo") { S.verResp = !S.verResp; return pintar(); }

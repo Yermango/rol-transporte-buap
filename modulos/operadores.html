@@ -132,7 +132,7 @@ function conectar() {
   if (T === "emergencias") oir(ref("emerg").limitToLast(30), "emerg");
   if (T === "avisos" || T === "voz") oir(ref("avisos").orderByChild("ts").limitToLast(40), "avisos");
   if (T === "avisos" || T === "voz") oir(ref("leido").limitToLast(60), "leido");
-  if (T === "permisos") oir(ref("perm"), "perm");
+  if (T === "permisos") oir(ref("perm"), "perm", enlazarPermisos);
   if (T === "vextra") oir(ref("vx"), "vx");
   if (T === "checklist") { oir(ref("chk"), "chk"); oir(ref("taller"), "taller"); }
   if (T === "entregas") oir(ref("entregas"), "entregas");
@@ -146,6 +146,24 @@ function pintarSuave() { if (_ps) return; _ps = setTimeout(() => { _ps = null; i
 
 /* ---------- Ayudas ---------- */
 const OPS = () => { try { return OPB.operadores(); } catch (e) { return []; } };
+/* 5.20: los permisos APROBADOS en la app de operadores pasan solos al calendario de Rol Operativo (Flota › Calendario).
+   Se guardan en estadosRango/{operador}/app_{id}; si después se cancela o se rechaza, ahí se marca «anulado». Nunca se borra nada. */
+function enlazarPermisos() {
+  try {
+    if (!PA || typeof PA.savePatch !== "function" || !PA.store) return;
+    const R = PA.store.estadosRango = PA.store.estadosRango || {}, patch = {};
+    const motivo = t => { t = norm(t || ""); return /vacac/.test(t) ? "Vacaciones" : /incap/.test(t) ? "Incapacidad" : /capacit/.test(t) ? "Capacitación" : "Permiso"; };
+    lista(D.perm).forEach(p => {
+      const nom = ((PA.store.operadoresDB || {})[String(p.clave)]) || nombreDe(p.clave); if (!nom || !p.desde) return;
+      const k = PA.fbKey(nom), rid = "app_" + PA.fbKey(String(p.id)), ya = (R[k] || {})[rid], e = estadoPermiso(p)[0];
+      if (e === "ok" && !ya) {
+        const x = { estado: motivo(p.tipo), desde: p.desde, hasta: p.hasta && p.hasta >= p.desde ? p.hasta : p.desde, nota: "📱 Pedido en la app · " + (p.tipo || "Permiso") + (p.motivo ? " · " + String(p.motivo).slice(0, 80) : ""), papel: "Pendiente", por: "App de operadores", ts: Date.now(), origen: "app", clave: String(p.clave) };
+        (R[k] = R[k] || {})[rid] = x; patch["estadosRango/" + k + "/" + rid] = x;
+      } else if (ya && e === "mal" && !ya.anulado) { ya.anulado = true; ya.nota = (ya.nota || "") + " · " + estadoPermiso(p)[1]; patch["estadosRango/" + k + "/" + rid] = ya; }
+    });
+    if (Object.keys(patch).length) { PA.savePatch(patch); try { PA.refrescarCampanas && PA.refrescarCampanas(true); } catch (e) {} }
+  } catch (e) {}
+}
 const nombreDe = c => { const o = OPS().find(x => String(x.clave) === String(c)); return o ? o.nombre : ""; };
 const opTxt = c => esc(c) + (nombreDe(c) ? " · " + esc(nombreDe(c)) : "");
 const lista = (obj, nivel) => { const out = []; Object.keys(obj || {}).forEach(c => Object.keys(obj[c] || {}).forEach(id => out.push(Object.assign({ clave: c, id }, obj[c][id])))); return out.sort((a, b) => (b.ts || 0) - (a.ts || 0)); };
@@ -217,7 +235,7 @@ function frase() {
 }
 V.voz = () => {
   const L = Object.keys(D.avisos || {}).map(k => Object.assign({ id: k }, D.avisos[k])).filter(a => a.tipo === "voz").sort((a, b) => b.ts - a.ts).slice(0, 15);
-  return '<div class="grid g-pc"><div class="c"><h2>Aviso importante para todos los operadores</h2><p class="mut">Les suena el teléfono y la app lo lee en voz alta. Úsalo solo para lo importante.</p><label for="vt">Mensaje</label><textarea id="vt" maxlength="300" placeholder="Ej. A partir de mañana la entrada a CU es por la puerta 14."></textarea><div class="fila" style="margin-top:8px;align-items:center;gap:8px"><button type="button" class="btn sec" id="vRec" style="touch-action:none;user-select:none">🎙️ Mantén presionado para grabar</button><span class="mut" id="vRecTxt">' + (V._au ? "Audio listo · " + V._auSeg + " s" : "Opcional: graba tu voz (máx. 30 s)") + '</span>' + (V._au ? '<button type="button" class="btn mini sec" data-a="auQuitar">Quitar audio</button>' : "") + "</div>" + (V._au ? '<audio controls src="' + V._au + '" style="width:100%;margin-top:6px"></audio>' : "") + '<div class="fila" style="margin-top:10px"><button class="btn sec" data-a="probar">▶ Escuchar cómo suena</button><button class="btn" data-a="voz">Mandar a todos</button></div></div>' +
+  return '<div class="grid g-pc"><div class="c"><h2>Aviso importante para todos los operadores</h2><p class="mut">Les suena el teléfono y la app lo lee en voz alta. Úsalo solo para lo importante.</p><label for="vt">Mensaje</label><textarea id="vt" maxlength="300" placeholder="Ej. A partir de mañana la entrada a CU es por la puerta 14."></textarea><div class="fila" style="margin-top:8px;align-items:center;gap:8px"><button type="button" class="btn sec" id="vRec" style="touch-action:none;user-select:none">🎙️ Mantén presionado para grabar (en compu: un clic para empezar y otro para terminar)</button><span class="mut" id="vRecTxt">' + (V._au ? "Audio listo · " + V._auSeg + " s" : "Opcional: graba tu voz (máx. 30 s)") + '</span>' + (V._au ? '<button type="button" class="btn mini sec" data-a="auQuitar">Quitar audio</button>' : "") + "</div>" + (V._au ? '<audio controls src="' + V._au + '" style="width:100%;margin-top:6px"></audio>' : "") + '<div class="fila" style="margin-top:10px"><button class="btn sec" data-a="probar">▶ Escuchar cómo suena</button><button class="btn" data-a="voz">Mandar a todos</button></div></div>' +
     '<div class="c"><h2>Enviados</h2>' + (L.length ? L.map(a => '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="fila" style="justify-content:space-between"><span class="mut">' + esc(fechaTxt(isoDe(new Date(a.ts)))) + " " + horaTxt(a.ts) + " · " + esc(a.por || a.de || "") + '</span><button class="btn mini sec" data-borra="' + esc(a.id) + '">Quitar</button></div><b>' + esc(a.txt) + "</b></div>").join("") : vacio("Sin avisos de audio.")) + "</div></div>";
 };
 V.permisos = () => {
@@ -496,22 +514,41 @@ pintar();
 setInterval(() => { if (TAB === "asistencia") pintarSuave(); }, 60000);
 
 // 5.14 · Audio para todos: mantener presionado para grabar (máx. 30 s, se guarda aparte para no gastar datos)
+// 5.20 · En computadora también: si sueltas rápido (o el navegador pide permiso del micrófono), queda grabando
+//         hasta que lo vuelvas a tocar. Así funciona con mouse y con dedo.
 (function () {
-  let rec = null, partes = [], t0 = 0, corte = null;
-  const fin = () => { if (rec && rec.state === "recording") rec.stop(); clearTimeout(corte); };
-  document.addEventListener("pointerdown", async ev => {
-    const b = ev.target.closest("#vRec"); if (!b) return; ev.preventDefault();
+  let rec = null, partes = [], t0 = 0, corte = null, abajo = false, modoToque = false, arrancando = false;
+  const boton = () => document.getElementById("vRec");
+  const fin = () => { if (rec && rec.state === "recording") rec.stop(); clearTimeout(corte); modoToque = false; };
+  async function empezar() {
+    arrancando = true;
     try {
       const st = await navigator.mediaDevices.getUserMedia({ audio: true });
       partes = []; t0 = Date.now();
       rec = new MediaRecorder(st, MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 24000 } : undefined);
       rec.ondataavailable = e => e.data.size && partes.push(e.data);
-      rec.onstop = () => { st.getTracks().forEach(x => x.stop()); const seg = Math.round((Date.now() - t0) / 1000); if (seg < 1) return toast("Mantén presionado mientras hablas");
+      rec.onstop = () => { st.getTracks().forEach(x => x.stop()); const seg = Math.round((Date.now() - t0) / 1000); if (seg < 1) { pintarSuave(); return toast("Habla un poco más: mínimo 1 segundo"); }
         const r = new FileReader(); r.onload = () => { if (String(r.result).length > 600000) return toast("El audio quedó muy largo; grábalo más corto"); V._au = r.result; V._auSeg = seg; pintarSuave(); }; r.readAsDataURL(new Blob(partes, { type: rec.mimeType || "audio/webm" })); };
-      rec.start(); b.textContent = "🔴 Grabando… suelta para terminar"; corte = setTimeout(fin, 30000);
-    } catch (e) { toast("No se pudo usar el micrófono: " + (e.message || e)); }
+      rec.start(); corte = setTimeout(fin, 30000);
+      if (!abajo) modoToque = true; // ya lo soltó (o salió el permiso del navegador): sigue grabando hasta otro toque
+      const b = boton(); if (b) b.textContent = modoToque ? "🔴 Grabando… toca otra vez para terminar" : "🔴 Grabando… suelta para terminar";
+    } catch (e) { toast(!navigator.mediaDevices ? "Este navegador no deja usar el micrófono aquí" : /NotFound|no.*device/i.test(String(e && (e.name || e.message))) ? "No encontré micrófono en esta computadora. Conecta uno (o usa audífonos con micrófono)." : "No se pudo usar el micrófono: " + (e.message || e) + ". Revisa el permiso del micrófono en el candado de la barra de direcciones."); }
+    arrancando = false;
+  }
+  document.addEventListener("pointerdown", ev => {
+    const b = ev.target.closest && ev.target.closest("#vRec"); if (!b) return; ev.preventDefault();
+    if (rec && rec.state === "recording") return fin(); // segundo toque: termina
+    if (arrancando) return;
+    abajo = true; empezar();
   });
-  ["pointerup", "pointercancel", "pointerleave"].forEach(n => document.addEventListener(n, ev => { if (rec && rec.state === "recording" && (n !== "pointerleave" || ev.target.closest && ev.target.closest("#vRec"))) fin(); }));
+  document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("#vRec"); if (b) ev.preventDefault(); });
+  ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, () => {
+    if (!abajo) return; abajo = false;
+    if (rec && rec.state === "recording" && !modoToque) {
+      if (Date.now() - t0 < 700) { modoToque = true; const b = boton(); if (b) b.textContent = "🔴 Grabando… toca otra vez para terminar"; } // fue un clic: queda grabando
+      else fin();
+    }
+  }));
 })();
 </script>
 </body>

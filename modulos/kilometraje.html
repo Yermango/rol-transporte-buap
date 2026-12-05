@@ -969,7 +969,12 @@ const S={
   dayNotes:lsGet('kmstu.daynotes',{}),// {fecha:{unidad:"texto"}}
   filter:'all', q:'', unit:'', exOpen:new Set(), cmpSort:{k:'i',d:1}, rt:{mode:'ruta',first:false,sort:{k:'pc',d:-1}}, op:{sort:{k:'pc',d:-1}}, rtOpen:new Set(), opOpen:new Set(), secOpen:new Set(), sort:{k:'u',d:1}, open:new Set()
 };
-const inRange=(u,p)=>p==='W'?u>=S.cfg.W0&&u<=S.cfg.W1:p==='S'?u>=S.cfg.S0&&u<=S.cfg.S1:false;
+/* 5.20 · Cambios por unidad desde una fecha (se editan en Reportes › Kilometraje › «Unidades por GPS»):
+   { u, p: 'W' (la cuenta Webfleet) | 'S' (la cuenta Samsara) | 'X' (no se cuenta), desde: 'AAAA-MM-DD' }. Vale el más reciente que ya empezó. */
+let KM_D=null;
+function kmProvLista(){try{const t=window.top&&window.top.store;const L=t&&t.config&&t.config.kmProv;if(L)return Object.values(L)}catch(e){}return S.cfg.prov||[]}
+function kmOverride(u,D){D=D||KM_D||(S.day&&S.day.D)||'';let b=null;for(const x of kmProvLista()){if(!x||+x.u!==+u)continue;if(x.desde&&D&&x.desde>D)continue;if(!b||String(x.desde||'')>String(b.desde||''))b=x}return b}
+const inRange=(u,p)=>{const o=kmOverride(u);if(o)return o.p===p;return p==='W'?u>=S.cfg.W0&&u<=S.cfg.W1:p==='S'?u>=S.cfg.S0&&u<=S.cfg.S1:false};
 const provOf=u=>inRange(u,'W')?'W':inRange(u,'S')?'S':null;
 const PROV={W:'Webfleet',S:'Samsara'};
 
@@ -1059,7 +1064,7 @@ function planSource(){
   if(S.stu&&S.stu.horario){const r=planFromTable(S.stu.horario,false);return{by:r.by,ledger:r.ledger,kind:'horario',label:'Horario · '+(S.files.stu?.name||'STU Germán'),date:S.files.stu?.nameDate}}
   return null;
 }
-function processDay(D){
+function processDay(D){KM_D=D;
   S._cmpCache=new Map();
   const plan=planSource();
   const mon=S.files.mon?.res?.by||null;
