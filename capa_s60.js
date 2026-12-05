@@ -18,7 +18,7 @@ const S60_MENU = [
         ["Permisos", "DE JE SU", "", "", "fila"], ["Vueltas extra de operadores", S60_STAFF], ["Checklist, taller y entregas", "DE JE SU"], ["Diésel de operadores", "DE JE SU"],
         ["Seguimiento", "DE"], ["Cuentas y PIN", "DE"], ["Puntos de llegada", "DE"], ["Directorio de operadores", "DE"], ["Ajustes de la app de operadores", "DE"]] },
     { t: "Configurar", it: [["Crear día", "DE"], ["Días y candados", "DE"], ["Programación y datos base", "DE"]] },
-    { t: "Ajustes", tipo: "aj", it: [["Revisar mi información", S60_TODOS], ["Este equipo", S60_TODOS], ["Seguridad", S60_TODOS], ["Avisos", S60_TODOS], ["Frase del día", S60_TODOS],
+    { t: "Ajustes", tipo: "aj", it: [["Mi emoji", S60_STAFF], ["Revisar mi información", S60_TODOS], ["Este equipo", S60_TODOS], ["Seguridad", S60_TODOS], ["Avisos", S60_TODOS], ["Frase del día", S60_TODOS],
         ["Sincronizar", S60_TODOS], ["Consumo de datos", S60_TODOS], ["Reportar falla", S60_TODOS], ["Días del rol", "DE"], ["Respaldos", "DE"], ["Permisos", "DE", "", "", "aj"],
         ["Fallas reportadas", "DE"], ["Colores de rutas", "DE"], ["Usuarios", "DE"], ["Salir", S60_TODOS]] }
 ];
@@ -71,7 +71,7 @@ function s60Menu() {
         sec.it.forEach(([t, ve, ed, dest, tipo]) => {
             if (!ve.split(" ").includes(yo)) return;
             let b = buscar(t, tipo);
-            if (!b && S60_FALTAN[t]) { b = document.createElement("button"); b.type = "button"; b.className = sec.tipo === "rap" ? "mn-rap" : "mn-fila"; b.style.setProperty("--c", "#E31B23"); b.setAttribute("onclick", S60_FALTAN[t][0]); b.innerHTML = `<span>${ico(S60_FALTAN[t][1])}</span><b>${t}</b>`; }
+            if (!b && S60_FALTAN[t]) { b = document.createElement("button"); b.type = "button"; b.className = sec.tipo === "rap" ? "mn-rap" : sec.tipo === "aj" ? "mn-aj" : "mn-fila"; b.style.setProperty("--c", "#E31B23"); b.setAttribute("onclick", S60_FALTAN[t][0]); b.innerHTML = `<span>${typeof S60_FALTAN[t][2] === "function" ? S60_FALTAN[t][2]() : ico(S60_FALTAN[t][1])}</span><b>${t}</b>`; }
             if (!b) return;
             usados.add(b);
             // un botón de lista que pasa a «Acciones rápidas» se vuelve botón redondo

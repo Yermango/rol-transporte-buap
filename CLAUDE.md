@@ -332,3 +332,20 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
 - build/app58.js: grupos nuevos en Reportes. «CAMBIOS Y GRUPO» (MH Historial → verCambios; MR Reporte de cambios → s56AbrirReporte, solo DE; MG Para el grupo → mnParaElGrupo, solo DE): cierran Reportes y abren la pantalla de la app. «OPERADORES» (turquesa #0F9488; OA/OE/OV) = marco con modulos/operadores.html?tab=asistencia|emergencias|avisos&solo=1, en vivo (no depende del periodo).
 - modulos/operadores.html: ?tab= y solo=1 (oculta su barra de pestañas). PA sube un nivel si el padre no tiene firebase (cuando está dentro de Reportes).
 - sw.js v41, STU_VERSION 5.18, módulos ?v=5.18.
+
+## 5.19 · Samsara, «Lo registró» y reloj
+- build/app58.js isoDe: acepta «ma. 03/11/26» (día de semana + año de 2 cifras, formato de Samsara) y partirPorDia reescribe esa celda como «03/11/2026» para los módulos. Probado con los 3 archivos reales de noviembre (KM 24 días, VE 22, EV 22).
+- capa_s68.js: stuSinClave() tapa números de 5+ cifras en «por» (un equipo viejo registrado con área «german» y nombre = su contraseña). Envuelve stuQuienSoy, R58.cambios y limpia `por` en todo el store al leer (máx. 1 vez por minuto). Reportes usa sinClave() en «Lo registró», comentarios, incidencias y versiones.
+- Reloj: el updateClock viejo (setInterval con la función original) escribía HH:MM y el nuevo HH:MM:SS → parpadeo. Ahora los dos escriben HH:MM:SS y #liveClock tiene ancho fijo.
+- sw.js v42, STU_VERSION 5.19.
+
+## 5.20 · Pendientes del Organizador (capa_s69.js + módulos)
+- Avisos › Cambios: sección «✎ Cambios de este día ya enterados» (details) con Corregir/Deshacer; antes, al dar Enterado ya no había forma de corregir. Extras: botón «✎ Cambiar» en cada tarjeta.
+- Mi emoji: Menú › Ajustes › «Mi emoji» (S60_FALTAN admite 3er elemento = función que da el ícono). Se guarda en config/emojis/{uid}; s62Emoji lo lee primero.
+- Calendario: sección de permisos «calpermisos» en S52 (SU/JE editan, DP/TO ven); pdPuedeEditarPermiso = s52Tiene("calpermisos","E") → se puede dar por cuenta (s67).
+- modulos/operadores.html: enlazarPermisos() — permisos APROBADOS de la app → estadosRango/{nombre de operadoresDB}/app_{id}; cancelado/rechazado → anulado. Corre cuando alguien abre Permisos.
+- Audio para todos: clic para empezar / clic para terminar (compu) además de mantener presionado; mensajes claros si no hay micrófono.
+- Kilometraje: config/kmProv {u, p: W|S|X, desde}; kilometraje.html kmOverride() (KM_D = día que se calcula); botón «⚙️ Unidades por GPS» en Reportes › Kilometraje.
+- Diésel: lugar 🥇🥈🥉, km/l en semáforo, vs promedio, $ por km, «Así va el diésel» (mejor/peor unidad y día), gráficas de rendimiento por periodo y por día de la semana, importe por periodo.
+- App operadores: Hoy con saludo/emojis y 6 accesos; Mapas con «🗺️ Paradas» (link de siempre) y «🧭 Navegar» (Google Maps dir: inicio como parada, final como destino); Mis reportes con «📍 Ver dónde fue» (mapa embebido solo al tocar). operadores/sw.js v8.
+- build/pegar_capa.py pega/reemplaza una capa al final de index.html.

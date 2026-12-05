@@ -3926,7 +3926,7 @@ body.s53-en-rev #s52Horas { display: none !important; }
     <!-- CABECERA COMPACTA: hora (y día), buscador, Origen y Destino -->
     <div class="head-row">
       <button type="button" class="head-reloj" onclick="abrirMenuDias()" title="Cambiar el día operativo">
-        <span class="clock mono" id="liveClock">00:00</span>
+        <span class="clock mono" id="liveClock">00:00:00</span>
         <span class="head-dia"><span class="sync-dot busy" id="syncDot"></span><span id="dayLabel">Cargando día...</span></span>
       </button>
       <label class="search-wrap" id="searchWrap">
@@ -5134,7 +5134,7 @@ function sortFlota(col) {
 function updateClock() {
     var d = new Date();
     let clockEl = document.getElementById("liveClock");
-    if(clockEl) clockEl.innerText = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+    if(clockEl) clockEl.textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ':' + String(d.getSeconds()).padStart(2,'0'); // 5.19: con segundos, igual que el nuevo
 }
 
 
@@ -9966,7 +9966,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "5.18 · Reportes en un solo lugar: Asistencia, Emergencias y Avisos de operadores, Historial y Reporte de cambios · 5.17 · Calendario BUAP en la app de operadores · 5.16 · Permisos por cuenta · 5.15 · Unidades en tarjetas con estado y corridas de hoy · 5.14 · Audio para todos con voz (mantener presionado), Entrega de turno con pendientes y quién no está · 5.13 · Cancelar ruta (3 s), rutas editables y descargables, taller editable sin cambiar estados solo · 5.11 · Pendientes para todos con emoji y aviso, botón en Flota · 5.10 · Permisos solo DE/JE/SU, «+» con avisos y audio, audio con 5 s para cancelar, agenda en pantalla completa, emoji de quien anota · 5.9 · Más rápida y con menos batería, abre sin internet con la copia de hoy, se manda solo a operadores al subir · 5.8 · Menú nuevo por puesto con colores, reloj con segundos, caja única que pregunta y se puede cancelar, envío seguro a operadores (con km, 45 días), velocímetro de pantalla completa · 5.7.2 · Blindaje de la nube: todo se lee de la nube, nadie puede borrar con un equipo atrasado, foto previa, respaldos 30 días y 12 meses, Revisar mi información · 5.7.1 · Reportes ya no se quedan cargando (tiempo límite y diagnóstico) · 5.7 · Reportes por periodo global, archivos por día con versiones, respaldo del mes · 5.6 · Reportes por periodo y por unidad, app de operadores conectada · 5.5 Operadores · 5.4 · Motivos en dos pasos · Reporte de cambios · Estrella Roja · Rutas, Unidades y Taller · Logo nuevo · 5.3 · Más rápida · Encabezado fijo · Días fáciles · Revisión del rol como apartado · Rol en imagen · Contador de palomitas · Ocultas por persona · Flota manual con copia por día · Permisos por casillas · 5.1.2 · Reportes con datos reales · Archivos del día en Reportes · Flota solo del rol del día · Reportes en un solo apartado · Flota con Headcount y Entrega de turno · Colores de ruta · Activas tipo Excel en computadora · Avisos solo del día";
+const STU_VERSION = "5.20 · Corregir cambios ya enterados, Mi emoji, permisos de la app al calendario, audio en compu, unidades por GPS, Diésel con gráficas · 5.19 · Samsara se lee bien, «Lo registró» sin contraseñas, reloj fijo · 5.18 · Reportes en un solo lugar: Asistencia, Emergencias y Avisos de operadores, Historial y Reporte de cambios · 5.17 · Calendario BUAP en la app de operadores · 5.16 · Permisos por cuenta · 5.15 · Unidades en tarjetas con estado y corridas de hoy · 5.14 · Audio para todos con voz (mantener presionado), Entrega de turno con pendientes y quién no está · 5.13 · Cancelar ruta (3 s), rutas editables y descargables, taller editable sin cambiar estados solo · 5.11 · Pendientes para todos con emoji y aviso, botón en Flota · 5.10 · Permisos solo DE/JE/SU, «+» con avisos y audio, audio con 5 s para cancelar, agenda en pantalla completa, emoji de quien anota · 5.9 · Más rápida y con menos batería, abre sin internet con la copia de hoy, se manda solo a operadores al subir · 5.8 · Menú nuevo por puesto con colores, reloj con segundos, caja única que pregunta y se puede cancelar, envío seguro a operadores (con km, 45 días), velocímetro de pantalla completa · 5.7.2 · Blindaje de la nube: todo se lee de la nube, nadie puede borrar con un equipo atrasado, foto previa, respaldos 30 días y 12 meses, Revisar mi información · 5.7.1 · Reportes ya no se quedan cargando (tiempo límite y diagnóstico) · 5.7 · Reportes por periodo global, archivos por día con versiones, respaldo del mes · 5.6 · Reportes por periodo y por unidad, app de operadores conectada · 5.5 Operadores · 5.4 · Motivos en dos pasos · Reporte de cambios · Estrella Roja · Rutas, Unidades y Taller · Logo nuevo · 5.3 · Más rápida · Encabezado fijo · Días fáciles · Revisión del rol como apartado · Rol en imagen · Contador de palomitas · Ocultas por persona · Flota manual con copia por día · Permisos por casillas · 5.1.2 · Reportes con datos reales · Archivos del día en Reportes · Flota solo del rol del día · Reportes en un solo apartado · Flota con Headcount y Entrega de turno · Colores de ruta · Activas tipo Excel en computadora · Avisos solo del día";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -18844,7 +18844,7 @@ function stuAbrirModulo(clave) {
     caja.className = "modulo-caja";
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.18"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.20"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -25209,7 +25209,7 @@ const S60_MENU = [
         ["Permisos", "DE JE SU", "", "", "fila"], ["Vueltas extra de operadores", S60_STAFF], ["Checklist, taller y entregas", "DE JE SU"], ["Diésel de operadores", "DE JE SU"],
         ["Seguimiento", "DE"], ["Cuentas y PIN", "DE"], ["Puntos de llegada", "DE"], ["Directorio de operadores", "DE"], ["Ajustes de la app de operadores", "DE"]] },
     { t: "Configurar", it: [["Crear día", "DE"], ["Días y candados", "DE"], ["Programación y datos base", "DE"]] },
-    { t: "Ajustes", tipo: "aj", it: [["Revisar mi información", S60_TODOS], ["Este equipo", S60_TODOS], ["Seguridad", S60_TODOS], ["Avisos", S60_TODOS], ["Frase del día", S60_TODOS],
+    { t: "Ajustes", tipo: "aj", it: [["Mi emoji", S60_STAFF], ["Revisar mi información", S60_TODOS], ["Este equipo", S60_TODOS], ["Seguridad", S60_TODOS], ["Avisos", S60_TODOS], ["Frase del día", S60_TODOS],
         ["Sincronizar", S60_TODOS], ["Consumo de datos", S60_TODOS], ["Reportar falla", S60_TODOS], ["Días del rol", "DE"], ["Respaldos", "DE"], ["Permisos", "DE", "", "", "aj"],
         ["Fallas reportadas", "DE"], ["Colores de rutas", "DE"], ["Usuarios", "DE"], ["Salir", S60_TODOS]] }
 ];
@@ -25262,7 +25262,7 @@ function s60Menu() {
         sec.it.forEach(([t, ve, ed, dest, tipo]) => {
             if (!ve.split(" ").includes(yo)) return;
             let b = buscar(t, tipo);
-            if (!b && S60_FALTAN[t]) { b = document.createElement("button"); b.type = "button"; b.className = sec.tipo === "rap" ? "mn-rap" : "mn-fila"; b.style.setProperty("--c", "#E31B23"); b.setAttribute("onclick", S60_FALTAN[t][0]); b.innerHTML = `<span>${ico(S60_FALTAN[t][1])}</span><b>${t}</b>`; }
+            if (!b && S60_FALTAN[t]) { b = document.createElement("button"); b.type = "button"; b.className = sec.tipo === "rap" ? "mn-rap" : sec.tipo === "aj" ? "mn-aj" : "mn-fila"; b.style.setProperty("--c", "#E31B23"); b.setAttribute("onclick", S60_FALTAN[t][0]); b.innerHTML = `<span>${typeof S60_FALTAN[t][2] === "function" ? S60_FALTAN[t][2]() : ico(S60_FALTAN[t][1])}</span><b>${t}</b>`; }
             if (!b) return;
             usados.add(b);
             // un botón de lista que pasa a «Acciones rápidas» se vuelve botón redondo
@@ -25916,6 +25916,144 @@ function s67Guardar() {
     st.textContent = `.s67-p{display:block;width:100%;text-align:left;border:1px solid #DCE3ED;background:#fff;border-radius:12px;padding:9px 12px;margin:6px 0;font:inherit;cursor:pointer}.s67-p small{display:block;color:#66758C;font-size:12px}
     .s67-f{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #EEF1F6}.s67-f small{display:block;color:#66758C;font-size:12px}.s67-f select{font:inherit;padding:6px;border-radius:8px;border:1px solid #DCE3ED;max-width:46%}`;
     document.head.appendChild(st);
+})();
+
+// ===================== 5.19 · Capa s68 =====================
+// 1) «Lo registró» nunca muestra números largos (contraseñas o PIN que alguien escribió como nombre).
+// 2) La hora de arriba ya no parpadea (había dos relojes peleándose: uno con segundos y otro sin).
+function stuSinClave(t) {
+    // cualquier número de 5 o más cifras se tapa: «german · 3136884» → «german · •••»
+    return String(t == null ? "" : t).replace(/\d{5,}/g, "•••").replace(/(\s·\s•••)+$/, " · •••");
+}
+(function () {
+    if (typeof stuQuienSoy === "function") {
+        const orig = stuQuienSoy;
+        stuQuienSoy = function () { return stuSinClave(orig.apply(this, arguments)); };
+    }
+    try { if (window.R58) R58.quien = () => { try { return stuQuienSoy(); } catch (e) { return ""; } }; } catch (e) {}
+    try {
+        if (window.R58 && typeof R58.cambios === "function") {
+            const oc = R58.cambios;
+            R58.cambios = function () { return (oc.apply(this, arguments) || []).map(x => Object.assign(x, { por: stuSinClave(x.por) })); };
+        }
+    } catch (e) {}
+})();
+// los registros viejos que ya traen el número escrito: se tapan al leerlos (en todas las pantallas)
+function s68Limpiar(raiz) {
+    const pila = [raiz]; let n = 0, vistos = 0;
+    while (pila.length && vistos < 400000) {
+        const o = pila.pop(); vistos++;
+        if (!o || typeof o !== "object") continue;
+        for (const k in o) {
+            const v = o[k];
+            if (k === "por" && typeof v === "string" && /\d{5,}/.test(v)) { o[k] = stuSinClave(v); n++; }
+            else if (v && typeof v === "object") pila.push(v);
+        }
+    }
+    return n;
+}
+let s68Ult = 0;
+(function () {
+    if (typeof procesarDatosDeNube !== "function") return;
+    const orig = procesarDatosDeNube;
+    procesarDatosDeNube = function () {
+        const r = orig.apply(this, arguments);
+        try { const ahora = Date.now(); if (ahora - s68Ult > 60000 && typeof store === "object") { s68Ult = ahora; s68Limpiar(store); } } catch (e) {}
+        return r;
+    };
+})();
+// reloj: un solo reloj, siempre HH:MM:SS, con ancho fijo
+updateClock = function () {
+    const d = new Date(), el = document.getElementById("liveClock");
+    if (!el) return;
+    const t = [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, "0")).join(":");
+    if (el.firstChild && el.firstChild.nodeType === 3 && el.childNodes.length === 1) { if (el.firstChild.nodeValue !== t) el.firstChild.nodeValue = t; }
+    else el.textContent = t;
+};
+(function () {
+    const st = document.createElement("style");
+    st.textContent = `#liveClock{display:inline-block;min-width:8.2ch;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;contain:layout}`;
+    document.head.appendChild(st);
+})();
+
+// ===================== 5.20 · Capa s69 =====================
+// Avisos: los cambios ya «enterados» se pueden volver a abrir para Corregir o Deshacer,
+// y cada vuelta extra trae su botón «✎ Cambiar» directo en la tarjeta.
+(function () {
+    if (typeof campanaHtmlLista !== "function") return;
+    const orig = campanaHtmlLista;
+    campanaHtmlLista = function (i) {
+        let html = orig.apply(this, arguments);
+        if (i !== 0) return html;
+        try {
+            const vistas = cargarAlertasVistas();
+            const hist = Array.isArray(store.globalHistory) ? store.globalHistory : [];
+            const L = hist.filter(h => h && h.id && h.type === "Viaje" && !h.borrador && !h.silencioso && vistas.has(String(h.id)) && esDelDiaElegido(h))
+                .map(h => ({ h, ts: Number(h.changeAt) || Date.parse(h.time) || 0 })).sort((a, b) => b.ts - a.ts);
+            if (!L.length) return html;
+            const abierto = window.s69Abierto ? " open" : "";
+            html += `<details class="s69-ya"${abierto} ontoggle="window.s69Abierto=this.open"><summary>✎ Cambios de este día ya enterados · ${L.length}<small>Ábrelo para corregir o deshacer</small></summary>${L.slice(0, 60).map(p => campanaTarjetaCambio(p)).join("")}</details>`;
+        } catch (e) {}
+        return html;
+    };
+})();
+(function () {
+    if (typeof vxTarjeta !== "function") return;
+    const orig = vxTarjeta;
+    vxTarjeta = function (x) {
+        let h = orig.apply(this, arguments);
+        try {
+            if (x && !x.cancelada && stuPuedeExtras()) h = h.replace('<div class="vx-card-btns">', `<div class="vx-card-btns"><button type="button" class="vx-b2" onclick="vxAbrirNueva(decodeURIComponent('${tabAttr(x.id)}'))">✎ Cambiar</button>`);
+        } catch (e) {}
+        return h;
+    };
+})();
+(function () {
+    const st = document.createElement("style");
+    st.textContent = `.s69-ya{margin-top:12px;border:1px dashed #B8C4D6;border-radius:14px;padding:6px 10px;background:#fff}
+    .s69-ya summary{cursor:pointer;font-weight:800;color:#1D3F94;padding:6px 2px;list-style:none}.s69-ya summary small{display:block;font-weight:600;color:#66758C;font-size:12px}
+    .s69-ya .camp-enterado{display:none!important}.s69-ya .camp-cambio{opacity:.95}`;
+    document.head.appendChild(st);
+})();
+// ---------- Mi emoji (se elige en Menú › Ajustes y se guarda en la cuenta) ----------
+const S69_EMOJIS = ["🚌", "🧭", "🛠️", "📋", "⭐", "🔥", "🌵", "🦅", "🐺", "🦁", "🐯", "🌮", "⚽", "🎯", "🚦", "💡", "🦊", "🐻", "🐝", "🌻", "🌙", "☀️", "⚡", "🎸", "🏆", "🚀", "🧉", "☕", "🍀", "💎", "🐉", "🦉"];
+function s69Uid() { try { return (stuAuth && stuAuth.user && stuAuth.user.uid) || (stuAuth && stuAuth.perfil && stuAuth.perfil.uid) || ""; } catch (e) { return ""; } }
+(function () {
+    if (typeof s62Emoji === "function") {
+        const orig = s62Emoji;
+        s62Emoji = function () { try { const u = s69Uid(), c = u && store.config && store.config.emojis && store.config.emojis[u]; if (c) return c; } catch (e) {} return orig.apply(this, arguments); };
+    }
+    if (typeof s62PonerEmoji === "function") {
+        const orig = s62PonerEmoji;
+        s62PonerEmoji = function (e) {
+            const r = orig.apply(this, arguments);
+            try { const u = s69Uid(); if (u) { store.config = store.config || {}; store.config.emojis = store.config.emojis || {}; store.config.emojis[u] = e; savePatch({ ["config/emojis/" + u]: e }); } } catch (x) {}
+            return r;
+        };
+    }
+    try { S60_FALTAN["Mi emoji"] = ["s69EmojiAbrir()", "", () => `<em class="s69-emo">${escHtml((typeof s62Emoji === "function" && s62Emoji()) || "🙂")}</em>`]; } catch (e) {}
+})();
+function s69EmojiAbrir() {
+    const yo = (typeof s62Emoji === "function" && s62Emoji()) || "";
+    openSheet(`<div class="s69-emo-hoja"><h2>${escHtml(yo || "🙂")} Mi emoji</h2>
+      <p class="eq-nota">Sale junto a tu nombre en Anotar, Pendientes y Agenda, para que todos sepan quién lo escribió. Se guarda en tu cuenta (lo ves igual en la compu y en el teléfono).</p>
+      <div class="s69-emo-grid">${S69_EMOJIS.map(e => `<button type="button" class="${e === yo ? "on" : ""}" onclick="s62PonerEmoji('${e}');s69EmojiAbrir();try{renderMenu&&renderMenu()}catch(x){}">${e}</button>`).join("")}</div>
+      <button type="button" class="vx-btn2" onclick="closeSheet()">Listo</button></div>`);
+}
+(function () {
+    const st = document.createElement("style");
+    st.textContent = `.s69-emo{font-style:normal;font-size:20px;line-height:1}.s69-emo-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:12px 0}
+    .s69-emo-grid button{font-size:26px;padding:8px 0;border:2px solid #E3E8F0;border-radius:12px;background:#fff;cursor:pointer}.s69-emo-grid button.on{border-color:#1D3F94;background:#EEF3FF}`;
+    document.head.appendChild(st);
+})();
+// ---------- Calendario: quién puede agregar permisos (se elige en Ajustes › Permisos, por puesto o por cuenta) ----------
+(function () {
+    try {
+        if (typeof S52_SECCIONES !== "undefined" && !S52_SECCIONES.some(s => s[0] === "calpermisos")) S52_SECCIONES.push(["calpermisos", "Permisos en el calendario", "Agregar o cambiar permisos, préstamos y vacaciones"]);
+        if (typeof S52_PERM_BASE !== "undefined") Object.assign(S52_PERM_BASE["Supervisión"], { calpermisos: "VE" }), Object.assign(S52_PERM_BASE["Jefatura"], { calpermisos: "VE" }),
+            Object.assign(S52_PERM_BASE["Despacho"], { calpermisos: "V" }), Object.assign(S52_PERM_BASE["Torre de Control"], { calpermisos: "V" }), Object.assign(S52_PERM_BASE["Consulta"], { calpermisos: "" });
+    } catch (e) {}
+    pdPuedeEditarPermiso = function () { try { return typeof s52Tiene === "function" ? s52Tiene("calpermisos", "E") : ["Desarrollo", "Jefatura", "Supervisión"].includes(stuAreaVerificada()); } catch (e) { return false; } };
 })();
 
 </script>
