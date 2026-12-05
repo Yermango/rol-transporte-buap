@@ -69,7 +69,7 @@ tr.alerta td{background:#FFF7F7}
    ========================================================================= */
 const RAIZ = "operadores_app";
 let PA = null, OPB = null, fb = null, db = null;
-try { PA = window.parent; OPB = PA.STU_PUENTE && PA.STU_PUENTE.op; fb = PA.firebase; db = fb && fb.apps.length ? fb.database() : null; } catch (e) {}
+try { PA = window.parent; if (PA && !PA.firebase && PA.parent && PA.parent !== PA) PA = PA.parent; /* 5.18: también dentro de Reportes */ OPB = PA.STU_PUENTE && PA.STU_PUENTE.op; fb = PA.firebase; db = fb && fb.apps.length ? fb.database() : null; } catch (e) {}
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fbKey = s => String(s == null ? "" : s).replace(/[.#$\/\[\]]/g, "_");
@@ -115,10 +115,12 @@ const GRUPOS = [["vivo", "En vivo", ["asistencia", "emergencias", "avisos", "voz
 const puede = t => TABS[t] && TABS[t][1].includes(AREA);
 let TAB = "";
 try { TAB = sessionStorage.getItem("stu_op_tab") || ""; sessionStorage.removeItem("stu_op_tab"); } catch (e) {}
+const SOLO = (() => { try { const q = new URLSearchParams(location.search); if (q.get("tab")) TAB = q.get("tab"); return q.get("solo") === "1"; } catch (e) { return false; } })();
+if (SOLO) { try { document.documentElement.classList.add("solo"); const st = document.createElement("style"); st.textContent = "html.solo .top{display:none!important}"; document.head.appendChild(st); } catch (e) {} }
 if (!puede(TAB)) TAB = Object.keys(TABS).find(puede) || "";
 
 /* ---------- Datos (se escuchan solo los de la pestaña abierta) ---------- */
-const D = { config: {}, lleg: {}, emerg: {}, avisos: {}, perm: {}, vx: {}, chk: {}, taller: {}, entregas: {}, diesel: {}, segdia: {}, seg: {}, cuentas: {}, login: {}, lavado: {}, envios: {} };
+const D = { leido: {}, config: {}, lleg: {}, emerg: {}, avisos: {}, perm: {}, vx: {}, chk: {}, taller: {}, entregas: {}, diesel: {}, segdia: {}, seg: {}, cuentas: {}, login: {}, lavado: {}, envios: {} };
 let esc_ = [];
 function oir(r, k, fn) { const cb = s => { D[k] = s.val() || {}; if (fn) fn(); pintarSuave(); }; r.on("value", cb, e => toast("Sin permiso para leer " + k + ": " + (e.message || e))); esc_.push([r, cb]); }
 function apagar() { esc_.forEach(([r, cb]) => { try { r.off("value", cb); } catch (e) {} }); esc_ = []; }
@@ -129,6 +131,7 @@ function conectar() {
   if (T === "asistencia") oir(ref("lleg/" + h), "lleg");
   if (T === "emergencias") oir(ref("emerg").limitToLast(30), "emerg");
   if (T === "avisos" || T === "voz") oir(ref("avisos").orderByChild("ts").limitToLast(40), "avisos");
+  if (T === "avisos" || T === "voz") oir(ref("leido").limitToLast(60), "leido");
   if (T === "permisos") oir(ref("perm"), "perm");
   if (T === "vextra") oir(ref("vx"), "vx");
   if (T === "checklist") { oir(ref("chk"), "chk"); oir(ref("taller"), "taller"); }
@@ -206,7 +209,7 @@ V.avisos = () => {
     '<label>¿A qué rutas? (les suena solo a quienes tienen esa ruta hoy)</label><div class="chips"><button data-rtodas="1" class="' + (V._todas ? "on" : "") + '">Todas las rutas</button>' + rutas.map(r => '<button data-rsel="' + esc(r) + '" class="' + (V._rsel[r] ? "on" : "") + '">' + esc(r) + "</button>").join("") + "</div>" +
     (selec.some(r => par[r]) ? '<div class="c" style="margin-top:8px;background:var(--panel)"><b>Paradas de las rutas elegidas:</b>' + selec.filter(r => par[r]).map(r => '<div class="mut"><b>' + esc(r) + ":</b> " + esc(par[r]) + "</div>").join("") + "</div>" : "") +
     '<div class="prev" id="prev">' + esc(frase()) + '</div><button class="btn full" style="margin-top:10px" data-a="aviso">Mandar a operadores</button></div>' +
-    '<div class="c"><h2>Avisos de las últimas 24 h</h2>' + (L.length ? L.map(a => '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="fila" style="justify-content:space-between"><span class="mut">' + horaTxt(a.ts) + " · " + esc(a.de || "") + " · " + (a.rutas === "todas" ? "Todas" : esc(Object.values(a.rutas || {}).join(", "))) + '</span><button class="btn mini sec" data-borra="' + esc(a.id) + '">Quitar</button></div><b>' + esc(a.txt) + "</b></div>").join("") : vacio("Sin avisos.")) + "</div></div>";
+    '<div class="c"><h2>Avisos de las últimas 24 h</h2>' + (L.length ? L.map(a => '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="fila" style="justify-content:space-between"><span class="mut">' + horaTxt(a.ts) + " · " + esc(a.de || "") + " · ✓ " + Object.keys((D.leido || {})[fbKey(a.id)] || (D.leido || {})[a.id] || {}).length + " ya lo leyeron" + " · " + (a.rutas === "todas" ? "Todas" : esc(Object.values(a.rutas || {}).join(", "))) + '</span><button class="btn mini sec" data-borra="' + esc(a.id) + '">Quitar</button></div><b>' + esc(a.txt) + "</b></div>").join("") : vacio("Sin avisos.")) + "</div></div>";
 };
 function frase() {
   const v = id => ($(id) && $(id).value.trim()) || (V._f && V._f[id]) || "";
@@ -214,7 +217,7 @@ function frase() {
 }
 V.voz = () => {
   const L = Object.keys(D.avisos || {}).map(k => Object.assign({ id: k }, D.avisos[k])).filter(a => a.tipo === "voz").sort((a, b) => b.ts - a.ts).slice(0, 15);
-  return '<div class="grid g-pc"><div class="c"><h2>Aviso importante para todos los operadores</h2><p class="mut">Les suena el teléfono y la app lo lee en voz alta. Úsalo solo para lo importante.</p><label for="vt">Mensaje</label><textarea id="vt" maxlength="300" placeholder="Ej. A partir de mañana la entrada a CU es por la puerta 14."></textarea><div class="fila" style="margin-top:10px"><button class="btn sec" data-a="probar">▶ Escuchar cómo suena</button><button class="btn" data-a="voz">Mandar a todos</button></div></div>' +
+  return '<div class="grid g-pc"><div class="c"><h2>Aviso importante para todos los operadores</h2><p class="mut">Les suena el teléfono y la app lo lee en voz alta. Úsalo solo para lo importante.</p><label for="vt">Mensaje</label><textarea id="vt" maxlength="300" placeholder="Ej. A partir de mañana la entrada a CU es por la puerta 14."></textarea><div class="fila" style="margin-top:8px;align-items:center;gap:8px"><button type="button" class="btn sec" id="vRec" style="touch-action:none;user-select:none">🎙️ Mantén presionado para grabar</button><span class="mut" id="vRecTxt">' + (V._au ? "Audio listo · " + V._auSeg + " s" : "Opcional: graba tu voz (máx. 30 s)") + '</span>' + (V._au ? '<button type="button" class="btn mini sec" data-a="auQuitar">Quitar audio</button>' : "") + "</div>" + (V._au ? '<audio controls src="' + V._au + '" style="width:100%;margin-top:6px"></audio>' : "") + '<div class="fila" style="margin-top:10px"><button class="btn sec" data-a="probar">▶ Escuchar cómo suena</button><button class="btn" data-a="voz">Mandar a todos</button></div></div>' +
     '<div class="c"><h2>Enviados</h2>' + (L.length ? L.map(a => '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="fila" style="justify-content:space-between"><span class="mut">' + esc(fechaTxt(isoDe(new Date(a.ts)))) + " " + horaTxt(a.ts) + " · " + esc(a.por || a.de || "") + '</span><button class="btn mini sec" data-borra="' + esc(a.id) + '">Quitar</button></div><b>' + esc(a.txt) + "</b></div>").join("") : vacio("Sin avisos de audio.")) + "</div></div>";
 };
 V.permisos = () => {
@@ -450,7 +453,16 @@ document.addEventListener("click", async ev => {
     return;
   }
   if (a === "probar") { try { const u = new SpeechSynthesisUtterance(($("vt") || {}).value || "Escribe el mensaje"); u.lang = "es-MX"; speechSynthesis.speak(u); } catch (e) { toast("Este equipo no lee en voz alta"); } return; }
-  if (a === "voz") { const t = (($("vt") || {}).value || "").trim(); if (!t) return toast("Escribe el mensaje"); if (!confirm("¿Mandar a TODOS los operadores?\n\n" + t)) return; return guardar("avisos/" + Date.now().toString(36), { ts: AHORA(), tipo: "voz", txt: t, rutas: "todas", de: AREA, por: QUIEN }, "Mandado: les suena y se lee en voz alta"); }
+  if (a === "auQuitar") { V._au = null; return pintarSuave(); }
+  if (a === "voz") { const t = (($("vt") || {}).value || "").trim() || (V._au ? "🎙️ Mensaje de voz de " + AREA : ""); if (!t) return toast("Escribe el mensaje o graba un audio");
+    // 5.10: 5 segundos para arrepentirse (toca otra vez para cancelar)
+    const bt = ev && ev.target && ev.target.closest("[data-a=voz]");
+    if (window._vozT) { clearInterval(window._vozT); window._vozT = null; if (bt) bt.textContent = bt.dataset.txt || "Mandar a todos"; return toast("Cancelado: no se mandó"); }
+    let n = 5; if (bt) { bt.dataset.txt = bt.dataset.txt || bt.textContent; bt.textContent = "Se manda en " + n + "… toca para cancelar"; }
+    window._vozT = setInterval(() => { n--; if (n > 0) { if (bt) bt.textContent = "Se manda en " + n + "… toca para cancelar"; return; } clearInterval(window._vozT); window._vozT = null; if (bt) bt.textContent = bt.dataset.txt;
+      const id = Date.now().toString(36), au = V._au;
+      if (au) ref("avisosAu/" + id).set(au).catch(() => toast("El audio no se pudo subir; se mandó solo el texto"));
+      guardar("avisos/" + id, { ts: AHORA(), tipo: "voz", txt: t, rutas: "todas", de: AREA, por: QUIEN, au: au ? 1 : null }, au ? "Mandado con audio: les suena y se reproduce" : "Mandado: les suena y se lee en voz alta"); V._au = null; }, 1000); return; }
   if (a === "altaTodos") {
     const C = D.cuentas || {}; const con = {}; Object.values(C).forEach(c => { if (c.activo) con[c.clave] = 1; });
     const sin = OPS().filter(o => !o.baja && !con[o.clave]);
@@ -482,6 +494,25 @@ document.addEventListener("click", async ev => {
 if (db) conectar();
 pintar();
 setInterval(() => { if (TAB === "asistencia") pintarSuave(); }, 60000);
+
+// 5.14 · Audio para todos: mantener presionado para grabar (máx. 30 s, se guarda aparte para no gastar datos)
+(function () {
+  let rec = null, partes = [], t0 = 0, corte = null;
+  const fin = () => { if (rec && rec.state === "recording") rec.stop(); clearTimeout(corte); };
+  document.addEventListener("pointerdown", async ev => {
+    const b = ev.target.closest("#vRec"); if (!b) return; ev.preventDefault();
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+      partes = []; t0 = Date.now();
+      rec = new MediaRecorder(st, MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 24000 } : undefined);
+      rec.ondataavailable = e => e.data.size && partes.push(e.data);
+      rec.onstop = () => { st.getTracks().forEach(x => x.stop()); const seg = Math.round((Date.now() - t0) / 1000); if (seg < 1) return toast("Mantén presionado mientras hablas");
+        const r = new FileReader(); r.onload = () => { if (String(r.result).length > 600000) return toast("El audio quedó muy largo; grábalo más corto"); V._au = r.result; V._auSeg = seg; pintarSuave(); }; r.readAsDataURL(new Blob(partes, { type: rec.mimeType || "audio/webm" })); };
+      rec.start(); b.textContent = "🔴 Grabando… suelta para terminar"; corte = setTimeout(fin, 30000);
+    } catch (e) { toast("No se pudo usar el micrófono: " + (e.message || e)); }
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(n => document.addEventListener(n, ev => { if (rec && rec.state === "recording" && (n !== "pointerleave" || ev.target.closest && ev.target.closest("#vRec"))) fin(); }));
+})();
 </script>
 </body>
 </html>

@@ -1914,6 +1914,7 @@ renderSlots();restoreFiles();renderSaved();renderHist();Store.init();renderGuard
             unis: us.length, conGps: us.filter(U => U.kr > 0).length, n, prov,
             top: conPlan.filter(U => U.pc != null).sort((a, b) => Math.abs(b.pc) - Math.abs(a.pc)).slice(0, 8).map(U => ({ u: String(U.u), kp: r1(U.kq ?? U.kp), kr: r1(U.kr), pc: r1(U.pc), tg: (U.tags || []).join('|') })),
             sinGps: us.filter(U => (U.tags || []).some(t => t === 'SG' || t === 'NP')).map(U => String(U.u)).slice(0, 20),
+            pu: Object.fromEntries(us.filter(U => U.kr > 0).map(U => [String(U.u).replace(/[.#$\/\[\]]/g, '_'), r1(U.kr)])), // 5.8: km por unidad → a cada operador
             topKm: us.filter(U => U.kr > 0).sort((a, b) => b.kr - a.kr).slice(0, 5).map(U => ({ u: String(U.u), kr: r1(U.kr) }))
           });
         }

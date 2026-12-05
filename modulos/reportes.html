@@ -173,6 +173,16 @@ b.az{color:#1D3F94}
 @media (max-width:760px){.cab .der{margin-left:0;width:100%}.cab .der>div[style]{width:100%!important}.g2,.g3{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
 .xl:focus,.xl:focus-visible{outline:none}
 
+/* 5.8 */
+.mat td.viejo{background:#EEF2FA;color:#1D3F94;font-weight:700}.mat td.viejo small{display:block;font-size:9px}
+.mat td.falta{background:#FFF1F1;color:#C8343C;font-weight:900}
+.s58-fondo{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:99;display:flex;align-items:center;justify-content:center;padding:12px}
+.s58-modal{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:18px;max-height:90vh;overflow:auto}
+.s58-modal h2{margin:0 0 6px;color:#1D3F94;font-size:18px}
+.s58-modal .opc{display:block;width:100%;text-align:left;margin:7px 0;border:1.5px solid #DCE3EF;background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit}
+.s58-modal .opc small{display:block;color:#64748B}.s58-modal .opc:hover{border-color:#1D3F94}
+.s58-modal .ch{display:grid;grid-template-columns:1fr auto auto;gap:10px;font-size:13.5px;padding:5px 0;border-bottom:1px solid #EEF1F6}
+
 </style>
 </head>
 <body>
@@ -332,7 +342,8 @@ function ranking(L, opt) {
   return L.map((x, i) => '<div class="rk"><span class="n">' + (i + 1) + '</span><span class="nm" title="' + esc(x[0]) + '">' + esc(x[0]) + '</span><span class="bar"><i style="width:' + (x[1] / mx * 100) + "%;background:" + (opt && opt.c || "var(--rojo)") + '"></i></span><span class="v">' + esc(x[2] == null ? x[1] : x[2]) + "</span></div>").join("");
 }
 const kpi = (t, v, s, cl) => '<div class="kpi ' + (cl || "") + '"><span class="t">' + t + "</span><b>" + v + "</b>" + (s ? "<small>" + s + "</small>" : "") + "</div>";
-const cargando = t => '<div class="c cargando"><span class="giro"></span>' + esc(t || "Cargando el periodo…") + "</div>";
+const cargando = t => '<div class="c cargando"><span class="giro"></span><span style="flex:1">' + esc(t || "Cargando el periodo…") + '</span><button class="btn sec mini" data-a="cancelar" title="Dejar de esperar">✕ Cancelar</button></div>';
+const cancelado = '<div class="c vacio">Se canceló la carga. Nada se borró.<br><button class="btn" data-a="reintentar" style="margin-top:10px">Volver a intentar</button></div>';
 
 /* ---------------- Hoja tipo Excel (la misma en todos los reportes) ---------------- */
 const XG = {}, XD = {}; let XA = null;
@@ -436,7 +447,8 @@ async function rangoDe(k, a, b) {
   const aoa = partes[0][1].h.slice(); partes.forEach(([, o]) => o.r.forEach(r => aoa.push(r)));
   return { k, aoa, hoja: partes[0][1].s || "Hoja", dias: partes.map(p => p[0]), name: nombres.length === 1 ? nombres[0] : nombres.length + " archivos", porDia: Object.fromEntries(partes) };
 }
-async function guardarDia(k, d, payload, nombre) {
+async function guardarDia(k, d, payload, nombre, usar) {
+  if (usar === undefined) usar = true;
   const ix = (ST.idx[k] = ST.idx[k] || {}), previo = ix[d] && ix[d].uso;
   const ts = Date.now() * 10 + Math.floor(Math.random() * 10);
   const z = await comprimir(payload);
@@ -444,10 +456,10 @@ async function guardarDia(k, d, payload, nombre) {
   if (nube()) {
     await fb().ref(DAT + "/" + k + "/" + d + "/" + ts).set(z);
     await fb().ref(IDX + "/" + k + "/" + d + "/vs/" + ts).set(meta);
-    await fb().ref(IDX + "/" + k + "/" + d + "/uso").set(ts);
+    if (usar || !previo) await fb().ref(IDX + "/" + k + "/" + d + "/uso").set(ts);
   }
   IDB.put(k + "|" + d + "|" + ts, z); ST.mem[k + "|" + d + "|" + ts] = payload;
-  ix[d] = ix[d] || { vs: {} }; ix[d].vs = ix[d].vs || {}; ix[d].vs[ts] = meta; ix[d].uso = ts;
+  ix[d] = ix[d] || { vs: {} }; ix[d].vs = ix[d].vs || {}; ix[d].vs[ts] = meta; if (usar || !previo) ix[d].uso = ts;
   Object.keys(ST.cargado).forEach(x => { if (x.startsWith(k + "|")) delete ST.cargado[x]; });
   return { reemplazo: !!previo };
 }
@@ -549,7 +561,7 @@ function marcoOculto(nombre, q, listo) {
     const k = nombre + q;
     if (MARCOS[k] && MARCOS[k]._w) return ok(MARCOS[k]._w);
     const fr = document.createElement("iframe");
-    fr.src = nombre + ".html?" + q + "&v=5.7"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
+    fr.src = nombre + ".html?" + q + "&v=5.18"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
     fr.style.cssText = "position:fixed;left:-10000px;top:0;width:1300px;height:900px;border:0;visibility:hidden";
     const t = setTimeout(() => mal(new Error("el módulo " + nombre + " no cargó")), 45000);
     fr.onload = async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !listo(w); i++) await espera(100); clearTimeout(t); if (!listo(w)) return mal(new Error("el módulo " + nombre + " no está listo")); fr._w = w; ok(w); };
@@ -560,7 +572,8 @@ async function procesar(files) {
   if (!puedeSubir()) return toast("Por ahora solo Desarrollo sube archivos.");
   files = [...files].filter(f => f && f.size);
   if (!files.length) return;
-  const nuevosVE = new Set(), nuevosKM = new Set(), plantillas = [];
+  if (!navigator.onLine) return toast("Sin internet: los archivos se suben cuando regrese la señal. Vuelve a soltarlos entonces.");
+  const nuevosVE = new Set(), nuevosKM = new Set(), nuevosOps = new Set(), plantillas = []; S.cancelar = false; S.subiendo = true;
   for (const f of files) {
     const s = { n: f.name, t: "", p: 2, txt: "Leyendo…", dias: 0, reemp: 0, ok: false, mal: "" }; S.subidas.unshift(s); pintar();
     const paso = (t, p) => { s.txt = t; if (p != null) s.p = Math.max(s.p, Math.round(p)); pintarSubidas(); };
@@ -574,16 +587,39 @@ async function procesar(files) {
       paso("Separando por día…", 10);
       const res = await guardarArchivo(k, f, hojas, paso);
       s.dias = res.dias; s.reemp = res.reemp; s.ok = true; s.p = 100;
-      s.txt = "✓ " + res.dias + " día" + (res.dias === 1 ? "" : "s") + (res.rango ? " (" + corto(res.rango[0]) + " a " + corto(res.rango[1]) + ")" : "") + (res.reemp ? " · " + res.reemp + " ya tenían archivo: la versión anterior quedó guardada" : "");
-      (res.ve || []).forEach(d => nuevosVE.add(d)); (res.km || []).forEach(d => nuevosKM.add(d));
+      s.txt = "✓ " + res.dias + " día" + (res.dias === 1 ? "" : "s") + (res.ya ? " (" + res.ya + " ya estaban)" : "") + (res.rango ? " (" + corto(res.rango[0]) + " a " + corto(res.rango[1]) + ")" : "") + (res.reemp ? " · " + res.reemp + " ya tenían archivo: la versión anterior quedó guardada" : "");
+      (res.ve || []).forEach(d => nuevosVE.add(d)); (res.km || []).forEach(d => nuevosKM.add(d)); if (k !== "MO") (res.todos || []).forEach(d => nuevosOps.add(d));
     } catch (e) { s.mal = e && e.message || String(e); s.p = 100; s.txt = "No se pudo: " + s.mal; console.error(e); }
     pintarSubidas();
   }
   // Excesos y Eventos de los días nuevos: se calculan y se mandan (operadores e Indicadores) como siempre
+  S.subiendo = false;
   if (nuevosVE.size) await publicarExcesos([...nuevosVE].sort());
   if (nuevosKM.size) await publicarKm([...nuevosKM].sort());
+  // 5.9: a los operadores se les manda solo, sin tocar ningún botón (lo atrasado sigue en «Mandar a operadores»)
+  const L = [...nuevosOps].sort(); let mandados = 0;
+  for (let i = 0; i < L.length && !S.cancelar; i++) {
+    toast("Mandando a operadores · " + corto(L[i]) + " (" + (i + 1) + " de " + L.length + ")…");
+    try { const r = await conTiempo(A.s57MandarReportes(L[i]), 60000, "mandar " + L[i]); ST.ops[L[i]] = (r && r.ops) || "0"; mandados++; } catch (e) { AVISOS.add(corto(L[i]) + ": no se pudo mandar a operadores (" + (e.message || e) + ")"); }
+  }
   RES.limpiar(); pintar();
-  toast("Listo: los reportes ya toman lo que subiste");
+  toast("Listo: los reportes ya toman lo que subiste" + (mandados ? " y ya les llegó a los operadores (" + mandados + " día" + (mandados > 1 ? "s" : "") + ")" : ""));
+}
+const NOMK2 = { PU: "puntualidad", DI: "diésel", MO: "monitor", VW: "velocidad", VS: "velocidad", EW: "eventos", ES: "eventos", KW: "kilometraje", KS: "kilometraje" };
+function preguntarChoque(kk, nombre, dias) {
+  return new Promise(ok => {
+    const fondo = document.createElement("div"); fondo.className = "s58-fondo";
+    const lst = dias.map(d => '<label class="ch"><span>' + corto(d) + '</span><span><input type="radio" name="c' + d + '" value="0" checked> el que estaba</span><span><input type="radio" name="c' + d + '" value="1"> el nuevo</span></label>').join("");
+    fondo.innerHTML = '<div class="s58-modal"><h2>' + dias.length + " día" + (dias.length > 1 ? "s ya tenían" : " ya tenía") + " archivo de " + (NOMK2[kk] || kk) + '</h2><p class="mut">Archivo nuevo: <b>' + esc(nombre) + "</b>. ¿Cuál queda en uso? El otro nunca se borra: queda como versión y lo puedes regresar.</p>" +
+      '<button class="opc" data-o="todo"><b>Usar el nuevo en esos ' + dias.length + ' días</b><small>Lo último que subiste queda en uso</small></button>' +
+      '<button class="opc" data-o="nada"><b>Dejar los que ya estaban</b><small>El nuevo solo llena los días que no tenían archivo</small></button>' +
+      '<details><summary class="opc" style="list-style:none"><b>Elegir día por día</b><small>Toca para ver la lista</small></summary><div class="chs">' + lst + '</div><button class="btn" data-o="dia" style="width:100%;margin-top:8px">Subir con estas opciones</button></details>' +
+      '<button class="btn sec" data-o="cancel" style="width:100%;margin-top:8px">Cancelar, no subir este archivo</button></div>';
+    document.body.appendChild(fondo);
+    fondo.addEventListener("click", e => { const b = e.target.closest("[data-o]"); if (!b) return; const o = b.dataset.o; let r = null;
+      if (o === "todo") r = new Set(dias); else if (o === "nada") r = new Set(); else if (o === "dia") r = new Set(dias.filter(d => (fondo.querySelector('input[name="c' + d + '"]:checked') || {}).value === "1"));
+      fondo.remove(); ok(r); });
+  });
 }
 async function guardarArchivo(k, f, hojas, paso) {
   let elegida = null, prueba = null, colF = null, kk = k;
@@ -598,18 +634,27 @@ async function guardarArchivo(k, f, hojas, paso) {
   const { porDia, hi } = partirPorDia(elegida, prueba, f.name, colF);
   if (k === "VE" || k === "EV" || k === "KM") kk = (k === "VE" ? "V" : k === "EV" ? "E" : "K") + (esSamsara(f.name, elegida, hi) ? "S" : "W");
   if (kk === "VW" || kk === "VS" || kk === "EW" || kk === "ES") Object.values(porDia).forEach(o => { const a = o.h.concat(o.r); aTextoExcesos(a, hi); o.r = a.slice(o.h.length); });
-  const dias = Object.keys(porDia).sort(); let reemp = 0;
+  const dias = Object.keys(porDia).sort(); let reemp = 0, ya = 0;
   await idxRango(kk, dias[0], dias[dias.length - 1]);
+  // 5.8: si el mismo archivo ya estaba guardado ese día (se cortó o se canceló antes), se salta: así «sigue donde se quedó»
+  const igual = d => { const e = (ST.idx[kk] || {})[d]; const m = e && e.vs && e.uso && e.vs[e.uso]; return m && m.n === String(f.name).slice(0, 120) && +m.filas === porDia[d].r.length; };
+  // 5.8: días que ya tenían OTRO archivo → se pregunta cuál queda en uso (el otro nunca se borra)
+  const choque = dias.filter(d => !igual(d) && (ST.idx[kk] || {})[d] && ST.idx[kk][d].uso);
+  const usarNuevo = choque.length ? await preguntarChoque(kk, f.name, choque) : new Set();
+  if (usarNuevo === null) throw new Error("cancelado: no se subió nada");
   for (let i = 0; i < dias.length; i++) {
+    if (S.cancelar) throw new Error("cancelado · " + i + " de " + dias.length + " días ya quedaron guardados; vuelve a soltar el archivo y sigue donde se quedó");
     const d = dias[i]; paso("Guardando día " + (i + 1) + " de " + dias.length + "…", 10 + i / dias.length * (k === "PU" ? 40 : 85));
-    const r = await guardarDia(kk, d, Object.assign({ s: kk }, porDia[d]), f.name); if (r.reemplazo) reemp++;
+    if (igual(d)) { ya++; continue; }
+    const usar = !choque.includes(d) || usarNuevo.has(d);
+    const r = await guardarDia(kk, d, Object.assign({ s: kk }, porDia[d]), f.name, usar); if (r.reemplazo && usar) reemp++;
     registrarViejo(k, d, f.name);
     if (k === "MO") { try { R58.guardarMonitor(porDia[d].h.concat(porDia[d].r), f.name, d); } catch (e) {} }
     await espera(0);
   }
   if (k === "PU") { paso("Calculando puntualidad día por día…", 55); await R58.pun.guardarHoja(elegida, f.name, (t, p) => paso("Puntualidad: " + t, 55 + p * 44)); }
   if (k === "DI") { try { A.dieLeerArchivo(await enApp(f)); } catch (e) {} }
-  return { dias: dias.length, reemp, rango: [dias[0], dias[dias.length - 1]], ve: k === "VE" || k === "EV" ? dias : [], km: k === "KM" ? dias : [] };
+  return { todos: dias, dias: dias.length, reemp, ya, rango: [dias[0], dias[dias.length - 1]], ve: k === "VE" || k === "EV" ? dias : [], km: k === "KM" ? dias : [] };
 }
 // Monitor de cada día (para Kilometraje y para saber quién traía la unidad en Excesos)
 async function monitoresDe(dias) {
@@ -791,11 +836,20 @@ const MOD = {
   VE: { arch: "excesos", q: "integrado=1&rango=1&vista=resumen", listo: w => w.E58_LISTO && typeof w.excRango === "function", correr: (w, a, b) => cfgExcesos(a, b, false).then(c => w.excRango(c)), excel: w => w.excExportar && w.excExportar(), tabla: "#tDet" },
   EV: { arch: "excesos", q: "integrado=1&rango=1&vista=conduccion", listo: w => w.E58_LISTO && typeof w.excRango === "function", correr: (w, a, b) => cfgExcesos(a, b, false).then(c => w.excRango(c)), excel: w => w.excExportar && w.excExportar(), tabla: "#tCond" }
 };
+/* 5.18 · Reportes en un solo lugar: lo de operadores (color turquesa) y los reportes de cambios */
+const OPS_T = { OA: ["asistencia", "Asistencia", "AS"], OE: ["emergencias", "Emergencias", "EM"], OV: ["avisos", "Avisos de tráfico", "AV"] };
+const OPS_AREAS = ["Torre de Control", "Despacho", "Supervisión", "Jefatura", "Desarrollo"];
+function areaYo() { try { return A.stuAreaVerificada() || ""; } catch (e) { return ""; } }
+Object.keys(OPS_T).forEach(k => { MOD[k] = { arch: "operadores", q: "tab=" + OPS_T[k][0] + "&solo=1", listo: w => !!(w.document && w.document.getElementById("main")), correr: () => Promise.resolve(), ops: true, tabla: "#main" }; });
+function grupoOps(tab) { if (!OPS_AREAS.includes(areaYo())) return ""; return '<div class="grupo"><div class="t" style="color:#0F9488">OPERADORES · lo que mandan desde su app</div><div class="tabs">' + Object.keys(OPS_T).map(k => tab(k, OPS_T[k][1], "#0F9488", OPS_T[k][2])).join("") + "</div></div>"; }
+const MAS_T = { MH: ["Historial de cambios", "#7C3AED", "HC", "verCambios", null], MR: ["Reporte de cambios", "#7C3AED", "RC", "s56AbrirReporte", ["Desarrollo"]], MG: ["Para el grupo", "#B45309", "GR", "mnParaElGrupo", ["Desarrollo"]] };
+function grupoMas(tab) { const a = areaYo(); const ks = Object.keys(MAS_T).filter(k => !MAS_T[k][4] || MAS_T[k][4].includes(a)); if (!ks.length) return ""; return '<div class="grupo"><div class="t">CAMBIOS Y GRUPO · se abren en la app</div><div class="tabs">' + ks.map(k => tab(k, MAS_T[k][0], MAS_T[k][1], MAS_T[k][2])).join("") + "</div></div>"; }
+function abrirMas(k) { const f = MAS_T[k][3]; try { A.stuCerrarModulo(); } catch (e) {} try { A.setTimeout(() => { try { A[f](); } catch (e) {} }, 350); } catch (e) { toast("No se pudo abrir " + MAS_T[k][0]); } }
 const MV = {}; // marcos visibles: { fr, w, rango }
 function marcoVisible(t) {
   const M = MOD[t]; let x = MV[t];
   if (!x) {
-    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = TIPOS[t][0]; fr.src = M.arch + ".html?" + M.q + "&v=5.7";
+    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.18";
     x = MV[t] = { fr, w: null, rango: "", listo: null };
     x.listo = new Promise(ok => fr.addEventListener("load", async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !M.listo(w); i++) await espera(100); x.w = w; ok(w); }));
     $("marcos").appendChild(fr);
@@ -807,10 +861,11 @@ function marcoVisible(t) {
 async function mostrarModulo(t) {
   const x = marcoVisible(t);
   Object.entries(MV).forEach(([k, m]) => m.fr.style.display = k === t ? "block" : "none");
+  if (MOD[t].ops) { $("estadoMarco").innerHTML = ""; return; } /* en vivo: no depende del periodo */
   const llave = llaveRango(); if (x.rango === llave) return;
   x.rango = llave; $("estadoMarco").innerHTML = cargando("Calculando " + TIPOS[t][0].toLowerCase() + " " + txtRango() + "…");
   try { const w = await conTiempo(x.listo, 45000, "abrir " + TIPOS[t][0]); if (x.rango !== llave) return; await conTiempo(MOD[t].correr(w, S.rangos.r[0], S.rangos.r[1]), 180000, "calcular " + TIPOS[t][0].toLowerCase()); }
-  catch (e) { x.rango = ""; $("estadoMarco").innerHTML = '<div class="c vacio">No se pudo calcular: ' + esc(e.message || e) + '<br><button class="btn" data-a="reintentar" style="margin-top:10px">Volver a intentar</button></div>'; return; }
+  catch (e) { if (x.rango !== llave) return; x.rango = ""; $("estadoMarco").innerHTML = '<div class="c vacio">No se pudo calcular: ' + esc(e.message || e) + '<br><button class="btn" data-a="reintentar" style="margin-top:10px">Volver a intentar</button></div>'; return; }
   if (x.rango === llave) $("estadoMarco").innerHTML = "";
 }
 
@@ -825,23 +880,65 @@ async function vistaARCH() {
   const [a, b] = S.rangos.r, ds = diasRango().slice(0, 62);
   const kinds = [].concat(...MAT.map(t => GRUPO[t]));
   await Promise.all(kinds.map(k => idxRango(k, a, b)));
+  await Promise.all([viejosRango(a, b), opsRango(a, b)]);
   const versiones = (t, d) => [].concat(...GRUPO[t].map(k => { const e = (ST.idx[k] || {})[d]; return e && e.vs ? Object.entries(e.vs).map(([ts, m]) => Object.assign({}, m, { k, vts: ts, uso: String(e.uso) === String(ts) })) : []; })).sort((x, y) => String(x.vts).localeCompare(String(y.vts)));
   const mes = CAL_MS[+b.slice(5, 7) - 1], sel = S.selA;
   let h = '<div class="cab" style="--c:#1D3F94"><span class="bd" style="background:#1D3F94;height:34px;min-width:34px;border-radius:9px">⇪</span><div><h2>Archivos</h2><span class="mut">El único lugar donde se suben archivos · alimenta todos los reportes y la app de operadores</span></div><div class="der"><div style="width:250px">' + campoRango("r") + '</div><button class="btn" data-a="respaldo">⬇ Respaldo de ' + mes + "</button></div></div>";
-  h += puedeSubir() ? '<label class="drop" id="drop" for="arch"><span class="ic">⇪</span><div><b>Suelta aquí los archivos del día… o del mes completo</b><br><span class="mut">Puntualidad, Kilometraje, Excesos, Eventos y Diésel (Webfleet o Samsara), Monitor y Plantilla. Si traen varios días, se reparten solos día por día. Si un día ya tenía archivo, el nuevo se usa y el anterior queda guardado: no se borra nada.</span></div><input type="file" id="arch" multiple accept=".xlsx,.xls,.csv" hidden></label>'
+  h += puedeSubir() ? '<label class="drop" id="drop" for="arch"><span class="ic">⇪</span><div><b>Suelta aquí los archivos del día… o del mes completo</b><br><span class="mut">Puntualidad, Kilometraje, Excesos, Eventos y Diésel (Webfleet o Samsara), Monitor y Plantilla. Si traen varios días, se reparten solos día por día. Si un día ya tenía archivo, te pregunto cuál queda en uso; el otro queda guardado: no se borra nada. Si se corta, vuelve a soltarlo y sigue donde se quedó.</span></div><input type="file" id="arch" multiple accept=".xlsx,.xls,.csv" hidden></label>'
     : '<div class="c mut">Por ahora solo Desarrollo sube archivos. Aquí ves qué hay subido por día.</div>';
   h += '<div id="subidas">' + htmlSubidas() + "</div>";
   h += '<div class="c" style="margin-top:12px"><div class="st">Qué hay subido por día · toca un cuadro para ver sus versiones</div><div class="scroll" style="max-height:none"><table class="mat"><tr><th></th>' + ds.map(d => "<th>" + d.slice(8) + "<br>" + DSN[calDe(d).getDay()].slice(0, 2) + "</th>").join("") + "</tr>" +
-    MAT.map(t => '<tr><th style="text-align:left;white-space:nowrap"><span class="bd" style="background:' + COL_MAT[t] + '">' + t + "</span> " + NOM_MAT[t] + "</th>" + ds.map(d => { const v = versiones(t, d); return '<td data-celda="' + t + "|" + d + '" class="' + (!v.length ? "no" : v.length > GRUPO[t].filter(k => (ST.idx[k] || {})[d]).length ? "v2" : "si") + '" style="cursor:pointer' + (sel === t + "|" + d ? ";outline:2px solid var(--texto)" : "") + '" title="' + (v.length ? esc(v.filter(x => x.uso).map(x => x.n).join(" + ")) + (v.length > 1 ? " · " + v.length + " versiones guardadas" : "") : "Sin archivo") + '">' + (!v.length ? "·" : v.length > 1 ? v.length : "✓") + "</td>"; }).join("") + "</tr>").join("") +
+    MAT.map(t => '<tr><th style="text-align:left;white-space:nowrap"><span class="bd" style="background:' + COL_MAT[t] + '">' + t + "</span> " + NOM_MAT[t] + "</th>" + ds.map(d => { const v = versiones(t, d); const vj = !v.length && viejoDe(t, d); if (vj) return '<td data-celda="' + t + "|" + d + '" class="viejo" style="cursor:pointer" title="Subido con el botón anterior · ' + esc(vj) + '">✓<small>ant.</small></td>'; return '<td data-celda="' + t + "|" + d + '" class="' + (!v.length ? "no" : v.length > GRUPO[t].filter(k => (ST.idx[k] || {})[d]).length ? "v2" : "si") + '" style="cursor:pointer' + (sel === t + "|" + d ? ";outline:2px solid var(--texto)" : "") + '" title="' + (v.length ? esc(v.filter(x => x.uso).map(x => x.n).join(" + ")) + (v.length > 1 ? " · " + v.length + " versiones guardadas" : "") : "Sin archivo") + '">' + (!v.length ? "·" : v.length > 1 ? v.length : "✓") + "</td>"; }).join("") + "</tr>").join("") +
     '</table></div><p class="nota"><span class="chip ok">✓</span> un archivo &nbsp; <span class="chip" style="background:#DCE7FF">2</span> se volvió a subir (número de versiones; se usa la última y las otras quedan guardadas) &nbsp; <span class="chip">·</span> falta. Cambios programados no se suben: se registran solos en la app.</p></div>';
+  // 5.8: ¿ya les llegó a los operadores?
+  const conDatos = d => MAT.some(t => versiones(t, d).length || viejoDe(t, d)), falta = ds.filter(d => conDatos(d) && !ST.ops[d]);
+  h += '<div class="c" style="margin-top:10px"><div class="st" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>📲 ¿Ya les llegó a los operadores?</span>' + (puedeSubir() && falta.length ? '<button class="btn mini" data-a="mandarOps">📲 Mandar a operadores (' + falta.length + " día" + (falta.length > 1 ? "s" : "") + " faltan)</button>" : "") + '</div><div class="scroll" style="max-height:none"><table class="mat"><tr>' +
+    ds.map(d => "<th>" + d.slice(8) + "</th>").join("") + "</tr><tr>" + ds.map(d => '<td class="' + (ST.ops[d] ? "si" : conDatos(d) ? "falta" : "no") + '" title="' + (ST.ops[d] === "0" ? "Se mandó, pero no se encontró a qué operador le toca (revisa el rol de ese día)" : ST.ops[d] ? "Ya les llegó a " + ST.ops[d] + " operadores" : conDatos(d) ? "Falta mandarlo" : "Sin datos") + '">' + (ST.ops[d] === "0" ? "0" : ST.ops[d] ? "✓" : conDatos(d) ? "!" : "·") + "</td>").join("") + '</tr></table></div><div id="opsProg"></div><p class="nota">✓ ya lo ven en su app · ! hay datos pero falta mandar · Se manda desde la copia de la nube, aunque este equipo se trabe.</p></div>';
   if (sel) { const [t, d] = sel.split("|"), v = versiones(t, d);
     h += '<div class="c" style="margin-top:12px"><div class="st">' + NOM_MAT[t] + " · " + corto(d) + " · versiones (ninguna se puede borrar ni cambiar)</div>" + (v.length ? '<div class="scroll"><table><tr><th>#</th><th>Tipo</th><th>Archivo</th><th>Subido</th><th>Por</th><th class="num">Renglones</th><th class="num">KB</th><th></th></tr>' + v.map((x, i) => "<tr><td>" + (i + 1) + "</td><td>" + esc(SUB[x.k]) + "</td><td>" + esc(x.n) + "</td><td>" + (x.ts ? new Date(+x.ts).toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" }) : "") + "</td><td>" + esc(x.por) + '</td><td class="num">' + n0(x.filas) + '</td><td class="num">' + (x.kb || "") + "</td><td>" + (x.uso ? '<span class="chip ok">En uso</span>' : puedeSubir() ? '<button class="btn sec mini" data-rest="' + x.k + "|" + d + "|" + x.vts + '">Volver a usar esta</button>' : "") + "</td></tr>").reverse().join("") + "</table></div>" : '<p class="mut">No hay archivo de ese día.</p>') + "</div>"; }
   if (S.verResp) h += htmlRespaldo(b);
   return h;
 }
+/* 5.8 · Archivos que se subieron con los botones anteriores (antes de la caja única) */
+ST.viejos = ST.viejos || {}; ST.ops = ST.ops || {};
+const VJ_TIPO = { PU: ["PU", "puntualidad"], KM: ["KM", "km"], VE: ["VE"], EV: ["EV"], DI: ["DI", "diesel"], MO: ["MO"] };
+async function viejosRango(a, b) {
+  if (!nube() || ST._vjR === a + b) return; ST._vjR = a + b;
+  try {
+    const [r1, r2] = await Promise.all([conTiempo(fb().ref("operaciones_v6/reportesArchivos").orderByKey().startAt(a).endAt(b).once("value"), 15000, "archivos anteriores"), conTiempo(fb().ref("operaciones_v6_expediente_idx").orderByKey().startAt(a).endAt(b).once("value"), 15000, "resúmenes anteriores")]);
+    const v1 = r1.val() || {}, v2 = r2.val() || {};
+    Object.keys(v1).forEach(d => Object.entries(v1[d] || {}).forEach(([k, m]) => { (ST.viejos[d] = ST.viejos[d] || {})[k] = (m && m.n ? m.n : "archivo") + (m && m.ts ? " · " + new Date(m.ts).toLocaleString("es-MX", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "") + (m && m.por ? " · " + m.por : ""); }));
+    Object.keys(v2).forEach(d => Object.keys(v2[d] || {}).forEach(k => { const x = v2[d][k] || {}; const ts = x.ts || x.subido || 0; (ST.viejos[d] = ST.viejos[d] || {})[k] = ST.viejos[d][k] || ("resumen guardado" + (ts ? " · " + new Date(ts).toLocaleString("es-MX", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "") + (x.por ? " · " + x.por : "")); }));
+  } catch (e) { AVISOS.add("No se pudieron leer los archivos anteriores: " + (e.message || e)); ST._vjR = ""; }
+}
+function viejoDe(t, d) { const v = ST.viejos[d]; if (!v) return ""; for (const k of VJ_TIPO[t] || [t]) if (v[k]) return v[k]; return ""; }
+async function opsRango(a, b) {
+  if (!nube()) return;
+  try { const v = (await conTiempo(fb().ref("operadores_app/segdia").orderByKey().startAt(a).endAt(b).once("value"), 15000, "envíos a operadores")).val() || {}; Object.keys(v).forEach(d => { ST.ops[d] = Object.keys(v[d] || {}).filter(k => k !== "_sinOps").length || "0"; }); } catch (e) { AVISOS.add("No se pudo leer qué ya les llegó a operadores"); }
+}
+async function mandarOps() {
+  if (!puedeSubir()) return;
+  const [a, b] = S.rangos.r, ds = diasRango().slice(0, 62);
+  const versionesDe = (t, d) => GRUPO[t].some(k => { const e = (ST.idx[k] || {})[d]; return e && e.uso; });
+  const falta = ds.filter(d => MAT.some(t => versionesDe(t, d) || viejoDe(t, d)) && !ST.ops[d]);
+  const box = $("opsProg"); S.cancelOps = false;
+  const pinta = (i, t) => { if (box) box.innerHTML = '<div class="prog"><span class="pn">' + esc(t) + '</span><span class="b"><i style="width:' + Math.round(i / falta.length * 100) + '%"></i></span><button class="btn sec mini" data-a="cancelOps">✕ Cancelar</button></div>'; };
+  // primero se recalculan excesos/eventos de esos días (así se llena la copia de la nube aunque se hayan subido en otro equipo)
+  const conVE = falta.filter(d => versionesDe("VE", d) || versionesDe("EV", d));
+  if (conVE.length) { pinta(0, "Preparando excesos y eventos de " + conVE.length + " días…"); try { await publicarExcesos(conVE); } catch (e) {} }
+  let ok = 0;
+  for (let i = 0; i < falta.length; i++) {
+    if (S.cancelOps) { toast("Cancelado: " + ok + " días ya les llegaron"); break; }
+    pinta(i, corto(falta[i]) + ": repartiendo a cada operador lo suyo…");
+    try { const r = await conTiempo(A.s57MandarReportes(falta[i]), 60000, "mandar " + falta[i]); ST.ops[falta[i]] = (r && r.ops) || "0"; ok++; } catch (e) { AVISOS.add(corto(falta[i]) + ": " + (e.message || e)); }
+    await espera(50);
+  }
+  if (box) box.innerHTML = '<p class="nota" style="color:var(--ok)">✅ ' + ok + " día" + (ok === 1 ? "" : "s") + " ya les llegaron a los operadores.</p>";
+  pintar();
+}
 function htmlSubidas() {
   if (!S.subidas.length) return "";
-  return '<div class="c" style="margin-top:10px"><div class="st">Subiendo · se parte por día sin congelar la app</div>' + S.subidas.slice(0, 12).map((s, i) => '<div class="prog"><span class="bd" style="background:' + (s.t && TIPOS_A[s.t] ? TIPOS_A[s.t][1] : "#94A3B8") + '">' + (s.t || "…") + '</span><span class="pn" title="' + esc(s.n) + '">' + esc(s.n) + '</span><span class="b"><i style="width:' + s.p + "%;" + (s.mal ? "background:#C8343C" : "") + '"></i></span><span class="pt' + (s.mal ? " mal" : "") + '">' + esc(s.txt) + "</span>" + (s.pl ? '<button class="btn mini" data-pl="' + i + '">Crear día</button>' : "") + "</div>").join("") + "</div>";
+  return '<div class="c" style="margin-top:10px"><div class="st" style="display:flex;justify-content:space-between;align-items:center">Subiendo · se parte por día sin congelar la app' + (S.subiendo ? '<button class="btn sec mini" data-a="cancelSub">✕ Cancelar</button>' : "") + '</div>' + S.subidas.slice(0, 12).map((s, i) => '<div class="prog"><span class="bd" style="background:' + (s.t && TIPOS_A[s.t] ? TIPOS_A[s.t][1] : "#94A3B8") + '">' + (s.t || "…") + '</span><span class="pn" title="' + esc(s.n) + '">' + esc(s.n) + '</span><span class="b"><i style="width:' + s.p + "%;" + (s.mal ? "background:#C8343C" : "") + '"></i></span><span class="pt' + (s.mal ? " mal" : "") + '">' + esc(s.txt) + "</span>" + (s.pl ? '<button class="btn mini" data-pl="' + i + '">Crear día</button>' : "") + "</div>").join("") + "</div>";
 }
 function pintarSubidas() { const e = $("subidas"); if (e) e.innerHTML = htmlSubidas(); }
 function htmlRespaldo(b) {
@@ -906,6 +1003,7 @@ async function respaldoMes() {
    PANTALLA
    ===================================================================== */
 function cab(t) {
+  if (OPS_T[t]) return '<div class="cab" style="--c:#0F9488"><span class="bd" style="background:#0F9488;height:34px;min-width:34px;border-radius:9px">' + OPS_T[t][2] + '</span><div><h2>' + OPS_T[t][1] + '</h2><span class="mut">Lo que mandan los operadores desde su app · en vivo (se actualiza solo)</span></div></div>';
   const T = TIPOS[t], sub = { CP: "Cada cambio de unidad u operador que se hace en la app · se registra solo", PU: "IDA y VUELTA · punto inicial (geocercas) · meta 98 %", KM: "Webfleet (8002–8104) + Samsara (8105–8127) · se calcula solo con el periodo", VE: "Webfleet + Samsara · Periférico Ecológico a 90 km/h", EV: "Frenados, aceleraciones y giros bruscos del GPS", DI: "Consumos de la bomba · rendimiento por km del odómetro", OP: "Lo que registran los operadores en su app: vueltas extra y tickets de diésel" }[t];
   return '<div class="cab" style="--c:' + T[1] + '"><span class="bd" style="background:' + T[1] + ';height:34px;min-width:34px;border-radius:9px">' + t + '</span><div><h2>' + T[0] + '</h2><span class="mut">' + sub + '</span></div><div class="der"><div style="width:250px" title="El periodo es el mismo para todos los reportes">' + campoRango("r") + '</div><div class="seg">' + [["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"]].map(([k, x]) => '<button data-per="' + k + '" class="' + (S.per === k ? "on" : "") + '">' + x + "</button>").join("") + '</div><button class="btn sec" data-a="copiar">Copiar</button><button class="btn" data-a="excel">Descargar Excel</button></div></div>';
 }
@@ -916,8 +1014,8 @@ async function pintar() {
   if (!R58.puedeVer()) { $("app").innerHTML = '<div class="c vacio">Reportes es para Supervisión, Torre de Control, Despacho, Jefatura y Desarrollo.</div>'; return; }
   try { sessionStorage.setItem("stu58_tab", S.tab); } catch (e) {}
   const tab = (k, t, c, ic) => '<button data-tab="' + k + '" class="' + (S.tab === k ? "on" : "") + '"><span class="bd" style="background:' + c + '">' + (ic || k) + "</span>" + t + "</button>";
-  $("tabs").innerHTML = '<div class="grupo"><div class="t">GENERAL</div><div class="tabs">' + tab("ARCH", "Archivos", "#1D3F94", "⇪") + tab("RI", "Rol en imagen", "#15803D", "IM") + "</div></div>" +
-    '<div class="grupo"><div class="t">REPORTES · periodo ' + esc(txtRango()) + '</div><div class="tabs">' + Object.keys(TIPOS).map(k => tab(k, TIPOS[k][0], TIPOS[k][1])).join("") + "</div></div>";
+  $("tabs").innerHTML = '<div class="grupo"><div class="t">GENERAL</div><div class="tabs">' + tab("ARCH", "Archivos", "#1D3F94", "⇪") + tab("RI", "Rol en imagen", "#15803D", "IM") + (A && A.s60PuedeUsar && A.s60PuedeUsar("Descargas") ? tab("DESC", "Descargas", "#B45309", "⬇") : "") + "</div></div>" +
+    '<div class="grupo"><div class="t">REPORTES · periodo ' + esc(txtRango()) + '</div><div class="tabs">' + Object.keys(TIPOS).map(k => tab(k, TIPOS[k][0], TIPOS[k][1])).join("") + "</div></div>" + grupoMas(tab) + grupoOps(tab);
   const esMod = !!MOD[S.tab];
   $("cuerpo").hidden = esMod; $("modulo").hidden = !esMod;
   if (esMod) { $("cabMod").innerHTML = cab(S.tab); mostrarModulo(S.tab); return; }
@@ -982,6 +1080,11 @@ document.addEventListener("click", async e => {
   const t = e.target.closest("[data-rango],[data-tab],[data-per],[data-pf],[data-pm],[data-of],[data-mas],[data-ord],[data-a],[data-celda],[data-rest],[data-x],[data-img],[data-img1],[data-imgall],[data-pl]"); if (!t) return;
   const d = t.dataset;
   if (d.rango) return abrirRango(d.rango);
+  if (d.a === "cancelSub") { S.cancelar = true; toast("Cancelando… lo que ya se guardó no se pierde"); return; }
+  if (d.a === "mandarOps") return mandarOps();
+  if (d.a === "cancelOps") { S.cancelOps = true; return; }
+  if (d.tab && MAS_T[d.tab]) return abrirMas(d.tab);
+  if (d.tab === "DESC") { try { A.s60AbrirDescargas(); } catch (er) {} return; }
   if (d.tab) { S.tab = d.tab; XA = null; return pintar(); }
   if (d.per) { S.per = d.per; return pintar(); }
   if (d.pf) { S.pf = d.pf; return pintar(); }
@@ -999,6 +1102,7 @@ document.addEventListener("click", async e => {
   if (d.a === "excel") return descargarExcel().catch(er => toast("No se pudo: " + er.message));
   if (d.a === "copiar") return copiar();
   if (d.a === "respaldo") { S.verResp = !S.verResp; return pintar(); }
+  if (d.a === "cancelar") { e.preventDefault(); turno++; const cj = e.target.closest(".cargando"), enMarco = cj && cj.closest("#estadoMarco"); if (enMarco) { Object.values(MV).forEach(m => m.rango = "x"); $("estadoMarco").innerHTML = cancelado; } else if (cj) cj.outerHTML = cancelado; return; }
   if (d.a === "reintentar") { e.preventDefault(); RES.limpiar(); ST.cargado = {}; Object.values(MV).forEach(m => m.rango = ""); return pintar(); }
   if (d.a === "diag") { e.preventDefault(); const el = $("diag"); if (el) el.innerHTML = el.innerHTML ? "" : '<div class="c"><div class="st">Diagnóstico · últimas lecturas (más reciente arriba)</div><table><tr><th>Hora</th><th>Qué</th><th class="num">Tardó</th><th>Resultado</th></tr>' + DIAG.map(x => "<tr><td>" + x.t + "</td><td>" + esc(x.que) + '</td><td class="num">' + (x.ms / 1000).toFixed(1) + " s</td><td>" + (x.err ? '<b style="color:#C8343C">' + esc(x.err) + "</b>" : "✓") + "</td></tr>").join("") + "</table><p class=\"nota\">Nube conectada: " + (nube() ? "sí" : "no") + " · puesto: " + esc(area()) + " · usuario: " + esc(quien()) + "</p></div>"; return; }
   if (d.a === "zip") return respaldoMes().catch(er => { const z = $("zipTxt"); if (z) z.textContent = "No se pudo: " + er.message; });
