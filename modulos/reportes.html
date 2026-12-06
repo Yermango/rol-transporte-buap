@@ -182,6 +182,18 @@ b.az{color:#1D3F94}
 .s58-modal .opc{display:block;width:100%;text-align:left;margin:7px 0;border:1.5px solid #DCE3EF;background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit}
 .s58-modal .opc small{display:block;color:#64748B}.s58-modal .opc:hover{border-color:#1D3F94}
 .s58-modal .ch{display:grid;grid-template-columns:1fr auto auto;gap:10px;font-size:13.5px;padding:5px 0;border-bottom:1px solid #EEF1F6}
+/* 5.23 · Reportes a lo ancho de la pantalla y con el estilo de la app (azul STU, más compacto) */
+.wrap{max-width:none!important;padding:10px 14px!important}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;background:#EEF2F8!important}
+.grupo{border-radius:8px!important;border-color:#CCD6E6!important;box-shadow:none!important}
+.grupo .t{color:#1D3F94!important;letter-spacing:.06em}
+.c,.kpi{border-radius:8px!important;box-shadow:none!important}
+.tabs button{border-radius:6px!important}
+.tabs button.on{background:#1D3F94!important;color:#fff!important;border-color:#1D3F94!important}
+.cab{border-bottom:3px solid #1D3F94!important}
+.btn{border-radius:6px!important}
+.s59fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.s59fila input.bus{min-width:200px;max-width:320px}
+.s59f #fInfo{font-weight:700;color:#1D3F94}
 
 </style>
 </head>
@@ -905,6 +917,38 @@ function kmProvAbrir() {
     Object.keys(MV).forEach(t => { if (MV[t]) MV[t].rango = ""; }); try { RES.limpiar(); } catch (er) {} if (S.tab === "KM") pintar();
   });
 }
+/* 5.23 · Filtro de operador y unidad para TODOS los reportes (también los de adentro de Kilometraje, Excesos y Eventos).
+   Oculta los renglones de las tablas que no traen ese operador o esa unidad. Las tarjetas de totales de arriba no cambian. */
+const FIL = (() => { try { return JSON.parse(sessionStorage.getItem("stu59_fil") || "null") || { op: "", u: "" }; } catch (e) { return { op: "", u: "" }; } })();
+const normF = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function filtrarDoc(d) {
+  if (!d || !d.querySelectorAll) return [0, 0];
+  const op = normF(FIL.op).trim(), u = String(FIL.u || "").replace(/\D/g, "");
+  let vis = 0, tot = 0;
+  d.querySelectorAll("table tbody tr, table tr").forEach(tr => {
+    if (tr.querySelector("th") || tr.closest("thead")) return;
+    if (!op && !u) { if (tr.dataset.f59) { tr.style.display = ""; delete tr.dataset.f59; } return; }
+    const t = normF(Array.from(tr.cells || []).map(c => c.textContent).join(" | ") || tr.textContent); tot++;
+    const ok = (!op || op.split(/\s+/).every(w => t.includes(w))) && (!u || new RegExp("(^|\\D)" + u + "(\\D|$)").test(t));
+    tr.style.display = ok ? "" : "none"; tr.dataset.f59 = "1"; if (ok) vis++;
+  });
+  return [vis, tot];
+}
+function filtrarTodo() {
+  let v = 0, t = 0;
+  const docs = [document]; const rec = d => d.querySelectorAll("iframe").forEach(f => { try { if (f.contentDocument && f.contentDocument.body && f.offsetParent !== null) { docs.push(f.contentDocument); rec(f.contentDocument); } } catch (e) {} });
+  rec(document);
+  docs.forEach(d => { const [a, b] = filtrarDoc(d); v += a; t += b; });
+  const inf = $("fInfo"); if (inf) inf.textContent = FIL.op || FIL.u ? `Se ven ${v} de ${t} renglones` : "";
+}
+setInterval(() => { if (FIL.op || FIL.u) filtrarTodo(); }, 1500);
+document.addEventListener("input", e => {
+  if (e.target.id !== "fOp" && e.target.id !== "fU") return;
+  FIL.op = $("fOp").value; FIL.u = $("fU").value;
+  try { sessionStorage.setItem("stu59_fil", JSON.stringify(FIL)); } catch (er) {}
+  const b = document.querySelector('[data-a="limpiaf"]'); if (b) b.hidden = !(FIL.op || FIL.u);
+  filtrarTodo();
+});
 const MV = {}; // marcos visibles: { fr, w, rango }
 function marcoVisible(t) {
   const M = MOD[t]; let x = MV[t];
@@ -934,7 +978,7 @@ async function mostrarModulo(t) {
    ===================================================================== */
 const TIPOS = { CP: ["Cambios programados", "#7C3AED"], PU: ["Puntualidad", "#0F1E4A"], KM: ["Kilometraje", "#0052CC"], VE: ["Excesos", "#E31B23"], EV: ["Eventos", "#C2410C"], DI: ["Diésel", "#0E7490"], OP: ["Operadores", "#1F8A4C"] };
 const MAT = ["PU", "KM", "VE", "EV", "DI", "MO"];
-const NOM_MAT = { PU: "Puntualidad", KM: "Kilometraje", VE: "Excesos", EV: "Eventos", DI: "Diésel", MO: "Monitor" };
+const NOM_MAT = { PU: "Puntualidad", KM: "Kilometraje", VE: "Excesos", EV: "Eventos", DI: "Diésel", MO: "Monitor (planeado / real)" };
 const COL_MAT = { PU: "#0F1E4A", KM: "#0052CC", VE: "#E31B23", EV: "#C2410C", DI: "#0E7490", MO: "#C2610F" };
 async function vistaARCH() {
   const [a, b] = S.rangos.r, ds = diasRango().slice(0, 62);
@@ -1076,6 +1120,8 @@ async function pintar() {
   const tab = (k, t, c, ic) => '<button data-tab="' + k + '" class="' + (S.tab === k ? "on" : "") + '"><span class="bd" style="background:' + c + '">' + (ic || k) + "</span>" + t + "</button>";
   $("tabs").innerHTML = '<div class="grupo"><div class="t">GENERAL</div><div class="tabs">' + tab("ARCH", "Archivos", "#1D3F94", "⇪") + tab("RI", "Rol en imagen", "#15803D", "IM") + (A && A.s60PuedeUsar && A.s60PuedeUsar("Descargas") ? tab("DESC", "Descargas", "#B45309", "⬇") : "") + "</div></div>" +
     '<div class="grupo"><div class="t">REPORTES · periodo ' + esc(txtRango()) + '</div><div class="tabs">' + Object.keys(TIPOS).map(k => tab(k, TIPOS[k][0], TIPOS[k][1])).join("") + "</div></div>" + grupoMas(tab) + grupoOps(tab);
+  $("tabs").insertAdjacentHTML("beforeend", '<div class="grupo s59f"><div class="t">FILTRAR LOS REPORTES</div><div class="s59fila"><input id="fOp" class="bus" placeholder="👤 Operador (nombre o clave)" value="' + esc(FIL.op) + '"><input id="fU" class="bus" placeholder="🚌 Unidad (ej. 8010)" value="' + esc(FIL.u) + '"><button class="btn sec" data-a="limpiaf"' + (FIL.op || FIL.u ? "" : " hidden") + '>✕ Quitar filtro</button><span class="mut" id="fInfo"></span></div></div>');
+  setTimeout(filtrarTodo, 400);
   const esMod = !!MOD[S.tab];
   $("cuerpo").hidden = esMod; $("modulo").hidden = !esMod;
   if (esMod) { $("cabMod").innerHTML = cab(S.tab); mostrarModulo(S.tab); return; }
@@ -1160,6 +1206,7 @@ document.addEventListener("click", async e => {
   if (d.img1) return A.s53DescargarImagenes(imgModo === "op" ? "op" : "ruta", imgSel);
   if (d.imgall) return A.s53DescargarImagenes(imgModo === "op" ? "op" : "ruta", "*");
   if (d.a === "kmprov") return kmProvAbrir();
+  if (d.a === "limpiaf") { FIL.op = ""; FIL.u = ""; try { sessionStorage.removeItem("stu59_fil"); } catch (er) {} $("fOp").value = ""; $("fU").value = ""; filtrarTodo(); d.hidden = true; return; }
   if (d.a === "excel") return descargarExcel().catch(er => toast("No se pudo: " + er.message));
   if (d.a === "copiar") return copiar();
   if (d.a === "respaldo") { S.verResp = !S.verResp; return pintar(); }
