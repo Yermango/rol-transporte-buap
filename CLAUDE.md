@@ -370,3 +370,8 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
 - En GitHub se borran con BORRAR.txt (robot «Borrar archivos viejos»).
 - MAPA_DEL_CODIGO.md (qué es cada archivo, la regla de las capas, lista de capas) y AUTOR.md (autoría, fecha del primer archivo: 9 oct 2026).
 - Regla que sigue: cada cambio futuro = capa nueva al final de index.html + su copia en build/capas/ + una fila en MAPA_DEL_CODIGO.md.
+
+## 5.23 · Notas del modo editor (capa_s73.js + Reportes)
+- Flota: S56_FLOTA_SIN_TALLER = false (la tabla de Flota ya muestra el estado puesto en la app); getMotivoUnidad y ftEstado ignoran la hoja Taller del Excel (regla 5.13). flAsignacionDelDia usa resolveTripAssignment (rol con cambios; gana la última corrida que ya empezó) y quita canceladas.
+- Pendientes: se abren con todos los tipos (no se guarda el filtro); solo el autor edita/borra (pdAnotar/pdAnular; autos y viejos: DE/JE/SU); p.hasta (pendiente de varios días); cronograma PC: barra = nombre, nombres más visibles, vencidos en gris, columnas estirables (stu73_cols, la 6ª es el ancho del día), cruz de enfoque, pendientes se mueven/estiran (como permisos).
+- Reportes (build/app58.js + css58): «Monitor (planeado / real)»; barra «Filtrar los reportes» (operador/unidad) que oculta renglones en todas las tablas, incluidas las de los marcos; estilo más compacto y a lo ancho. Módulos a pantalla completa en PC.

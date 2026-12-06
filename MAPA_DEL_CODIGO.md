@@ -36,6 +36,7 @@ Autor: **Ing. Germán Pérez Hernández**. Lee esto antes de cambiar algo.
 | 5.20 | s69 | Corregir cambios ya enterados, Mi emoji, permisos de la app al calendario |
 | 5.21 | s70–s71 | **Velocidad**: memoria en búsquedas y escucha de la nube por partes |
 | 5.22 | s72 | **Modo editor** (notas sobre la app real) |
+| 5.23 | s73 | Estado de unidades igual en todos lados, Flota con los cambios del día, cronograma (mover pendientes, columnas, foco, nombres), solo el autor edita, módulos a pantalla completa |
 
 (Las capas anteriores a la s57 ya forman parte de la base.)
 

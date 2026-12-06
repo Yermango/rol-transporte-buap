@@ -9961,7 +9961,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "5.22 · Modo editor (notas sobre la app real) · 5.21 · Más rápida en celular: escucha por partes y búsquedas con memoria · 5.20 · Corregir cambios ya enterados, Mi emoji, permisos de la app al calendario, audio en compu, unidades por GPS, Diésel con gráficas · 5.19 · Samsara se lee bien, «Lo registró» sin contraseñas, reloj fijo · 5.18 · Reportes en un solo lugar: Asistencia, Emergencias y Avisos de operadores, Historial y Reporte de cambios · 5.17 · Calendario BUAP en la app de operadores · 5.16 · Permisos por cuenta · 5.15 · Unidades en tarjetas con estado y corridas de hoy · 5.14 · Audio para todos con voz (mantener presionado), Entrega de turno con pendientes y quién no está · 5.13 · Cancelar ruta (3 s), rutas editables y descargables, taller editable sin cambiar estados solo · 5.11 · Pendientes para todos con emoji y aviso, botón en Flota · 5.10 · Permisos solo DE/JE/SU, «+» con avisos y audio, audio con 5 s para cancelar, agenda en pantalla completa, emoji de quien anota · 5.9 · Más rápida y con menos batería, abre sin internet con la copia de hoy, se manda solo a operadores al subir · 5.8 · Menú nuevo por puesto con colores, reloj con segundos, caja única que pregunta y se puede cancelar, envío seguro a operadores (con km, 45 días), velocímetro de pantalla completa · 5.7.2 · Blindaje de la nube: todo se lee de la nube, nadie puede borrar con un equipo atrasado, foto previa, respaldos 30 días y 12 meses, Revisar mi información · 5.7.1 · Reportes ya no se quedan cargando (tiempo límite y diagnóstico) · 5.7 · Reportes por periodo global, archivos por día con versiones, respaldo del mes · 5.6 · Reportes por periodo y por unidad, app de operadores conectada · 5.5 Operadores · 5.4 · Motivos en dos pasos · Reporte de cambios · Estrella Roja · Rutas, Unidades y Taller · Logo nuevo · 5.3 · Más rápida · Encabezado fijo · Días fáciles · Revisión del rol como apartado · Rol en imagen · Contador de palomitas · Ocultas por persona · Flota manual con copia por día · Permisos por casillas · 5.1.2 · Reportes con datos reales · Archivos del día en Reportes · Flota solo del rol del día · Reportes en un solo apartado · Flota con Headcount y Entrega de turno · Colores de ruta · Activas tipo Excel en computadora · Avisos solo del día";
+const STU_VERSION = "5.23 · Notas del editor: estado de unidades y Flota con cambios, cronograma (mover, columnas, foco), solo el autor edita, filtro de operador y unidad en Reportes · 5.22 · Modo editor (notas sobre la app real) · 5.21 · Más rápida en celular: escucha por partes y búsquedas con memoria · 5.20 · Corregir cambios ya enterados, Mi emoji, permisos de la app al calendario, audio en compu, unidades por GPS, Diésel con gráficas · 5.19 · Samsara se lee bien, «Lo registró» sin contraseñas, reloj fijo · 5.18 · Reportes en un solo lugar: Asistencia, Emergencias y Avisos de operadores, Historial y Reporte de cambios · 5.17 · Calendario BUAP en la app de operadores · 5.16 · Permisos por cuenta · 5.15 · Unidades en tarjetas con estado y corridas de hoy · 5.14 · Audio para todos con voz (mantener presionado), Entrega de turno con pendientes y quién no está · 5.13 · Cancelar ruta (3 s), rutas editables y descargables, taller editable sin cambiar estados solo · 5.11 · Pendientes para todos con emoji y aviso, botón en Flota · 5.10 · Permisos solo DE/JE/SU, «+» con avisos y audio, audio con 5 s para cancelar, agenda en pantalla completa, emoji de quien anota · 5.9 · Más rápida y con menos batería, abre sin internet con la copia de hoy, se manda solo a operadores al subir · 5.8 · Menú nuevo por puesto con colores, reloj con segundos, caja única que pregunta y se puede cancelar, envío seguro a operadores (con km, 45 días), velocímetro de pantalla completa · 5.7.2 · Blindaje de la nube: todo se lee de la nube, nadie puede borrar con un equipo atrasado, foto previa, respaldos 30 días y 12 meses, Revisar mi información · 5.7.1 · Reportes ya no se quedan cargando (tiempo límite y diagnóstico) · 5.7 · Reportes por periodo global, archivos por día con versiones, respaldo del mes · 5.6 · Reportes por periodo y por unidad, app de operadores conectada · 5.5 Operadores · 5.4 · Motivos en dos pasos · Reporte de cambios · Estrella Roja · Rutas, Unidades y Taller · Logo nuevo · 5.3 · Más rápida · Encabezado fijo · Días fáciles · Revisión del rol como apartado · Rol en imagen · Contador de palomitas · Ocultas por persona · Flota manual con copia por día · Permisos por casillas · 5.1.2 · Reportes con datos reales · Archivos del día en Reportes · Flota solo del rol del día · Reportes en un solo apartado · Flota con Headcount y Entrega de turno · Colores de ruta · Activas tipo Excel en computadora · Avisos solo del día";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -18850,7 +18850,7 @@ function stuAbrirModulo(clave) {
     caja.className = "modulo-caja";
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.22"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.23"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -26381,6 +26381,195 @@ const S72_CSS_DENTRO = `.s72-hl{outline:3px solid #7C3AED!important;outline-offs
     .s72-n.hecho{opacity:.6;background:#F2FBF5}.s72-tp{font-size:11px;font-weight:800;background:#F4F1FF;color:#5B21B6;border-radius:99px;padding:2px 8px}
     .s72-tx{margin:5px 0;font-size:14px}.s72-mt{font-size:11px;color:#66758C}.s72-acc2{display:flex;gap:6px;margin-top:6px}.s72-acc2 button{border:1px solid #D6DCE6;background:#fff;border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer}
     @media print{#s72Caja{display:none}}`;
+    document.head.appendChild(st);
+})();
+// ===================== 5.23 · Capa s73 =====================
+// Notas del modo editor (6/dic): Flota muestra el estado real de cada unidad y la asignación con los cambios del día.
+// 1) El estado que se pone en la app (ficha de la unidad, Flota o Unidades) se ve igual en todos lados.
+//    Lo que dice la hoja «Taller» del Excel sigue SIN cambiar estados (regla de 5.13).
+S56_FLOTA_SIN_TALLER = false;
+(function () {
+    const sinHoja = f => function () { const g = store.tallerDB; store.tallerDB = {}; try { return f.apply(this, arguments); } finally { store.tallerDB = g; } };
+    if (typeof getMotivoUnidad === "function") getMotivoUnidad = sinHoja(getMotivoUnidad);
+    if (typeof ftEstado === "function") ftEstado = sinHoja(ftEstado);
+})();
+// 2) Asignación de Flota: unidad ↔ operador según el rol del día CON los cambios hechos (antes solo la plantilla)
+(function () {
+    if (typeof flAsignacionDelDia !== "function") return;
+    const orig = flAsignacionDelDia;
+    flAsignacionDelDia = function () {
+        const r = orig.apply(this, arguments);
+        try {
+            const day = store.days && store.days[store.currentDay];
+            const trips = (day && day.trips) || [];
+            if (!trips.length || !/Plantilla/.test(r.fuente || "")) return r;
+            const ds = getDayState();
+            const baselineOp = {}; (store.globalFleet || []).forEach(g => { if (g && g.u && g.n) baselineOp[String(g.u)] = g.n; });
+            const ahora = (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); })();
+            const min = h => { const m = String(h || "").match(/(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : 0; };
+            const canc = (ds && ds.trips) || {};
+            const L = trips.slice().filter(t => !(canc[t.id] && canc[t.id].cancelada)).sort((a, b) => min(a.h) - min(b.h));
+            const base = {}, ops = {};
+            L.forEach(t => {
+                let a; try { a = resolveTripAssignment(t, ds, baselineOp); } catch (e) { a = { unit: t.u, op: t.n }; }
+                const u = String(a.unit || "").trim(), n = a.op || "";
+                if (n) ops[n] = (ops[n] || 0) + 1;
+                if (!u || !n) return;
+                // la unidad se queda con el operador de su corrida más reciente que ya empezó (o la primera del día)
+                const yaEmpezo = min(t.h) <= ahora;
+                if (!base[u] || yaEmpezo) base[u] = n; // ordenadas por hora: gana la última que ya empezó
+            });
+            if (!Object.keys(base).length) return r;
+            return { base, ops, fuente: "Rol del día con los cambios · " + stuIsoCorta(stuIsoDia()) };
+        } catch (e) { return r; }
+    };
+})();
+// 3) Pendientes y cronograma
+// 3a) siempre se abren con TODO activo (todos los tipos); dentro de la ventana se puede filtrar, pero no se queda guardado
+(function () {
+    if (typeof pdAbrir !== "function") return;
+    const orig = pdAbrir;
+    pdAbrir = function () { try { pdTiposOn = Object.keys(PD_TIPOS); localStorage.removeItem("stu_pd_tipos"); } catch (e) {} return orig.apply(this, arguments); };
+})();
+// 3b) solo quien lo creó puede editarlo o borrarlo (los que hace la app solos o los viejos sin autor: Desarrollo, Jefatura y Supervisión)
+function s73NomDe(t) { return String(t || "").split("·").pop().trim().toLowerCase(); }
+function s73EsAutor(p) {
+    if (!p) return false;
+    if (!p.por || p.origen && p.origen !== "manual") { try { return ["Desarrollo", "Jefatura", "Supervisión"].includes(stuAreaVerificada()); } catch (e) { return false; } }
+    try { if (p.porEquipo && p.porEquipo === stuDeviceId()) return true; } catch (e) {}
+    return s73NomDe(p.por) === s73NomDe(stuQuienSoy());
+}
+(function () {
+    const candado = (nombre, verbo) => {
+        if (typeof window[nombre] !== "function") return;
+        const orig = window[nombre];
+        window[nombre] = function (id) {
+            const p = id && typeof pdDatos !== "undefined" ? pdDatos[id] : null;
+            if (p && !s73EsAutor(p)) return showAggressiveToast(`🔒 Solo ${stuSinClave(p.por || "quien lo creó")} puede ${verbo} este pendiente.`);
+            return orig.apply(this, arguments);
+        };
+    };
+    candado("pdAnotar", "editar"); candado("pdAnular", "borrar");
+})();
+// 3c) un pendiente puede durar varios días (p.hasta) — se dibuja hasta ahí
+(function () {
+    if (typeof pdRegistros !== "function") return;
+    const orig = pdRegistros;
+    pdRegistros = function () {
+        const L = orig.apply(this, arguments);
+        L.forEach(r => { if (r.tipo === "pend" && r.p && r.p.hasta && r.p.hasta > r.fin) r.fin = r.p.hasta; });
+        return L;
+    };
+})();
+// 3d) cronograma: la barra dice el NOMBRE, nombres más visibles, vencidos en gris, columnas que se estiran,
+//     cruz de enfoque (fila y día) y los pendientes también se mueven y se estiran con el mouse
+const S73_COLS = (() => { try { return JSON.parse(localStorage.getItem("stu73_cols") || "null") || [118, 182, 104, 112, 124, 56]; } catch (e) { return [118, 182, 104, 112, 124, 56]; } })();
+function s73AplicarCols(ntl) {
+    if (!ntl) return;
+    const [a, b, c, d, e, w] = S73_COLS;
+    ["--c1", "--c2", "--c3", "--c4", "--c5"].forEach((v, i) => ntl.style.setProperty(v, S73_COLS[i] + "px"));
+    ntl.style.setProperty("--izq", (a + b + c + d + e) + "px"); ntl.style.setProperty("--w", w + "px");
+}
+(function () {
+    if (typeof pdVistaCronoPC !== "function") return;
+    const orig = pdVistaCronoPC;
+    pdVistaCronoPC = function (caja) {
+        const r = orig.apply(this, arguments);
+        try {
+            const ntl = caja.querySelector(".ntl"); s73AplicarCols(ntl);
+            // agarraderas para estirar columnas (y el ancho de los días)
+            caja.querySelectorAll(".ntl-cab .ntl-izq .c").forEach((c, i) => { const h = document.createElement("i"); h.className = "s73-agarra"; h.dataset.col = i; c.appendChild(h); });
+            const dia = caja.querySelector(".ntl-cab .ntl-der .ntl-d"); if (dia) { const h = document.createElement("i"); h.className = "s73-agarra"; h.dataset.col = 5; h.title = "Ancho de los días"; dia.appendChild(h); }
+            caja.querySelectorAll(".ntl-fila").forEach(f => {
+                const nom = f.querySelector(".c.n .ntl-nom"), bar = f.querySelector(".ntl-barra"), sp = bar && bar.querySelector("span");
+                if (sp && nom) { const extra = bar.dataset.k52 ? (f.querySelector(".c.m select") || {}).value || "" : ""; sp.textContent = nom.textContent.trim(); if (extra) bar.title = extra + " · " + nom.textContent.trim(); }
+                if (f.querySelector(".ntl-pill.st.vencido")) f.classList.add("s73-vencido");
+                if (bar && !bar.dataset.k52) { const m = (bar.getAttribute("onclick") || "").match(/pdAnotar\('([^']+)'\)/); if (m) bar.dataset.pd73 = m[1]; }
+            });
+            if (ntl && !ntl.querySelector(".s73-foco")) { const fc = document.createElement("div"); fc.className = "s73-foco"; fc.hidden = true; (ntl.querySelector(".ntl-cuerpo") || ntl).appendChild(fc); }
+        } catch (e) {}
+        return r;
+    };
+})();
+(function () {
+    let col = null, arr = null;
+    document.addEventListener("pointerdown", ev => {
+        const h = ev.target.closest && ev.target.closest(".s73-agarra");
+        if (h) { ev.preventDefault(); ev.stopPropagation(); col = { i: +h.dataset.col, x0: ev.clientX, w0: S73_COLS[+h.dataset.col], ntl: h.closest(".ntl") }; return; }
+        // mover / estirar pendientes
+        if (!document.body.classList.contains("pc-view") || ev.button !== 0) return;
+        const b = ev.target.closest && ev.target.closest(".ntl-barra[data-pd73]"); if (!b) return;
+        const p = pdDatos[b.dataset.pd73]; if (!p || p.estado !== "abierto" || !s73EsAutor(p)) return;
+        const r = b.getBoundingClientRect(), ntl = b.closest(".ntl"), der = b.closest(".ntl-der");
+        const anchoDia = der.getBoundingClientRect().width / (Number(getComputedStyle(ntl).getPropertyValue("--n")) || pdTlDias);
+        arr = { b, p, x0: ev.clientX, desde: p.fecha, hasta: p.hasta && p.hasta > p.fecha ? p.hasta : p.fecha, modo: ev.clientX > r.right - 14 ? "alargar" : "mover", anchoDia, movido: false };
+        b.setPointerCapture && b.setPointerCapture(ev.pointerId); b.classList.add("s52-arrastra");
+    }, true);
+    document.addEventListener("pointermove", ev => {
+        if (col) {
+            const min = col.i === 5 ? 28 : 60, max = col.i === 5 ? 140 : 520;
+            S73_COLS[col.i] = Math.max(min, Math.min(max, Math.round(col.w0 + ev.clientX - col.x0)));
+            document.querySelectorAll(".ntl").forEach(s73AplicarCols); return;
+        }
+        if (arr) {
+            const d = Math.round((ev.clientX - arr.x0) / (arr.anchoDia || 56));
+            if (Math.abs(ev.clientX - arr.x0) > 4) arr.movido = true;
+            arr.nd = arr.modo === "mover" ? pdSumarDias(arr.desde, d) : arr.desde;
+            arr.nh = pdSumarDias(arr.hasta, d); if (arr.nh < arr.nd) arr.nh = arr.nd;
+            let lb = document.getElementById("s52Fechas"); if (!lb) { lb = document.createElement("div"); lb.id = "s52Fechas"; document.body.appendChild(lb); }
+            lb.hidden = false; lb.textContent = arr.nd === arr.nh ? pdFechaCorta(arr.nd) : `${pdFechaCorta(arr.nd)} → ${pdFechaCorta(arr.nh)}`;
+            lb.style.left = ev.clientX + 12 + "px"; lb.style.top = ev.clientY - 30 + "px"; return;
+        }
+        // cruz de enfoque: la fila y el día bajo el mouse
+        const der = ev.target.closest && ev.target.closest(".ntl-fila .ntl-der, .ntl-fila .ntl-izq");
+        const ntl = ev.target.closest && ev.target.closest(".ntl");
+        if (!ntl) return;
+        ntl.querySelectorAll(".s73-fila").forEach(x => x.classList.remove("s73-fila"));
+        const fila = ev.target.closest(".ntl-fila"); if (fila) fila.classList.add("s73-fila");
+        const fc = ntl.querySelector(".s73-foco"), d0 = ntl.querySelector(".ntl-cab .ntl-der");
+        if (!fc || !d0) return;
+        const rc = d0.getBoundingClientRect(), n = Number(getComputedStyle(ntl).getPropertyValue("--n")) || pdTlDias, w = rc.width / n;
+        const i = Math.floor((ev.clientX - rc.left) / w);
+        if (!der || i < 0 || i >= n) { fc.hidden = true; ntl.querySelectorAll(".ntl-d.s73-dia").forEach(x => x.classList.remove("s73-dia")); return; }
+        fc.hidden = false; fc.style.setProperty("--c", i);
+        ntl.querySelectorAll(".ntl-cab .ntl-d").forEach((x, j) => x.classList.toggle("s73-dia", j === i));
+    });
+    document.addEventListener("pointerup", () => {
+        if (col) { try { localStorage.setItem("stu73_cols", JSON.stringify(S73_COLS)); } catch (e) {} col = null; return; }
+        if (!arr) return;
+        const a = arr; arr = null; a.b.classList.remove("s52-arrastra");
+        const lb = document.getElementById("s52Fechas"); if (lb) lb.hidden = true;
+        if (!a.movido || !a.nd) return;
+        window._s52SinClic = Date.now();
+        if (a.p.fecha === a.nd && (a.p.hasta || a.p.fecha) === a.nh) return;
+        const p = Object.assign({}, a.p, { fecha: a.nd, hasta: a.nh > a.nd ? a.nh : null, editadoPor: stuQuienSoy(), editadoTs: Date.now() });
+        pdGuardar(p); pdPintarLista();
+        showAggressiveToast(a.nd === a.nh ? `Pendiente para el ${pdFechaCorta(a.nd)}` : `Pendiente del ${pdFechaCorta(a.nd)} al ${pdFechaCorta(a.nh)}`);
+    });
+})();
+(function () {
+    const st = document.createElement("style");
+    st.textContent = `
+    .ntl-izq{grid-template-columns:var(--c1,118px) var(--c2,182px) var(--c3,104px) var(--c4,112px) minmax(0,1fr)!important}
+    .ntl-cab .c,.ntl-cab .ntl-d{position:relative}
+    .s73-agarra{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:6}
+    .s73-agarra:hover,.s73-agarra:active{background:rgba(29,63,148,.35)}
+    .ntl-nom{font-weight:800!important;font-size:14px!important;color:#14213D!important}
+    .ntl-barra{font-size:13px!important}.ntl-barra span{font-weight:800!important}
+    .ntl-barra[data-pd73]{cursor:grab;touch-action:none;box-shadow:inset -4px 0 0 rgba(255,255,255,.55)}
+    .s73-vencido .ntl-izq{background:#F1F2F4!important}.s73-vencido .ntl-izq *,.s73-vencido .ntl-barra{color:#8A919C!important}
+    .s73-vencido .ntl-barra{background:#E3E5E8!important;filter:saturate(0)}.s73-vencido .ntl-pill.st.vencido{background:#E3E5E8!important;color:#6B7280!important}
+    .pdp-n.cero{opacity:1!important}.pdp-n.rojo{background:#F1F2F4}.pdp-n.rojo b{color:#6B7280!important}
+    .pdx-item.vencido,.pdp-pill.vencido,.pd-item.vencido{filter:saturate(0);opacity:.7}
+    .s73-fila .ntl-izq,.s73-fila .ntl-der{background-color:#EEF3FF!important}
+    .s73-foco{position:absolute;top:0;bottom:0;left:calc(var(--izq) + var(--c) * var(--w));width:var(--w);background:rgba(29,63,148,.07);pointer-events:none;z-index:1}
+    .ntl-d.s73-dia{background:#DCE6FB;border-radius:6px}`;
+    document.head.appendChild(st);
+})();
+// 4) Reportes y módulos usan toda la pantalla en computadora (antes quedaban a un lado del menú)
+(function () {
+    const st = document.createElement("style");
+    st.textContent = `body.pc-view .modulo-caja{left:0!important;right:0!important;width:auto!important;max-width:none!important}`;
     document.head.appendChild(st);
 })();
 </script>
