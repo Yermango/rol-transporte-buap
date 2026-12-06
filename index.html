@@ -6352,15 +6352,9 @@ function getOpMetaCompleto(opName, claveHint, unitHint) {
     if (!foundMeta && opName && opName !== "Sin asignar" && opName !== "VACIO") {
         let targetNorm = normTextKey(opName);
         if (targetNorm) {
-            for (let key in metaDB) {
-                if (key.startsWith("CLAVE_") || key.startsWith("UNIT_")) continue;
-                let item = metaDB[key];
-                let itemNorm = normTextKey(item?.nombreOriginal || key);
-                if (itemNorm === targetNorm) {
-                    foundMeta = item;
-                    break;
-                }
-            }
+            // 5.21: índice por nombre normalizado (antes se recorría toda la lista por cada corrida)
+            const idx = s70IndiceMeta(metaDB);
+            if (idx.has(targetNorm)) foundMeta = idx.get(targetNorm);
         }
     }
 
@@ -8841,8 +8835,9 @@ function auditarRol() {
     const parejas = {};
     const zacaViajes = [];
 
+    const asgDe = new Map(); // 5.21: cada corrida se resuelve una sola vez
     trips.forEach(t => {
-        const asg = resolveTripAssignment(t, ds, baselineOp);
+        const asg = resolveTripAssignment(t, ds, baselineOp); asgDe.set(t, asg);
         const u = String(asg.unit || "");
         const op = String(asg.op || "");
         const v = auditEtiquetaViaje(t);
@@ -8923,7 +8918,7 @@ function auditarRol() {
             const det = us.map(x => `${x} (${unidadesDeOp[op][x]} viajes)`).join(" y ");
             const f = agregar("op_varias_unidades", op, "media", `${op} usa ${us.length} unidades`, `En el día aparece en: ${det}.`, null);
             trips.forEach(t => {
-                const a = resolveTripAssignment(t, ds, baselineOp);
+                const a = asgDe.get(t) || resolveTripAssignment(t, ds, baselineOp);
                 if (a.op === op) {
                     const v = auditEtiquetaViaje(t);
                     v.u = a.unit;
@@ -8940,7 +8935,7 @@ function auditarRol() {
             const det = ops.map(x => `${x} (${opsDeUnidad[u][x]} viajes)`).join(" y ");
             const f = agregar("unidad_varios_ops", u, "media", `${u} la manejan ${ops.length} operadores`, `En el día aparece con: ${det}.`, null);
             trips.forEach(t => {
-                const a = resolveTripAssignment(t, ds, baselineOp);
+                const a = asgDe.get(t) || resolveTripAssignment(t, ds, baselineOp);
                 if (a.unit === u) {
                     const v = auditEtiquetaViaje(t);
                     v.u = a.unit;
@@ -9966,7 +9961,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "5.20 · Corregir cambios ya enterados, Mi emoji, permisos de la app al calendario, audio en compu, unidades por GPS, Diésel con gráficas · 5.19 · Samsara se lee bien, «Lo registró» sin contraseñas, reloj fijo · 5.18 · Reportes en un solo lugar: Asistencia, Emergencias y Avisos de operadores, Historial y Reporte de cambios · 5.17 · Calendario BUAP en la app de operadores · 5.16 · Permisos por cuenta · 5.15 · Unidades en tarjetas con estado y corridas de hoy · 5.14 · Audio para todos con voz (mantener presionado), Entrega de turno con pendientes y quién no está · 5.13 · Cancelar ruta (3 s), rutas editables y descargables, taller editable sin cambiar estados solo · 5.11 · Pendientes para todos con emoji y aviso, botón en Flota · 5.10 · Permisos solo DE/JE/SU, «+» con avisos y audio, audio con 5 s para cancelar, agenda en pantalla completa, emoji de quien anota · 5.9 · Más rápida y con menos batería, abre sin internet con la copia de hoy, se manda solo a operadores al subir · 5.8 · Menú nuevo por puesto con colores, reloj con segundos, caja única que pregunta y se puede cancelar, envío seguro a operadores (con km, 45 días), velocímetro de pantalla completa · 5.7.2 · Blindaje de la nube: todo se lee de la nube, nadie puede borrar con un equipo atrasado, foto previa, respaldos 30 días y 12 meses, Revisar mi información · 5.7.1 · Reportes ya no se quedan cargando (tiempo límite y diagnóstico) · 5.7 · Reportes por periodo global, archivos por día con versiones, respaldo del mes · 5.6 · Reportes por periodo y por unidad, app de operadores conectada · 5.5 Operadores · 5.4 · Motivos en dos pasos · Reporte de cambios · Estrella Roja · Rutas, Unidades y Taller · Logo nuevo · 5.3 · Más rápida · Encabezado fijo · Días fáciles · Revisión del rol como apartado · Rol en imagen · Contador de palomitas · Ocultas por persona · Flota manual con copia por día · Permisos por casillas · 5.1.2 · Reportes con datos reales · Archivos del día en Reportes · Flota solo del rol del día · Reportes en un solo apartado · Flota con Headcount y Entrega de turno · Colores de ruta · Activas tipo Excel en computadora · Avisos solo del día";
+const STU_VERSION = "5.22 · Modo editor (notas sobre la app real) · 5.21 · Más rápida en celular: escucha por partes y búsquedas con memoria · 5.20 · Corregir cambios ya enterados, Mi emoji, permisos de la app al calendario, audio en compu, unidades por GPS, Diésel con gráficas · 5.19 · Samsara se lee bien, «Lo registró» sin contraseñas, reloj fijo · 5.18 · Reportes en un solo lugar: Asistencia, Emergencias y Avisos de operadores, Historial y Reporte de cambios · 5.17 · Calendario BUAP en la app de operadores · 5.16 · Permisos por cuenta · 5.15 · Unidades en tarjetas con estado y corridas de hoy · 5.14 · Audio para todos con voz (mantener presionado), Entrega de turno con pendientes y quién no está · 5.13 · Cancelar ruta (3 s), rutas editables y descargables, taller editable sin cambiar estados solo · 5.11 · Pendientes para todos con emoji y aviso, botón en Flota · 5.10 · Permisos solo DE/JE/SU, «+» con avisos y audio, audio con 5 s para cancelar, agenda en pantalla completa, emoji de quien anota · 5.9 · Más rápida y con menos batería, abre sin internet con la copia de hoy, se manda solo a operadores al subir · 5.8 · Menú nuevo por puesto con colores, reloj con segundos, caja única que pregunta y se puede cancelar, envío seguro a operadores (con km, 45 días), velocímetro de pantalla completa · 5.7.2 · Blindaje de la nube: todo se lee de la nube, nadie puede borrar con un equipo atrasado, foto previa, respaldos 30 días y 12 meses, Revisar mi información · 5.7.1 · Reportes ya no se quedan cargando (tiempo límite y diagnóstico) · 5.7 · Reportes por periodo global, archivos por día con versiones, respaldo del mes · 5.6 · Reportes por periodo y por unidad, app de operadores conectada · 5.5 Operadores · 5.4 · Motivos en dos pasos · Reporte de cambios · Estrella Roja · Rutas, Unidades y Taller · Logo nuevo · 5.3 · Más rápida · Encabezado fijo · Días fáciles · Revisión del rol como apartado · Rol en imagen · Contador de palomitas · Ocultas por persona · Flota manual con copia por día · Permisos por casillas · 5.1.2 · Reportes con datos reales · Archivos del día en Reportes · Flota solo del rol del día · Reportes en un solo apartado · Flota con Headcount y Entrega de turno · Colores de ruta · Activas tipo Excel en computadora · Avisos solo del día";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -12735,30 +12730,41 @@ function initFirebaseConnection() {
             try { stuMarcarRed(!isConnectedToFirebase); } catch (e) {}
         });
 
+        // 5.21 · Escucha por partes: al abrir se baja todo una vez (como antes) y después solo se
+        // convierte la parte que cambió (antes se convertía TODA la nube en cada cambio: ~2 s en celular).
+        // Interruptor de emergencia: localStorage «stu_escucha_completa» = "1" regresa a la forma vieja.
+        let usarPartes = true;
+        try { usarPartes = localStorage.getItem("stu_escucha_completa") !== "1"; } catch (e) {}
+        if (usarPartes) {
+            try { s71Escuchar(db); }
+            catch (e) { console.error("5.21 escucha por partes falló, uso la completa:", e); usarPartes = false; }
+        }
+        if (!usarPartes) {
         let primera = true;
-        let snapPendiente = null;
-        let temporizador = null;
-        db.on(
-            "value",
-            snap => {
-                snapPendiente = snap;
-                if (temporizador) return; // ya hay una actualización en camino: solo se usa la más reciente
-                temporizador = setTimeout(function () {
-                    temporizador = null;
-                    const s = snapPendiente;
-                    snapPendiente = null;
-                    const esPrimera = primera;
-                    primera = false;
-                    try {
-                        procesarDatosDeNube(s, esPrimera);
-                    } catch (e) {
-                        console.error("Error procesando datos de la nube:", e);
-                        setSyncStatus(false, "En línea", false);
-                    }
-                }, primera ? 0 : 400);
-            },
-            () => setSyncStatus(false, "Caché local", true)
-        );
+            let snapPendiente = null;
+            let temporizador = null;
+            db.on(
+                "value",
+                snap => {
+                    snapPendiente = snap;
+                    if (temporizador) return; // ya hay una actualización en camino: solo se usa la más reciente
+                    temporizador = setTimeout(function () {
+                        temporizador = null;
+                        const s = snapPendiente;
+                        snapPendiente = null;
+                        const esPrimera = primera;
+                        primera = false;
+                        try {
+                            procesarDatosDeNube(s, esPrimera);
+                        } catch (e) {
+                            console.error("Error procesando datos de la nube:", e);
+                            setSyncStatus(false, "En línea", false);
+                        }
+                    }, primera ? 0 : 400);
+                },
+                () => setSyncStatus(false, "Caché local", true)
+            );
+        }
     } catch (e) {
         fbYaConectado = false;
         setSyncStatus(false, "Modo caché", true);
@@ -18844,7 +18850,7 @@ function stuAbrirModulo(clave) {
     caja.className = "modulo-caja";
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.20"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.22"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -25958,7 +25964,7 @@ let s68Ult = 0;
     const orig = procesarDatosDeNube;
     procesarDatosDeNube = function () {
         const r = orig.apply(this, arguments);
-        try { const ahora = Date.now(); if (ahora - s68Ult > 60000 && typeof store === "object") { s68Ult = ahora; s68Limpiar(store); } } catch (e) {}
+        try { const ahora = Date.now(); if (ahora - s68Ult > 600000 && typeof store === "object") { s68Ult = ahora; s68Limpiar(store); } } catch (e) {}
         return r;
     };
 })();
@@ -26056,6 +26062,327 @@ function s69EmojiAbrir() {
     pdPuedeEditarPermiso = function () { try { return typeof s52Tiene === "function" ? s52Tiene("calpermisos", "E") : ["Desarrollo", "Jefatura", "Supervisión"].includes(stuAreaVerificada()); } catch (e) { return false; } };
 })();
 
+// ===================== 5.21 · Capa s70 =====================
+// Velocidad: el celular tardaba ~2 s en cada actualización. Lo que más pesaba era buscar los datos
+// de cada operador una y otra vez (por cada corrida se recorría la lista completa de operadores).
+// Ahora: memoria de nombres ya limpiados, índice de operadores y resultados que se reusan dentro de un mismo dibujo.
+const S70 = { gen: 0 };
+const s70NormCache = new Map();
+(function () {
+    const orig = normTextKey;
+    normTextKey = function (str) {
+        if (!str) return "";
+        const k = typeof str === "string" ? str : String(str);
+        let v = s70NormCache.get(k);
+        if (v === undefined) { v = orig(k); if (s70NormCache.size > 20000) s70NormCache.clear(); s70NormCache.set(k, v); }
+        return v;
+    };
+})();
+let s70IdxRef = null, s70IdxN = -1, s70Idx = new Map();
+function s70IndiceMeta(metaDB) {
+    const n = metaDB ? Object.keys(metaDB).length : 0;
+    if (metaDB === s70IdxRef && n === s70IdxN) return s70Idx;
+    const m = new Map();
+    for (const key in metaDB || {}) {
+        if (key.startsWith("CLAVE_") || key.startsWith("UNIT_")) continue;
+        const it = metaDB[key], nk = normTextKey((it && it.nombreOriginal) || key);
+        if (nk && !m.has(nk)) m.set(nk, it);
+    }
+    s70IdxRef = metaDB; s70IdxN = n; s70Idx = m; return m;
+}
+// resultados de getOpMetaCompleto: solo valen durante un mismo dibujo (render). Así nunca se quedan viejos.
+(function () {
+    const orig = getOpMetaCompleto;
+    let cache = new Map(), genC = -1;
+    getOpMetaCompleto = function (opName, claveHint, unitHint) {
+        if (genC !== S70.gen) { cache = new Map(); genC = S70.gen; }
+        const k = String(opName) + "|" + (claveHint || "") + "|" + (unitHint || "");
+        let v = cache.get(k);
+        if (!v) { v = orig.apply(this, arguments); cache.set(k, v); }
+        return Object.assign({}, v); // copia: quien lo use no puede ensuciar la memoria
+    };
+    const r0 = window.render;
+    window.render = function () { S70.gen++; try { return r0.apply(this, arguments); } finally { S70.gen++; } };
+})();
+// si la lista de corridas quedó EXACTAMENTE igual, no se toca la pantalla (pasa con cambios de otras partes)
+(function () {
+    if (typeof s53PintarLista !== "function") return;
+    const orig = s53PintarLista; let ultimo = null, ultimaLista = null;
+    s53PintarLista = function (html) {
+        const list = document.getElementById("list");
+        if (list && html === ultimo && list === ultimaLista && list.children.length) return;
+        const r = orig.apply(this, arguments);
+        ultimo = html; ultimaLista = list; return r;
+    };
+})();
+// ===================== 5.21 · Capa s71 =====================
+// Escucha por partes (ver initFirebaseConnection). Partes grandes se siguen día por día / cambio por cambio.
+const S71_HONDO = ["state", "days", "globalHistory", "estadosDia", "estadosRango", "operadoresMeta"];
+const S71 = { cache: null, listo: false, cambios: 0, partes: {} };
+// Firebase convierte {0:..,1:..,2:..} en arreglo al leer; aquí se hace lo mismo para que nada cambie de forma
+function s71ComoFirebase(o) {
+    if (!o || typeof o !== "object" || Array.isArray(o)) return o;
+    const ks = Object.keys(o); if (!ks.length) return o;
+    let max = -1;
+    for (const k of ks) { if (!/^(0|[1-9]\d*)$/.test(k)) return o; const n = +k; if (n > max) max = n; }
+    if (max >= 2 * ks.length) return o;
+    const a = []; for (const k of ks) a[+k] = o[k]; return a;
+}
+function s71Escuchar(db) {
+    let primera = true, temporizador = null;
+    const procesar = () => {
+        if (temporizador) return;
+        temporizador = setTimeout(function () {
+            temporizador = null;
+            if (!S71.cache) return;
+            const val = Object.assign({}, S71.cache);
+            S71_HONDO.forEach(k => { if (val[k] && typeof val[k] === "object") val[k] = s71ComoFirebase(Object.assign(Array.isArray(val[k]) ? [] : {}, val[k])); });
+            const snap = { key: "operaciones_v6", val: () => val, exists: () => true };
+            const esPrimera = primera; primera = false;
+            try { procesarDatosDeNube(snap, esPrimera); }
+            catch (e) { console.error("Error procesando datos de la nube:", e); setSyncStatus(false, "En línea", false); }
+        }, primera ? 0 : 400);
+    };
+    const parte = k => { if (!S71.cache[k] || typeof S71.cache[k] !== "object") S71.cache[k] = {}; else if (Array.isArray(S71.cache[k])) S71.cache[k] = Object.assign({}, S71.cache[k]); return S71.cache[k]; };
+    // raíz: todo lo que no es «hondo»
+    const raiz = (ev) => db.on(ev, sn => {
+        if (!S71.listo || S71_HONDO.includes(sn.key)) return;
+        if (ev === "child_added" && Object.prototype.hasOwnProperty.call(S71.cache, sn.key)) return; // ya lo tengo (aviso inicial)
+        if (ev === "child_removed") delete S71.cache[sn.key]; else S71.cache[sn.key] = sn.val();
+        S71.cambios++; S71.partes[sn.key] = (S71.partes[sn.key] || 0) + 1; procesar();
+    }, err => { console.error("5.21 escucha", err); setSyncStatus(false, "Caché local", true); });
+    ["child_added", "child_changed", "child_removed"].forEach(raiz);
+    // partes hondas: un nivel más abajo
+    S71_HONDO.forEach(k => ["child_added", "child_changed", "child_removed"].forEach(ev => db.child(k).on(ev, sn => {
+        if (!S71.listo) return;
+        const P = parte(k);
+        if (ev === "child_added" && Object.prototype.hasOwnProperty.call(P, sn.key)) return;
+        if (ev === "child_removed") delete P[sn.key]; else P[sn.key] = sn.val();
+        if (ev === "child_removed" && !Object.keys(P).length) delete S71.cache[k];
+        S71.cambios++; S71.partes[k] = (S71.partes[k] || 0) + 1; procesar();
+    })));
+    // la primera vez: todo completo, igual que antes
+    db.once("value").then(sn => {
+        const v = sn.val() || {};
+        S71.cache = Object.assign({}, v);
+        S71_HONDO.forEach(k => { if (Array.isArray(S71.cache[k])) S71.cache[k] = Object.assign({}, S71.cache[k]); });
+        S71.listo = true;
+        primera = true;
+        if (!sn.val()) { // nube vacía: se procesa igual que antes (no hay nada que leer)
+            const esP = primera; primera = false;
+            try { procesarDatosDeNube(sn, esP); } catch (e) { console.error(e); }
+            return;
+        }
+        procesar();
+    }).catch(e => { console.error("5.21 primera carga", e); setSyncStatus(false, "Caché local", true); });
+}
+// ===================== 5.22 · Capa s72 =====================
+// MODO EDITOR (solo Desarrollo): prendes ✏️, tocas cualquier cosa de la app (también dentro de Reportes y módulos)
+// y le dejas una nota. Las notas se guardan en la nube (config/notasDev), se marcan ✅ cuando quedan hechas
+// y «Copiar para Claude» las junta en un texto listo para pegar. Reemplaza al Organizador con fotos.
+const S72 = { on: false, hl: null, timer: null };
+const S72_TIPOS = [["cambiar", "✏️ Cambiar"], ["quitar", "🗑️ Quitar"], ["mover", "↔️ Mover"], ["nuevo", "➕ Agregar algo"], ["error", "🐞 No funciona"]];
+const S72_VISTAS = { activas: "Activas", flota: "Flota", avisos: "Avisos", ocultas: "Ocultas", menu: "Menú", tablero: "Tablero" };
+function s72Puede() { try { return stuAreaVerificada() === "Desarrollo"; } catch (e) { return false; } }
+function s72Notas() { try { return Object.entries((store.config && store.config.notasDev) || {}).map(([id, n]) => Object.assign({ id }, n)).sort((a, b) => (a.ts || 0) - (b.ts || 0)); } catch (e) { return []; } }
+function s72Pend() { return s72Notas().filter(n => n.estado !== "hecho"); }
+function s72Ver() { try { return String(STU_VERSION).split(" ")[0]; } catch (e) { return ""; } }
+
+// ---------- botones flotantes ----------
+function s72Pintar() {
+    let caja = document.getElementById("s72Caja");
+    if (!s72Puede()) { if (caja) caja.remove(); if (S72.on) s72Apagar(); return; }
+    if (!caja) { caja = document.createElement("div"); caja.id = "s72Caja"; caja.className = "s72-ui"; document.body.appendChild(caja); }
+    const n = s72Pend().length;
+    const html = `<button type="button" class="s72-b ${S72.on ? "on" : ""}" onclick="s72Alternar()" title="Toca cualquier parte de la app para dejar una nota">✏️ ${S72.on ? "Editor prendido · toca algo" : "Modo editor"}</button><button type="button" class="s72-b" onclick="s72Lista()">📋 Notas${n ? ` <i>${n}</i>` : ""}</button>`;
+    if (caja.innerHTML !== html) caja.innerHTML = html;
+}
+function s72Alternar() { S72.on ? s72Apagar() : s72Prender(); }
+function s72Prender() {
+    S72.on = true; document.body.classList.add("s72-on"); s72Enganchar(); clearInterval(S72.timer);
+    S72.timer = setInterval(() => { s72Enganchar(); s72Marcar(); }, 1500); s72Marcar(); s72Pintar();
+    showAggressiveToast("✏️ Modo editor: toca cualquier botón, texto o cuadro para dejarle una nota. Los clics no hacen nada mientras está prendido.");
+}
+function s72Apagar() {
+    S72.on = false; clearInterval(S72.timer); document.body.classList.remove("s72-on");
+    s72Docs().forEach(d => { d.querySelectorAll(".s72-hl,.s72-tiene").forEach(x => x.classList.remove("s72-hl", "s72-tiene")); });
+    s72Pintar();
+}
+// todos los documentos: la app y sus ventanitas (Reportes, módulos y las de adentro)
+function s72Docs() {
+    const out = [document];
+    const rec = d => d.querySelectorAll("iframe").forEach(f => { try { const cd = f.contentDocument; if (cd && cd.body) { out.push(cd); rec(cd); } } catch (e) {} });
+    rec(document); return out;
+}
+function s72Enganchar() {
+    s72Docs().forEach(d => {
+        if (d._s72) return; d._s72 = true;
+        if (d !== document) { const st = d.createElement("style"); st.textContent = S72_CSS_DENTRO; (d.head || d.body).appendChild(st); }
+        d.addEventListener("mouseover", ev => { if (!S72.on) return; const t = s72Blanco(ev.target); if (S72.hl && S72.hl !== t) S72.hl.classList.remove("s72-hl"); if (t) { t.classList.add("s72-hl"); S72.hl = t; } }, true);
+        // solo se bloquean clics (y el «presionar» del mouse); en el celular se puede seguir deslizando
+        ["click", "pointerdown", "submit"].forEach(tipo => d.addEventListener(tipo, ev => {
+            if (!S72.on) return;
+            if (tipo === "pointerdown" && ev.pointerType !== "mouse") return;
+            if (ev.target.closest && ev.target.closest(".s72-ui")) return; // nuestros propios botones sí funcionan
+            ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+            if (tipo === "click") { const t = s72Blanco(ev.target); if (t) s72Anotar(t); }
+        }, true));
+    });
+}
+const S72_SEL = "button,a,input,select,textarea,label,h1,h2,h3,h4,th,td,li,img,svg,[data-view],[data-tab],[data-ir],[onclick],.mn-fila,.mn-aj,.mn-rap,.trip-card,.kpi,.c,.card,.tab,.chip,section,header,nav";
+function s72Blanco(el) {
+    if (!el || !el.closest) el = el && el.parentElement;
+    if (!el || el.closest(".s72-ui")) return null;
+    let t = el.closest(S72_SEL) || el;
+    if (t.tagName === "svg" || (t.closest && t.closest("svg"))) t = (t.closest("button,a,[onclick]") || t.closest("svg").parentElement);
+    if (t === t.ownerDocument.body || t === t.ownerDocument.documentElement) return null;
+    return t;
+}
+// ---------- dónde está (para que yo lo encuentre después) ----------
+function s72Marcos(el) { // títulos de las ventanitas de afuera hacia adentro
+    const L = []; let w = el.ownerDocument.defaultView;
+    while (w && w !== window.top && w.frameElement) { L.unshift(w.frameElement.getAttribute("title") || (w.location.pathname.split("/").pop() || "").replace(".html", "")); w = w.parent; }
+    return L;
+}
+function s72Pantalla(el) {
+    const marcos = s72Marcos(el);
+    const P = marcos.length ? [] : [S72_VISTAS[activeView] || activeView || "App"]; // dentro de un módulo, manda el módulo
+    try { const sh = document.getElementById("sheet"); if (!marcos.length && sh && sh.classList.contains("open")) { const h = sh.querySelector("h2,h1,h3"); if (h) P.push(h.textContent.trim().slice(0, 50)); } } catch (e) {}
+    marcos.forEach(m => P.push(m));
+    try { const d = el.ownerDocument; const tab = d.querySelector("[data-tab].on,[data-tab].activo,[data-tab].active,.tab.on,.tabs .on"); if (tab && marcos.length) P.push(tab.textContent.trim().replace(/^[A-Z]{2}\s*/, "").slice(0, 40)); } catch (e) {}
+    return P.filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(" › ");
+}
+function s72Texto(el) {
+    const t = (el.getAttribute && (el.getAttribute("aria-label") || el.getAttribute("title") || el.getAttribute("placeholder"))) || el.innerText || el.textContent || el.value || "";
+    const s = String(t).replace(/\s+/g, " ").trim();
+    return (s.length > 70 ? s.slice(0, 67) + "…" : s) || "(" + el.tagName.toLowerCase() + ")";
+}
+function s72Ruta(el) {
+    const L = []; let x = el;
+    while (x && x.nodeType === 1 && x !== x.ownerDocument.body && L.length < 7) {
+        if (x.id && !/^\d/.test(x.id)) { L.unshift("#" + CSS.escape(x.id)); break; }
+        let i = 1, h = x; while ((h = h.previousElementSibling)) if (h.tagName === x.tagName) i++;
+        L.unshift(x.tagName.toLowerCase() + ":nth-of-type(" + i + ")"); x = x.parentElement;
+    }
+    return L.join(" > ");
+}
+// ---------- escribir la nota ----------
+function s72Anotar(el) {
+    document.querySelectorAll(".s72-panel").forEach(x => x.remove());
+    const p = document.createElement("div"); p.className = "s72-panel s72-ui";
+    const nota = { pantalla: s72Pantalla(el), elem: s72Texto(el), ruta: s72Ruta(el), marcos: s72Marcos(el).join(" › "), tipo: "cambiar" };
+    const previas = s72Pend().filter(n => n.pantalla === nota.pantalla && n.elem === nota.elem);
+    p.innerHTML = `<div class="s72-tit">📝 Nota</div>
+      <div class="s72-donde"><b>Pantalla:</b> ${escHtml(nota.pantalla)}<br><b>Elemento:</b> «${escHtml(nota.elem)}»</div>
+      ${previas.length ? `<div class="s72-prev">Ya tiene ${previas.length} nota(s): ${previas.map(n => "«" + escHtml(n.texto.slice(0, 60)) + "»").join(", ")}</div>` : ""}
+      <div class="s72-tipos">${S72_TIPOS.map(([k, t]) => `<button type="button" data-t="${k}" class="${k === "cambiar" ? "on" : ""}">${t}</button>`).join("")}</div>
+      <textarea id="s72Txt" rows="4" placeholder="¿Qué quieres que cambie aquí? (ej. «que este botón vaya en Flota», «más grande», «no abre»)"></textarea>
+      <div class="s72-acc"><button type="button" class="s72-ok">Guardar nota</button><button type="button" class="s72-no">Cancelar</button></div>`;
+    document.body.appendChild(p);
+    p.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { p.querySelectorAll("[data-t]").forEach(x => x.classList.remove("on")); b.classList.add("on"); nota.tipo = b.dataset.t; });
+    p.querySelector(".s72-no").onclick = () => p.remove();
+    p.querySelector(".s72-ok").onclick = () => {
+        const tx = (p.querySelector("#s72Txt").value || "").trim();
+        if (!tx && nota.tipo !== "quitar") return showAggressiveToast("Escribe qué quieres que cambie.");
+        const id = "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        const n = Object.assign(nota, { texto: tx || "Quitar", por: stuQuienSoy(), ts: Date.now(), ver: s72Ver(), estado: "pendiente" });
+        store.config = store.config || {}; store.config.notasDev = store.config.notasDev || {}; store.config.notasDev[id] = n;
+        try { savePatch({ ["config/notasDev/" + id]: n }); } catch (e) {}
+        p.remove(); s72Pintar(); s72Marcar(); showAggressiveToast("✅ Nota guardada. Sigue tocando para anotar más, o abre 📋 Notas.");
+    };
+    setTimeout(() => { const t = p.querySelector("#s72Txt"); if (t) t.focus(); }, 50);
+}
+// cosas con nota pendiente: borde naranja punteado mientras el editor está prendido
+function s72Marcar() {
+    if (!S72.on) return;
+    const docs = s72Docs(), pend = s72Pend();
+    docs.forEach(d => d.querySelectorAll(".s72-tiene").forEach(x => x.classList.remove("s72-tiene")));
+    pend.forEach(n => {
+        docs.forEach(d => {
+            let m = ""; try { m = s72Marcos(d.body).join(" › "); } catch (e) {}
+            if (m !== (n.marcos || "")) return;
+            try { const el = n.ruta && d.querySelector(n.ruta); if (el && s72Texto(el) === n.elem) el.classList.add("s72-tiene"); } catch (e) {}
+        });
+    });
+}
+// ---------- lista de notas ----------
+function s72Lista(filtro) {
+    filtro = filtro || window.s72Filtro || "pendiente"; window.s72Filtro = filtro;
+    const T = s72Notas(), L = T.filter(n => filtro === "todas" || (filtro === "hecho" ? n.estado === "hecho" : n.estado !== "hecho"));
+    const grupos = {}; L.forEach(n => (grupos[n.pantalla] = grupos[n.pantalla] || []).push(n));
+    const tipoTxt = k => (S72_TIPOS.find(x => x[0] === k) || [k, k])[1];
+    openSheet(`<div class="s72-lista s72-ui"><h2>📋 Notas del modo editor</h2>
+      <p class="eq-nota">Pendientes: <b>${T.filter(n => n.estado !== "hecho").length}</b> · Hechas: <b>${T.filter(n => n.estado === "hecho").length}</b>. «Copiar para Claude» junta las pendientes en un texto: pégalo en el chat y yo hago los cambios.</p>
+      <div class="s72-filtros">${[["pendiente", "Pendientes"], ["hecho", "Hechas ✅"], ["todas", "Todas"]].map(([k, t]) => `<button type="button" class="${k === filtro ? "on" : ""}" onclick="s72Lista('${k}')">${t}</button>`).join("")}</div>
+      <div class="s72-acc"><button type="button" class="s72-ok" onclick="s72Copiar()">📋 Copiar para Claude</button><button type="button" class="s72-no" onclick="s72Descargar()">⬇️ Descargar .txt</button></div>
+      ${Object.keys(grupos).length ? Object.keys(grupos).map(g => `<div class="s72-g"><div class="s72-gt">▶ ${escHtml(g)}</div>${grupos[g].map(n => `<div class="s72-n ${n.estado === "hecho" ? "hecho" : ""}">
+          <div><span class="s72-tp">${tipoTxt(n.tipo)}</span> <b>«${escHtml(n.elem)}»</b></div>
+          <div class="s72-tx">${escHtml(n.texto)}</div>
+          <div class="s72-mt">${escHtml(sinClave6(n.por))} · ${new Date(n.ts).toLocaleDateString("es-MX")} · en ${escHtml(n.ver || "")}${n.estado === "hecho" ? " · ✅ hecho en " + escHtml(n.hechoEn || "") : ""}</div>
+          <div class="s72-acc2"><button type="button" onclick="s72Hecho('${n.id}', ${n.estado === "hecho" ? "false" : "true"})">${n.estado === "hecho" ? "↺ Volver a pendiente" : "✅ Marcar hecha"}</button><button type="button" onclick="s72Borrar('${n.id}')">🗑️ Borrar</button></div></div>`).join("")}</div>`).join("") : `<p class="eq-nota">No hay notas aquí. Prende ✏️ Modo editor y toca cualquier parte de la app.</p>`}
+      <button type="button" class="vx-btn2" onclick="closeSheet()">Cerrar</button></div>`);
+}
+function sinClave6(t) { try { return stuSinClave(t || ""); } catch (e) { return t || ""; } }
+function s72Hecho(id, si) {
+    const n = (store.config.notasDev || {})[id]; if (!n) return;
+    n.estado = si ? "hecho" : "pendiente"; n.hechoEn = si ? s72Ver() : null;
+    try { savePatch({ ["config/notasDev/" + id + "/estado"]: n.estado, ["config/notasDev/" + id + "/hechoEn"]: n.hechoEn }); } catch (e) {}
+    s72Lista(); s72Pintar();
+}
+function s72Borrar(id) {
+    if (!confirm("¿Borrar esta nota? No se puede deshacer.")) return;
+    try { delete store.config.notasDev[id]; savePatch({ ["config/notasDev/" + id]: null }); } catch (e) {}
+    s72Lista(); s72Pintar();
+}
+function s72TextoClaude() {
+    const P = s72Pend(), grupos = {};
+    P.forEach(n => (grupos[n.pantalla] = grupos[n.pantalla] || []).push(n));
+    const tipoTxt = k => (S72_TIPOS.find(x => x[0] === k) || [k, k])[1].replace(/^\S+\s/, "").toUpperCase();
+    let t = `════════ NOTAS DEL MODO EDITOR · Rol Operativo ${s72Ver()} · ${new Date().toLocaleString("es-MX")} ════════\n${P.length} nota(s) pendiente(s)\n`;
+    Object.keys(grupos).forEach(g => {
+        t += `\n▶ ${g}\n`;
+        grupos[g].forEach(n => { t += `  - [${tipoTxt(n.tipo)}] «${n.elem}»: ${n.texto}  (${sinClave6(n.por)}, ${new Date(n.ts).toLocaleDateString("es-MX")}; id ${n.id}; ruta ${n.ruta})\n`; });
+    });
+    return t;
+}
+function s72Copiar() {
+    const t = s72TextoClaude();
+    const ok = () => showAggressiveToast("📋 Copiado. Pégalo en el chat con Claude.");
+    try { navigator.clipboard.writeText(t).then(ok, () => s72CopiarViejo(t, ok)); } catch (e) { s72CopiarViejo(t, ok); }
+}
+function s72CopiarViejo(t, ok) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); ok(); } catch (e) { showAggressiveToast("No se pudo copiar; usa Descargar .txt"); } a.remove(); }
+function s72Descargar() {
+    const b = new Blob([s72TextoClaude()], { type: "text/plain;charset=utf-8" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(b); a.download = "Notas_editor_" + new Date().toISOString().slice(0, 10) + ".txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+// ---------- se pinta junto con la app ----------
+(function () {
+    const r0 = window.render;
+    window.render = function () { const r = r0.apply(this, arguments); try { s72Pintar(); } catch (e) {} return r; };
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && S72.on) { document.querySelectorAll(".s72-panel").forEach(x => x.remove()); } });
+})();
+const S72_CSS_DENTRO = `.s72-hl{outline:3px solid #7C3AED!important;outline-offset:2px;cursor:crosshair!important}.s72-tiene{outline:2px dashed #F59E0B!important;outline-offset:2px}`;
+(function () {
+    const st = document.createElement("style");
+    st.textContent = S72_CSS_DENTRO + `
+    #s72Caja{position:fixed;left:12px;bottom:84px;z-index:9998;display:flex;gap:6px;flex-wrap:wrap}
+    .s72-b{border:0;border-radius:99px;padding:9px 14px;font-weight:800;font-size:13px;background:#7C3AED;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+    .s72-b.on{background:#F59E0B;color:#111}.s72-b i{font-style:normal;background:#fff;color:#7C3AED;border-radius:99px;padding:0 7px;margin-left:4px}
+    body.s72-on #s72Caja .s72-b.on{animation:s72lat 1.6s infinite}@keyframes s72lat{50%{box-shadow:0 0 0 6px rgba(245,158,11,.35)}}
+    .s72-panel{position:fixed;right:14px;top:80px;width:min(380px,92vw);z-index:9999;background:#fff;color:#111;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:14px;border-top:5px solid #7C3AED}
+    .s72-tit{font-weight:900;font-size:17px;margin-bottom:6px}.s72-donde{font-size:13px;background:#F4F1FF;border-radius:10px;padding:8px;margin-bottom:8px;line-height:1.4}
+    .s72-prev{font-size:12px;color:#8A5A00;background:#FFF6E0;border-radius:8px;padding:6px;margin-bottom:8px}
+    .s72-tipos,.s72-filtros{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.s72-tipos button,.s72-filtros button{border:1.5px solid #D6DCE6;background:#fff;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+    .s72-tipos button.on,.s72-filtros button.on{background:#7C3AED;color:#fff;border-color:#7C3AED}
+    .s72-panel textarea{width:100%;box-sizing:border-box;border:1.5px solid #D6DCE6;border-radius:10px;padding:8px;font:inherit;font-size:14px}
+    .s72-acc{display:flex;gap:8px;margin-top:8px}.s72-acc button{flex:1;border:0;border-radius:10px;padding:10px;font-weight:800;cursor:pointer}
+    .s72-ok{background:#7C3AED;color:#fff}.s72-no{background:#EEF1F6;color:#1D3F94}
+    .s72-g{margin-top:12px}.s72-gt{font-weight:900;color:#1D3F94;margin-bottom:6px}.s72-n{border:1px solid #E3E8F0;border-radius:12px;padding:9px;margin-bottom:8px;background:#fff}
+    .s72-n.hecho{opacity:.6;background:#F2FBF5}.s72-tp{font-size:11px;font-weight:800;background:#F4F1FF;color:#5B21B6;border-radius:99px;padding:2px 8px}
+    .s72-tx{margin:5px 0;font-size:14px}.s72-mt{font-size:11px;color:#66758C}.s72-acc2{display:flex;gap:6px;margin-top:6px}.s72-acc2 button{border:1px solid #D6DCE6;background:#fff;border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer}
+    @media print{#s72Caja{display:none}}`;
+    document.head.appendChild(st);
+})();
 </script>
 </body>
 </html>

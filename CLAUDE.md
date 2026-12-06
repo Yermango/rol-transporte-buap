@@ -349,3 +349,24 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
 - Diésel: lugar 🥇🥈🥉, km/l en semáforo, vs promedio, $ por km, «Así va el diésel» (mejor/peor unidad y día), gráficas de rendimiento por periodo y por día de la semana, importe por periodo.
 - App operadores: Hoy con saludo/emojis y 6 accesos; Mapas con «🗺️ Paradas» (link de siempre) y «🧭 Navegar» (Google Maps dir: inicio como parada, final como destino); Mis reportes con «📍 Ver dónde fue» (mapa embebido solo al tocar). operadores/sw.js v8.
 - build/pegar_capa.py pega/reemplaza una capa al final de index.html.
+
+## 5.21 · Velocidad (capa_s70.js, capa_s71.js)
+- Medido con datos del tamaño real (≈1 MB, 7 días × 300 corridas, 569 cambios) y CPU ×4: cada actualización bajó de ~400–730 ms a ~100–220 ms; abrir ~1.45 s → ~0.8 s.
+- s70: normTextKey con memoria; s70IndiceMeta (índice de operadoresMeta por nombre normalizado, sustituye el recorrido del paso 3 de getOpMetaCompleto); getOpMetaCompleto reusa resultados dentro de un mismo render (S70.gen). auditarRol resuelve cada corrida una vez (asgDe). s53PintarLista no toca el DOM si el HTML es idéntico.
+- s71: escucha por partes. Primera carga = db.once("value") completo (igual que antes); después child_added/changed/removed en la raíz y un nivel más abajo en S71_HONDO (state, days, globalHistory, estadosDia, estadosRango, operadoresMeta). Solo se hace val() de lo que cambió. s71ComoFirebase imita la conversión a arreglo de Firebase. Interruptor: localStorage stu_escucha_completa = "1" → escucha completa vieja (también si s71Escuchar truena).
+- OJO: el store comparte objetos con S71.cache (antes cada cambio traía copia nueva). Lo local que el app agrega (defaults vacíos) se queda; es inofensivo.
+- s68Limpiar ahora cada 10 min (antes 1 min). El s59 wrapper hacía un 2º val() completo en cada cambio; con partes ya es gratis.
+- build/pegar_capa.py corregido: reemplaza SOLO la capa indicada (antes borraba las capas que venían después).
+- test/fbmock.js ahora soporta child_added/changed/removed (copia vieja: fbmock_bak.js). Prueba /tmp/tpartes.py compara contra la nube tras 13 cambios de todo tipo.
+
+## 5.22 · Modo editor (capa_s72.js)
+- Solo Desarrollo. Botones flotantes abajo a la izquierda: «✏️ Modo editor» y «📋 Notas (n)». Prendido: resalta lo que señalas (morado), bloquea clics (y el presionar del mouse; en celular se puede deslizar) en la app y en TODAS las ventanitas (iframes de módulos, Reportes y las de adentro; s72Docs/s72Enganchar cada 1.5 s).
+- Nota = {pantalla, elem (texto), ruta (selector nth-of-type), marcos (títulos de iframes), tipo cambiar|quitar|mover|nuevo|error, texto, por, ts, ver, estado, hechoEn} en operaciones_v6/config/notasDev/{id}. Lo que tiene nota pendiente se ve con borde naranja punteado.
+- 📋 Notas: filtros, ✅ Marcar hecha (guarda la versión), Borrar, «Copiar para Claude» (texto agrupado por pantalla, con id y ruta) y Descargar .txt.
+- No cubre la app de operadores (para esa sigue el Organizador con fotos).
+
+## Orden del repositorio (después de 5.22)
+- Las copias sueltas capa_s57.js … capa_s72.js ya NO van en el repositorio: la app nunca las cargaba (todas viven pegadas al final de index.html). Ahora están en build/capas/ (solo en este espacio de trabajo). build/pegar_capa.py las lee de ahí.
+- En GitHub se borran con BORRAR.txt (robot «Borrar archivos viejos»).
+- MAPA_DEL_CODIGO.md (qué es cada archivo, la regla de las capas, lista de capas) y AUTOR.md (autoría, fecha del primer archivo: 9 oct 2026).
+- Regla que sigue: cada cambio futuro = capa nueva al final de index.html + su copia en build/capas/ + una fila en MAPA_DEL_CODIGO.md.

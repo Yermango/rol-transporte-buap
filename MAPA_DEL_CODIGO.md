@@ -1,0 +1,50 @@
+# Mapa del código · Rol Operativo STU BUAP
+
+Autor: **Ing. Germán Pérez Hernández**. Lee esto antes de cambiar algo.
+
+## Qué archivo es qué
+| Archivo / carpeta | Qué es |
+|---|---|
+| `index.html` | **La app Rol Operativo completa.** Arriba está la base y al final las «capas» (cada mejora). |
+| `sw.js` | Guarda la app en el teléfono para que abra sin internet. Cada versión sube su número (`v45`, `v46`…). |
+| `manifest.json`, `logo-*` | Ícono y nombre para instalarla como app. |
+| `modulos/` | Pantallas grandes que se abren dentro de la app: Reportes, Kilometraje, Excesos, Operadores, etc. |
+| `operadores/` | **La app de operadores** (es otra app; tiene su propio `sw.js`). |
+| `comun/` | Calendario y piezas que usan las dos apps. |
+| `firebase/reglas-firebase.json` | Quién puede leer y escribir en la nube. Se pega en Firebase › Reglas cuando cambia. |
+| `.github/workflows/` | Robots de GitHub: «Arreglar duplicados», «Borrar archivos viejos» (BORRAR.txt) y los APK. |
+
+## Cómo se hacen los cambios (la regla)
+1. **Nunca se edita la base** salvo para corregir un error puntual.
+2. Cada mejora es **una capa nueva** al final de `index.html`, con su encabezado:
+   `// ===================== 5.23 · Capa s73 =====================`
+3. Una capa **envuelve** funciones que ya existen (guarda la original y la llama), así si algo falla se quita la capa y todo vuelve a como estaba.
+4. Cada versión sube: el número en `STU_VERSION`, el `?v=` de los módulos y la caché de `sw.js`.
+5. Nunca se cambian los nombres `stu_buap_cache_v7` ni `stu54_cola` (guardan datos en el teléfono).
+6. Nunca se escriben contraseñas ni llaves en el código: el repositorio es público.
+
+## Capas que ya existen (todas viven dentro de index.html)
+| Versión | Capa | Qué hace |
+|---|---|---|
+| 5.5–5.6 | s57–s58 | Reportes en la nube y reportes de operadores |
+| 5.7.2 | s59 | **Blindaje**: no deja subir datos viejos, respaldos diarios y mensuales, Revisar mi información |
+| 5.8 | s60 | Menú por puesto, colores, permisos |
+| 5.9 | s61 | Ahorro de batería, copia para ver sin internet, medidor de velocidad |
+| 5.10–5.11 | s62–s63 | Pendientes y agenda, emojis, botón «+» |
+| 5.13–5.16 | s64–s67 | Cancelar ruta, rutas y taller editables, entrega de turno, unidades, permisos por cuenta |
+| 5.19 | s68 | «Lo registró» sin contraseñas, reloj fijo |
+| 5.20 | s69 | Corregir cambios ya enterados, Mi emoji, permisos de la app al calendario |
+| 5.21 | s70–s71 | **Velocidad**: memoria en búsquedas y escucha de la nube por partes |
+| 5.22 | s72 | **Modo editor** (notas sobre la app real) |
+
+(Las capas anteriores a la s57 ya forman parte de la base.)
+
+## Dónde viven los datos (Firebase, proyecto rutas-operaciones)
+- `operaciones_v6`: el rol, marcas, historial de cambios, permisos, ajustes (`config`), notas del editor (`config/notasDev`).
+- `operaciones_v6_previos` / `operaciones_v6_respaldo_mes`: respaldos automáticos.
+- `operadores_app`: todo lo de la app de operadores.
+- Reportes por día: puntualidad, kilometraje, excesos, eventos y diésel (índice por día).
+
+## Interruptor de emergencia (velocidad 5.21)
+Si alguna vez la información de la nube no llega bien, en ese equipo se puede volver a la forma vieja:
+abrir la consola del navegador y escribir `localStorage.setItem("stu_escucha_completa","1")` y recargar.
