@@ -315,6 +315,56 @@ body.integrado header.top, body.integrado #tab-cargar, body.integrado #tab-hist,
 body.integrado #diaTitle, body.integrado #diaSub, body.integrado #btnSaveDay, body.integrado #btnXlsDay { display: none !important; }
 body.integrado .navbar { position: static; }
 body.integrado main.wrap { padding-top: 10px; }
+/* 5.29 · gráficas para justificar el km */
+.vz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:14px;margin:0 0 14px}
+.vz-card{border:1px solid var(--line,#DCE3ED);border-radius:10px;background:#fff;padding:14px 16px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.vz-t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--navy,#14306f);flex-wrap:wrap}
+.vz-t .i{width:18px;height:18px}
+.vz-s{font-weight:400;font-size:12px;color:#66758C}
+.vz-ch{position:relative;height:230px;padding-bottom:18px}
+.vz-ch svg{width:100%;height:100%;display:block;overflow:visible}
+.vz-ar{animation:vzap .8s .9s ease both;opacity:.8}
+.vz-lp{fill:none;stroke:#5F5E5A;stroke-width:2;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+.vz-lg{fill:none;stroke:var(--accent,#1c3f94);stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:vzdraw 1.6s .2s ease forwards}
+.vz-pt{fill:#D85A30;stroke:#fff;stroke-width:3;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:vzap .3s 1.6s both,vzlat 1.4s 1.9s ease-in-out 3}
+.vz-x{position:absolute;bottom:0;transform:translateX(-50%);font-size:11px;color:#66758C}
+@keyframes vzdraw{to{stroke-dashoffset:0}}@keyframes vzap{from{opacity:0}}@keyframes vzlat{50%{transform:scale(1.5)}}
+@keyframes vzpop{from{opacity:0;transform:scale(.4)}}@keyframes vzgr{from{transform:scaleX(0)}}@keyframes vzcr{from{transform:scaleY(0)}}
+.vz-ley{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:#66758C}
+.vz-ley span{display:inline-flex;align-items:center;gap:5px}.vz-ley i{display:inline-block;width:16px}.vz-ley i.sq{width:11px;height:11px;border-radius:2px}.vz-ley i.dot{width:10px;height:10px;border-radius:50%}
+.vz-nar{background:#F3F6FB;border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.45;min-height:38px}
+.vz-tl{position:relative;height:92px;border:1px solid #E3E9F3;border-radius:8px;background:#FBFCFE;overflow:hidden}
+.vz-run{position:absolute;top:8px;height:24px;border-radius:4px;background:var(--accent,#1c3f94);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;cursor:pointer;animation:vzap .5s ease both}
+.vz-trip{position:absolute;height:18px;border-radius:3px;cursor:pointer;transform-origin:left;animation:vzgr .6s cubic-bezier(.2,.8,.2,1) both}
+.vz-run.sel,.vz-trip.sel,.vz-run:hover,.vz-trip:hover{outline:2px solid #042C53;z-index:2}
+.vz-ej{position:relative;height:16px;font-size:11px;color:#66758C}.vz-ej span{position:absolute;transform:translateX(-50%)}
+.vz-dr{display:grid;grid-template-columns:118px minmax(0,1fr) 60px;gap:4px 10px;align-items:center;padding:6px 0;border-bottom:1px solid #EEF2F6}
+.vz-dr small{display:block;font-size:11px;color:#66758C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vz-trk{position:relative;height:16px;background:#F1F4F9;border-radius:3px}
+.vz-trk .a{position:absolute;top:7px;height:2px;background:#B4B2A9}
+.vz-trk .d{position:absolute;top:2px;width:12px;height:12px;border-radius:50%;margin-left:-6px;animation:vzpop .5s ease both}
+.vz-dv{text-align:right;font-size:13px}
+.vz-why{grid-column:2/4;font-size:12px;color:#475569}
+.vz-met{position:relative;height:122px;margin:4px 46px 0}
+.vz-mb{position:absolute;top:44px;left:0;right:0;height:4px;background:#EEF2F6;border-radius:2px}
+.vz-seg{position:absolute;top:42px;height:8px;border-radius:4px;transform-origin:left;transform:scaleX(0);transition:transform .55s ease}.vz-seg.on{transform:scaleX(1)}
+.vz-st{position:absolute;top:36px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;border:3px solid #B4B2A9;z-index:2;transition:border-color .3s,transform .3s}.vz-st.on{border-color:var(--accent,#1c3f94);transform:scale(1.15)}
+.vz-nm{position:absolute;width:84px;margin-left:-42px;text-align:center;font-size:10.5px;line-height:1.2;color:#475569}.vz-nm b{color:#15264A}
+.vz-km{position:absolute;top:18px;font-size:11px;font-weight:700;white-space:nowrap;transform:translateX(-50%);opacity:0;transition:opacity .3s}.vz-km.on{opacity:1}
+.vz-bus{position:absolute;top:26px;left:0;margin-left:-15px;width:30px;height:30px;border-radius:8px;background:var(--accent,#1c3f94);display:flex;align-items:center;justify-content:center;font-size:16px;z-index:3;transition:left .55s ease}
+.vz-hr{font-size:14px;color:#475569;align-self:center}
+.vz-tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vz-tot div{border-radius:8px;padding:7px 10px;font-size:12px}.vz-tot b{display:block;font-size:17px}
+.vz-dic{background:#FAECE7;color:#712B13;border-radius:10px;padding:11px 14px;font-size:13.5px;line-height:1.5;margin:0 0 14px}
+.vz-hm{display:grid;gap:2px;font-size:10.5px}
+.vz-hm>div{height:22px;border-radius:2px;display:flex;align-items:center;justify-content:center}
+.vz-hm .lbl{font-size:10px;color:#66758C;line-height:1.1;text-align:center}
+.vz-hm .cb{height:52px;align-items:flex-end}.vz-hm .cb i{display:block;width:72%;border-radius:2px 2px 0 0;transform-origin:bottom;animation:vzcr .7s cubic-bezier(.2,.8,.2,1) both}
+.vz-hm .hh{color:#66758C}.vz-hm .hh.hot{color:#993C1D;font-weight:700}
+.vz-hm .uu{font-weight:700;cursor:pointer;color:var(--accent,#1c3f94)}
+.vz-hm .cl{cursor:pointer;animation:vzpop .35s ease both;transition:transform .15s}.vz-hm .cl:hover,.vz-hm .cl.sel{transform:scale(1.25);outline:1.5px solid #042C53;z-index:2}
+.vz-hm .cl.hot{box-shadow:inset 0 0 0 1.5px #D85A30}
+.vz-hm .dd{font-weight:700;font-size:11px}
+.vz-u{border:1px solid #F0C9CB;background:#fff;color:#993C1D;border-radius:6px;padding:2px 7px;font-weight:700;font-size:12px;font-family:inherit;cursor:pointer;margin:2px}
 </style>
 
 <header class="top">
@@ -391,6 +441,10 @@ body.integrado main.wrap { padding-top: 10px; }
   <div class="kpis" id="kpis"></div>
   <div class="panel why" id="planWhy" hidden></div>
   <div class="notes" id="dayNotes"></div>
+  <div class="sec open" data-sec="graf">
+    <button class="sec-h" type="button" aria-expanded="true"><span class="sec-t"><i data-ic="diff"></i>Gráficas del día</span><span class="sec-s" id="sum-graf"></span><i data-ic="chev"></i></button>
+    <div class="sec-b"><div id="vizFlota"></div></div>
+  </div>
   <div class="sec" data-sec="units">
     <button class="sec-h" type="button" aria-expanded="false"><span class="sec-t"><i data-ic="bus"></i>Unidades</span><span class="sec-s" id="sum-units"></span><i data-ic="chev"></i></button>
     <div class="sec-b">
@@ -1082,7 +1136,7 @@ const S={
   np:lsGet('kmstu.np',{}),      // {fecha:{unidad:true}}
   notes:lsGet('kmstu.notes',{}),
   dayNotes:lsGet('kmstu.daynotes',{}),// {fecha:{unidad:"texto"}}
-  filter:'all', q:'', unit:'', exOpen:new Set(), cmpSort:{k:'i',d:1}, rt:{mode:'ruta',first:false,sort:{k:'pc',d:-1}}, op:{sort:{k:'pc',d:-1}}, rtOpen:new Set(), opOpen:new Set(), secOpen:new Set(), sort:{k:'u',d:1}, open:new Set()
+  filter:'all', q:'', unit:'', exOpen:new Set(), cmpSort:{k:'i',d:1}, rt:{mode:'ruta',first:false,sort:{k:'pc',d:-1}}, op:{sort:{k:'pc',d:-1}}, rtOpen:new Set(), opOpen:new Set(), secOpen:new Set(['graf']), sort:{k:'u',d:1}, open:new Set()
 };
 /* 5.20 · Cambios por unidad desde una fecha (se editan en Reportes › Kilometraje › «Unidades por GPS»):
    { u, p: 'W' (la cuenta Webfleet) | 'S' (la cuenta Samsara) | 'X' (no se cuenta), desde: 'AAAA-MM-DD' }. Vale el más reciente que ya empezó. */
@@ -1431,6 +1485,7 @@ function renderDay(){
   ].map(kpiHTML).join('');
   renderPlanWhy(kpAll);
   try{renderRoutes()}catch(e){console.error(e)}
+  try{renderVizFlota()}catch(e){console.error(e)}
   const notes=[];
   if(!d.loaded.size&&!d.fromHist)notes.push(['warn','No hay reportes de GPS cargados: el km real queda vacío.']);
   for(const P of(d.emptyProv||[]))notes.push(['bad',`El GPS de ${PROV[P]} no trae viajes del ${dmy(d.D)}${S.files[P]?.dataDate?` (son del ${dmy(S.files[P].dataDate)})`:''}. Sus unidades quedan “Sin reporte”.`,S.files[P]?.dataDate]);
@@ -1653,7 +1708,7 @@ function detailHTML(U){
       const body=sortRuns(C.runs).map(grp).join('')
         +(C.after.length?`<tr class="grp after"><td></td><td colspan="3">Después de la última corrida · ${C.after.length} viajes</td><td></td><td></td><td></td><td class="n">${f1(aft)}</td><td></td><td></td></tr>`+C.after.map(tr).join(''):'')
         +(C.loose.length?`<tr class="grp after"><td></td><td colspan="3">Viajes sin hora</td><td></td><td></td><td></td><td class="n">${f1(sum(C.loose,t=>t.km))}</td><td></td><td></td></tr>`+C.loose.map(tr).join(''):'');
-      left=`<div class="dsec"><h4>${ic('list')}Corridas ${C.src==='mon'?'hechas (Monitor)':'del programa'} y sus viajes GPS · ${C.runs.length} corridas · ${U.trips.length} viajes</h4><div class="tbl-wrap one">
+      left=`${vzUnidad(U)}<div class="dsec"><h4>${ic('list')}Corridas ${C.src==='mon'?'hechas (Monitor)':'del programa'} y sus viajes GPS · ${C.runs.length} corridas · ${U.trips.length} viajes</h4><div class="tbl-wrap one">
       <table class="cmp"><thead>${head}</thead><tbody>${body}
       <tr class="tot"><td></td><td colspan="3">Total · ${C.runs.length} corridas</td><td class="n">${f1(tl)}</td><td class="n">${f1(tv)}</td><td class="n">${f1(tk)}</td><td class="n">${f1(tg)}</td><td class="n">${tc?`<span class="dpill" style="background:${tc.bg};color:${tc.fg}">${sgn(td)}</span>`:sgn(td)}</td><td>${stI(totSt)}</td></tr></tbody></table></div>
       <p class="small muted" style="margin:0">Km ruta = lleno + vacío (hoja Horario). El km real GPS de cada corrida incluye el traslado en vacío hacia su inicio. Toca un encabezado para ordenar las corridas. <b>≈ estimado</b>: la unidad no se paró o no cerró el switch y el GPS marcó un solo viaje largo; su km se repartió entre las corridas que cubre según su km de ruta. <b>1ª del día</b>: incluye la salida del encierro y se evalúa con el doble de tolerancia.</p></div>`;
@@ -1668,6 +1723,160 @@ function detailHTML(U){
   return`<div class="det-in">${nav}${pills}${obs}${left}<div class="cols2"><div style="display:flex;flex-direction:column;gap:14px;min-width:0">${exl}${prog}</div>
     <label class="fld">Observaciones de torre de control<textarea data-note="${U.u}" id="note-${U.u}" placeholder="ej. sin señal desde las 14:00, se reportó a Webfleet">${esc(note)}</textarea></label></div></div>`;
 }
+
+/* ============================================================
+   5.29 · GRÁFICAS PARA JUSTIFICAR EL KILOMETRAJE
+   - Por unidad (arriba de su tabla): despunte (km acumulados plan contra GPS), línea del día,
+     cada corrida con su porqué y recorrido paso a paso.
+   - Toda la flota (sección «Gráficas del día»): despunte de la flota y mapa de calor unidad × hora.
+   Con pasaje / en vacío / encierro se deduce: viaje que empieza dentro de la corrida = con pasaje;
+   antes de que empiece = acomodo en vacío; de o hacia el encierro = encierro.
+   ============================================================ */
+const VZ_ENC=/9 sur b|encierro|patio|pension|pensi[oó]n/i;   // direcciones de encierro (pídeselas a Germán)
+const vzLugar=s=>{let x=String(s||'').split(',')[0].trim();x=x.replace(/\s*-\s*\d+.*$/,'').replace(/\s+/g,' ');if(/^calle 9 sur b/i.test(x))x='Encierro';return x.length>26?x.slice(0,25)+'…':x||'—'};
+const vzH=ms=>(((ms%DAY)+DAY)%DAY)/36e5;   // mismas horas que hhmm() (UTC = hora de los archivos)
+function vzTipo(t,r){if(VZ_ENC.test(t.from||'')||VZ_ENC.test(t.to||''))return'e';if(!r||t.s==null)return'v';return t.s>=r.s0-10*60e3?'l':'v'}
+function vzDatos(U){
+  const C=compareRuns(U,S.day.D);const legs=[];
+  C.runs.forEach((r,ri)=>r.trips.forEach(t=>legs.push({...t,km:t.part??t.km,ri,tp:vzTipo(t,r)})));
+  C.after.forEach(t=>legs.push({...t,ri:-1,tp:vzTipo(t,null)}));
+  (C.loose||[]).forEach(t=>legs.push({...t,ri:-1,tp:vzTipo(t,null)}));   // 5.29: viajes sin corrida también cuentan como km real
+  legs.sort((a,b)=>(a.s??0)-(b.s??0));
+  return{C,legs};
+}
+function vzPorque(C,r,i){
+  if(!r.nt)return'Sin registro GPS en esta corrida.';
+  const tol=r.first?S.cfg.tol*2:S.cfg.tol;
+  const vac=r.trips.filter(t=>vzTipo(t,r)==='v'),kv=vac.reduce((s,t)=>s+(t.part??t.km),0);
+  const enc=r.trips.filter(t=>vzTipo(t,r)==='e'),ke=enc.reduce((s,t)=>s+(t.part??t.km),0);
+  if(r.pc!=null&&Math.abs(r.pc)<=tol)return`Normal (${sgn(r.dev)} km).`+(ke>0.5?` Incluye ${f1(ke)} km del encierro.`:'');
+  if(r.dev>0){
+    if(r.first&&ke>0.5)return`Incluye la salida del encierro (${f1(ke)} km). Normal en la 1ª corrida.`;
+    if(kv>2){const v=vac.sort((a,b)=>(b.part??b.km)-(a.part??a.km))[0];return`Incluye acomodo en vacío de ${vzLugar(v.from)} a ${vzLugar(v.to)} (${f1(kv)} km) antes de la corrida. No es exceso si la corrida anterior quedó abajo.`}
+    if(r.est)return'El GPS marcó un viaje largo sin parar (switch encendido): el km se repartió estimado.';
+    return`Hizo ${f1(r.dev)} km más que la ruta: revisar desvío o ruta más larga.`;
+  }
+  const sig=C.runs[i+1];const kvs=sig?sig.trips.filter(t=>vzTipo(t,sig)==='v').reduce((s,t)=>s+(t.part??t.km),0):0;
+  if(kvs>2)return`No hizo el regreso en vacío aquí: ese km quedó en la corrida siguiente (${f1(kvs)} km).`;
+  if(!sig&&ke>0.5)return'Se fue directo al encierro sin el vacío de regreso.';
+  const ult=r.trips[r.trips.length-1];if(ult&&!sig)return'Última corrida: terminó antes de completar la ruta.';
+  return`${f1(-r.dev)} km menos que la ruta: ¿ruta incompleta o terminó en otro punto?`;
+}
+const VZC={l:'#1D9E75',v:'#E59A1F',e:'#888780'},VZN={l:'Con pasaje',v:'En vacío (acomodo)',e:'Encierro'};
+function vzUnidad(U){
+  if(!S.day||S.day.fromHist)return'';
+  const{C,legs}=vzDatos(U);if(!C.runs.length||!legs.length)return'';
+  const id='vz'+U.u;
+  // rango de horas
+  const hs=[...C.runs.map(r=>vzH(r.s0)),...legs.filter(t=>t.s!=null).map(t=>vzH(t.s))],he=[...C.runs.map(r=>vzH(r.e0)),...legs.filter(t=>t.e!=null).map(t=>vzH(t.e))];
+  const H0=Math.floor(Math.min(...hs)),H1=Math.ceil(Math.max(...he)),X=h=>((h-H0)/((H1-H0)||1)*100);
+  // 1) despunte
+  const acP=h=>C.runs.reduce((s,r)=>{const a=vzH(r.s0),b=Math.max(a+.25,vzH(r.e0));return s+(h<=a?0:h>=b?r.km:r.km*(h-a)/(b-a))},0);
+  const acG=h=>legs.reduce((s,t)=>{if(t.s==null)return s;const a=vzH(t.s),b=Math.max(a+.02,vzH(t.e??t.s));return s+(h<=a?0:h>=b?t.km:t.km*(h-a)/(b-a))},0);
+  const MX=Math.max(acP(H1),acG(H1))*1.08||1,W=1000,HH=230,Y=v=>HH-12-v/MX*(HH-30),XX=h=>X(h)*W/100;
+  let pP='',pG='',ar='',prev=null;const pts=[];
+  for(let h=H0;h<=H1+1e-9;h+=(H1-H0)/160){const a=acP(h),b=acG(h);pP+=(pP?'L':'M')+XX(h).toFixed(1)+' '+Y(a).toFixed(1);pG+=(pG?'L':'M')+XX(h).toFixed(1)+' '+Y(b).toFixed(1);pts.push([h,b-a]);
+    if(prev){ar+=`<path d="M${XX(prev[0]).toFixed(1)} ${Y(prev[1]).toFixed(1)}L${XX(h).toFixed(1)} ${Y(a).toFixed(1)}L${XX(h).toFixed(1)} ${Y(b).toFixed(1)}L${XX(prev[0]).toFixed(1)} ${Y(prev[2]).toFixed(1)}Z" fill="${(b+prev[2])/2>=(a+prev[1])/2?'#F5C4B3':'#B5D4F4'}"/>`}prev=[h,a,b]}
+  // momento del despunte = el viaje que más sube la diferencia
+  let best=null;legs.forEach(t=>{if(t.s==null)return;const a=vzH(t.s),b=vzH(t.e??t.s);const g=(acG(b)-acP(b))-(acG(a)-acP(a));if(!best||g>best.g)best={g,t,h:b}});
+  const desp=best&&best.g>1?`<circle cx="${XX(best.h).toFixed(1)}" cy="${Y(acG(best.h)).toFixed(1)}" r="9" class="vz-pt"/>`:'';
+  const despTxt=best&&best.g>1?`<b>Se despunta a las ${hhmm(best.t.s)}:</b> ${VZN[best.t.tp].toLowerCase()} de ${esc(vzLugar(best.t.from))} a ${esc(vzLugar(best.t.to))} (${f1(best.t.km)} km). La diferencia sube ${f1(best.g)} km de golpe.`:'El GPS va parejo con el plan todo el día.';
+  const fin=acG(H1)-acP(H1);
+  const g1=`<div class="vz-card"><div class="vz-t">${ic('diff')}¿En qué momento se separa del plan?<span class="vz-s">km acumulados en el día</span></div>
+    <div class="vz-ch"><svg viewBox="0 0 ${W} ${HH}" preserveAspectRatio="none"><g class="vz-ar">${ar}</g><path d="${pP}" class="vz-lp"/><path d="${pG}" class="vz-lg" pathLength="1"/>${desp}</svg>
+    ${[...Array(H1-H0+1)].map((_,i)=>(H0+i)%2?'':`<span class="vz-x" style="left:${X(H0+i)}%">${H0+i}:00</span>`).join('')}</div>
+    <div class="vz-ley"><span><i style="border-top:2px dashed #5F5E5A"></i>Planeado</span><span><i style="border-top:3px solid var(--accent)"></i>Real GPS</span><span><i class="sq" style="background:#F5C4B3"></i>Arriba del plan</span><span><i class="sq" style="background:#B5D4F4"></i>Abajo del plan</span></div>
+    <div class="vz-nar">${despTxt} Termina el día ${fin>=0?'+':''}${f1(fin)} km.</div></div>`;
+  // 2) línea del día
+  const blk=C.runs.map((r,i)=>`<div class="vz-run" style="left:${X(vzH(r.s0))}%;width:${Math.max(1.5,X(vzH(r.e0))-X(vzH(r.s0)))}%;animation-delay:${i*60}ms" title="${esc((r.hr||hhmm(r.s0))+' · '+cleanRuta(r.ruta)+' · ruta '+f1(r.km)+' km · GPS '+f1(r.gps)+' km')}" data-vzinfo="${esc((r.hr||hhmm(r.s0))+' · '+cleanRuta(r.ruta)+' · ruta '+f1(r.km)+' km · GPS '+f1(r.gps)+' km · '+vzPorque(C,r,i))}">${esc(r.hr||hhmm(r.s0))}</div>`).join('');
+  const via=legs.filter(t=>t.s!=null).map((t,i)=>`<div class="vz-trip" style="left:${X(vzH(t.s))}%;width:${Math.max(.4,X(vzH(t.e??t.s))-X(vzH(t.s)))}%;top:${i%2?62:40}px;background:${VZC[t.tp]};animation-delay:${300+i*40}ms" data-vzinfo="${esc(hhmm(t.s)+'–'+hhmm(t.e??t.s)+' · '+vzLugar(t.from)+' → '+vzLugar(t.to)+' · '+f1(t.km)+' km · '+VZN[t.tp])}"></div>`).join('');
+  const g2=`<div class="vz-card"><div class="vz-t">${ic('history')}Línea del día<span class="vz-s">corridas arriba · viajes GPS abajo · toca una barra</span></div>
+    <div class="vz-tl">${blk}${via}</div><div class="vz-ej">${[...Array(H1-H0+1)].map((_,i)=>`<span style="left:${X(H0+i)}%">${(H0+i)%2?'':H0+i+':00'}</span>`).join('')}</div>
+    <div class="vz-ley"><span><i class="sq" style="background:var(--accent)"></i>Corrida</span>${Object.keys(VZC).map(k=>`<span><i class="sq" style="background:${VZC[k]}"></i>${VZN[k]}</span>`).join('')}</div>
+    <div class="vz-nar" id="${id}inf">Toca una barra para ver de dónde a dónde fue.</div></div>`;
+  // 3) cada corrida
+  const mxk=Math.max(...C.runs.map(r=>Math.max(r.km||0,r.gps||0)))*1.1||1;
+  const g3=`<div class="vz-card"><div class="vz-t">${ic('list')}Cada corrida · ruta contra GPS, y por qué</div>${C.runs.map((r,i)=>{const a=Math.min(r.km,r.gps),b=Math.max(r.km,r.gps),up=r.gps>r.km;
+    return`<div class="vz-dr"><div><b>${esc(r.hr||hhmm(r.s0))}</b><small>${esc(cleanRuta(r.ruta))}</small></div><div class="vz-trk"><i class="a" style="left:${a/mxk*100}%;width:${(b-a)/mxk*100}%"></i><i class="d" style="left:${r.km/mxk*100}%;background:#888780"></i>${r.nt?`<i class="d" style="left:${r.gps/mxk*100}%;background:${up?'#D85A30':'#378ADD'};animation-delay:${200+i*80}ms"></i>`:''}</div>
+      <b class="vz-dv" style="color:${r.st==='ok'?'var(--muted,#66758C)':up?'#993C1D':'#185FA5'}">${r.nt?sgn(r.dev):'—'}</b><div class="vz-why">${esc(vzPorque(C,r,i))}</div></div>`}).join('')}
+    <div class="vz-ley"><span><i class="dot" style="background:#888780"></i>Km de la ruta</span><span><i class="dot" style="background:#D85A30"></i>GPS de más</span><span><i class="dot" style="background:#378ADD"></i>GPS de menos</span></div></div>`;
+  // 4) recorrido paso a paso (tramos de 0.5 km o más; los seguidos del mismo tipo y lugar se juntan)
+  const st=[];legs.filter(t=>t.km>=.5&&t.s!=null).forEach(t=>{const L=st[st.length-1];if(L&&L.tp===t.tp&&vzLugar(L.to)===vzLugar(t.from)&&t.tp!=='l'){L.to=t.to;L.km+=t.km;L.e=t.e}else st.push({...t})});
+  const tr=st.slice(0,14);const stops=tr.length?[{n:vzLugar(tr[0].from),h:hhmm(tr[0].s)},...tr.map(t=>({n:vzLugar(t.to),h:hhmm(t.e??t.s)}))]:[];
+  const P=i=>stops.length>1?i/(stops.length-1)*100:0;
+  const VZ=window.VZ||(window.VZ={});VZ[U.u]={tr,stops};
+  const g4=tr.length?`<div class="vz-card"><div class="vz-t">${ic('route')}Recorrido paso a paso<span class="vz-s">en orden, como línea de metro</span></div>
+    <div class="row" style="gap:8px;margin:0 0 6px"><button class="btn" type="button" data-vzplay="${U.u}">▶ Reproducir el día</button><button class="btn" type="button" data-vzpaso="${U.u}">Siguiente paso</button><b class="vz-hr" id="${id}hr">${stops[0].h}</b></div>
+    <div class="vz-met" id="${id}met"><div class="vz-mb"></div>${tr.map((t,i)=>`<div class="vz-seg" id="${id}s${i}" style="left:${P(i)}%;width:${P(i+1)-P(i)}%;background:${VZC[t.tp]}"></div><div class="vz-km" id="${id}k${i}" style="left:${(P(i)+P(i+1))/2}%;color:${t.tp==='v'?'#854F0B':t.tp==='e'?'#5F5E5A':'#0F6E56'}">${f1(t.km)} km</div>`).join('')}
+      ${stops.map((s,i)=>`<div class="vz-st${i?'':' on'}" id="${id}p${i}" style="left:${P(i)}%"></div><div class="vz-nm" style="left:${P(i)}%;top:${i%2?86:66}px"><b>${esc(s.n)}</b><br>${s.h}</div>`).join('')}<div class="vz-bus" id="${id}bus">🚌</div></div>
+    <div class="vz-nar" id="${id}nar">Toca ▶ y el camión recorre el día en orden.</div>
+    <div class="vz-tot"><div style="background:#E1F5EE;color:#085041">Con pasaje<b id="${id}t0">0.0 km</b></div><div style="background:#FAEEDA;color:#633806">En vacío<b id="${id}t1">0.0 km</b></div><div style="background:#F1EFE8;color:#444441">Encierro<b id="${id}t2">0.0 km</b></div></div></div>`:'';
+  return`<div class="vz-grid">${g1}${g2}</div><div class="vz-grid">${g3}${g4}</div>`;
+}
+const VZT={};
+function vzPaso(u){const d=window.VZ&&VZ[u];if(!d)return;const id='vz'+u;const k=VZT[u]||(VZT[u]={i:0,t:[0,0,0]});
+  if(k.i>=d.tr.length){vzReiniciar(u);return}
+  const t=d.tr[k.i];const g=$('#'+id+'s'+k.i);if(!g){clearInterval(k.tm);return}
+  g.classList.add('on');$('#'+id+'k'+k.i).classList.add('on');$('#'+id+'p'+(k.i+1)).classList.add('on');
+  $('#'+id+'bus').style.left=(d.stops.length>1?(k.i+1)/(d.stops.length-1)*100:0)+'%';$('#'+id+'hr').textContent=d.stops[k.i+1].h;
+  const n=t.tp==='l'?0:t.tp==='v'?1:2;k.t[n]+=t.km;[0,1,2].forEach(j=>$('#'+id+'t'+j).textContent=f1(k.t[j])+' km');
+  $('#'+id+'nar').textContent=`${k.i+1}. ${hhmm(t.s)}–${hhmm(t.e??t.s)} · ${vzLugar(t.from)} → ${vzLugar(t.to)} · ${f1(t.km)} km · ${VZN[t.tp]}.`;
+  k.i++;if(k.i>=d.tr.length){clearInterval(k.tm);k.tm=null;const tot=k.t[0]+k.t[1]+k.t[2];$('#'+id+'nar').textContent=`Total ${f1(tot)} km: ${f1(k.t[0])} con pasaje, ${f1(k.t[1])} en vacío y ${f1(k.t[2])} de encierro.`}}
+function vzReiniciar(u){const id='vz'+u,k=VZT[u];if(k){clearInterval(k.tm)}VZT[u]={i:0,t:[0,0,0]};document.querySelectorAll(`#${id}met .on`).forEach(x=>x.classList.remove('on'));const p0=$('#'+id+'p0');if(p0)p0.classList.add('on');const b=$('#'+id+'bus');if(b)b.style.left='0%';[0,1,2].forEach(j=>{const e=$('#'+id+'t'+j);if(e)e.textContent='0.0 km'})}
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-vzplay]');if(p){const u=p.dataset.vzplay;vzReiniciar(u);vzPaso(u);VZT[u].tm=setInterval(()=>vzPaso(u),1100);return}
+  const s=e.target.closest('[data-vzpaso]');if(s){const u=s.dataset.vzpaso;if(VZT[u]&&VZT[u].tm){clearInterval(VZT[u].tm);VZT[u].tm=null}if(!VZT[u])VZT[u]={i:0,t:[0,0,0]};vzPaso(u);return}
+  const b=e.target.closest('[data-vzinfo]');if(b){const c=b.closest('.vz-card');const n=c&&c.querySelector('.vz-nar');if(n)n.textContent=b.dataset.vzinfo;c.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')}
+});
+/* ---------- Toda la flota ---------- */
+function renderVizFlota(){
+  const el=$('#vizFlota');if(!el)return;const d=S.day;
+  if(!d||d.fromHist){el.innerHTML='<div class="small muted">Calcula un día para ver las gráficas.</div>';setSum('graf','');return}
+  const hrs={},hp={},us=[];let H0=24,H1=0,R0=24,R1=0;
+  // 5.29: con Monitor cargado, el plan de la flota son las corridas hechas (igual que el cuadro "Diferencia")
+  const hayMon=[...d.units.values()].some(U=>U.mc&&U.mc.length);
+  for(const U of d.units.values()){if(U.kr==null)continue;const{C,legs}=vzDatos(U);const RU=hayMon&&C.src!=='mon'?[]:C.runs;if(!RU.length&&!legs.length)continue;
+    const p={},g={};RU.forEach(r=>{const a=vzH(r.s0),b=Math.max(a+.25,vzH(r.e0));R0=Math.min(R0,Math.floor(a));R1=Math.max(R1,Math.ceil(b));for(let h=Math.floor(a);h<b;h++){const ov=Math.min(b,h+1)-Math.max(a,h);if(ov>0)p[h]=(p[h]||0)+r.km*ov/(b-a)}});
+    legs.forEach(t=>{if(t.s==null)return;const a=vzH(t.s),b=Math.max(a+.02,vzH(t.e??t.s));for(let h=Math.floor(a);h<b;h++){const ov=Math.min(b,h+1)-Math.max(a,h);if(ov>0)g[h]=(g[h]||0)+t.km*ov/(b-a)}});
+    Object.keys({...p,...g}).forEach(h=>{h=+h;H0=Math.min(H0,h);H1=Math.max(H1,h)});
+    const tp=Object.values(p).reduce((s,v)=>s+v,0),tg=Object.values(g).reduce((s,v)=>s+v,0);us.push({u:U.u,p,g,dif:tg-tp,pc:tp?(tg-tp)/tp*100:0});
+    Object.keys({...p,...g}).forEach(h=>{hrs[h]=(hrs[h]||0)+(g[h]||0);hp[h]=(hp[h]||0)+(p[h]||0)})}
+  if(!us.length){el.innerHTML='<div class="small muted">No hay unidades con corridas y GPS para graficar.</div>';return}
+  // solo el horario de las corridas (una hora antes y una después); lo de fuera se dice aparte
+  if(R0>R1){R0=H0;R1=H1+1}
+  const TP=Object.values(hp).reduce((a,v)=>a+v,0),TG=Object.values(hrs).reduce((a,v)=>a+v,0);
+  const A0=Math.max(H0,R0-1),A1=Math.min(H1,R1);let fuera=0;Object.keys(hrs).forEach(h=>{if(+h<A0||+h>A1)fuera+=hrs[h]});H0=A0;H1=A1;
+  const horas=[];for(let h=H0;h<=H1;h++)horas.push(h);
+  // despunte de la flota: km acumulados por hora
+  let aP=0,aG=0;const cum=horas.map(h=>{aP+=hp[h]||0;aG+=hrs[h]||0;return[h,aP,aG]});
+  const salto=horas.map((h,i)=>[h,((hrs[h]||0)-(hp[h]||0))]).sort((a,b)=>b[1]-a[1])[0];
+  const MX=Math.max(aP,aG)*1.06||1,W=1000,HH=220,X=i=>i/(horas.length-1||1)*W,Y=v=>HH-14-v/MX*(HH-30);
+  const lp=cum.map((c,i)=>(i?'L':'M')+X(i)+' '+Y(c[1])).join(''),lg=cum.map((c,i)=>(i?'L':'M')+X(i)+' '+Y(c[2])).join('');
+  const area=cum.map((c,i)=>i?`<path d="M${X(i-1)} ${Y(cum[i-1][1])}L${X(i)} ${Y(c[1])}L${X(i)} ${Y(c[2])}L${X(i-1)} ${Y(cum[i-1][2])}Z" fill="${c[2]+cum[i-1][2]>=c[1]+cum[i-1][1]?'#F5C4B3':'#B5D4F4'}"/>`:'').join('');
+  const si=horas.indexOf(salto[0]);
+  const quien=us.map(x=>({u:x.u,d:(x.g[salto[0]]||0)-(x.p[salto[0]]||0)})).filter(x=>x.d>0.5).sort((a,b)=>b.d-a.d).slice(0,6);
+  // mapa de calor: las 14 unidades con más diferencia (de más o de menos)
+  const top=[...us].sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif)).slice(0,14).sort((a,b)=>b.dif-a.dif);
+  const pcH=(x,h)=>{const p=x.p[h]||0,g=x.g[h]||0;if(p<3&&g<3)return null;return p?(g-p)/p*100:100};
+  const col=v=>v==null?'transparent':v<-40?'#185FA5':v<-15?'#B5D4F4':v<=15?'#E8E6DF':v<=40?'#F5C4B3':'#D85A30';
+  const exH=horas.map(h=>us.reduce((s,x)=>s+Math.max(0,(x.g[h]||0)-(x.p[h]||0)),0)),mxE=Math.max(...exH)||1,hot=exH.indexOf(mxE);
+  const peor=top[0];
+  el.innerHTML=`<div class="vz-dic"><b>En pocas palabras:</b> la flota recorrió ${f1(TG)} km (GPS) contra ${f1(TP)} km ${hayMon?'de corridas hechas según Monitor':'planeados'} (${TG>=TP?'+':''}${f1(TG-TP)} km). La hora en que más se recorre de más es <b>${horas[hot]}:00 a ${horas[hot]+1}:00</b>${quien.length?`, sobre todo por ${quien.slice(0,3).map(q=>'la '+q.u).join(', ')}`:''}. La unidad con más diferencia en el día es la <b>${peor.u}</b> (${peor.dif>=0?'+':''}${f1(peor.dif)} km).${fuera>1?` Además, ${f1(fuera)} km se recorrieron fuera del horario de corridas.`:''}</div>
+  <div class="vz-grid"><div class="vz-card"><div class="vz-t">${ic('diff')}Despunte de la flota<span class="vz-s">km acumulados de todas las unidades</span></div>
+    <div class="vz-ch"><svg viewBox="0 0 ${W} ${HH}" preserveAspectRatio="none"><g class="vz-ar">${area}</g><path d="${lp}" class="vz-lp"/><path d="${lg}" class="vz-lg" pathLength="1"/>${si>=0?`<circle cx="${X(si)}" cy="${Y(cum[si][2])}" r="9" class="vz-pt"/>`:''}</svg>${horas.map((h,i)=>i%2?'':`<span class="vz-x" style="left:${X(i)/10}%">${h}:00</span>`).join('')}</div>
+    <div class="vz-ley"><span><i style="border-top:2px dashed #5F5E5A"></i>${hayMon?'Corridas hechas (Monitor)':'Planeado'}</span><span><i style="border-top:3px solid var(--accent)"></i>Real GPS</span><span><i class="dot" style="background:#D85A30"></i>Donde más se despunta</span></div>
+    <div class="vz-nar">${quien.length?`Entre las ${salto[0]}:00 y las ${salto[0]+1}:00 se juntan ${f1(salto[1])} km de más. Unidades: ${quien.map(q=>`<button class="vz-u" type="button" data-vzu="${q.u}">${q.u} +${f1(q.d)}</button>`).join(' ')}`:'Ninguna hora sale claramente de más.'}</div></div>
+  <div class="vz-card"><div class="vz-t">${ic('history')}¿A qué hora se recorre de más?<span class="vz-s">las ${top.length} unidades con más diferencia · toca un cuadro</span></div>
+    <div class="vz-hm" style="grid-template-columns:46px repeat(${horas.length},minmax(0,1fr)) 52px">
+      <div class="lbl">km de más</div>${exH.map((v,i)=>`<div class="cb"><i style="height:${v/mxE*100}%;background:${i===hot?'#D85A30':'#F5C4B3'};animation-delay:${i*30}ms"></i></div>`).join('')}<div></div>
+      <div></div>${horas.map((h,i)=>`<div class="hh${i===hot?' hot':''}">${h}</div>`).join('')}<div class="hh">Día</div>
+      ${top.map((x,r)=>`<div class="uu" data-vzu="${x.u}">${x.u}</div>${horas.map((h,i)=>{const v=pcH(x,h);return`<div class="cl${i===hot?' hot':''}" style="background:${col(v)};animation-delay:${(r*horas.length+i)*4}ms" data-vzinfo="${esc(v==null?`La ${x.u} no tuvo corridas ni viajes a las ${h}:00.`:`La ${x.u} entre las ${h}:00 y las ${h+1}:00: plan ${f1(x.p[h]||0)} km, GPS ${f1(x.g[h]||0)} km (${Math.abs(v)<=15?'normal':v>0?f1(v)+' % de más':f1(-v)+' % de menos'}).`)}"></div>`}).join('')}<div class="dd" style="color:${x.dif>=0?'#993C1D':'#185FA5'}">${x.dif>=0?'+':''}${f1(x.dif)}</div>`).join('')}
+    </div>
+    <div class="vz-ley"><span><i class="sq" style="background:#185FA5"></i>Mucho menos</span><span><i class="sq" style="background:#B5D4F4"></i>Menos</span><span><i class="sq" style="background:#E8E6DF"></i>Normal (±15 %)</span><span><i class="sq" style="background:#F5C4B3"></i>De más</span><span><i class="sq" style="background:#D85A30"></i>Mucho de más</span></div>
+    <div class="vz-nar">Toca un cuadro para leerlo en palabras, o una unidad para abrir su detalle.</div></div></div>`;
+  setSum('graf',`${TG>=TP?'+':''}${f1(TG-TP)} km en el día · se recorre de más sobre todo a las ${horas[hot]}:00`);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vzu]');if(!b)return;const u=+b.dataset.vzu;try{setSec('units',true);goUnit(u);setTimeout(()=>{const r=document.querySelector(`tr.unit[data-u="${u}"]`);r&&r.scrollIntoView({block:'start',behavior:'smooth'})},120)}catch(x){}});
 
 /* ============================================================
    HISTÓRICO (agregados diarios por unidad)

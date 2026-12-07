@@ -648,7 +648,7 @@ function marcoOculto(nombre, q, listo) {
     const k = nombre + q;
     if (MARCOS[k] && MARCOS[k]._w) return ok(MARCOS[k]._w);
     const fr = document.createElement("iframe");
-    fr.src = nombre + ".html?" + q + "&v=5.28"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
+    fr.src = nombre + ".html?" + q + "&v=5.29"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
     fr.style.cssText = "position:fixed;left:-10000px;top:0;width:1300px;height:900px;border:0;visibility:hidden";
     const t = setTimeout(() => mal(new Error("el módulo " + nombre + " no cargó")), 45000);
     fr.onload = async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !listo(w); i++) await espera(100); clearTimeout(t); if (!listo(w)) return mal(new Error("el módulo " + nombre + " no está listo")); fr._w = w; ok(w); };
@@ -1079,10 +1079,10 @@ const MV = {}; // marcos visibles: { fr, w, rango }
 function marcoVisible(t) {
   const M = MOD[t]; let x = MV[t];
   if (!x) {
-    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.28";
+    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.29";
     x = MV[t] = { fr, w: null, rango: "", listo: null };
     x.listo = new Promise(ok => fr.addEventListener("load", async () => { const w = fr.contentWindow;
-      try { const lk = w.document.createElement("link"); lk.rel = "stylesheet"; lk.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"; w.document.head.appendChild(lk); const st = w.document.createElement("style"); st.textContent = "body *:not(.dot):not(.sw8):not([class*='punto']):not(.ig-velo):not(.giro){border-radius:2px!important} body,button,input,select,textarea{font-family:Inter,system-ui,'Segoe UI',Roboto,sans-serif!important}"; w.document.head.appendChild(st); } catch (e) {} /* 5.26: esquinas casi rectas también en los módulos */
+      try { const lk = w.document.createElement("link"); lk.rel = "stylesheet"; lk.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"; w.document.head.appendChild(lk); const st = w.document.createElement("style"); st.textContent = "body *:not(.dot):not(.sw8):not([class*='punto']):not(.ig-velo):not(.giro):not(.vz-card):not(.vz-card *):not(.vz-dic){border-radius:2px!important} body,button,input,select,textarea{font-family:Inter,system-ui,'Segoe UI',Roboto,sans-serif!important}"; w.document.head.appendChild(st); } catch (e) {} /* 5.26: esquinas casi rectas también en los módulos */
       for (let i = 0; i < 300 && !M.listo(w); i++) await espera(100); x.w = w; ok(w); }));
     $("marcos").appendChild(fr);
     // el marco crece con su contenido (sin doble barra de desplazamiento)
