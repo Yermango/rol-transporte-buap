@@ -42,6 +42,7 @@ Autor: **Ing. Germán Pérez Hernández**. Lee esto antes de cambiar algo.
 | 5.26 | s76 | Flota con los cambios del día (aun fijada), Headcount con lo de hoy, «Ruta sin definir», barra lateral y campana fijas en escritorio, honor/deshonor y filtro en gráficas de Reportes |
 | 5.27 | s77 | Mapa del sistema: 11 procesos con qué entra, qué pasa, dueño, resultado, cómo se mide y meta; número de hoy en vivo |
 | 5.28 | s78 | Actualizaciones en la campana, Sugerencias y Calendario en la barra, Modo editor dentro de la barra, encabezado fijo en Pendientes; Reportes con Inter, gráficas animadas y premio al justificar |
+| 5.29 | — (kilometraje.html) | Kilometraje con gráficas: despunte plan vs GPS, línea del día, cada corrida con su porqué, recorrido tipo metro y mapa de calor de la flota |
 
 (Las capas anteriores a la s57 ya forman parte de la base.)
 

@@ -409,3 +409,10 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
 - Pendientes › cronograma: `.pdp-cuerpo:has(> .ntl)` sin scroll propio y `.ntl` llena el alto → el encabezado sticky ya no se va.
 - Reportes: letra Inter (Google Fonts en reportes.html y en los módulos dentro de Reportes). `graf()` nueva en SVG: barras que crecen + (si es %) línea curva con área y meta punteada; textos en HTML encima. KPIs entran con animación. Al guardar en una hoja editable: `premio()` ilumina el renglón verde y sale 💚. Comentario de Puntualidad guarda y muestra el emoji del autor (P58.nota guarda `emo`).
 - Gráfica por semana: la etiqueta ahora es el rango real recortado a los días elegidos (ej. «1/12–6/12»), no «Sem 30/11».
+
+## 5.29 · Kilometraje con gráficas (sin capa: todo en modulos/kilometraje.html + app58)
+- Bloque `vz*` antes de «HISTÓRICO». `VZ_ENC` = direcciones de encierro (hoy solo «9 Sur B»; agregar aquí las demás). `vzH(ms)` usa `ms%DAY` (igual que `hhmm`, en UTC). `vzDatos(U)` = viajes en orden (corridas + after + loose) con tipo e/l/v (encierro / con pasaje / en vacío).
+- Unidad (`vzUnidad`, arriba del detalle; las tablas de siempre siguen abajo): «¿En qué momento se separa del plan?» (km acumulados plan vs GPS + punto del despunte y su viaje), «Línea del día», «Cada corrida» (dumbbell + `vzPorque`), «Recorrido paso a paso» (línea de metro, ▶ / Siguiente paso).
+- Flota (`renderVizFlota`, sección nueva «Gráficas del día» `data-sec=graf`, abierta por defecto): frase «En pocas palabras», despunte de la flota y mapa de calor por hora (14 unidades con más diferencia; ±15 % = normal; recortado al horario de corridas, lo de fuera se dice aparte).
+- Con Monitor cargado, la gráfica de la flota compara contra las corridas hechas (cuadra con el cuadro «Diferencia»); las unidades sin corridas en Monitor no suman plan, pero su GPS sí.
+- app58: el radio 2px forzado no aplica a `.vz-card`/`.vz-dic`.
