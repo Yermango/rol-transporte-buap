@@ -4684,6 +4684,14 @@ function actXlEncabezado() {
     const T = ["Origen", "Destino", "Unidad", "Clave", "Nombre", "Hora<br>Programada", "Positivo", "Salida<br>Real", "Incidencias", "Analista"];
     return `<div class="xl-cab" role="row">${T.map((t, i) => `<span>${t}<i class="xl-rs" data-i="${i}" title="Arrastra para cambiar el ancho · doble clic: ancho original"></i></span>`).join("")}</div>`;
 }
+// 5.26: la corrida no dice de dónde sale o a dónde va (no cuenta guardias ni apoyos, que solo tienen un lugar)
+function stuRutaSinDefinir(t) {
+    if (!t || esViajeGuardia(t)) return false;
+    const o = String(t.o || "").trim(), d = String(t.d || "").trim(), vacio = x => !x || /^(—|-|\?|s\/?r|sin ruta|n\/?a|por definir|pendiente)$/i.test(x);
+    if (vacio(o) && vacio(d)) return true;
+    if (/guardia|apoyo/i.test(o + " " + d)) return false;
+    return vacio(o) || vacio(d);
+}
 function htmlFilaXl(t, nowMin) {
     const state = getTripState(t.id);
     const c = stuColorRuta(t.o, t.d);
@@ -4701,6 +4709,7 @@ function htmlFilaXl(t, nowMin) {
     if (isCollision) avisos.push("¡Empalme!");
     if (!t._finalUnit) avisos.push("Falta unidad");
     if (!t._finalOp && !t._pendiente) avisos.push("Sin operador");
+    if (stuRutaSinDefinir(t)) avisos.push("Ruta sin definir"); // 5.26: se resalta igual que un permiso
     const inc = torre.nota || "";
     const analista = torre.analista || state.formPor || state.posPor || "";
     const attr = s => String(s || "").replace(/"/g, "&quot;");
@@ -7619,6 +7628,7 @@ function htmlTarjetaCorrida(t, nowMin) {
     if (state.torre && (state.torre.nota || state.torre.inc)) flags.push(`<span class="flag-torre${state.torre.inc ? " inc" : ""}" onclick="event.stopPropagation(); sgAbrir('${t.id}')">💬 ${state.torre.inc ? "Incidencia" : "Nota"}${state.torre.analista ? " · " + escHtml(nombreBonito(state.torre.analista)) : ""}</span>`);
     if (reasonStr) flags.push(STU_ESTADOS_COLOR[reasonStr] ? stuPillEstado(reasonStr) : `<span class="flag-motivo">${escHtml(reasonStr)}</span>`);
     if (isCollision) flags.push(`<span class="collision-warn">¡Empalme!</span>`);
+    if (stuRutaSinDefinir(t)) flags.push(`<span class="flag-falta">Ruta sin definir</span>`); // 5.26
     // 5.3: el nombre ya dice «Estrella Roja»
     else if (isMissingOp && !reasonStr) flags.push(`<span class="flag-falta">${isMissingUnit ? "Falta unidad y operador" : "El rol no trae operador"}</span>`);
     else if (isMissingUnit && !reasonStr) flags.push(`<span class="flag-falta">Falta unidad</span>`);
@@ -9961,7 +9971,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "5.25 · Kilometraje: el plan sale de la Plantilla del día o de la Asignación semanal; el Monitor es lo real (cancelaciones y cambios de unidad)";
+const STU_VERSION = "5.27 · Mapa del sistema: cada proceso con qué entra, qué pasa, dueño, resultado y cómo se mide";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10715,15 +10725,20 @@ function renderHeadcount() {
     const rolPlan = {};
     try { (store.days?.[store.currentDay]?.trips || []).slice().sort((a, b) => a.h.localeCompare(b.h)).forEach(t => { const nn = s52NombreDB(t.n, t.k); if (t.n && !rolPlan[nn]) rolPlan[nn] = formatRouteName(t.o, t.d) + " · " + t.h; }); } catch (e) {} // 5.2
     try { const ds56 = getDayState(), b56 = tabBaseline(); (store.days?.[store.currentDay]?.trips || []).slice().sort((a, b) => a.h.localeCompare(b.h)).forEach(t => { const a = resolveTripAssignment(t, ds56, b56); const nn = a.op ? s52NombreDB(a.op, "") : ""; if (nn && !rolPlan[nn]) rolPlan[nn] = formatRouteName(t.o, t.d) + " · " + t.h + " (por cambio)"; }); } catch (e) {} // 5.3
+    // 5.26: lo que trae HOY cada operador, ya con los cambios (sin corridas canceladas). Si le quitaron todas, queda «Sin rol».
+    const rolHoy = {};
+    try { const dsH = getDayState(), bH = tabBaseline(), cH = (dsH && dsH.trips) || {}; (store.days?.[store.currentDay]?.trips || []).filter(t => !(cH[t.id] && cH[t.id].cancelada)).slice().sort((a, b) => a.h.localeCompare(b.h)).forEach(t => { const a = resolveTripAssignment(t, dsH, bH); const nn = a.op ? s52NombreDB(a.op, a.op === t.n ? t.k : "") : ""; if (nn && !rolHoy[nn]) rolHoy[nn] = formatRouteName(t.o, t.d) + " · " + t.h + (a.op !== t.n ? " (por cambio)" : ""); }); } catch (e) {}
     const hayRol = Object.keys(rolPlan).length > 0;
+    const hayHoy = Object.keys(rolHoy).length > 0;
     const todos = stuPlantilla().map(o => {
         const est = getReasonForEntity(o.nombre) || getReasonForEntity(o.clave) || "";
         const r = stuRangoActivo(o.nombre);
         const m = getOpMeta(o.nombre, o.clave);
-        return { n: o.nombre, k: o.clave, u: opUni[o.nombre] || "", est, r, ruta: rolPlan[o.nombre] || "", tel: m.telPersonal || m.telEmpresa || m.tel || "" };
+        const ruta = hayHoy ? (rolHoy[o.nombre] || (rolPlan[o.nombre] ? "Sin corridas hoy (se las cambiaron) · era " + rolPlan[o.nombre] : "")) : (rolPlan[o.nombre] || "");
+        return { n: o.nombre, k: o.clave, u: opUni[o.nombre] || "", est, r, ruta, hoy: hayHoy ? !!rolHoy[o.nombre] : !!rolPlan[o.nombre], tel: m.telPersonal || m.telEmpresa || m.tel || "" };
     });
     // Sin rol: está en la plantilla, no tiene novedad (incapacidad, vacaciones, capacitación… quedan fuera) y no trae corridas en el rol planeado
-    todos.forEach(x => { x.sinRol = hayRol && !x.est && !x.ruta; });
+    todos.forEach(x => { x.sinRol = hayRol && !x.est && !x.hoy; });
     const sinRol = todos.filter(x => x.sinRol);
     const retardos = todos.filter(x => x.est === "Retardo");
     window._hcGuardia = sinRol;
@@ -18850,7 +18865,7 @@ function stuAbrirModulo(clave) {
     caja.className = "modulo-caja";
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.25"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.27"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -26744,6 +26759,189 @@ function s73AplicarCols(ntl) {
             } catch (e) { return null; }
         }
     };
+})();
+// ===================== 5.26 · Capa s76 =====================
+// Notas del modo editor (6/dic, noche).
+// 1) Flota refleja los cambios del día aunque la Flota esté «fijada» (manual) o venga del Monitor:
+//    a la asignación base se le encima cada corrida que se cambió a mano (unidad u operador).
+//    Gana la corrida cambiada más reciente que ya empezó; si ninguna ha empezado, la primera del día.
+(function () {
+    if (typeof flAsignacionDelDia !== "function") return;
+    const orig = flAsignacionDelDia;
+    flAsignacionDelDia = function () {
+        const r = orig.apply(this, arguments);
+        try {
+            if (window._s52SoloRol || /^Rol del día con los cambios/.test(r.fuente || "")) return r;
+            const day = store.days && store.days[store.currentDay];
+            const trips = (day && day.trips) || [];
+            if (!trips.length) return r;
+            const ds = getDayState();
+            const b0 = typeof tabBaseline === "function" ? tabBaseline() : {};
+            const min = h => { const m = String(h || "").match(/(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : 0; };
+            const ahora = (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); })();
+            const canc = (ds && ds.trips) || {};
+            const cambios = {};
+            trips.filter(t => !(canc[t.id] && canc[t.id].cancelada)).sort((a, b) => min(a.h) - min(b.h)).forEach(t => {
+                let a; try { a = resolveTripAssignment(t, ds, b0); } catch (e) { return; }
+                const u = String(a.unit || "").trim(), n = a.op ? (typeof s52NombreDB === "function" ? s52NombreDB(a.op, a.op === t.n ? t.k : "") : a.op) : "";
+                if (!u || !n || a.pendiente) return;
+                if (u === String(t.u || "").trim() && a.op === (t.n || "")) return; // no se cambió
+                if (!cambios[u] || min(t.h) <= ahora) cambios[u] = n;
+            });
+            const us = Object.keys(cambios);
+            if (!us.length) return r;
+            const base = Object.assign({}, r.base || {});
+            us.forEach(u => {
+                const n = cambios[u];
+                Object.keys(base).forEach(x => { if (x !== u && base[x] === n && !cambios[x]) delete base[x]; }); // un operador no maneja dos unidades
+                base[u] = n;
+            });
+            return Object.assign({}, r, { base, fuente: (r.fuente || "") + " · con " + us.length + " cambio" + (us.length > 1 ? "s" : "") + " del día" });
+        } catch (e) { return r; }
+    };
+})();
+// 2) Barra del calendario de permisos (mes ‹ Hoy › + Permiso) fija arriba al bajar
+// 3) Escritorio: la barra de Secciones (izquierda) y la Campana (derecha) no se quitan en ningún apartado;
+//    módulos, Pendientes, ventanas y la pantalla de Indicadores se acomodan entre las dos.
+(function () {
+    const st = document.createElement("style");
+    st.id = "s76css";
+    st.textContent = `
+.pdp-cuerpo > .pdp-nav { position: sticky; top: -8px; z-index: 8; background: #fff; margin: -8px -16px 10px; padding: 10px 16px; border-bottom: 1px solid #DCE3ED; }
+body.pc-view { --s76i: 232px; --s76d: 380px; }
+@media (max-width: 1180px) { body.pc-view { --s76d: 320px; } }
+@media (max-width: 900px) { body.pc-view { --s76d: 0px; } }
+body.pc-view .modulo-caja { left: var(--s76i) !important; right: var(--s76d) !important; width: auto !important; max-width: none !important; }
+body.pc-view .pdp { left: var(--s76i); right: var(--s76d); }
+body.pc-view .overlay { left: var(--s76i) !important; right: var(--s76d) !important; width: auto !important; }
+body.pc-view[data-vista="indicadores"] { padding-right: var(--s76d) !important; }
+@media (min-width: 901px) { body.pc-view[data-vista="indicadores"] .panel-campana { display: block; } }
+body.pc-view .bottom-nav#seg { z-index: 9995 !important; }
+body.pc-view .panel-campana { z-index: 9995; }
+`;
+    document.head.appendChild(st);
+    // al tocar una sección de la barra se cierran la ventana o Pendientes que estén abiertos
+    document.addEventListener("click", ev => {
+        if (!document.body.classList.contains("pc-view")) return;
+        const b = ev.target.closest && ev.target.closest("#seg button, #seg .bnav-btn");
+        if (!b) return;
+        try { const o = document.getElementById("overlay"); if (o && o.classList.contains("show") && typeof closeSheet === "function") closeSheet(); } catch (e) {}
+        try { const p = document.querySelector(".pdp:not([hidden])"); if (p && typeof pdCerrarPanel === "function") pdCerrarPanel(); } catch (e) {}
+    }, true);
+    // la ventana de módulos ya no tapa la barra (antes 5.23 la ponía a pantalla completa)
+    try { const v = [...document.querySelectorAll("style")].find(s => /\.modulo-caja\{left:0!important/.test(s.textContent)); if (v) v.textContent = v.textContent.replace(/body\.pc-view \.modulo-caja\{[^}]*\}/, ""); } catch (e) {}
+})();
+// ===================== 5.27 · Capa s77 =====================
+// MAPA DEL SISTEMA (idea del video «No necesitas más disciplina, necesitas mejores sistemas»).
+// Cada proceso responde 5 preguntas: qué entra, qué pasa, quién lo revisa (dueño), qué resultado se espera y cómo se mide.
+// Menú › Reportes › Mapa del sistema. Lo ve todo el personal; lo editan Desarrollo y Jefatura.
+// Lo que se edita se guarda en la nube: config/mapaSistema/<proceso>. Los textos de aquí son el borrador inicial.
+const S77_PROC = [
+    { id: "rol", ic: "📋", n: "Rol del día", entra: "Plantilla de órdenes de servicio (o la Asignación semanal)", pasa: "Se crea el día en la app con cada corrida, su unidad y su operador", dueno: "Desarrollo", res: "El rol del día listo antes de la primera salida", mide: "¿Está creado el rol de hoy?", meta: "Sí, todos los días", ir: "cdAbrir()", vivo: "rol" },
+    { id: "salidas", ic: "🚌", n: "Salidas (Activas)", entra: "El rol del día", pasa: "Torre marca positivo y salida real de cada corrida y anota incidencias", dueno: "Torre de Control", res: "Cada corrida sale a su hora", mide: "Puntualidad del día", meta: "98 %", ir: "s77Reporte('PU')" },
+    { id: "cambios", ic: "🔁", n: "Cambios de unidad u operador", entra: "Falla, falta, permiso o retraso", pasa: "Se registra el cambio con su motivo y quién lo hizo", dueno: "Despacho", res: "Ninguna corrida se queda sin cubrir", mide: "Cambios del día", meta: "Los menos posibles, todos con motivo", ir: "verCambios()", vivo: "cambios" },
+    { id: "personal", ic: "👥", n: "Personal (Headcount)", entra: "Faltas, retardos, permisos, vacaciones e incapacidades", pasa: "Supervisión registra el estado de cada operador", dueno: "Supervisión", res: "Saber quién está disponible hoy", mide: "Asistencia del día", meta: "95 % o más", ir: "s77Flota('headcount')", vivo: "personal" },
+    { id: "taller", ic: "🔧", n: "Taller", entra: "Reporte de falla de una unidad", pasa: "La unidad pasa a taller con su motivo y se sigue hasta que está lista", dueno: "Supervisión", res: "Unidades de vuelta en servicio lo antes posible", mide: "Unidades en taller hoy", meta: "Las menos posibles", ir: "s77Flota('taller')", vivo: "taller" },
+    { id: "turno", ic: "🤝", n: "Entrega de turno", entra: "Lo que pasó en el turno: personal, cambios, incidencias", pasa: "El supervisor entrega y el siguiente lo confirma", dueno: "Supervisión", res: "Nada se pierde entre un turno y otro", mide: "Entregas sin confirmar", meta: "0", ir: "s77Flota('turno')", vivo: "turno" },
+    { id: "pendientes", ic: "📝", n: "Pendientes", entra: "Cualquier cosa que hay que hacer después", pasa: "Se anota con fecha y responsable; se marca hecho o se anula con motivo", dueno: "Cada área", res: "Nada se queda en la cabeza ni en WhatsApp", mide: "Pendientes vencidos", meta: "0", ir: "pdAbrir('todos')", vivo: "pendientes" },
+    { id: "puntualidad", ic: "⏱️", n: "Justificar impuntuales", entra: "Reporte de puntualidad (geocercas)", pasa: "Se le pone motivo a cada vuelta que llegó tarde", dueno: "Torre de Control", res: "Saber por qué se llega tarde y corregirlo", mide: "Puntualidad del periodo y % justificadas", meta: "98 % · 100 % justificadas", ir: "s77Reporte('PU')" },
+    { id: "km", ic: "🛣️", n: "Kilometraje", entra: "Plan (Plantilla o Asignación), Monitor de servicio y GPS", pasa: "Se compara lo planeado contra lo real de cada unidad", dueno: "Torre de Control", res: "Saber qué unidades recorren de más o de menos", mide: "Diferencia GPS contra Monitor", meta: "± 5 %", ir: "s77Reporte('KM')" },
+    { id: "velocidad", ic: "🚨", n: "Velocidad y manejo", entra: "Reportes de excesos y eventos de los GPS", pasa: "Se ligan a la corrida y al operador; se da seguimiento", dueno: "Supervisión", res: "Menos excesos y menos manejo brusco", mide: "Excesos críticos", meta: "0", ir: "s77Reporte('VE')" },
+    { id: "diesel", ic: "⛽", n: "Diésel", entra: "Cargas de la bomba y tickets de los operadores", pasa: "Se calcula el rendimiento de cada unidad", dueno: "Supervisión", res: "Detectar unidades que gastan de más", mide: "Rendimiento (km por litro)", meta: "Por definir", ir: "s77Reporte('DI')" }
+];
+const S77_CAMPOS = [["entra", "Qué entra"], ["pasa", "Qué pasa"], ["dueno", "Quién lo revisa (dueño)"], ["res", "Resultado esperado"], ["mide", "Cómo se mide"], ["meta", "Meta"]];
+function s77Puede() { try { return ["Desarrollo", "Jefatura"].includes(stuAreaVerificada()); } catch (e) { return false; } }
+function s77Proc() {
+    const E = (store.config && store.config.mapaSistema) || {};
+    return S77_PROC.map(p => Object.assign({}, p, E[p.id] || {}, { id: p.id, ic: p.ic, n: (E[p.id] && E[p.id].n) || p.n, ir: p.ir, vivo: p.vivo }));
+}
+function s77Flota(tab) { closeSheet(); try { flotaElegirTab(tab); } catch (e) { flotaTab = tab; } cambiarVista("flota"); }
+function s77Reporte(t) { closeSheet(); try { sessionStorage.setItem("stu58_tab", t); } catch (e) {} stuAbrirModulo("reportes"); }
+// número de hoy para los procesos que la app ya puede medir sola: [texto, color: "ok" | "mal" | ""]
+function s77Vivo(k) {
+    try {
+        const hoyIso = (() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })();
+        if (k === "rol") { const ok = Object.keys(store.days || {}).some(x => stuIsoDia(x) === hoyIso); return [ok ? "Sí, está creado" : "Todavía no", ok ? "ok" : "mal"]; }
+        if (k === "personal") { const p = stuIndicadoresPersonal(); return [p.pct.toFixed(1).replace(".", ",") + " % · " + p.asistencia + " de " + p.hc, p.pct >= 95 ? "ok" : "mal"]; }
+        if (k === "taller") { const n = FLOTA_FIJA.filter(f => isUnidadEnTallerOInhabil(String(f.u))).length; return [n + " de " + FLOTA_FIJA.length + " unidades", ""]; }
+        if (k === "pendientes") { const L = pdAbiertos(), v = L.filter(p => p.fecha && p.fecha < pdHoy()).length; return [v + " vencidos · " + L.length + " abiertos", v ? "mal" : "ok"]; }
+        if (k === "turno") { const n = typeof stuTurnosSinVer === "function" ? stuTurnosSinVer().length : 0; return [n + " sin confirmar", n ? "mal" : "ok"]; }
+        if (k === "cambios") { const n = getGlobalHistory().filter(h => h && h.day === store.currentDay && h.type !== "Estado" && h.type !== "Extra" && !h.borrador && !h.silencioso && !(typeof esCambioDeEstado === "function" && esCambioDeEstado(h))).length; return [n + " en el día abierto", ""]; }
+    } catch (e) {}
+    return null;
+}
+function s77Mapa() {
+    const L = s77Proc(), ed = s77Puede();
+    const tarjeta = p => {
+        const v = p.vivo ? s77Vivo(p.vivo) : null;
+        return `<div class="s77-t"><div class="s77-cab"><span class="s77-ic">${p.ic}</span><b>${escHtml(p.n)}</b><span class="s77-due">👤 ${escHtml(p.dueno || "Sin dueño")}</span></div>
+          <dl>${S77_CAMPOS.filter(c => c[0] !== "dueno").map(([k, t]) => `<dt>${t}</dt><dd>${escHtml(p[k] || "—")}</dd>`).join("")}</dl>
+          ${v ? `<div class="s77-vivo ${v[1]}"><small>Hoy</small><b>${escHtml(v[0])}</b></div>` : `<div class="s77-vivo"><small>Hoy</small><b>Se ve en Reportes</b></div>`}
+          <div class="s77-acc"><button type="button" onclick="${p.ir}">Abrir</button>${ed ? `<button type="button" onclick="s77Editar('${p.id}')">Editar</button>` : ""}</div></div>`;
+    };
+    openSheet(`<div class="s77"><h2>🗺️ Mapa del sistema</h2>
+      <p class="s77-int">Un sistema no es una app: es saber, en cada proceso, <b>qué entra, qué pasa, quién lo revisa, qué resultado se espera y cómo se mide</b>. Si un proceso no tiene dueño, es de todos… y por eso de nadie.</p>
+      <div class="s77-g">${L.map(tarjeta).join("")}</div>
+      <div class="s77-pie"><button type="button" class="btn-outline" onclick="s77Copiar()">Copiar todo (para Excel o la presentación)</button><button type="button" class="btn-primary" onclick="closeSheet()">Cerrar</button></div>
+      ${ed ? `<p class="s77-nota">Los textos son un borrador. Toca <b>Editar</b> para poner el dueño, la meta y cómo se mide de verdad.</p>` : ""}</div>`);
+    try { document.getElementById("sheet").classList.add("stu-ancho"); } catch (e) {}
+}
+function s77Editar(id) {
+    if (!s77Puede()) return showAggressiveToast("El mapa lo editan Desarrollo y Jefatura.");
+    const p = s77Proc().find(x => x.id === id); if (!p) return;
+    openSheet(`<div class="s77"><h2>${p.ic} ${escHtml(p.n)}</h2>
+      ${S77_CAMPOS.map(([k, t]) => `<label class="s77-f"><span>${t}</span><textarea id="s77_${k}" rows="2">${escHtml(p[k] || "")}</textarea></label>`).join("")}
+      <div class="s77-pie"><button type="button" class="btn-outline" onclick="s77Mapa()">Regresar</button><button type="button" class="btn-primary" onclick="s77Guardar('${id}')">Guardar</button></div></div>`);
+    try { document.getElementById("sheet").classList.add("stu-ancho"); } catch (e) {}
+}
+function s77Guardar(id) {
+    if (!s77Puede()) return;
+    const o = {}; S77_CAMPOS.forEach(([k]) => { const el = document.getElementById("s77_" + k); if (el) o[k] = el.value.trim().slice(0, 300); });
+    o.por = stuQuienSoy(); o.ts = Date.now();
+    store.config = store.config || {}; store.config.mapaSistema = store.config.mapaSistema || {}; store.config.mapaSistema[id] = o;
+    try { savePatch({ ["config/mapaSistema/" + id]: o }); } catch (e) {}
+    showAggressiveToast("Guardado en el mapa del sistema."); s77Mapa();
+}
+function s77Copiar() {
+    const L = s77Proc();
+    const t = ["Proceso\t" + S77_CAMPOS.map(c => c[1]).join("\t") + "\tHoy"].concat(L.map(p => [p.n].concat(S77_CAMPOS.map(([k]) => String(p[k] || "").replace(/\s+/g, " "))).concat([(p.vivo && (s77Vivo(p.vivo) || [""])[0]) || ""]).join("\t"))).join("\n");
+    const ok = () => showAggressiveToast("Copiado. Pégalo en Excel o en tu presentación.");
+    try { navigator.clipboard.writeText(t).then(ok, () => { s56CopiarViejo(t); }); } catch (e) { s56CopiarViejo(t); }
+}
+(function () {
+    try {
+        const sec = S60_MENU.find(s => s.t === "Reportes");
+        if (sec && !sec.it.some(x => x[0] === "Mapa del sistema")) sec.it.unshift(["Mapa del sistema", S60_STAFF]);
+        S60_FALTAN["Mapa del sistema"] = ["s77Mapa()", "", () => `<em class="s77-mi">🗺️</em>`];
+    } catch (e) {}
+    const st = document.createElement("style");
+    st.textContent = `
+.s77 h2 { margin: 0 0 6px; }
+.s77-int { margin: 0 0 14px; font-size: 13.5px; color: #475569; line-height: 1.45; }
+.s77-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.s77-t { border: 1px solid #DCE3ED; border-top: 4px solid #1D3F94; border-radius: 4px; padding: 12px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+.s77-cab { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.s77-cab b { font-size: 15px; color: #0F1E4A; flex: 1; min-width: 120px; }
+.s77-ic { font-size: 20px; }
+.s77-due { font-size: 12px; font-weight: 700; background: #E8EEFA; color: #1D3F94; padding: 3px 8px; border-radius: 3px; }
+.s77-t dl { margin: 0; display: grid; grid-template-columns: 120px 1fr; gap: 4px 8px; font-size: 12.5px; }
+.s77-t dt { color: #66758C; font-weight: 600; }
+.s77-t dd { margin: 0; color: #15264A; }
+.s77-vivo { display: flex; align-items: baseline; gap: 8px; padding: 6px 8px; background: #F1F5F9; border-radius: 3px; }
+.s77-vivo small { color: #66758C; font-weight: 700; text-transform: uppercase; font-size: 10.5px; }
+.s77-vivo b { font-size: 13.5px; color: #334155; }
+.s77-vivo.ok { background: #E8F5EE; } .s77-vivo.ok b { color: #166534; }
+.s77-vivo.mal { background: #FDECEE; } .s77-vivo.mal b { color: #9C0006; }
+.s77-acc { display: flex; gap: 6px; margin-top: auto; }
+.s77-acc button { flex: 1; height: 34px; border: 1px solid #C9D5EA; background: #fff; color: #1D3F94; font: 700 13px inherit; border-radius: 3px; cursor: pointer; }
+.s77-acc button:first-child { background: #1D3F94; color: #fff; border-color: #1D3F94; }
+.s77-pie { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; } .s77-pie > * { flex: 1; }
+.s77-nota { font-size: 12px; color: #66758C; margin: 8px 0 0; }
+.s77-f { display: block; margin: 0 0 10px; } .s77-f span { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 3px; }
+.s77-f textarea { width: 100%; box-sizing: border-box; font: 14px inherit; padding: 8px; border: 1px solid #C9D5EA; border-radius: 3px; resize: vertical; }
+.s77-mi { font-style: normal; font-size: 18px; }
+`;
+    document.head.appendChild(st);
 })();
 </script>
 </body>

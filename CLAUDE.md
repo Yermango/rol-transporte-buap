@@ -389,3 +389,16 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
 - Asignación: `parseAsig` (bloques HR/BUS/CLAVE/Kms Lleno/Vac/Tot; título 1–2 filas arriba; columna «Origen» SD → San Diego). Se guarda compacta en localStorage `kmstu.saved.asig` y en la nube `operaciones_v6_base/asignacion/<inicio de semana>` + `asignacionIndice` (regla nueva en firebase/reglas-firebase.json; si no se publica, solo queda en el equipo). `prepPlan(D)` baja de la nube la semana que falte y el rol del día.
 - Km de cada corrida (Plantilla, rol y Monitor): hoja Horario (ruta + hora) y, si no está, la Asignación (`kmFromAsig`: ruta+hora ±5 min → unidad+hora → km más común de la ruta).
 - Reportes › Archivos: tipo nuevo AG (nombre con «asignaci»/«asiganci») → `kmGuardarAsig` en el marco oculto de kilometraje. Etiqueta MO = «Monitor (lo real)». Ayuda de Archivos corregida.
+
+## 5.26 · Notas del editor (noche 6/dic) (capa_s76.js + cambios puntuales)
+- Flota: `flAsignacionDelDia` (s76) encima los cambios del día (corridas cuya unidad u operador ya no es el del rol) aunque la Flota esté fijada (manual) o venga del Monitor. Gana la corrida cambiada más reciente que ya empezó. Un operador no queda en dos unidades.
+- Headcount (index, renderHeadcount): la columna de ruta y «Sin rol» salen de lo que trae HOY cada operador con los cambios (`rolHoy`, sin canceladas); si le quitaron todo dice «Sin corridas hoy (se las cambiaron) · era …».
+- Activas: `stuRutaSinDefinir(t)` → aviso «Ruta sin definir» (rojo, como el permiso) en la fila de escritorio y en la tarjeta del teléfono. No cuenta guardias ni apoyos.
+- Pendientes: la barra «Mes ‹ Hoy › + Permiso o préstamo» queda fija (sticky) en `.pdp-cuerpo`.
+- Escritorio: la barra lateral (#seg, 232 px) y la Campana (380/320 px) siempre visibles; módulos, Pendientes, ventanas (.overlay) e Indicadores se acomodan entre las dos (variables --s76i / --s76d). Tocar una sección cierra la ventana o Pendientes. Se quitó la regla de s73 que ponía los módulos a pantalla completa.
+- Reportes: esquinas casi rectas (2 px) en Reportes y en los módulos dentro de Reportes. PU con filtro: gráfica por día (desde idx[d].o / idx[d].u), horas y rutas salen de esa unidad/operador. Cuadro de honor en PU (rutas, operadores y unidades más puntuales) y en Cambios (`cpHonor`: más cambiadas / unidades sin cambios). Excesos y Eventos: el filtro de Reportes se pasa a su buscador (#fQ, búsqueda por palabras) y todo se recalcula; cuadro de honor = operadores que manejaron (SMart) y no tuvieron excesos/eventos (`DATA.choferes`), y deshonor de manejo brusco (#condMal).
+
+## 5.27 · Mapa del sistema (capa_s77.js) · un solo cambio (Kaizen)
+- Idea del video «No necesitas más disciplina, necesitas mejores sistemas»: cada proceso responde qué entra, qué pasa, quién lo revisa (dueño), resultado esperado y cómo se mide (+ meta).
+- Menú › Reportes › «Mapa del sistema» (S60_MENU + S60_FALTAN). 11 procesos en `S77_PROC` (borrador). Lo ve el personal; editan Desarrollo y Jefatura → nube `config/mapaSistema/<id>` (con por y ts).
+- «Hoy» en vivo donde la app ya puede medir: rol creado, asistencia %, unidades en taller, pendientes vencidos, entregas sin confirmar, cambios del día. Botón Abrir lleva al lugar; «Copiar todo» deja una tabla para Excel o la presentación.
