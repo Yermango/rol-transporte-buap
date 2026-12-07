@@ -9971,7 +9971,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "5.27 · Mapa del sistema: cada proceso con qué entra, qué pasa, dueño, resultado y cómo se mide";
+const STU_VERSION = "5.28 · Actualizaciones en la campana, Sugerencias y Calendario en la barra, encabezado fijo en Pendientes, Reportes con letra Inter y gráficas animadas";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -18865,7 +18865,7 @@ function stuAbrirModulo(clave) {
     caja.className = "modulo-caja";
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.27"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.28"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -24920,7 +24920,7 @@ window.STU_PUENTE.op = {
         const g = punCacheLeer(fecha) || {}, notas = Object.assign({}, g.notas || {});
         // lo último de la nube (otro equipo pudo haber justificado mientras tanto)
         if (R58.nube()) { try { const v = (await firebase.database().ref(PUN_RAIZ + "/" + fecha + "/puntualidadNotas/" + clave).once("value")).val(); if (v) notas[clave] = v; else delete notas[clave]; } catch (e) {} }
-        const n = Object.assign({}, notas[clave] || {}, { [campo]: valor, por: R58.quien(), ts: Date.now() });
+        const n = Object.assign({}, notas[clave] || {}, { [campo]: valor, por: R58.quien(), ts: Date.now(), emo: (typeof s62Emoji === "function" && s62Emoji()) || "" }); // 5.28: con su emoji
         if (!n.m && !n.t) delete notas[clave]; else notas[clave] = n;
         if (g.filas) { g.notas = notas; punCacheGuardar(fecha, g); }
         if (punDiaDatos && punDiaDatos.fecha === fecha) { punNotas = notas; punDiaDatos.notas = notas; }
@@ -26933,15 +26933,210 @@ function s77Copiar() {
 .s77-vivo.ok { background: #E8F5EE; } .s77-vivo.ok b { color: #166534; }
 .s77-vivo.mal { background: #FDECEE; } .s77-vivo.mal b { color: #9C0006; }
 .s77-acc { display: flex; gap: 6px; margin-top: auto; }
-.s77-acc button { flex: 1; height: 34px; border: 1px solid #C9D5EA; background: #fff; color: #1D3F94; font: 700 13px inherit; border-radius: 3px; cursor: pointer; }
+.s77-acc button { flex: 1; height: 34px; border: 1px solid #C9D5EA; background: #fff; color: #1D3F94; font-size: 13px; font-weight: 700; font-family: inherit; border-radius: 3px; cursor: pointer; }
 .s77-acc button:first-child { background: #1D3F94; color: #fff; border-color: #1D3F94; }
 .s77-pie { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; } .s77-pie > * { flex: 1; }
 .s77-nota { font-size: 12px; color: #66758C; margin: 8px 0 0; }
 .s77-f { display: block; margin: 0 0 10px; } .s77-f span { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 3px; }
-.s77-f textarea { width: 100%; box-sizing: border-box; font: 14px inherit; padding: 8px; border: 1px solid #C9D5EA; border-radius: 3px; resize: vertical; }
+.s77-f textarea { width: 100%; box-sizing: border-box; font-size: 14px; font-family: inherit; padding: 8px; border: 1px solid #C9D5EA; border-radius: 3px; resize: vertical; }
 .s77-mi { font-style: normal; font-size: 18px; }
 `;
     document.head.appendChild(st);
+})();
+// ===================== 5.28 · Capa s78 =====================
+// Notas del modo editor (7/dic, mañana):
+// 1) Campana › «Actualizaciones» (escritorio): bitácora del día de lo que NO es cambio de unidad u operador
+//    (pendientes, estados del personal y de unidades, archivos, incidencias…), con quién lo hizo, buscador y
+//    «Borrar» solo para quien lo hizo. Borrar QUITA EL RENGLÓN DE LA LISTA, no deshace lo que se hizo;
+//    Desarrollo sigue viendo los borrados. Nube: operaciones_v6_base/actualizaciones/<día>/<id> (regla nueva).
+// 2) Barra lateral (escritorio): «Calendario» y «Sugerencias» arriba de Pendientes.
+//    Sugerencias = ideas de cualquier persona para mejorar el sistema → operaciones_v6/sugerencias/<id>.
+// 3) Pendientes › cronograma: la tabla llena el espacio y su encabezado queda fijo.
+const S78 = { lista: {}, dia: "", ref: null, q: "" };
+function s78Hoy() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function s78Uid() { try { return (typeof s69Uid === "function" && s69Uid()) || (firebase.auth().currentUser || {}).uid || ""; } catch (e) { return ""; } }
+function s78Emoji() { try { return (typeof s62Emoji === "function" && s62Emoji()) || ""; } catch (e) { return ""; } }
+// Registra una actualización. tipo: pendiente | personal | unidad | archivo | incidencia | otro
+function stuActualizacion(tipo, txt) {
+    try {
+        if (!txt) return;
+        const dia = s78Hoy(), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const o = { ts: Date.now(), tipo: String(tipo || "otro"), txt: String(txt).slice(0, 240), por: stuQuienSoy(), uid: s78Uid(), emo: s78Emoji() };
+        if (dia === S78.dia) { S78.lista[id] = o; s78Pintar(); }
+        if (typeof stuNubeLista === "function" && stuNubeLista()) firebase.database().ref(STU_BASE_RAIZ + "/actualizaciones/" + dia + "/" + id).set(o).catch(() => {});
+    } catch (e) {}
+}
+function s78Escuchar() {
+    try {
+        const dia = s78Hoy();
+        if (S78.dia === dia && S78.ref) return;
+        if (S78.ref) S78.ref.off();
+        S78.dia = dia; S78.lista = {};
+        if (!(typeof stuNubeLista === "function" && stuNubeLista())) return;
+        S78.ref = firebase.database().ref(STU_BASE_RAIZ + "/actualizaciones/" + dia);
+        S78.ref.on("value", s => { S78.lista = s.val() || {}; s78Pintar(); });
+    } catch (e) {}
+}
+function s78Visibles() {
+    const dev = (() => { try { return stuAreaVerificada() === "Desarrollo"; } catch (e) { return false; } })();
+    const q = (S78.q || "").toLowerCase();
+    return Object.entries(S78.lista).map(([id, o]) => Object.assign({ id }, o))
+        .filter(o => o && o.txt && (!o.borrado || dev) && (!q || (o.txt + " " + o.por).toLowerCase().includes(q)))
+        .sort((a, b) => b.ts - a.ts);
+}
+function s78Html() {
+    const yo = s78Uid(), L = s78Visibles();
+    const hora = t => new Date(t).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+    const fila = o => `<div class="s78-it${o.borrado ? " borr" : ""}" data-id="${tabAttr(o.id)}"><span class="s78-emo">${escHtml(o.emo || "🙂")}</span>
+        <div class="s78-tx"><span>${o.uid && o.uid === yo ? '<em class="s78-yo">Tú</em> ' : ""}${escHtml(o.txt)}</span><small>${escHtml(stuSinClave ? stuSinClave(o.por) : o.por)} · ${hora(o.ts)}${o.borrado ? " · borrado" : ""}</small></div>
+        ${o.uid && o.uid === yo && !o.borrado ? `<button type="button" class="s78-del" title="Quitar de la lista (no deshace lo que se hizo)" aria-label="Quitar de la lista" onclick="s78Borrar('${tabAttr(o.id)}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></button>` : ""}</div>`;
+    return `<input class="s78-q" type="search" placeholder="Buscar: vacaciones, pendiente, 8063…" value="${escHtml(S78.q)}" oninput="S78.q=this.value;s78Pintar(true)">
+      <div class="camp-nota">Lo que se hizo hoy que no es cambio de unidad u operador. Puedes quitar de la lista lo tuyo; no deshace lo que se hizo.</div>
+      <div class="s78-lista">${L.length ? L.map(fila).join("") : `<div class="camp-vacio">${S78.q ? "Sin resultados." : "Todavía no hay actualizaciones hoy."}</div>`}</div>`;
+}
+function s78Pintar(soloLista) {
+    try {
+        if (campanaTab !== 4) { actualizarContadorCampana(); return; }
+        document.querySelectorAll(".camp").forEach(c => {
+            const l = c.querySelector(".camp-lista"); if (!l) return;
+            if (soloLista) { const x = l.querySelector(".s78-lista"); if (x) { const t = document.createElement("div"); t.innerHTML = s78Html(); x.replaceWith(t.querySelector(".s78-lista")); return; } }
+            l.innerHTML = s78Html();
+        });
+    } catch (e) {}
+}
+function s78Borrar(id) {
+    const o = S78.lista[id]; if (!o || o.uid !== s78Uid()) return;
+    const el = document.querySelector(`.s78-it[data-id="${id}"]`); if (el) el.classList.add("sale");
+    setTimeout(() => {
+        o.borrado = { ts: Date.now(), por: stuQuienSoy() }; s78Pintar();
+        try { firebase.database().ref(STU_BASE_RAIZ + "/actualizaciones/" + S78.dia + "/" + id + "/borrado").set(o.borrado).catch(() => {}); } catch (e) {}
+    }, 300);
+}
+// pestaña nueva en la campana (solo escritorio)
+(function () {
+    try {
+        CAMPANA_PESTANAS[4] = { id: "actualizaciones", nombre: "Actualiz.", color: "#0F6E56", ico: '<path d="M12 8v4l3 2"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><path d="M3 4v5h5"/>' };
+        const vis = () => { const pc = document.body.classList.contains("pc-view"); const i = CAMPANA_VISIBLES.indexOf(4); if (pc && i < 0) CAMPANA_VISIBLES.push(4); if (!pc && i >= 0) { CAMPANA_VISIBLES.splice(i, 1); if (campanaTab === 4) campanaTab = 0; } };
+        const oR = renderCampana; renderCampana = function () { vis(); s78Escuchar(); return oR.apply(this, arguments); };
+        const oC = campanaConteos; campanaConteos = function () { const n = oC.apply(this, arguments); n[4] = s78Visibles().filter(o => !o.borrado).length; return n; };
+        const oL = campanaHtmlLista; campanaHtmlLista = function (i) { return i === 4 ? s78Html() : oL.apply(this, arguments); };
+    } catch (e) { console.error("s78 campana", e); }
+    // qué se anota solo
+    try {
+        const oP = pdGuardar; pdGuardar = function (p) {
+            const antes = p && pdDatos[p.id] ? Object.assign({}, pdDatos[p.id]) : null;
+            const r = oP.apply(this, arguments);
+            try { const t = String(p.texto || "").replace(/^[^\p{L}\p{N}]+/u, "").slice(0, 80) + (p.unidad ? " · U " + p.unidad : "");
+                if (!antes) stuActualizacion("pendiente", "Agregó pendiente: " + t);
+                else if (antes.estado !== p.estado) stuActualizacion("pendiente", (p.estado === "hecho" ? "Marcó hecho: " : p.estado === "anulado" ? "Anuló pendiente: " : "Reabrió pendiente: ") + t);
+                else stuActualizacion("pendiente", "Editó pendiente: " + t); } catch (e) {}
+            return r; };
+    } catch (e) {}
+    try {
+        const oE = stuGuardarEstadoOp; stuGuardarEstadoOp = function (nombre, estado) {
+            const antes = getReasonForEntity(nombre) || "Disponible"; const r = oE.apply(this, arguments);
+            try { const des = getReasonForEntity(nombre) || "Disponible"; if (des !== antes) stuActualizacion("personal", (typeof stuSinClave === "function" ? stuSinClave(nombre) : nombre) + ": " + antes + " → " + des); } catch (e) {}
+            return r; };
+    } catch (e) {}
+    try {
+        const oU = stuGuardarEstadoUnidad; stuGuardarEstadoUnidad = function (u, estado) { const r = oU.apply(this, arguments); stuActualizacion("unidad", "Unidad " + u + " → " + estado); return r; };
+    } catch (e) {}
+    try {
+        const oS = sgGuardar; sgGuardar = function (id) {
+            let t = null; try { const i = decodeURIComponent(id); t = (store.days[store.currentDay].trips || []).find(x => String(x.id) === i); } catch (e) {}
+            const nota = String((document.getElementById("sgNota") || {}).value || "").trim(), inc = !!(document.getElementById("sgInc") || {}).checked;
+            const r = oS.apply(this, arguments);
+            try { if (t) stuActualizacion("incidencia", (nota || inc ? (inc ? "Agregó incidencia" : "Agregó comentario") : "Borró comentario") + " en " + t.h + " " + formatRouteName(t.o, t.d) + (nota ? ": " + nota.slice(0, 90) : "")); } catch (e) {}
+            return r; };
+    } catch (e) {}
+    try { if (window.STU_PUENTE) window.STU_PUENTE.actualizacion = (tipo, txt) => stuActualizacion(tipo, txt); } catch (e) {}
+})();
+// ---------- 2) Calendario y Sugerencias en la barra lateral ----------
+function s78Sugerencia() {
+    const dev = (() => { try { return stuAreaVerificada() === "Desarrollo"; } catch (e) { return false; } })();
+    openSheet(`<div class="s78-sug"><h2>💡 Sugerencias</h2>
+      <p class="s78-int">¿Algo es difícil, falta algo o tienes una idea? Escríbelo con tus palabras. Le llega a Desarrollo con tu nombre.</p>
+      <div class="s78-tipos">${["Es difícil de usar", "Me falta algo", "Algo no funciona", "Idea nueva"].map((t, i) => `<button type="button" class="${i ? "" : "on"}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${t}</button>`).join("")}</div>
+      <label class="s78-l">¿En qué parte de la app?<select id="s78Donde">${["Activas", "Tablero", "Flota", "Avisos y campana", "Pendientes y calendario", "Reportes", "Menú", "App de operadores", "Otra"].map(x => `<option>${x}</option>`).join("")}</select></label>
+      <label class="s78-l">Tu idea<textarea id="s78Txt" rows="4" placeholder="Que el calendario avise un día antes de que termine un permiso"></textarea></label>
+      <p class="s78-err" id="s78Err"></p>
+      <div class="s78-pie"><button type="button" class="btn-outline" onclick="closeSheet()">Cancelar</button><button type="button" class="btn-primary" onclick="s78Enviar()">Enviar idea</button></div>
+      ${dev ? `<h3 class="s78-h3">Recibidas</h3><div id="s78Rec" class="s78-rec">Cargando…</div>` : ""}</div>`);
+    if (dev) s78Recibidas();
+}
+function s78Enviar() {
+    const t = (document.getElementById("s78Txt").value || "").trim();
+    if (!t) { document.getElementById("s78Err").textContent = "Escribe tu idea primero."; return; }
+    const tipo = (document.querySelector(".s78-tipos .on") || {}).textContent || "Idea nueva";
+    const o = { ts: Date.now(), tipo, donde: document.getElementById("s78Donde").value, txt: t.slice(0, 1000), por: stuQuienSoy(), uid: s78Uid(), emo: s78Emoji(), estado: "nueva" };
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    try { savePatch({ ["sugerencias/" + id]: o }); } catch (e) {}
+    closeSheet(); s78Festejo("¡Gracias! Tu idea ya le llegó a Desarrollo.");
+}
+function s78Recibidas() {
+    try {
+        const pinta = v => { const el = document.getElementById("s78Rec"); if (!el) return; const L = Object.values(v || {}).sort((a, b) => b.ts - a.ts);
+            el.innerHTML = L.length ? L.map(o => `<div class="s78-it"><span class="s78-emo">${escHtml(o.emo || "🙂")}</span><div class="s78-tx"><span><b>${escHtml(o.tipo)}</b> · ${escHtml(o.donde || "")}</span><span>${escHtml(o.txt)}</span><small>${escHtml(stuSinClave ? stuSinClave(o.por) : o.por)} · ${new Date(o.ts).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></div></div>`).join("") : '<p class="s78-int">Todavía no hay ideas.</p>'; };
+        if (store.sugerencias) pinta(store.sugerencias);
+        firebase.database().ref("operaciones_v6/sugerencias").limitToLast(100).once("value").then(s => { store.sugerencias = s.val() || {}; pinta(store.sugerencias); }).catch(() => pinta(store.sugerencias));
+    } catch (e) {}
+}
+function s78Festejo(txt) {
+    const d = document.createElement("div"); d.className = "s78-fest"; d.innerHTML = `<span class="s78-cor">💚</span><b>${escHtml(txt)}</b>`;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 2400);
+}
+function s78Barra() {
+    try {
+        const pend = document.querySelector("#seg .nav-anotar-pc"); if (!pend) return;
+        // 5.28: Modo editor y Notas van dentro de la barra, arriba de Calendario (antes flotaban encima de los botones)
+        const cj = document.getElementById("s72Caja"), pc = document.body.classList.contains("pc-view");
+        if (cj && pc && cj.parentNode !== pend.parentNode) { const ref = document.getElementById("s78Cal") || pend; ref.before(cj); cj.classList.add("s78-enbarra"); }
+        if (cj && !pc && cj.classList.contains("s78-enbarra")) { cj.classList.remove("s78-enbarra"); document.body.appendChild(cj); }
+        if (document.getElementById("s78Cal")) { if (cj && pc && cj.nextElementSibling !== document.getElementById("s78Cal")) document.getElementById("s78Cal").before(cj); return; }
+        const mk = (id, ico, t, fn) => { const b = document.createElement("button"); b.type = "button"; b.id = id; b.className = "s78-nav"; b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg><span>${t}</span>`; b.onclick = fn; return b; };
+        pend.before(mk("s78Cal", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>', "Calendario", () => { try { agAbrir(); } catch (e) { pdAbrir("mios"); } }));
+        pend.before(mk("s78Sug", '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>', "Sugerencias", s78Sugerencia));
+    } catch (e) {}
+}
+(function () {
+    const st = document.createElement("style");
+    st.textContent = `
+.s78-nav { display: none; }
+body.pc-view .s78-nav { display: flex; align-items: center; gap: 10px; width: calc(100% - 24px); margin: 0 12px 8px; padding: 9px 14px; border: 1px solid rgba(255,255,255,.28); border-radius: 10px; background: rgba(255,255,255,.08); color: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
+body.pc-view .s78-nav:hover { background: rgba(255,255,255,.18); }
+body.pc-view .s78-nav svg { width: 18px; height: 18px; flex: none; }
+#s72Caja.s78-enbarra { position: static; margin: 0 12px 10px; display: flex; gap: 6px; flex-wrap: nowrap; }
+#s72Caja.s78-enbarra .s72-b { flex: 1 1 auto; padding: 8px 9px; font-size: 12px; box-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s78-q { width: 100%; box-sizing: border-box; height: 36px; border: 1px solid #C9D5EA; border-radius: 8px; padding: 0 10px; font-size: 14px; font-family: inherit; margin: 0 0 8px; }
+.s78-lista { display: flex; flex-direction: column; gap: 6px; }
+.s78-it { display: flex; gap: 8px; align-items: flex-start; background: #fff; border: 1px solid #E3E9F3; border-radius: 8px; padding: 8px 10px; transition: opacity .3s, transform .3s; }
+.s78-it.sale { opacity: 0; transform: translateX(24px); }
+.s78-it.borr { opacity: .55; text-decoration: line-through; }
+.s78-emo { font-size: 18px; line-height: 1.2; }
+.s78-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; color: #15264A; }
+.s78-tx small { color: #66758C; font-size: 12px; }
+.s78-yo { font-style: normal; font-size: 11px; font-weight: 700; background: #E1F5EE; color: #085041; padding: 1px 5px; border-radius: 4px; }
+.s78-del { border: 1px solid #F0C9CB; background: #fff; color: #A3141B; border-radius: 6px; width: 30px; height: 30px; display: grid; place-items: center; cursor: pointer; flex: none; }
+.s78-del svg { width: 16px; height: 16px; }
+.s78-sug h2 { margin: 0 0 6px; } .s78-int { font-size: 14px; color: #475569; margin: 0 0 12px; }
+.s78-tipos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.s78-tipos button { border: 1px solid #C9D5EA; background: #fff; border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; font-family: inherit; color: #1D3F94; cursor: pointer; }
+.s78-tipos button.on { background: #1D3F94; color: #fff; border-color: #1D3F94; }
+.s78-l { display: block; font-size: 13px; font-weight: 700; color: #475569; margin: 0 0 10px; }
+.s78-l select, .s78-l textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font-size: 14px; font-family: inherit; padding: 8px; border: 1px solid #C9D5EA; border-radius: 8px; }
+.s78-err { color: #B91C1C; font-size: 13px; min-height: 18px; margin: 0; }
+.s78-pie { display: flex; gap: 8px; } .s78-pie > * { flex: 1; }
+.s78-h3 { margin: 18px 0 8px; font-size: 15px; } .s78-rec { display: flex; flex-direction: column; gap: 6px; }
+.s78-fest { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 99999; background: #E1F5EE; color: #085041; border: 1px solid #9FE1CB; border-radius: 12px; padding: 12px 18px; display: flex; gap: 10px; align-items: center; font-size: 15px; animation: s78in .35s ease both; box-shadow: 0 8px 24px rgba(4,52,44,.18); }
+.s78-cor { font-size: 22px; animation: s78cor 1s ease-out; }
+@keyframes s78in { from { opacity: 0; transform: translate(-50%, 16px); } }
+@keyframes s78cor { 0% { transform: scale(.3); } 40% { transform: scale(1.4) translateY(-6px); } 100% { transform: scale(1); } }
+.pdp-cuerpo:has(> .ntl) { display: flex; flex-direction: column; overflow: hidden; }
+.pdp-cuerpo > .ntl { flex: 1; min-height: 0; max-height: none; }
+`;
+    document.head.appendChild(st);
+    const oM = typeof renderMenu === "function" ? null : null;
+    setInterval(s78Barra, 1500); setTimeout(s78Barra, 300);
 })();
 </script>
 </body>
