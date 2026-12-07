@@ -420,6 +420,15 @@ body.captura #bSalCap.tenue{opacity:.12}body.captura #bSalCap.tenue:hover{opacit
   .fld,.fld select,.fld input{width:100%;min-width:0}
   .fld{flex:1 1 140px}
 }
+/* 5.26 · cuadro de honor y de deshonor */
+.s76cond{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}.s76cond h3{margin:0 0 8px;font-size:14px}
+@media (max-width:760px){.s76cond{grid-template-columns:1fr}}
+.s76h{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #EEF2F6;font-size:13px}
+.s76h.mal{grid-template-columns:22px minmax(0,1fr) 90px auto}
+.s76h .i{font-weight:800;color:#1F8A4C;text-align:center}.s76h.mal .i{color:#C8343C}
+.s76h .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.s76h .nm small{margin-left:6px;color:#8A97AA;font-weight:400}
+.s76h .n{font-weight:700;color:#166534;white-space:nowrap}.s76h.mal .n{color:#9C0006}
+.s76h .b{height:8px;background:#F1F5F9}.s76h .b i{display:block;height:100%;background:#E31B23}
 </style>
 </head>
 <body>
@@ -481,6 +490,8 @@ body.captura #bSalCap.tenue{opacity:.12}body.captura #bSalCap.tenue:hover{opacit
             <div class="legend"><span><i style="background:var(--leve)"></i>Leve</span><span><i style="background:var(--mod)"></i>Moderado</span><span><i style="background:var(--crit)"></i>Crítico</span></div>
             <div id="chOps"></div>
           </div>
+          <div class="ig-h" style="margin-top:14px"><span class="ig-n">🏅</span>Cuadro de honor · manejaron y sin excesos</div>
+          <div class="card ig-card"><div id="chHonor"></div></div>
         </div>
         <div id="igPuntos"></div>
       </div>
@@ -503,6 +514,7 @@ body.captura #bSalCap.tenue{opacity:.12}body.captura #bSalCap.tenue:hover{opacit
   <section class="view" id="v-conduccion">
     <div class="sec"><h2>Manejo brusco · frenados y giros</h2></div>
     <p class="hint">Del reporte «Eventos de conducción» del GPS. Severidad del GPS: Alta 3 o más · Media 2 a 2.9 · Baja menos de 2.</p>
+    <div class="s76cond"><div class="card"><h3>⚠️ Más eventos de manejo brusco</h3><div id="condMal"></div></div><div class="card"><h3>🏅 Cuadro de honor · manejaron y sin eventos</h3><div id="condBien"></div></div></div>
     <div class="tw" style="max-height:720px"><table id="tCond"></table></div>
   </section>
 
@@ -681,7 +693,7 @@ const ENG = (() => {
       const d = toDateKey(r[c.ini]); const a = toSec(r[c.ini]), b = toSec(r[c.fin]);
       if (a === null) continue;
       const s = dayNum(d) + a; let e = dayNum(toDateKey(r[c.fin]) || d) + (b ?? a); if (e < s) e += 86400;
-      out.push({ unit, op, ruta: String(r[c.ruta] ?? '').trim(), s, e, ini: fmtT(a), fin: fmtT(b) });
+      out.push({ unit, op, ruta: String(r[c.ruta] ?? '').trim(), s, e, ini: fmtT(a), fin: fmtT(b), d });
     }
     return out.sort((x, y) => x.s - y.s);
   }
@@ -753,11 +765,16 @@ const ENG = (() => {
       if (p) { clave = p.clave; opName = p.nombre; }
       return { ...ev, op: opName || 'Sin operador', clave: clave === null ? '' : String(clave), opEstatus: p ? p.estatus : '', ruta, viaje: trip ? `${trip.ini}–${trip.fin}` : '', conf, metodo, smartNombre: trip ? trip.op : '', sinClave: !!trip && !p };
     };
+    // 5.26: quién manejó (SMart) para el cuadro de honor: los que manejaron y no tuvieron excesos ni eventos
+    const choferes = new Map();
+    trips.forEach(t => { const p = matchName(t.op, roster, cache); const key = p ? (p.clave || p.nombre) : t.op; const k = String(key);
+      if (!choferes.has(k)) choferes.set(k, { key: k, op: p ? p.nombre : t.op, clave: p && p.clave != null ? String(p.clave) : '', viajes: 0, dias: {} });
+      const c = choferes.get(k); c.viajes++; if (t.d) c.dias[t.d] = (c.dias[t.d] || 0) + 1; });
     const orden = (a, b) => a.ts - b.ts || a.unit - b.unit;
     const events = [...wf, ...ss].map(ligar).sort(orden);
     const conduccion = cond.map(ligar).sort(orden);
     const dates = [...new Set(events.concat(conduccion).map(e => e.date).filter(Boolean))].sort();
-    return { events, conduccion, stats: { wf: wf.length, ss: ss.length, cond: cond.length, trips: trips.length, roster: roster.length, dates,
+    return { events, conduccion, choferes: [...choferes.values()], stats: { wf: wf.length, ss: ss.length, cond: cond.length, trips: trips.length, roster: roster.length, dates,
       perifBajo: [wf.perifBajo || {}, ss.perifBajo || {}].reduce((m, o) => { Object.keys(o).forEach(k => m[k] = (m[k] || 0) + o[k]); return m; }, {}), libr: (wf.libr || 0) + (ss.libr || 0) + (cond.libr || 0) } };
   }
   return { build, norm, fmtT };
@@ -902,13 +919,13 @@ function base() {
   const d = $('#fDate').value, s = $('#fSrc').value, t = $('#fTurno').value, q = ENG.norm($('#fQ').value);
   return DATA.events.filter(e => (!d || e.date === d) && (!s || e.src === s) &&
     (!t || (t === 'A' ? e.t < 14 * 3600 : e.t >= 14 * 3600)) &&
-    (!q || ENG.norm(`${e.clave} ${e.op} ${e.unit} ${e.loc} ${e.ruta}`).includes(q)));
+    (!q || q.split(/\s+/).every(w => ENG.norm(`${e.clave} ${e.op} ${e.unit} ${e.loc} ${e.ruta}`).includes(w))));
 }
 function baseCond() {
   const d = $('#fDate').value, s = $('#fSrc').value, t = $('#fTurno').value, q = ENG.norm($('#fQ').value);
   return (DATA.conduccion || []).filter(e => (!d || e.date === d) && (!s || e.src === s) &&
     (!t || (t === 'A' ? e.t < 14 * 3600 : e.t >= 14 * 3600)) &&
-    (!q || ENG.norm(`${e.clave} ${e.op} ${e.unit} ${e.loc} ${e.ruta} ${e.tipo}`).includes(q)));
+    (!q || q.split(/\s+/).every(w => ENG.norm(`${e.clave} ${e.op} ${e.unit} ${e.loc} ${e.ruta} ${e.tipo}`).includes(w))));
 }
 const excesos = arr => { const v = $('#fSev').value; return arr.filter(e => e.esExceso && (!v || e.cat === v)); };
 
@@ -1203,6 +1220,17 @@ function opRows(opsMap) {
   });
 }
 
+/* 5.26 · Cuadro de honor: operadores que manejaron (SMart) y no tuvieron ninguno; los de más viajes primero */
+function honorDe(keysCon) {
+  const d = $('#fDate').value, q = ENG.norm($('#fQ').value);
+  return (DATA.choferes || []).map(c => ({ ...c, n: d ? (c.dias[d] || 0) : c.viajes }))
+    .filter(c => c.n > 0 && !keysCon.has(c.key) && !keysCon.has(c.op) && (!q || q.split(/\s+/).every(w => ENG.norm(`${c.clave} ${c.op}`).includes(w))))
+    .sort((a, b) => b.n - a.n).slice(0, 10);
+}
+function honorHTML(L, que) {
+  if (!(DATA.choferes || []).length) return `<div class="empty">Para el cuadro de honor hace falta el Monitor de servicio (SMart) de esos días.</div>`;
+  return L.length ? L.map((c, i) => `<div class="s76h"><span class="i">${i + 1}</span><span class="nm">${esc(c.op)}<small>${esc(c.clave || '')}</small></span><span class="n">${c.n} viaje${c.n > 1 ? 's' : ''} · 0 ${que}</span></div>`).join('') : `<div class="empty">Nadie sin ${que} con estos filtros.</div>`;
+}
 function renderTopOps(opsMap) {
   const rows = opRows(opsMap).filter(r => r.op !== 'Sin operador').sort((a, b) => b.score - a.score || b.n - a.n).slice(0, 10);
   const max = Math.max(1, ...rows.map(r => r.n));
@@ -1211,6 +1239,7 @@ function renderTopOps(opsMap) {
     <div class="tr">${['Crítico', 'Moderado', 'Leve'].map(s => r[s] ? `<div style="width:${r[s] / max * 100}%;background:${COL[s]}"></div>` : '').join('')}</div>
     <div class="n">${r.n}</div></div>`).join('') : '<div class="empty">Sin excesos con estos filtros</div>';
   document.querySelectorAll('#chOps .rbar').forEach(el => el.onclick = () => { opFilter = el.dataset.op; unitFilter = null; go('detalle'); });
+  const hb = document.getElementById('chHonor'); if (hb) hb.innerHTML = honorHTML(honorDe(new Set([...opsMap.keys()])), 'excesos');
 }
 
 /* tabla genérica ordenable */
@@ -1277,6 +1306,14 @@ function renderUni(uniMap) {
 }
 
 function renderCond(C) {
+  try { // 5.26: deshonor (más eventos) y honor (manejaron sin eventos)
+    const g = groupBy(C.filter(e => e.op && e.op !== 'Sin operador'), e => e.clave || e.op);
+    const mal = [...g.entries()].map(([k, a]) => ({ k, op: a[0].op, clave: a[0].clave, n: a.length, alta: a.filter(e => e.nivel === 'Alta').length })).sort((a, b) => b.n - a.n).slice(0, 10);
+    const mx = Math.max(1, ...mal.map(x => x.n));
+    $('#condMal').innerHTML = mal.length ? mal.map((x, i) => `<div class="s76h mal"><span class="i">${i + 1}</span><span class="nm">${esc(x.op)}<small>${esc(x.clave || '')}</small></span><span class="b"><i style="width:${x.n / mx * 100}%"></i></span><span class="n">${x.n}${x.alta ? ` · ${x.alta} alta` : ''}</span></div>`).join('') : '<div class="empty">Sin eventos con estos filtros.</div>';
+    const ks = new Set(); C.forEach(e => { ks.add(e.clave || e.op); ks.add(e.op); });
+    $('#condBien').innerHTML = honorHTML(honorDe(ks), 'eventos');
+  } catch (e) { console.error(e); }
   table('tCond', [
     { k: 'hora', t: 'Hora', sv: e => e.ts, f: e => `<b>${e.hora}</b>` },
     { k: 'unit', t: 'Unidad', f: e => `<b>${e.unit}</b>` },

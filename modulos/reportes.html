@@ -200,6 +200,12 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!impo
 .s74fil{background:#EEF3FF!important;border-color:#C9D4EE!important;margin-bottom:10px;font-size:14px}
 .s74ayuda{margin-top:8px;background:#F6F8FC;border:1px solid #D6DFEC;border-radius:8px;padding:8px 12px}.s74ayuda summary{cursor:pointer;font-weight:700;color:#1D3F94}.s74ayuda p{margin-top:6px;font-size:13.5px;line-height:1.5}
 
+/* 5.26 · Menos «redondo»: esquinas casi rectas, como Excel o Power BI */
+#app, #app *:not(.giro):not(.dot):not([class*="punto"]) { border-radius: 2px !important; }
+#app .s76honor .st { color: #1F8A4C; }
+.s76chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.s76chips span { font: 700 12px/1 Arial, sans-serif; padding: 5px 7px; background: #E8F5EE; color: #166534; border: 1px solid #BFE3CD; }
+
 </style>
 </head>
 <body>
@@ -583,7 +589,7 @@ function marcoOculto(nombre, q, listo) {
     const k = nombre + q;
     if (MARCOS[k] && MARCOS[k]._w) return ok(MARCOS[k]._w);
     const fr = document.createElement("iframe");
-    fr.src = nombre + ".html?" + q + "&v=5.25"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
+    fr.src = nombre + ".html?" + q + "&v=5.26"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
     fr.style.cssText = "position:fixed;left:-10000px;top:0;width:1300px;height:900px;border:0;visibility:hidden";
     const t = setTimeout(() => mal(new Error("el módulo " + nombre + " no cargó")), 45000);
     fr.onload = async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !listo(w); i++) await espera(100); clearTimeout(t); if (!listo(w)) return mal(new Error("el módulo " + nombre + " no está listo")); fr._w = w; ok(w); };
@@ -782,8 +788,16 @@ async function vistaPU() {
   }
   if (!tot) return cab("PU") + '<div class="c vacio">No hay puntualidad subida ' + txtRango() + ". Súbela en <b>Archivos</b> (puede ser el archivo del día o del mes completo).</div>";
   const pct = ok / tot * 100, tarde = tot - ok, falta = Math.max(0, Math.ceil(tot * .98 - ok));
+  // 5.26: con filtro, la gráfica por día, la de horas y las rutas salen solo de esa unidad u operador
+  const diaFil = d => { const R = idx[d]; if (!filActivo()) return [R.tot, R.ok]; let t = 0, k = 0;
+    if (FIL.op) Object.entries(R.o || {}).forEach(([n, v]) => { if (fOk([], [n])) { t += v[0]; k += v[1]; } });
+    else Object.entries(R.u || {}).forEach(([u, v]) => { if (fOk([u], [])) { t += v[0] + v[2]; k += v[1] + v[3]; } });
+    return [t, k]; };
+  if (filActivo()) { D.filas.forEach(x => { const r = x.ruta || "(sin ruta)"; const o = rut[r] = rut[r] || [0, 0]; o[0]++; const h = String(x.hp || "").slice(0, 2); if (/^\d\d$/.test(h)) { const q = hr[h] = hr[h] || [0, 0]; q[0]++; } }); }
+  const mejor = o => { const L = Object.entries(o).filter(([, v]) => v[0] > 0); const mn = Math.max(3, Math.round(L.reduce((s, [, v]) => s + v[0], 0) / Math.max(1, L.length) / 2));
+    return L.filter(([, v]) => v[0] >= mn).map(([k, v]) => [k, v[1] / v[0] * 100, v[1], v[0]]).sort((a, b) => b[1] - a[1] || b[3] - a[3]).slice(0, 6).map(([k, p, ok, n]) => [k, p, n1(p) + " % · " + n0(n) + " vueltas"]); };
   const peor = o => Object.entries(o).map(([k, v]) => [k, v[0] - v[1], v[0]]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, t, n]) => [k, t, t + " tarde · " + n1(100 - t / n * 100) + " %"]);
-  const porDia = grupos(D.dias.map(d => ({ d })), L => { let t = 0, k = 0; L.forEach(x => { t += idx[x.d].tot; k += idx[x.d].ok; }); return t ? k / t * 100 : 0; });
+  const porDia = grupos(D.dias.filter(d => !filActivo() || diaFil(d)[0] > 0).map(d => ({ d })), L => { let t = 0, k = 0; L.forEach(x => { const [a, b] = diaFil(x.d); t += a; k += b; }); return t ? k / t * 100 : 0; });
   const q = norm(S.pq), F = S.pf, puede = puedeJust();
   const ver = D.filas.filter(x => (F === "todas" || (F === "sinmot" && !x.m) || (F === "inc" && x.inc) || (F === "sr" && !x.hr)) && (!S.pm || motDe(x) === S.pm) && (!q || norm(x.u + " " + x.ruta + " " + x.op).includes(q)));
   const opcs = [["", "— Sin justificar —"]].concat(R58.pun.motivos.filter(m => !m.auto).map(m => [m.k, m.t]));
@@ -791,8 +805,9 @@ async function vistaPU() {
     '<div class="kpis">' + kpi("Puntualidad del periodo", n1(pct) + " %", n0(ok) + " de " + n0(tot) + ' a tiempo<br><span class="meta">Meta ' + R58.pun.META + " % · " + (falta ? "faltaron " + n0(falta) + " corridas" : "meta cumplida ✓") + "</span>", "grande" + (pct >= R58.pun.META ? " ok" : "")) +
     kpi("Llegaron tarde", n0(tarde), "de " + n0(tot) + " vueltas") + kpi("Sin registro en la geocerca", n0(sr), "no se sabe si llegó tarde") + kpi("Sin contar fallas de GPS", n1((ok + g) / tot * 100) + " %", "puntualidad real probable") + kpi("Por justificar", D.filas.filter(x => !x.m).length, "de " + D.filas.length + " impuntuales") + "</div>" +
     '<div class="c" style="margin-bottom:12px"><div class="st">Puntualidad por ' + PERS[S.per] + " · línea = meta " + R58.pun.META + " %</div>" + graf(porDia, v => v >= 98 ? "#1F8A4C" : v >= 95 ? "#C98A1B" : "#E31B23", { max: 100, linea: 98, lineaT: "meta 98 %", fmt: v => n1(v) }) + "</div>" +
-    '<div class="g3"><div class="c"><div class="st">Rutas más impuntuales</div>' + ranking(peor(rut)) + '</div><div class="c"><div class="st">Operadores más impuntuales</div>' + ranking(peor(op)) + '</div><div class="c"><div class="st">Unidades más impuntuales</div>' + ranking(peor(uni)) + "</div></div>" +
-    '<div class="g2"><div class="c"><div class="st">¿Por qué llegaron tarde?</div><div id="donaMot">' + donaMot(D.filas) + '</div></div><div class="c"><div class="st">Vueltas tarde por hora de salida</div>' + graf(Object.keys(hr).sort().map(h => [h, hr[h][0] - hr[h][1]]), "#E31B23", { etq: h => h + ":00" }) + "</div></div>" +
+    '<div class="g3"><div class="c"><div class="st">Rutas más impuntuales</div>' + ranking(filActivo() ? Object.entries(rut).sort((a, b) => b[1][0] - a[1][0]).slice(0, 6).map(([k, v]) => [k, v[0], v[0] + " tarde"]) : peor(rut)) + '</div><div class="c"><div class="st">Operadores más impuntuales</div>' + ranking(peor(op)) + '</div><div class="c"><div class="st">Unidades más impuntuales</div>' + ranking(peor(uni)) + "</div></div>" +
+    (filActivo() ? "" : '<div class="g3 s76honor"><div class="c"><div class="st">🏅 Rutas más puntuales</div>' + ranking(mejor(rut), { c: "#1F8A4C" }) + '</div><div class="c"><div class="st">🏅 Operadores más puntuales</div>' + ranking(mejor(op), { c: "#1F8A4C" }) + '</div><div class="c"><div class="st">🏅 Unidades más puntuales</div>' + ranking(mejor(uni), { c: "#1F8A4C" }) + "</div></div>") +
+    '<div class="g2"><div class="c"><div class="st">¿Por qué llegaron tarde?</div><div id="donaMot">' + donaMot(D.filas) + '</div></div><div class="c"><div class="st">Vueltas tarde por hora de salida</div>' + graf(Object.keys(hr).sort().map(h => [h, filActivo() ? hr[h][0] : hr[h][0] - hr[h][1]]), "#E31B23", { etq: h => h + ":00" }) + "</div></div>" +
     '<div class="c"><div class="st">Justificación de impuntuales</div><div class="chips" style="margin-bottom:8px">' + [["todas", "Todas (" + D.filas.length + ")"], ["sinmot", "Por justificar (" + D.filas.filter(x => !x.m).length + ")"], ["inc", "Con incidencia en Activas (" + D.filas.filter(x => x.inc).length + ")"], ["sr", "Sin registro (" + D.filas.filter(x => !x.hr).length + ")"]].map(([k, t]) => '<button data-pf="' + k + '" class="' + (F === k ? "on" : "") + '">' + t + "</button>").join("") + (S.pm ? '<span class="chip" style="background:#FFF1DD;color:#9a5c00">Motivo: ' + esc(motTxt(S.pm)) + "</span>" : "") + '<input class="bus" data-pq="1" placeholder="Buscar unidad, ruta u operador…" value="' + esc(S.pq) + '"></div>' +
     hoja("pun", [{ k: "d", t: "Día", w: 84, f: r => corto(r.d) }, { k: "u", t: "Unidad", w: 70, f: r => "<b>" + esc(r.u) + "</b>" }, { k: "ind", t: "Ida/Vuelta", w: 84 }, { k: "hp", t: "Programada", w: 92, num: 1 }, { k: "hr", t: "Real", w: 80, num: 1, f: r => r.hr || '<span class="mut">Sin registro</span>' }, { k: "min", t: "Min tarde", w: 80, num: 1, f: r => r.min == null ? "" : '<b style="color:#C8343C">+' + n1(r.min) + "</b>" }, { k: "ruta", t: "Ruta", w: 190 }, { k: "op", t: "Operador", w: 200 },
       { k: "inc", t: "Incidencia reportada (Activas)", w: 260, f: r => r.inc ? '<span class="inc">⚠ ' + esc(r.inc) + "</span>" : '<span class="mut">—</span>' },
@@ -856,6 +871,18 @@ async function vistaDI() {
     '<div class="c"><div class="st">Por unidad · toca un título para ordenar (como en Excel)</div>' + hoja("dslU", [{ k: "lugar", t: "Lugar", w: 70, num: 1, f: r => medalla(r) }, { k: "u", t: "Unidad", w: 80, f: r => "<b>" + r.u + "</b>" }, { k: "r", t: "km/l", w: 90, num: 1, f: r => chipR(r) }, { k: "dif", t: "vs promedio", w: 110, num: 1, f: r => r.dif === "" ? "—" : '<span style="font-weight:700;color:' + (r.dif >= 0 ? "#14703A" : "#B42318") + '">' + (r.dif > 0 ? "+" : "") + r.dif + " %</span>" }, { k: "cargas", t: "Cargas", w: 80, num: 1 }, { k: "l", t: "Litros", w: 90, num: 1, f: r => n1(r.l) }, { k: "km", t: "Km recorridos", w: 120, num: 1, f: r => n0(r.km) }, { k: "imp", t: "Importe", w: 110, num: 1, f: r => "$" + n0(r.imp) }, { k: "pkm", t: "$ por km", w: 90, num: 1, f: r => r.pkm === "" ? "—" : "$" + r.pkm.toFixed(2) }], filas) +
     '<div class="st" style="margin-top:14px">Cada carga</div>' + hoja("dsl", [{ k: "d", t: "Día", w: 84, f: r => corto(r.d) }, { k: "h", t: "Hora", w: 64 }, { k: "u", t: "Unidad", w: 72, f: r => "<b>" + r.u + "</b>" }, { k: "l", t: "Litros", w: 80, num: 1, f: r => n1(r.l) }, { k: "km", t: "Odómetro", w: 100, num: 1, f: r => n0(r.km) }, { k: "rec", t: "Km desde la carga anterior", w: 190, num: 1, f: r => r.rec === "" ? '<span class="mut">—</span>' : n0(r.rec) }, { k: "r", t: "km/l", w: 70, num: 1, f: r => r.r === "" ? "" : "<b>" + r.r.toFixed(2) + "</b>" }, { k: "pr", t: "Precio", w: 80, num: 1, f: r => r.pr ? "$" + r.pr.toFixed(2) : "" }, { k: "imp", t: "Importe", w: 100, num: 1, f: r => "$" + n0(r.imp) }, { k: "tk", t: "Ticket", w: 110 }], cargas) + "</div>";
 }
+// 5.26 · Cuadro de honor y de deshonor en Cambios: las unidades y operadores que más se cambiaron, y las unidades que no tuvieron ningún cambio
+function cpHonor(L) {
+  if (filActivo()) return "";
+  const cu = {}, co = {};
+  L.forEach(x => { if (x.tipo === "Unidad") { if (x.u) sumar(cu, "U " + String(x.u), 1); } else { if (x.opSal) sumar(co, sinClave(x.opSal), 1); } });
+  const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, v]) => [k, v, v + " cambio" + (v > 1 ? "s" : "")]);
+  let flota = []; try { flota = A.STU_PUENTE.flota().filter(f => !/taller/i.test(f.Estatus || "")).map(f => String(f.Unidad)); } catch (e) {}
+  const usadas = new Set(L.flatMap(x => [x.u, x.u2]).filter(Boolean).map(String));
+  const sin = flota.filter(u => !usadas.has(u)).sort();
+  return '<div class="g3 s76honor"><div class="c"><div class="st">⚠️ Unidades que más se cambiaron</div>' + ranking(top(cu), { c: "#E31B23" }) + '</div><div class="c"><div class="st">⚠️ Operadores que más se cambiaron (salieron)</div>' + ranking(top(co), { c: "#E31B23" }) +
+    '</div><div class="c"><div class="st">🏅 Unidades sin ningún cambio · ' + sin.length + "</div>" + (sin.length ? '<div class="s76chips">' + sin.slice(0, 40).map(u => "<span>" + esc(u) + "</span>").join("") + (sin.length > 40 ? "<span>+" + (sin.length - 40) + "</span>" : "") + "</div>" : '<p class="mut">Todas tuvieron algún cambio.</p>') + "</div></div>";
+}
 // Cambios programados (bitácora de cada día)
 async function vistaCP() {
   let L = []; try { L = R58.cambios(S.rangos.r[0], S.rangos.r[1]); } catch (e) {}
@@ -863,6 +890,7 @@ async function vistaCP() {
   const nU = L.filter(x => x.tipo === "Unidad").length, hechos = L.filter(x => x.est === "Realizado").length, mots = {}; L.forEach(x => sumar(mots, x.mot || "Sin motivo", 1));
   return cab("CP") + filTxt() + '<div class="kpis">' + kpi("Cambios", L.length, txtRango()) + kpi("De unidad", nU, "taller, falla, siniestro…") + kpi("De operador", L.length - nU, "falta, préstamo, permiso…") + kpi("Realizados", hechos, (L.length - hechos) + " deshechos o corregidos") + kpi("Vueltas movidas", L.reduce((s, x) => s + x.vueltas, 0), "corridas que cambiaron de mano") + "</div>" +
     '<div class="g2"><div class="c"><div class="st">Por qué se cambió</div>' + ranking(Object.entries(mots).sort((a, b) => b[1] - a[1]).slice(0, 10), { c: "#7C3AED" }) + '</div><div class="c"><div class="st">Cambios por ' + PERS[S.per] + "</div>" + graf(grupos(L, g => g.length), "#7C3AED") + "</div></div>" +
+    cpHonor(L) +
     '<div class="c"><div class="st">Bitácora</div>' + hoja("cp", [{ k: "d", t: "Día", w: 84, f: r => corto(r.d) }, { k: "h", t: "Hora vuelta", w: 90 }, { k: "ruta", t: "Ruta", w: 210 }, { k: "tipo", t: "Cambio", w: 96, f: r => '<span class="chip">' + r.tipo + "</span>" }, { k: "u", t: "Unidad", w: 120, f: r => r.u2 ? esc(r.u) + " → <b>" + esc(r.u2) + "</b>" : esc(r.u) }, { k: "opSal", t: "Sale", w: 180 }, { k: "opEnt", t: "Entra", w: 180 }, { k: "mot", t: "Motivo", w: 170 }, { k: "vueltas", t: "Vueltas", w: 74, num: 1 }, { k: "est", t: "Estado", w: 110, f: r => '<span class="chip ' + (r.est === "Realizado" ? "ok" : "warn") + '">' + r.est + "</span>" }, { k: "por", t: "Lo registró", w: 150, f: r => esc(sinClave(r.por)) }], L, { vacio: "No hubo cambios programados " + txtRango() + ".", nota: "Sale de la bitácora de cambios de cada día (Activas, Tablero y Flota). Solo aparecen los días que la app todavía tiene guardados." }) + "</div>";
 }
 // Operadores: lo que registran en su app (vueltas extra y tickets de diésel)
@@ -973,7 +1001,8 @@ document.addEventListener("input", e => {
 });
 // Kilometraje tiene su propio buscador: se le pasa el filtro
 function kmBuscar() {
-  document.querySelectorAll("iframe").forEach(f => { try { const q = f.contentDocument && f.contentDocument.getElementById("q"); const want = [FIL.u, FIL.op].filter(Boolean).join(" "); if (q && /kilometraje/.test(f.src) && q.value !== want) { q.value = want; q.dispatchEvent(new Event("input", { bubbles: true })); } } catch (e) {} });
+  document.querySelectorAll("iframe").forEach(f => { try { const q = f.contentDocument && f.contentDocument.getElementById("q"); const want = [FIL.u, FIL.op].filter(Boolean).join(" "); if (q && /kilometraje/.test(f.src) && q.value !== want) { q.value = want; q.dispatchEvent(new Event("input", { bubbles: true })); }
+    const x = f.contentDocument && f.contentDocument.getElementById("fQ"); if (x && /excesos/.test(f.src) && x.value !== want) { x.value = want; x.dispatchEvent(new Event("input", { bubbles: true })); } } catch (e) {} }); // 5.26: Excesos y Eventos recalculan todo con el filtro
 }
 /* 5.24 · El filtro también cambia los totales y las gráficas (Cambios programados, Diésel, Operadores y Puntualidad).
    fOk(unidades, operadores): true si el registro es de esa unidad y/o de ese operador. */
@@ -989,9 +1018,11 @@ const MV = {}; // marcos visibles: { fr, w, rango }
 function marcoVisible(t) {
   const M = MOD[t]; let x = MV[t];
   if (!x) {
-    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.25";
+    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.26";
     x = MV[t] = { fr, w: null, rango: "", listo: null };
-    x.listo = new Promise(ok => fr.addEventListener("load", async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !M.listo(w); i++) await espera(100); x.w = w; ok(w); }));
+    x.listo = new Promise(ok => fr.addEventListener("load", async () => { const w = fr.contentWindow;
+      try { const st = w.document.createElement("style"); st.textContent = "body *:not(.dot):not(.sw8):not([class*='punto']):not(.ig-velo):not(.giro){border-radius:2px!important}"; w.document.head.appendChild(st); } catch (e) {} /* 5.26: esquinas casi rectas también en los módulos */
+      for (let i = 0; i < 300 && !M.listo(w); i++) await espera(100); x.w = w; ok(w); }));
     $("marcos").appendChild(fr);
     // el marco crece con su contenido (sin doble barra de desplazamiento)
     setInterval(() => { try { if (fr.style.display !== "none" && x.w) { const h = x.w.document.documentElement.scrollHeight; if (Math.abs(h - fr.offsetHeight) > 8) fr.style.height = Math.max(500, h) + "px"; } } catch (e) {} }, 700);
