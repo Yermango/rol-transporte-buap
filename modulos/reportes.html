@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reportes · Rol Operativo</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
 
 :root{--azul:#1D3F94;--azul2:#2456C4;--marino:#0F1E4A;--rojo:#E31B23;--fondo:#F3F6FB;--panel:#E9EEF7;--linea:#D6DFEC;--texto:#16244A;--mut:#5B6B80;--verde:#1F8A4C;--ambar:#C98A1B;--morado:#7C3AED;--naranja:#C2410C;--teal:#0E7490}
@@ -206,6 +208,31 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!impo
 .s76chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .s76chips span { font: 700 12px/1 Arial, sans-serif; padding: 5px 7px; background: #E8F5EE; color: #166534; border: 1px solid #BFE3CD; }
 
+/* 5.28 · letra Inter y gráficas nuevas */
+body, button, input, select, textarea { font-family: Inter, system-ui, "Segoe UI", Roboto, sans-serif !important; font-feature-settings: "tnum" 1, "cv11" 1; }
+.graf2 { width: 100%; height: 260px; position: relative; }
+.graf2 svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.graf2 .gv, .graf2 .gx, .graf2 .gmt { position: absolute; transform: translate(-50%, -150%); font-size: 12px; font-weight: 600; color: #334155; white-space: nowrap; pointer-events: none; animation: gaparece .4s .9s ease both; }
+.graf2 .gx { top: auto; bottom: 4px; transform: translateX(-50%); font-weight: 500; color: #66758C; font-size: 11.5px; animation: none; }
+.graf2 .gmt { right: 0; transform: translateY(-130%); color: #C8161D; font-size: 12px; animation: none; }
+.graf2 .gg { stroke: #E9EEF5; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.graf2 .gb { transform-box: fill-box; transform-origin: bottom; animation: gcrece .7s cubic-bezier(.2,.8,.2,1) both; opacity: .9; }
+.graf2 .gl { fill: none; stroke: #1D3F94; stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: gtraza 1.2s .3s ease forwards; }
+.graf2 .ga { opacity: 0; animation: gaparece .8s .8s ease forwards; }
+.graf2 .gp { fill: #fff; stroke: #1D3F94; stroke-width: 2; vector-effect: non-scaling-stroke; opacity: 0; animation: gaparece .4s 1.2s ease forwards; }
+.graf2 .gm { stroke: #E31B23; stroke-width: 1.5; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; }
+@keyframes gcrece { from { transform: scaleY(0); opacity: .3; } }
+@keyframes gtraza { to { stroke-dashoffset: 0; } }
+@keyframes gaparece { to { opacity: 1; } }
+.kpi b { font-variant-numeric: tabular-nums; }
+.kpi { animation: kpisube .5s ease both; }
+.kpis .kpi:nth-child(2) { animation-delay: .06s } .kpis .kpi:nth-child(3) { animation-delay: .12s } .kpis .kpi:nth-child(4) { animation-delay: .18s } .kpis .kpi:nth-child(5) { animation-delay: .24s }
+@keyframes kpisube { from { opacity: 0; transform: translateY(8px); } }
+tr.s78ok td { background: #E1F5EE !important; transition: background .6s; }
+.s78cor { position: absolute; z-index: 9999; font-size: 22px; pointer-events: none; animation: s78pop 1.1s ease-out forwards; }
+@keyframes s78pop { 0% { opacity: 0; transform: translateY(8px) scale(.4); } 30% { opacity: 1; transform: translateY(-8px) scale(1.3); } 100% { opacity: 0; transform: translateY(-40px) scale(1); } }
+.s78e { font-size: 15px; }
+
 </style>
 </head>
 <body>
@@ -350,15 +377,35 @@ const txtRango = () => S.rangos.r[0] === S.rangos.r[1] ? "del " + corto(S.rangos
 const PERS = { dia: "día", semana: "semana", mes: "mes" };
 function lunes(iso) { const d = calDe(iso); return calMas(iso, -((d.getDay() + 6) % 7)); }
 const clavePer = iso => S.per === "dia" ? iso : S.per === "semana" ? lunes(iso) : iso.slice(0, 7);
-function txtPer(k) { if (S.per === "dia") return corto(k); if (S.per === "semana") { const d = calDe(k); return "Sem " + d.getDate() + "/" + calP2(d.getMonth() + 1); } const m = CAL_MS[+k.slice(5, 7) - 1]; return m[0].toUpperCase() + m.slice(1, 3) + " " + k.slice(2, 4); }
+function txtPer(k) { if (S.per === "dia") return corto(k); if (S.per === "semana") { /* 5.28: la semana se recorta a los días elegidos (antes decía «Sem 30/11» aunque eligieras del 1 al 6) */ const ini = k < S.rangos.r[0] ? S.rangos.r[0] : k, f0 = calMas(k, 6), fin = f0 > S.rangos.r[1] ? S.rangos.r[1] : f0, dm = x => { const d = calDe(x); return d.getDate() + "/" + calP2(d.getMonth() + 1); }; return ini === fin ? dm(ini) : dm(ini) + "–" + dm(fin); } const m = CAL_MS[+k.slice(5, 7) - 1]; return m[0].toUpperCase() + m.slice(1, 3) + " " + k.slice(2, 4); }
 function grupos(L, f) { const g = {}; L.forEach(x => { const k = clavePer(x.d); (g[k] = g[k] || []).push(x); }); return Object.keys(g).sort().map(k => [k, f(g[k])]); }
 
 /* ---------------- Gráficas, rankings y tarjetas ---------------- */
 function graf(pares, color, opt) {
+  // 5.28: gráfica nueva: barras con esquinas suaves que crecen al aparecer; en porcentajes, además línea curva con área y línea de meta.
+  // Los textos van en HTML encima (no se deforman con el ancho).
   opt = opt || {}; if (!pares.length) return '<p class="mut">Sin datos en el periodo.</p>';
-  const mx = Math.max(opt.max || 0, ...pares.map(p => p[1])) || 1, fmt = opt.fmt || n0, etq = opt.etq || txtPer;
-  return '<div class="graf">' + (opt.linea != null ? '<div class="lm" style="bottom:calc(' + (opt.linea / mx * 100) + '% * .82 + 18px)"><span>' + opt.lineaT + "</span></div>" : "") +
-    pares.map(([k, v]) => '<div class="col" title="' + esc(etq(k) + ": " + fmt(v)) + '"><em>' + fmt(v) + '</em><i style="height:' + Math.max(2, v / mx * 82) + "%;background:" + (typeof color === "function" ? color(v) : color) + '"></i><span>' + esc(etq(k)) + "</span></div>").join("") + "</div>";
+  const fmt = opt.fmt || n0, etq = opt.etq || txtPer, W = 1000, H = 260, pt = 26, pb = 30;
+  const vals = pares.map(p => p[1]), mxD = Math.max(opt.max || 0, ...vals) || 1;
+  const pct = opt.max === 100, mn = pct ? Math.max(0, Math.floor(Math.min(...vals, opt.linea || 100) - 3)) : 0, mx = pct ? 100 : mxD * 1.12;
+  const n = pares.length, bw = W / n, y = v => pt + (H - pt - pb) * (1 - (v - mn) / ((mx - mn) || 1));
+  const col = v => typeof color === "function" ? color(v) : color, id = "g" + Math.random().toString(36).slice(2, 7);
+  const P = pares.map(([k, v], i) => [bw * i + bw / 2, y(v)]), base = H - pb;
+  const curva = pct && n > 2 && opt.curva !== false;
+  let d = "M" + P[0][0] + " " + P[0][1];
+  for (let i = 1; i < P.length; i++) { const [x0, y0] = P[i - 1], [x1, y1] = P[i], cx = (x0 + x1) / 2; d += " C" + cx + " " + y0 + " " + cx + " " + y1 + " " + x1 + " " + y1; }
+  const area = d + " L" + P[n - 1][0] + " " + base + " L" + P[0][0] + " " + base + " Z";
+  const cada = Math.max(1, Math.ceil(n / 14)), bwr = Math.min(56, bw * .58);
+  const pc = (v, t) => (v / t * 100).toFixed(3) + "%";
+  const barras = pares.map(([k, v], i) => { const x = bw * i + (bw - bwr) / 2, yy = y(v);
+    return '<rect class="gb" style="animation-delay:' + (i * 35) + 'ms" x="' + x + '" y="' + yy + '" width="' + bwr + '" height="' + Math.max(2, base - yy) + '" rx="4" fill="' + col(v) + '"><title>' + esc(etq(k) + ": " + fmt(v)) + "</title></rect>"; }).join("");
+  const etqs = pares.map(([k, v], i) => (n <= 16 ? '<span class="gv" style="left:' + pc(P[i][0], W) + ";top:" + pc(P[i][1], H) + '">' + esc(fmt(v)) + "</span>" : "") +
+    (i % cada === 0 ? '<span class="gx" style="left:' + pc(P[i][0], W) + '">' + esc(etq(k)) + "</span>" : "")).join("");
+  const meta = opt.linea != null ? '<line x1="0" x2="' + W + '" y1="' + y(opt.linea) + '" y2="' + y(opt.linea) + '" class="gm"/>' : "";
+  const metaT = opt.linea != null ? '<span class="gmt" style="top:' + pc(y(opt.linea), H) + '">' + esc(opt.lineaT || "") + "</span>" : "";
+  const linea = curva ? '<path d="' + area + '" fill="url(#' + id + ')" class="ga"/><path d="' + d + '" class="gl" pathLength="1"/>' + P.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" class="gp"/>').join("") : "";
+  return '<div class="graf2"><svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-label="Gráfica de ' + n + ' periodos"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D3F94" stop-opacity=".20"/><stop offset="1" stop-color="#1D3F94" stop-opacity="0"/></linearGradient></defs>' +
+    [0, .25, .5, .75, 1].map(t => '<line x1="0" x2="' + W + '" y1="' + (pt + (H - pt - pb) * t) + '" y2="' + (pt + (H - pt - pb) * t) + '" class="gg"/>').join("") + barras + linea + meta + "</svg>" + etqs + metaT + "</div>";
 }
 function ranking(L, opt) {
   if (!L.length) return '<p class="mut">Sin datos.</p>';
@@ -405,10 +452,19 @@ async function xlGuardar() {
   if (v !== String(antes == null ? "" : antes)) {
     r[c.k] = c.num && v !== "" && !isNaN(+v) ? +v : v;
     td.innerHTML = celda(c, r);
-    try { if (D.opt.alGuardar) await D.opt.alGuardar(r, c, antes); toast("Guardado · queda registrado quién lo cambió (" + quien() + ")"); }
+    try { if (D.opt.alGuardar) await D.opt.alGuardar(r, c, antes); toast("Guardado · queda registrado quién lo cambió (" + quien() + ")"); premio(XA, g.f); }
     catch (e) { r[c.k] = antes; toast("No se guardó: " + (e && e.message || e)); }
   }
   const t2 = xlTd(XA); if (t2) { t2.classList.remove("ed"); t2.innerHTML = celda(c, r); const x = t2.closest(".xl"); x && x.focus({ preventScroll: true }); }
+}
+/* 5.28 · «premio» al llenar: el renglón se ilumina verde suave y sale un corazón */
+function premio(id, f) {
+  try { const tr = document.querySelector('.xl[data-g="' + id + '"] tbody tr:nth-child(' + (f + 1) + ")"); if (!tr) return;
+    tr.classList.remove("s78ok"); void tr.offsetWidth; tr.classList.add("s78ok");
+    const td = tr.querySelector("td.foco") || tr.lastElementChild, h = document.createElement("span"); h.className = "s78cor"; h.textContent = "💚";
+    const b = td.getBoundingClientRect(), xr = tr.closest(".xl").getBoundingClientRect().right; h.style.left = (Math.min(b.right, xr) - 44 + window.scrollX) + "px"; h.style.top = (b.top + window.scrollY - 6) + "px"; document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1200); setTimeout(() => tr.classList.remove("s78ok"), 1800);
+  } catch (e) {}
 }
 function xlCancelar() { const g = XG[XA], D = XD[XA], td = xlTd(XA); g.ed = false; td.classList.remove("ed"); td.innerHTML = celda(D.cols[g.c], D.L[g.f]); td.closest(".xl").focus({ preventScroll: true }); }
 const pctTxt = p => p == null ? "" : '<b style="color:' + (Math.abs(p) > 15 ? "#C8343C" : Math.abs(p) > 8 ? "#B4610B" : "#1F8A4C") + '">' + (p > 0 ? "+" : "") + n1(p) + "%</b>";
@@ -487,7 +543,10 @@ async function guardarDia(k, d, payload, nombre, usar) {
   Object.keys(ST.cargado).forEach(x => { if (x.startsWith(k + "|")) delete ST.cargado[x]; });
   return { reemplazo: !!previo };
 }
+// 5.28: lo que se hace en Reportes también sale en Campana › Actualizaciones
+function actz(tipo, txt) { try { A.STU_PUENTE.actualizacion(tipo, txt); } catch (e) {} }
 async function usarVersion(k, d, ts) {
+  actz("archivo", "Cambió la versión en uso de " + (NOM_MAT[k] || k) + " del " + corto(d));
   if (nube()) await fb().ref(IDX + "/" + k + "/" + d + "/uso").set(+ts);
   ST.idx[k][d].uso = +ts; RES.limpiar();
 }
@@ -589,7 +648,7 @@ function marcoOculto(nombre, q, listo) {
     const k = nombre + q;
     if (MARCOS[k] && MARCOS[k]._w) return ok(MARCOS[k]._w);
     const fr = document.createElement("iframe");
-    fr.src = nombre + ".html?" + q + "&v=5.26"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
+    fr.src = nombre + ".html?" + q + "&v=5.28"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
     fr.style.cssText = "position:fixed;left:-10000px;top:0;width:1300px;height:900px;border:0;visibility:hidden";
     const t = setTimeout(() => mal(new Error("el módulo " + nombre + " no cargó")), 45000);
     fr.onload = async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !listo(w); i++) await espera(100); clearTimeout(t); if (!listo(w)) return mal(new Error("el módulo " + nombre + " no está listo")); fr._w = w; ok(w); };
@@ -612,6 +671,7 @@ async function procesar(files) {
         const w = await marcoOculto("kilometraje", "integrado=1&rango=1&carga=1", w => w.K58_LISTO && typeof w.kmGuardarAsig === "function");
         const r = await w.kmGuardarAsig(f);
         if (!r || !r.semanas) throw new Error("no encontré hojas de semana (ej. «07 Dic Sem 50»)");
+        actz("archivo", "Subió la Asignación semanal · " + f.name);
         s.ok = true; s.p = 100; s.txt = "✓ Plan de " + r.semanas + " semana" + (r.semanas === 1 ? "" : "s") + " (" + corto(r.de) + " a " + corto(r.a) + ") · ya lo usa Kilometraje"; pintarSubidas(); continue;
       }
       if (k === "PL") { s.t = "PL"; s.ok = true; s.p = 100; s.txt = "Plantilla: toca «Crear día» para armar el rol"; plantillas.push(f); s.pl = f; pintarSubidas(); continue; }
@@ -622,6 +682,7 @@ async function procesar(files) {
       paso("Separando por día…", 10);
       const res = await guardarArchivo(k, f, hojas, paso);
       s.dias = res.dias; s.reemp = res.reemp; s.ok = true; s.p = 100;
+      actz("archivo", "Subió " + (NOM_MAT[k] || k) + " · " + res.dias + " día" + (res.dias === 1 ? "" : "s") + (res.rango ? " (" + corto(res.rango[0]) + " a " + corto(res.rango[1]) + ")" : "") + " · " + f.name);
       s.txt = "✓ " + res.dias + " día" + (res.dias === 1 ? "" : "s") + (res.ya ? " (" + res.ya + " ya estaban)" : "") + (res.rango ? " (" + corto(res.rango[0]) + " a " + corto(res.rango[1]) + ")" : "") + (res.reemp ? " · " + res.reemp + " ya tenían archivo: la versión anterior quedó guardada" : "");
       (res.ve || []).forEach(d => nuevosVE.add(d)); (res.km || []).forEach(d => nuevosKM.add(d)); if (k !== "MO") (res.todos || []).forEach(d => nuevosOps.add(d));
     } catch (e) { s.mal = e && e.message || String(e); s.p = 100; s.txt = "No se pudo: " + s.mal; console.error(e); }
@@ -755,7 +816,7 @@ async function datosPU() {
       const hp = String(f[P.hp] || ""), u = String(f[P.u] || ""), ruta = String(f[P.ru] || "");
       const ic = inc.find(x => x.d === d && x.u === u && Math.abs((hm(x.h) || 0) - (hm(hp) || 0)) <= 15) || inc.find(x => x.d === d && norm(x.ruta) === norm(ruta) && x.h === hp.slice(0, 5));
       filas.push({ id: d + "|" + clave, d, clave, u, ind: f[P.t] === "I" ? "IDA" : "VUELTA", hp, hr: String(f[P.hr] || "").slice(0, 5), min: f[P.m], ruta, op: f[P.op] || "",
-        m: (X.notas[clave] || {}).m || (n.auto ? n.m : "") || "", auto: !!n.auto && !(X.notas[clave] || {}).m, t: (X.notas[clave] || {}).t || "", por: (X.notas[clave] || {}).por || "", ts: (X.notas[clave] || {}).ts || 0,
+        m: (X.notas[clave] || {}).m || (n.auto ? n.m : "") || "", auto: !!n.auto && !(X.notas[clave] || {}).m, t: (X.notas[clave] || {}).t || "", por: (X.notas[clave] || {}).por || "", emo: (X.notas[clave] || {}).emo || "", ts: (X.notas[clave] || {}).ts || 0,
         inc: ic ? (ic.inc ? "Incidencia: " : "Nota: ") + (ic.txt || "") + (ic.por ? " · " + sinClave(ic.por) : "") : "" });
     });
   });
@@ -812,9 +873,9 @@ async function vistaPU() {
     hoja("pun", [{ k: "d", t: "Día", w: 84, f: r => corto(r.d) }, { k: "u", t: "Unidad", w: 70, f: r => "<b>" + esc(r.u) + "</b>" }, { k: "ind", t: "Ida/Vuelta", w: 84 }, { k: "hp", t: "Programada", w: 92, num: 1 }, { k: "hr", t: "Real", w: 80, num: 1, f: r => r.hr || '<span class="mut">Sin registro</span>' }, { k: "min", t: "Min tarde", w: 80, num: 1, f: r => r.min == null ? "" : '<b style="color:#C8343C">+' + n1(r.min) + "</b>" }, { k: "ruta", t: "Ruta", w: 190 }, { k: "op", t: "Operador", w: 200 },
       { k: "inc", t: "Incidencia reportada (Activas)", w: 260, f: r => r.inc ? '<span class="inc">⚠ ' + esc(r.inc) + "</span>" : '<span class="mut">—</span>' },
       { k: "m", t: "Motivo ✎", w: 190, ed: 1, opts: opcs, v: r => motTxt(motDe(r)), f: r => r.m ? '<span class="chip" style="background:' + (MOT_COL[r.m] || "#999") + "22;color:" + (MOT_COL[r.m] || "#333") + '">' + esc(motTxt(r.m)) + (r.auto ? " (auto)" : "") + "</span>" : '<span style="color:#C8343C;font-weight:800">Por justificar</span>' + (r.inc ? ' <span class="mut" style="font-size:11px">· ver incidencia</span>' : "") },
-      { k: "t", t: "Comentario ✎", w: 260, ed: 1, f: r => esc(r.t || "") + (r.por ? ' <span class="mut" style="font-size:11px">· ' + esc(sinClave(r.por)) + (r.ts ? " " + new Date(r.ts).toTimeString().slice(0, 5) : "") + "</span>" : "") }],
+      { k: "t", t: "Comentario ✎", w: 260, ed: 1, f: r => (r.por && r.t ? '<span class="s78e">' + esc(r.emo || "🙂") + "</span> " : "") + esc(r.t || "") + (r.por ? ' <span class="mut" style="font-size:11px">· ' + esc(sinClave(r.por)) + (r.ts ? " " + new Date(r.ts).toTimeString().slice(0, 5) : "") + "</span>" : "") }],
       ver, { puede, porque: area() + " solo puede ver. Justifican: Torre de Control, Supervisión, Despacho y Desarrollo.",
-        alGuardar: async (r, c) => { const n = await R58.pun.nota(r.d, r.clave, c.k, r[c.k]); r.por = (n && n.por) || quien(); r.ts = (n && n.ts) || Date.now(); r.auto = false; const el = $("donaMot"); if (el) el.innerHTML = donaMot(D.filas); },
+        alGuardar: async (r, c) => { const n = await R58.pun.nota(r.d, r.clave, c.k, r[c.k]); r.por = (n && n.por) || quien(); r.emo = (n && n.emo) || ""; r.ts = (n && n.ts) || Date.now(); r.auto = false; const el = $("donaMot"); if (el) el.innerHTML = donaMot(D.filas); },
         nota: "«Incidencia reportada» sale sola de lo que se anotó en Activas a esa vuelta. Cada motivo o comentario guarda quién y a qué hora, y se ve igual en la pantalla de Puntualidad de la app." }) + "</div>";
 }
 // Diésel (de la bomba)
@@ -1018,10 +1079,10 @@ const MV = {}; // marcos visibles: { fr, w, rango }
 function marcoVisible(t) {
   const M = MOD[t]; let x = MV[t];
   if (!x) {
-    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.26";
+    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.28";
     x = MV[t] = { fr, w: null, rango: "", listo: null };
     x.listo = new Promise(ok => fr.addEventListener("load", async () => { const w = fr.contentWindow;
-      try { const st = w.document.createElement("style"); st.textContent = "body *:not(.dot):not(.sw8):not([class*='punto']):not(.ig-velo):not(.giro){border-radius:2px!important}"; w.document.head.appendChild(st); } catch (e) {} /* 5.26: esquinas casi rectas también en los módulos */
+      try { const lk = w.document.createElement("link"); lk.rel = "stylesheet"; lk.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"; w.document.head.appendChild(lk); const st = w.document.createElement("style"); st.textContent = "body *:not(.dot):not(.sw8):not([class*='punto']):not(.ig-velo):not(.giro){border-radius:2px!important} body,button,input,select,textarea{font-family:Inter,system-ui,'Segoe UI',Roboto,sans-serif!important}"; w.document.head.appendChild(st); } catch (e) {} /* 5.26: esquinas casi rectas también en los módulos */
       for (let i = 0; i < 300 && !M.listo(w); i++) await espera(100); x.w = w; ok(w); }));
     $("marcos").appendChild(fr);
     // el marco crece con su contenido (sin doble barra de desplazamiento)
