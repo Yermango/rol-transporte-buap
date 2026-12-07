@@ -194,6 +194,11 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!impo
 .btn{border-radius:6px!important}
 .s59fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.s59fila input.bus{min-width:200px;max-width:320px}
 .s59f #fInfo{font-weight:700;color:#1D3F94}
+/* 5.24 · pestañas con emoji y letra menos pesada */
+.tabs button{font-weight:600!important}.tabs button .em{font-size:18px;line-height:1;width:24px;text-align:center}
+.grupo .t{font-weight:700!important}
+.s74fil{background:#EEF3FF!important;border-color:#C9D4EE!important;margin-bottom:10px;font-size:14px}
+.s74ayuda{margin-top:8px;background:#F6F8FC;border:1px solid #D6DFEC;border-radius:8px;padding:8px 12px}.s74ayuda summary{cursor:pointer;font-weight:700;color:#1D3F94}.s74ayuda p{margin-top:6px;font-size:13.5px;line-height:1.5}
 
 </style>
 </head>
@@ -518,10 +523,11 @@ function aTextoExcesos(aoa, hi) {
 }
 
 /* ---------------- Qué archivo es ---------------- */
-const TIPOS_A = { PL: ["Plantilla del día", "#1D3F94"], MO: ["Monitor de servicio", "#C2610F"], VE: ["Excesos de velocidad", "#E31B23"], EV: ["Eventos de conducción", "#C2410C"], KM: ["Kilometraje", "#0052CC"], PU: ["Puntualidad", "#0F1E4A"], DI: ["Diésel", "#0E7490"] };
+const TIPOS_A = { PL: ["Plantilla del día", "#1D3F94"], AG: ["Asignación semanal", "#4F46E5"], MO: ["Monitor de servicio", "#C2610F"], VE: ["Excesos de velocidad", "#E31B23"], EV: ["Eventos de conducción", "#C2410C"], KM: ["Kilometraje", "#0052CC"], PU: ["Puntualidad", "#0F1E4A"], DI: ["Diésel", "#0E7490"] };
 function porNombre(n) {
   n = norm(n);
   if (/plantilla|ordenes?[ _-]*(de[ _-]*)?servicio/.test(n)) return "PL";
+  if (/asignaci|asiganci/.test(n)) return "AG"; // 5.25: Asignación semanal = plan de la semana para Kilometraje
   if (/monitor/.test(n)) return "MO";
   if (/puntualidad|indicador/.test(n)) return "PU";
   if (/diesel|consumo|bomba/.test(n)) return "DI";
@@ -577,7 +583,7 @@ function marcoOculto(nombre, q, listo) {
     const k = nombre + q;
     if (MARCOS[k] && MARCOS[k]._w) return ok(MARCOS[k]._w);
     const fr = document.createElement("iframe");
-    fr.src = nombre + ".html?" + q + "&v=5.20"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
+    fr.src = nombre + ".html?" + q + "&v=5.25"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
     fr.style.cssText = "position:fixed;left:-10000px;top:0;width:1300px;height:900px;border:0;visibility:hidden";
     const t = setTimeout(() => mal(new Error("el módulo " + nombre + " no cargó")), 45000);
     fr.onload = async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !listo(w); i++) await espera(100); clearTimeout(t); if (!listo(w)) return mal(new Error("el módulo " + nombre + " no está listo")); fr._w = w; ok(w); };
@@ -595,6 +601,13 @@ async function procesar(files) {
     const paso = (t, p) => { s.txt = t; if (p != null) s.p = Math.max(s.p, Math.round(p)); pintarSubidas(); };
     try {
       let k = porNombre(f.name);
+      if (k === "AG") { // 5.25: la Asignación semanal se guarda en Kilometraje (equipo y nube) como plan de la semana
+        s.t = "AG"; paso("Leyendo la Asignación semanal…", 20);
+        const w = await marcoOculto("kilometraje", "integrado=1&rango=1&carga=1", w => w.K58_LISTO && typeof w.kmGuardarAsig === "function");
+        const r = await w.kmGuardarAsig(f);
+        if (!r || !r.semanas) throw new Error("no encontré hojas de semana (ej. «07 Dic Sem 50»)");
+        s.ok = true; s.p = 100; s.txt = "✓ Plan de " + r.semanas + " semana" + (r.semanas === 1 ? "" : "s") + " (" + corto(r.de) + " a " + corto(r.a) + ") · ya lo usa Kilometraje"; pintarSubidas(); continue;
+      }
       if (k === "PL") { s.t = "PL"; s.ok = true; s.p = 100; s.txt = "Plantilla: toca «Crear día» para armar el rol"; plantillas.push(f); s.pl = f; pintarSubidas(); continue; }
       const hojas = await leerHojas(f);
       if (!k) k = porContenido(hojas);
@@ -754,13 +767,19 @@ function donaMot(filas) {
   return '<div class="dona">' + svg + '<div class="ley">' + L.map(([k, v]) => '<button data-pm="' + esc(k) + '" class="' + (S.pm === k ? "on" : "") + '"><i style="background:' + (MOT_COL[k] || "#999") + '"></i><span>' + esc(motTxt(k)) + "</span><b>" + v + "</b><em>" + Math.round(v / tot * 100) + "%</em></button>").join("") + (S.pm ? '<button data-pm="">✕ Quitar filtro</button>' : "") + '</div></div><p class="nota">' + (sj ? '<b style="color:#C8343C">Faltan ' + sj + " por justificar.</b> " : "✓ Todas justificadas. ") + "Toca un motivo para ver solo esas vueltas en la tabla. La gráfica se mueve sola al justificar.</p>";
 }
 async function vistaPU() {
-  const D = await datos("PU", datosPU), idx = D.idx;
+  let D = await datos("PU", datosPU); const idx = D.idx;
   let tot = 0, ok = 0, g = 0, sr = 0; const rut = {}, op = {}, uni = {}, hr = {};
   D.dias.forEach(d => { const R = idx[d]; tot += R.tot; ok += R.ok; g += R.g || 0; sr += R.sinReg || 0;
     Object.entries(R.r || {}).forEach(([k, v]) => { const o = rut[k] = rut[k] || [0, 0]; o[0] += v[0]; o[1] += v[1]; });
     Object.entries(R.o || {}).forEach(([k, v]) => { const o = op[k] = op[k] || [0, 0]; o[0] += v[0]; o[1] += v[1]; });
     Object.entries(R.u || {}).forEach(([k, v]) => { const o = uni[k] = uni[k] || [0, 0]; o[0] += v[0] + v[2]; o[1] += v[1] + v[3]; });
     Object.entries(R.h || {}).forEach(([k, v]) => { const o = hr[k.replace(/^h/, "")] = hr[k.replace(/^h/, "")] || [0, 0]; o[0] += v[0]; o[1] += v[1]; }); });
+  if (filActivo()) { // 5.24: totales solo de la unidad o del operador del filtro
+    const sel = FIL.op ? Object.entries(op).filter(([k]) => fOk([], [k])) : Object.entries(uni).filter(([k]) => fOk([k], []));
+    tot = sel.reduce((s, [, v]) => s + v[0], 0); ok = sel.reduce((s, [, v]) => s + v[1], 0); g = 0; sr = 0;
+    Object.keys(rut).forEach(k => delete rut[k]); Object.keys(hr).forEach(k => delete hr[k]);
+    D = Object.assign({}, D, { filas: D.filas.filter(x => fOk([x.u], [x.op])) });
+  }
   if (!tot) return cab("PU") + '<div class="c vacio">No hay puntualidad subida ' + txtRango() + ". Súbela en <b>Archivos</b> (puede ser el archivo del día o del mes completo).</div>";
   const pct = ok / tot * 100, tarde = tot - ok, falta = Math.max(0, Math.ceil(tot * .98 - ok));
   const peor = o => Object.entries(o).map(([k, v]) => [k, v[0] - v[1], v[0]]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, t, n]) => [k, t, t + " tarde · " + n1(100 - t / n * 100) + " %"]);
@@ -768,7 +787,7 @@ async function vistaPU() {
   const q = norm(S.pq), F = S.pf, puede = puedeJust();
   const ver = D.filas.filter(x => (F === "todas" || (F === "sinmot" && !x.m) || (F === "inc" && x.inc) || (F === "sr" && !x.hr)) && (!S.pm || motDe(x) === S.pm) && (!q || norm(x.u + " " + x.ruta + " " + x.op).includes(q)));
   const opcs = [["", "— Sin justificar —"]].concat(R58.pun.motivos.filter(m => !m.auto).map(m => [m.k, m.t]));
-  return cab("PU") +
+  return cab("PU") + filTxt() +
     '<div class="kpis">' + kpi("Puntualidad del periodo", n1(pct) + " %", n0(ok) + " de " + n0(tot) + ' a tiempo<br><span class="meta">Meta ' + R58.pun.META + " % · " + (falta ? "faltaron " + n0(falta) + " corridas" : "meta cumplida ✓") + "</span>", "grande" + (pct >= R58.pun.META ? " ok" : "")) +
     kpi("Llegaron tarde", n0(tarde), "de " + n0(tot) + " vueltas") + kpi("Sin registro en la geocerca", n0(sr), "no se sabe si llegó tarde") + kpi("Sin contar fallas de GPS", n1((ok + g) / tot * 100) + " %", "puntualidad real probable") + kpi("Por justificar", D.filas.filter(x => !x.m).length, "de " + D.filas.length + " impuntuales") + "</div>" +
     '<div class="c" style="margin-bottom:12px"><div class="st">Puntualidad por ' + PERS[S.per] + " · línea = meta " + R58.pun.META + " %</div>" + graf(porDia, v => v >= 98 ? "#1F8A4C" : v >= 95 ? "#C98A1B" : "#E31B23", { max: 100, linea: 98, lineaT: "meta 98 %", fmt: v => n1(v) }) + "</div>" +
@@ -796,8 +815,8 @@ function leerDiesel(aoa) {
 }
 async function vistaDI() {
   const R = await datos("DI", async () => { const [a, b] = S.rangos.r; const x = await rangoDe("DI", a, b); return x ? leerDiesel(x.aoa) : []; });
-  const L = R.filter(x => enRango(x.d));
-  if (!L.length) return cab("DI") + '<div class="c vacio">No hay consumos de diésel subidos ' + txtRango() + ". Súbelos en <b>Archivos</b>.</div>";
+  const L = R.filter(x => enRango(x.d) && (!filActivo() || fOk([x.u], [x.op || ""])));
+  if (!L.length) return cab("DI") + filTxt() + '<div class="c vacio">No hay consumos de diésel subidos ' + txtRango() + ". Súbelos en <b>Archivos</b>.</div>";
   const porU = {}; L.forEach(x => (porU[x.u] = porU[x.u] || []).push(x));
   let kmT = 0, ltT = 0; const cargas = [];
   const filas = Object.keys(porU).map(u => { const l = porU[u].slice().sort((a, b) => (a.d + a.h).localeCompare(b.d + b.h)); let km = 0, q = 0;
@@ -824,7 +843,7 @@ async function vistaDI() {
   const porSemana = DSEM.slice(1).concat(DSEM[0]).filter(w => semana[w]).map(w => [w, Math.round(semana[w].k / semana[w].l * 100) / 100]);
   const colR = v => !prom ? "#0E7490" : v >= prom * 1.03 ? "#1F8A4C" : v <= prom * .97 ? "#E31B23" : "#C98A1B";
   const info = (ic, t, v, sub, c) => '<div class="kpi" style="border-top:4px solid ' + c + '"><span class="t">' + ic + " " + t + "</span><b>" + v + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>";
-  return cab("DI") + '<div class="kpis">' + kpi("Litros", n0(lt), n0(L.length) + " cargas") + kpi("Importe", "$" + n0(imp), "precio prom. $" + (lt ? (imp / lt).toFixed(2) : "—")) + kpi("Rendimiento", ltT ? prom.toFixed(2) + " km/l" : "—", "km del odómetro ÷ litros") + kpi("Costo por km", kmT ? "$" + (imp / kmT).toFixed(2) : "—", "importe ÷ km recorridos") + kpi("Unidades", filas.length) + "</div>" +
+  return cab("DI") + filTxt() + '<div class="kpis">' + kpi("Litros", n0(lt), n0(L.length) + " cargas") + kpi("Importe", "$" + n0(imp), "precio prom. $" + (lt ? (imp / lt).toFixed(2) : "—")) + kpi("Rendimiento", ltT ? prom.toFixed(2) + " km/l" : "—", "km del odómetro ÷ litros") + kpi("Costo por km", kmT ? "$" + (imp / kmT).toFixed(2) : "—", "importe ÷ km recorridos") + kpi("Unidades", filas.length) + "</div>" +
     '<div class="c" style="margin-bottom:12px"><div class="st">⛽ Así va el diésel ' + txtRango() + '</div><div class="kpis" style="margin:0">' +
       info("🏆", "Mejor unidad", mejorU ? "U " + mejorU.u : "—", mejorU ? mejorU.r.toFixed(2) + " km/l" : "", "#1F8A4C") +
       info("⚠️", "Unidad a revisar", peorU && n > 1 ? "U " + peorU.u : "—", peorU && n > 1 ? peorU.r.toFixed(2) + " km/l" : "", "#E31B23") +
@@ -840,8 +859,9 @@ async function vistaDI() {
 // Cambios programados (bitácora de cada día)
 async function vistaCP() {
   let L = []; try { L = R58.cambios(S.rangos.r[0], S.rangos.r[1]); } catch (e) {}
+  if (filActivo()) L = L.filter(x => fOk([x.u, x.u2], [x.opSal, x.opEnt]));
   const nU = L.filter(x => x.tipo === "Unidad").length, hechos = L.filter(x => x.est === "Realizado").length, mots = {}; L.forEach(x => sumar(mots, x.mot || "Sin motivo", 1));
-  return cab("CP") + '<div class="kpis">' + kpi("Cambios", L.length, txtRango()) + kpi("De unidad", nU, "taller, falla, siniestro…") + kpi("De operador", L.length - nU, "falta, préstamo, permiso…") + kpi("Realizados", hechos, (L.length - hechos) + " deshechos o corregidos") + kpi("Vueltas movidas", L.reduce((s, x) => s + x.vueltas, 0), "corridas que cambiaron de mano") + "</div>" +
+  return cab("CP") + filTxt() + '<div class="kpis">' + kpi("Cambios", L.length, txtRango()) + kpi("De unidad", nU, "taller, falla, siniestro…") + kpi("De operador", L.length - nU, "falta, préstamo, permiso…") + kpi("Realizados", hechos, (L.length - hechos) + " deshechos o corregidos") + kpi("Vueltas movidas", L.reduce((s, x) => s + x.vueltas, 0), "corridas que cambiaron de mano") + "</div>" +
     '<div class="g2"><div class="c"><div class="st">Por qué se cambió</div>' + ranking(Object.entries(mots).sort((a, b) => b[1] - a[1]).slice(0, 10), { c: "#7C3AED" }) + '</div><div class="c"><div class="st">Cambios por ' + PERS[S.per] + "</div>" + graf(grupos(L, g => g.length), "#7C3AED") + "</div></div>" +
     '<div class="c"><div class="st">Bitácora</div>' + hoja("cp", [{ k: "d", t: "Día", w: 84, f: r => corto(r.d) }, { k: "h", t: "Hora vuelta", w: 90 }, { k: "ruta", t: "Ruta", w: 210 }, { k: "tipo", t: "Cambio", w: 96, f: r => '<span class="chip">' + r.tipo + "</span>" }, { k: "u", t: "Unidad", w: 120, f: r => r.u2 ? esc(r.u) + " → <b>" + esc(r.u2) + "</b>" : esc(r.u) }, { k: "opSal", t: "Sale", w: 180 }, { k: "opEnt", t: "Entra", w: 180 }, { k: "mot", t: "Motivo", w: 170 }, { k: "vueltas", t: "Vueltas", w: 74, num: 1 }, { k: "est", t: "Estado", w: 110, f: r => '<span class="chip ' + (r.est === "Realizado" ? "ok" : "warn") + '">' + r.est + "</span>" }, { k: "por", t: "Lo registró", w: 150, f: r => esc(sinClave(r.por)) }], L, { vacio: "No hubo cambios programados " + txtRango() + ".", nota: "Sale de la bitácora de cambios de cada día (Activas, Tablero y Flota). Solo aparecen los días que la app todavía tiene guardados." }) + "</div>";
 }
@@ -857,9 +877,9 @@ async function datosOP() {
 const CAMPO_OP = { vx: { h: "h", u: "u", ruta: "r", k1: "k1", k2: "k2", mot: "mot" }, diesel: { u: "u", k2: "km", l: "l", folio: "folio" } };
 async function vistaOP() {
   const T = await datos("OP", datosOP);
-  const L = T.filter(x => enRango(x.d) && (S.of === "todas" || (S.of === "vx" ? x.nodo === "vx" : x.nodo === "diesel")));
+  const L = T.filter(x => enRango(x.d) && (!filActivo() || fOk([x.u], [x.op, x.cl])) && (S.of === "todas" || (S.of === "vx" ? x.nodo === "vx" : x.nodo === "diesel")));
   const vx = L.filter(x => x.nodo === "vx"), tk = L.filter(x => x.nodo === "diesel");
-  return cab("OP") + '<div class="kpis">' + kpi("Vueltas extra", vx.length, n0(vx.reduce((s, x) => s + (+x.km || 0), 0)) + " km") + kpi("Tickets de diésel", tk.length, n0(tk.reduce((s, x) => s + (+x.l || 0), 0)) + " litros") + kpi("Por confirmar", L.filter(x => x.est === "Por confirmar").length, "falta revisarlos") + kpi("Operadores", new Set(L.map(x => x.cl)).size, "registraron algo") + "</div>" +
+  return cab("OP") + filTxt() + '<div class="kpis">' + kpi("Vueltas extra", vx.length, n0(vx.reduce((s, x) => s + (+x.km || 0), 0)) + " km") + kpi("Tickets de diésel", tk.length, n0(tk.reduce((s, x) => s + (+x.l || 0), 0)) + " litros") + kpi("Por confirmar", L.filter(x => x.est === "Por confirmar").length, "falta revisarlos") + kpi("Operadores", new Set(L.map(x => x.cl)).size, "registraron algo") + "</div>" +
     '<div class="c"><div class="chips" style="margin-bottom:8px">' + [["todas", "Todo"], ["vx", "Vueltas extra"], ["tk", "Tickets de diésel"]].map(([k, t]) => '<button data-of="' + k + '" class="' + (S.of === k ? "on" : "") + '">' + t + "</button>").join("") + "</div>" +
     hoja("op", [{ k: "tipo", t: "Tipo", w: 112, f: r => '<span class="chip">' + esc(r.tipo) + "</span>" }, { k: "d", t: "Día", w: 90, f: r => corto(r.d) }, { k: "h", t: "Hora", w: 64, ed: 1 }, { k: "cl", t: "Clave", w: 74 }, { k: "op", t: "Operador", w: 210 }, { k: "u", t: "Unidad", w: 70, ed: 1 }, { k: "ruta", t: "Ruta", w: 180, ed: 1 }, { k: "k1", t: "Km inicial", w: 92, num: 1, ed: 1 }, { k: "k2", t: "Km final / odómetro", w: 140, num: 1, ed: 1 }, { k: "km", t: "Km", w: 62, num: 1 }, { k: "l", t: "Litros", w: 70, num: 1, ed: 1 }, { k: "folio", t: "Ticket", w: 120, ed: 1 }, { k: "mot", t: "Motivo", w: 150, ed: 1 }, { k: "est", t: "Estado", w: 120, f: r => '<span class="chip ' + (r.est === "Confirmado" ? "ok" : r.est === "Por confirmar" ? "warn" : "mal") + '">' + esc(r.est) + "</span>" }, { k: "cx", t: "Corregido", w: 170, v: r => r.corr ? 1 : 0, f: r => r.corr ? '<span class="mut" style="font-size:11.5px">' + esc(Object.entries(r.corr).map(([k, x]) => k + ": antes " + x.antes + " · " + (x.por || "")).join(" / ")) + "</span>" : "" }], L,
       { puede: puedeOp(), porque: area() + " solo puede ver (corrigen Supervisión, Jefatura y Desarrollo)",
@@ -885,7 +905,7 @@ const OPS_T = { OA: ["asistencia", "Asistencia", "AS"], OE: ["emergencias", "Eme
 const OPS_AREAS = ["Torre de Control", "Despacho", "Supervisión", "Jefatura", "Desarrollo"];
 function areaYo() { try { return A.stuAreaVerificada() || ""; } catch (e) { return ""; } }
 Object.keys(OPS_T).forEach(k => { MOD[k] = { arch: "operadores", q: "tab=" + OPS_T[k][0] + "&solo=1", listo: w => !!(w.document && w.document.getElementById("main")), correr: () => Promise.resolve(), ops: true, tabla: "#main" }; });
-function grupoOps(tab) { if (!OPS_AREAS.includes(areaYo())) return ""; return '<div class="grupo"><div class="t" style="color:#0F9488">OPERADORES · lo que mandan desde su app</div><div class="tabs">' + Object.keys(OPS_T).map(k => tab(k, OPS_T[k][1], "#0F9488", OPS_T[k][2])).join("") + "</div></div>"; }
+function grupoOps(tab) { if (!OPS_AREAS.includes(areaYo())) return ""; return '<div class="grupo"><div class="t" style="color:#0F9488">OPERADORES · lo que mandan desde su app</div><div class="tabs">' + Object.keys(OPS_T).map(k => tab(k, OPS_T[k][1], "#0F9488", OPS_T[k][2])).join("") + tab("RI", "Rol en imagen", "#0F9488", "IM") + "</div></div>"; }
 const MAS_T = { MH: ["Historial de cambios", "#7C3AED", "HC", "verCambios", null], MR: ["Reporte de cambios", "#7C3AED", "RC", "s56AbrirReporte", ["Desarrollo"]], MG: ["Para el grupo", "#B45309", "GR", "mnParaElGrupo", ["Desarrollo"]] };
 function grupoMas(tab) { const a = areaYo(); const ks = Object.keys(MAS_T).filter(k => !MAS_T[k][4] || MAS_T[k][4].includes(a)); if (!ks.length) return ""; return '<div class="grupo"><div class="t">CAMBIOS Y GRUPO · se abren en la app</div><div class="tabs">' + ks.map(k => tab(k, MAS_T[k][0], MAS_T[k][1], MAS_T[k][2])).join("") + "</div></div>"; }
 function abrirMas(k) { const f = MAS_T[k][3]; try { A.stuCerrarModulo(); } catch (e) {} try { A.setTimeout(() => { try { A[f](); } catch (e) {} }, 350); } catch (e) { toast("No se pudo abrir " + MAS_T[k][0]); } }
@@ -939,6 +959,7 @@ function filtrarTodo() {
   const docs = [document]; const rec = d => d.querySelectorAll("iframe").forEach(f => { try { if (f.contentDocument && f.contentDocument.body && f.offsetParent !== null) { docs.push(f.contentDocument); rec(f.contentDocument); } } catch (e) {} });
   rec(document);
   docs.forEach(d => { const [a, b] = filtrarDoc(d); v += a; t += b; });
+  try { kmBuscar(); } catch (e) {}
   const inf = $("fInfo"); if (inf) inf.textContent = FIL.op || FIL.u ? `Se ven ${v} de ${t} renglones` : "";
 }
 setInterval(() => { if (FIL.op || FIL.u) filtrarTodo(); }, 1500);
@@ -948,12 +969,27 @@ document.addEventListener("input", e => {
   try { sessionStorage.setItem("stu59_fil", JSON.stringify(FIL)); } catch (er) {}
   const b = document.querySelector('[data-a="limpiaf"]'); if (b) b.hidden = !(FIL.op || FIL.u);
   filtrarTodo();
+  clearTimeout(window._filT); window._filT = setTimeout(() => { if (["CP", "DI", "OP", "PU"].includes(S.tab)) pintar(); kmBuscar(); }, 600);
 });
+// Kilometraje tiene su propio buscador: se le pasa el filtro
+function kmBuscar() {
+  document.querySelectorAll("iframe").forEach(f => { try { const q = f.contentDocument && f.contentDocument.getElementById("q"); const want = [FIL.u, FIL.op].filter(Boolean).join(" "); if (q && /kilometraje/.test(f.src) && q.value !== want) { q.value = want; q.dispatchEvent(new Event("input", { bubbles: true })); } } catch (e) {} });
+}
+/* 5.24 · El filtro también cambia los totales y las gráficas (Cambios programados, Diésel, Operadores y Puntualidad).
+   fOk(unidades, operadores): true si el registro es de esa unidad y/o de ese operador. */
+const filActivo = () => !!(FIL.op || String(FIL.u || "").replace(/\D/g, ""));
+function fOk(us, ops) {
+  const u = String(FIL.u || "").replace(/\D/g, ""), op = normF(FIL.op).trim();
+  if (u && ![].concat(us).some(x => String(x || "").replace(/\D/g, "") === u)) return false;
+  if (op) { const t = normF([].concat(ops).join(" | ")); if (!op.split(/\s+/).every(w => t.includes(w))) return false; }
+  return true;
+}
+const filTxt = () => filActivo() ? '<div class="c s74fil">🔎 Filtrado por ' + [FIL.u ? "unidad <b>" + esc(FIL.u) + "</b>" : "", FIL.op ? "operador <b>" + esc(FIL.op) + "</b>" : ""].filter(Boolean).join(" y ") + ": los números y las gráficas de abajo son solo de eso.</div>" : "";
 const MV = {}; // marcos visibles: { fr, w, rango }
 function marcoVisible(t) {
   const M = MOD[t]; let x = MV[t];
   if (!x) {
-    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.20";
+    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.25";
     x = MV[t] = { fr, w: null, rango: "", listo: null };
     x.listo = new Promise(ok => fr.addEventListener("load", async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !M.listo(w); i++) await espera(100); x.w = w; ok(w); }));
     $("marcos").appendChild(fr);
@@ -978,7 +1014,7 @@ async function mostrarModulo(t) {
    ===================================================================== */
 const TIPOS = { CP: ["Cambios programados", "#7C3AED"], PU: ["Puntualidad", "#0F1E4A"], KM: ["Kilometraje", "#0052CC"], VE: ["Excesos", "#E31B23"], EV: ["Eventos", "#C2410C"], DI: ["Diésel", "#0E7490"], OP: ["Operadores", "#1F8A4C"] };
 const MAT = ["PU", "KM", "VE", "EV", "DI", "MO"];
-const NOM_MAT = { PU: "Puntualidad", KM: "Kilometraje", VE: "Excesos", EV: "Eventos", DI: "Diésel", MO: "Monitor (planeado / real)" };
+const NOM_MAT = { PU: "Puntualidad", KM: "Kilometraje", VE: "Excesos", EV: "Eventos", DI: "Diésel", MO: "Monitor (lo real)" };
 const COL_MAT = { PU: "#0F1E4A", KM: "#0052CC", VE: "#E31B23", EV: "#C2410C", DI: "#0E7490", MO: "#C2610F" };
 async function vistaARCH() {
   const [a, b] = S.rangos.r, ds = diasRango().slice(0, 62);
@@ -993,7 +1029,8 @@ async function vistaARCH() {
   h += '<div id="subidas">' + htmlSubidas() + "</div>";
   h += '<div class="c" style="margin-top:12px"><div class="st">Qué hay subido por día · toca un cuadro para ver sus versiones</div><div class="scroll" style="max-height:none"><table class="mat"><tr><th></th>' + ds.map(d => "<th>" + d.slice(8) + "<br>" + DSN[calDe(d).getDay()].slice(0, 2) + "</th>").join("") + "</tr>" +
     MAT.map(t => '<tr><th style="text-align:left;white-space:nowrap"><span class="bd" style="background:' + COL_MAT[t] + '">' + t + "</span> " + NOM_MAT[t] + "</th>" + ds.map(d => { const v = versiones(t, d); const vj = !v.length && viejoDe(t, d); if (vj) return '<td data-celda="' + t + "|" + d + '" class="viejo" style="cursor:pointer" title="Subido con el botón anterior · ' + esc(vj) + '">✓<small>ant.</small></td>'; return '<td data-celda="' + t + "|" + d + '" class="' + (!v.length ? "no" : v.length > GRUPO[t].filter(k => (ST.idx[k] || {})[d]).length ? "v2" : "si") + '" style="cursor:pointer' + (sel === t + "|" + d ? ";outline:2px solid var(--texto)" : "") + '" title="' + (v.length ? esc(v.filter(x => x.uso).map(x => x.n).join(" + ")) + (v.length > 1 ? " · " + v.length + " versiones guardadas" : "") : "Sin archivo") + '">' + (!v.length ? "·" : v.length > 1 ? v.length : "✓") + "</td>"; }).join("") + "</tr>").join("") +
-    '</table></div><p class="nota"><span class="chip ok">✓</span> un archivo &nbsp; <span class="chip" style="background:#DCE7FF">2</span> se volvió a subir (número de versiones; se usa la última y las otras quedan guardadas) &nbsp; <span class="chip">·</span> falta. Cambios programados no se suben: se registran solos en la app.</p></div>';
+    '</table></div><p class="nota"><span class="chip ok">✓</span> un archivo &nbsp; <span class="chip" style="background:#DCE7FF">2</span> se volvió a subir (número de versiones; se usa la última y las otras quedan guardadas) &nbsp; <span class="chip">·</span> falta. Cambios programados no se suben: se registran solos en la app.</p>' +
+    '<details class="s74ayuda"><summary>🛣️ ¿De dónde sale el kilometraje planeado?</summary><p><b>Planeado</b> = lo que se pensaba hacer: la <b>Plantilla de órdenes de servicio</b> de ese día (el rol que armaste con «Crear día»). Si ese día no tiene rol, se usa la <b>Asignación semanal</b> (súbela aquí, ej. «Asignación Diciembre»; cuenta de lunes a viernes). El km de cada corrida sale de la hoja Horario del Seguimiento o, si no está ahí, de la Asignación.</p><p><b>Monitor de servicio</b> (renglón <b>MO</b>) = lo que <b>de verdad</b> se hizo: quita las corridas canceladas y toma los cambios de unidad. <b>Real</b> = lo que marcan los GPS (Webfleet y Samsara). La diferencia se mide GPS contra Monitor; si no hay Monitor, contra el plan.</p></details></div>';
   // 5.8: ¿ya les llegó a los operadores?
   const conDatos = d => MAT.some(t => versiones(t, d).length || viejoDe(t, d)), falta = ds.filter(d => conDatos(d) && !ST.ops[d]);
   h += '<div class="c" style="margin-top:10px"><div class="st" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>📲 ¿Ya les llegó a los operadores?</span>' + (puedeSubir() && falta.length ? '<button class="btn mini" data-a="mandarOps">📲 Mandar a operadores (' + falta.length + " día" + (falta.length > 1 ? "s" : "") + " faltan)</button>" : "") + '</div><div class="scroll" style="max-height:none"><table class="mat"><tr>' +
@@ -1117,8 +1154,9 @@ async function pintar() {
   if (!R58) { $("app").innerHTML = '<div class="c vacio">Abre Reportes desde la app Rol Operativo.</div>'; return; }
   if (!R58.puedeVer()) { $("app").innerHTML = '<div class="c vacio">Reportes es para Supervisión, Torre de Control, Despacho, Jefatura y Desarrollo.</div>'; return; }
   try { sessionStorage.setItem("stu58_tab", S.tab); } catch (e) {}
-  const tab = (k, t, c, ic) => '<button data-tab="' + k + '" class="' + (S.tab === k ? "on" : "") + '"><span class="bd" style="background:' + c + '">' + (ic || k) + "</span>" + t + "</button>";
-  $("tabs").innerHTML = '<div class="grupo"><div class="t">GENERAL</div><div class="tabs">' + tab("ARCH", "Archivos", "#1D3F94", "⇪") + tab("RI", "Rol en imagen", "#15803D", "IM") + (A && A.s60PuedeUsar && A.s60PuedeUsar("Descargas") ? tab("DESC", "Descargas", "#B45309", "⬇") : "") + "</div></div>" +
+  const EMO = { ARCH: "📤", RI: "🖼️", DESC: "⬇️", CP: "🔁", PU: "⏱️", KM: "🛣️", VE: "🚨", EV: "⚠️", DI: "⛽", OP: "🧾", MH: "📜", MR: "📝", MG: "💬", OA: "🙋", OE: "🆘", OV: "🚦" };
+  const tab = (k, t, c, ic) => '<button data-tab="' + k + '" class="' + (S.tab === k ? "on" : "") + '">' + (EMO[k] ? '<span class="em" aria-hidden="true">' + EMO[k] + "</span>" : '<span class="bd" style="background:' + c + '">' + (ic || k) + "</span>") + t + "</button>";
+  $("tabs").innerHTML = '<div class="grupo"><div class="t">GENERAL</div><div class="tabs">' + tab("ARCH", "Archivos", "#1D3F94", "⇪") + (A && A.s60PuedeUsar && A.s60PuedeUsar("Descargas") ? tab("DESC", "Descargas", "#B45309", "⬇") : "") + "</div></div>" +
     '<div class="grupo"><div class="t">REPORTES · periodo ' + esc(txtRango()) + '</div><div class="tabs">' + Object.keys(TIPOS).map(k => tab(k, TIPOS[k][0], TIPOS[k][1])).join("") + "</div></div>" + grupoMas(tab) + grupoOps(tab);
   $("tabs").insertAdjacentHTML("beforeend", '<div class="grupo s59f"><div class="t">FILTRAR LOS REPORTES</div><div class="s59fila"><input id="fOp" class="bus" placeholder="👤 Operador (nombre o clave)" value="' + esc(FIL.op) + '"><input id="fU" class="bus" placeholder="🚌 Unidad (ej. 8010)" value="' + esc(FIL.u) + '"><button class="btn sec" data-a="limpiaf"' + (FIL.op || FIL.u ? "" : " hidden") + '>✕ Quitar filtro</button><span class="mut" id="fInfo"></span></div></div>');
   setTimeout(filtrarTodo, 400);

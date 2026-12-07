@@ -37,6 +37,8 @@ Autor: **Ing. Germán Pérez Hernández**. Lee esto antes de cambiar algo.
 | 5.21 | s70–s71 | **Velocidad**: memoria en búsquedas y escucha de la nube por partes |
 | 5.22 | s72 | **Modo editor** (notas sobre la app real) |
 | 5.23 | s73 | Estado de unidades igual en todos lados, Flota con los cambios del día, cronograma (mover pendientes, columnas, foco, nombres), solo el autor edita, módulos a pantalla completa |
+| 5.24 | s74 | Baja solo si se marcó en la app, Apoyo Turismo fuera de Flota, numeración, el último estado de unidad gana, cronograma (ver resueltos, arrastre visible) |
+| 5.25 | s75 | Kilometraje: el plan sale de la Plantilla (rol del día) o de la Asignación semanal; el Monitor es lo real. Puente `rolDelDia` y `asignacion` (nube) |
 
 (Las capas anteriores a la s57 ya forman parte de la base.)
 

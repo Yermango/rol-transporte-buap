@@ -366,10 +366,11 @@ body.integrado main.wrap { padding-top: 10px; }
     </label>
     <label class="fld">Plan desde
       <select id="planSrc">
-        <option value="auto">Automático (Monitor)</option>
-        <option value="monitor">Monitor</option>
-        <option value="plantilla">Plantilla</option>
+        <option value="auto">Automático (Plantilla → Asignación → Horario)</option>
+        <option value="plantilla">Plantilla del día</option>
+        <option value="asignacion">Asignación semanal</option>
         <option value="horario">Horario (STU Germán)</option>
+        <option value="monitor">Monitor (no es plan; solo si no hay otro)</option>
       </select>
     </label>
     <button class="btn primary big" id="btnProcess"><i data-ic="play"></i>Calcular</button>
@@ -751,6 +752,7 @@ function wbFromAoa(sheets){return{SheetNames:Object.keys(sheets),aoa:n=>sheets[n
 function classifyByName(n){
   if(/stu.?germ|seguimiento|base.?de.?datos.?km/i.test(n))return'stu';
   if(/plantilla|orden(es)?.?(de.?)?servicio/i.test(n))return'plan';
+  if(/asigna(c|ci)?i?on|asiganci|asignaci/i.test(n))return'asig';
   if(/monitor|smart/i.test(n))return'mon';
   if(/webfleet|informe.?de.?viajes/i.test(n))return'W';
   if(/samsara|reporte.?(de.?)?viajes/i.test(n))return'S';
@@ -758,6 +760,7 @@ function classifyByName(n){
 }
 function sniffKind(wb){
   const names=wb.SheetNames.map(NORM);
+  if(names.filter(x=>/\bsem\s*\d+/.test(x)).length)return'asig';
   if(names.includes('rutas')&&names.some(x=>x.includes('horario')))return'stu';
   for(const n of wb.SheetNames){const aoa=wb.aoa(n);for(const r of aoa.slice(0,12)){const h=(r||[]).map(NORM);
     if(h.includes('servicio')&&h.includes('viaje')&&(h.includes('vehiculo')||h.includes('cuenta'))||h.some(x=>x.startsWith('distancia de trabajo')))return'mon'}}
@@ -813,6 +816,7 @@ function parseSTU(wb){
   }
   return out;
 }
+/* (5.25: el bloque de Asignación semanal va después de las funciones de empate de rutas) */
 /* Empate de nombres de ruta: "0301 - CU a Héroes" ↔ "CU - HEROES" (origen y destino por separado) */
 const RALIAS=[[/\bciudad judicial\b/g,'cd judicial'],[/\bfacultad de lenguas\b/g,'lenguas'],[/\bplaza san diego\b/g,'san diego'],
   [/\bprepa\b/g,'preparatoria'],[/\bbachillerato\b(?!\s*(tecnologico|5))/g,'bachillerato 5 de mayo'],[/\bsn\b/g,'san'],[/\bcuatla\b/g,'cuautlancingo'],[/\bsan pedro zacachimalpa\b|\bsn pedro zacachimalpa\b/g,'zacachimalpa']];
@@ -868,6 +872,116 @@ function codeName(v,codes){
 const CANCEL=/cancel|no realiz|no se realiz|falt[oa]|no cumpl|no sali|sin unidad|no asist|suspend|^inicial|pendiente/;
 // solo canceladas (no entran al km planeado real); "inicial/pendiente" siguen planeadas
 const CANC=/cancel|suspend|no realiz|no se realiz|no sali|falt[oa]|no cumpl|no asist/;
+/* 5.25 · Asignación semanal (ej. "Asignación Diciembre 2026.xlsx", hojas "07 Dic Sem 50"):
+   es el PLAN de la semana. Cada ruta es un bloque con HR · BUS · CLAVE · Kms Lleno · Kms Vac · Tot Kms.
+   Se guarda compacto (no las hojas): { semanas: { "2026-12-07": { hoja, rutas:[...], c:[[ruta,hora,unidad,clave,kl,kv,km],...] } } } */
+const ASIG_MES={ene:1,feb:2,mar:3,abr:4,may:5,jun:6,jul:7,ago:8,sep:9,set:9,oct:10,nov:11,dic:12};
+function asigSemanaDeHoja(nombre,refIso){
+  const m=NORM(nombre).match(/(\d{1,2})\s*(?:de\s*)?(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-z]*/);if(!m)return null;
+  const d=+m[1],mo=ASIG_MES[m[2]];if(!(d>=1&&d<=31))return null;
+  const ref=refIso&&/^\d{4}-\d{2}/.test(refIso)?refIso:new Date().toISOString().slice(0,10);
+  let y=+ref.slice(0,4);const rm=+ref.slice(5,7);
+  if(mo-rm>6)y--;else if(rm-mo>6)y++;   // diciembre ↔ enero
+  return`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+function asigHora(v){
+  if(v instanceof Date&&!isNaN(v))return`${String(v.getHours()).padStart(2,'0')}:${String(v.getMinutes()).padStart(2,'0')}`;
+  if(typeof v==='number'){if(!(v>=0&&v<1))return null;const mi=Math.round(v*1440);return`${String(Math.floor(mi/60)%24).padStart(2,'0')}:${String(mi%60).padStart(2,'0')}`}
+  const m=String(v??'').match(/^\s*(\d{1,2}):(\d{2})/);return m&&+m[1]<24?`${m[1].padStart(2,'0')}:${m[2]}`:null;
+}
+const asigRuta=t=>String(t??'').replace(/^\s*ruta\s+/i,'').replace(/\s*\/\s*/g,' - ').replace(/\bbachiller\b/ig,'Bachillerato').replace(/\s+/g,' ').trim();
+const ASIG_ORIGEN={sd:'San Diego'};   // columna «Origen» de algunos bloques (Cuautlancingo: Cua / SD)
+function parseAsig(wb,nombreArchivo){
+  const ref=dateFromName(nombreArchivo||'');const semanas={};
+  for(const hoja of wb.SheetNames){
+    const ini=asigSemanaDeHoja(hoja,ref);if(!ini)continue;
+    const aoa=wb.aoa(hoja);const heads=[];   // [fila, col] de cada celda "HR"
+    for(let i=0;i<aoa.length;i++){const r=aoa[i]||[];for(let j=0;j<r.length;j++)if(NORM(r[j])==='hr')heads.push([i,j])}
+    if(!heads.length)continue;
+    const rutas=[],ri={},c=[];
+    for(const [i,j] of heads){
+      const h=(aoa[i]||[]).map(NORM);const busca=(re,desde,hasta)=>{for(let k=desde;k<=hasta&&k<h.length;k++)if(re.test(h[k]))return k;return -1};
+      const cB=busca(/^bus$|^unidad$/,j+1,j+2);if(cB<0)continue;
+      const cC=busca(/^clave$/,j+1,j+3),cL=busca(/^kms? lleno/,j+1,j+5),cV=busca(/^kms? vac/,j+1,j+6),cT=busca(/^tot(al)? kms?/,j+1,j+7);
+      // título de la ruta: una o dos filas arriba, cerca de la columna HR
+      let tit='';for(const f of[i-1,i-2]){if(f<0)continue;const r=aoa[f]||[];let best='',bd=99;
+        for(let k=Math.max(0,j-4);k<=j+5;k++){const v=r[k];if(typeof v!=='string'||!v.trim()||/^(inroute|central|instrucci)/i.test(NORM(v)))continue;const dd=Math.abs(k-j)-(/\/|ruta/i.test(v)?5:0);if(dd<bd){bd=dd;best=v}}
+        if(best){tit=best;break}}
+      const ruta0=asigRuta(tit)||'(sin nombre)';const cO=h[j-1]==='origen'?j-1:-1;
+      const rid=nm=>{if(!(nm in ri)){ri[nm]=rutas.length;rutas.push(nm)}return ri[nm]};
+      const fin=(heads.find(([i2,j2])=>j2===j&&i2>i)||[aoa.length])[0];
+      for(let f=i+1;f<fin;f++){const r=aoa[f]||[];const hr=asigHora(r[j]);if(!hr)continue;
+        const u=unitOf(r[cB]);const kl=cL>=0?num(r[cL]):NaN,kv=cV>=0?num(r[cV]):NaN;let km=cT>=0?num(r[cT]):NaN;
+        if(!isFinite(km))km=(isFinite(kl)?kl:0)+(isFinite(kv)?kv:0);
+        if(!u&&!(km>0))continue;   // horario vacío del bloque
+        const cl=cC>=0?num(r[cC]):NaN;
+        let ruta=ruta0;const og=cO>=0?ASIG_ORIGEN[NORM(r[cO])]:null;if(og){const sd=ruta0.split(' - ');if(sd.length===2)ruta=og+' - '+sd[1]}
+        c.push([rid(ruta),hr,u||0,isFinite(cl)?cl:0,isFinite(kl)?kl:0,isFinite(kv)?kv:0,isFinite(km)?Math.round(km*100)/100:0]);
+      }
+    }
+    if(c.length)semanas[ini]={hoja,rutas,c};
+  }
+  return semanas;
+}
+/* Semana que le toca a un día: la hoja que empieza ese día o hasta 6 días antes. Solo de lunes a viernes. */
+function asigSemanaDe(D,semanas){
+  if(!D||!semanas)return null;const dow=new Date(D+'T12:00:00Z').getUTCDay();
+  let best=null;for(const k of Object.keys(semanas)){const dd=(Date.parse(D)-Date.parse(k))/DAY;if(dd>=0&&dd<=6&&(!best||k>best))best=k}
+  return best?{ini:best,fin:dow===0||dow===6}:null;
+}
+/* Km de la Asignación para una corrida: misma ruta y hora (±5 min) · si no, misma unidad y hora · si no, el km más común de la ruta */
+function asigIndex(sem){
+  if(!sem)return null;if(sem._ix)return sem._ix;
+  const H=new Map(),U=new Map();
+  for(const x of sem.c){const name=sem.rutas[x[0]];const k=KEY(name);if(!H.has(k))H.set(k,{name,list:[]});
+    const t=(+x[1].slice(0,2)*60+ +x[1].slice(3,5))*60e3;const e={t,km:x[6],kl:x[4],kv:x[5],u:x[2]||null,ruta:name};H.get(k).list.push(e);
+    if(x[2]){const ku=x[2]+'|'+x[1];if(!U.has(ku))U.set(ku,e)}}
+  return sem._ix={H,U,cache:new Map()};
+}
+function kmFromAsig(sem,name,tms,unit){
+  const ix=asigIndex(sem);if(!ix||!name&&!unit)return null;
+  let e=null;
+  if(name){const k=KEY(name);if(ix.cache.has(k))e=ix.cache.get(k);else{e=ix.H.get(k)||null;
+    if(!e){const sd=sides(name);let bs=0;if(sd)for(const v of ix.H.values()){const o=sides(v.name);if(!o)continue;const a=sideMatch(sd[0],o[0]),b=sideMatch(sd[1],o[1]);if(a&&b&&a+b>bs){bs=a+b;e=v}}}
+    ix.cache.set(k,e)}}
+  if(e&&tms!=null){let best=null,bd=Infinity;for(const x of e.list){let d=Math.abs(x.t-tms);d=Math.min(d,DAY-d);if(d<=5*60e3&&d<bd){bd=d;best=x}}
+    if(best)return{km:best.km,kl:best.kl,kv:best.kv,how:'asig',hrH:hhmm(best.t)}}
+  if(unit&&tms!=null){const x=ix.U.get(unit+'|'+hhmm(tms));if(x)return{km:x.km,kl:x.kl,kv:x.kv,how:'asigU',hrH:hhmm(x.t)}}
+  if(e&&e.list.length){const cnt={};for(const x of e.list)cnt[x.km]=(cnt[x.km]||0)+1;const km=+Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];const x=e.list.find(y=>y.km===km);
+    return{km,kl:x.kl,kv:x.kv,how:'asigR',hrH:''}}
+  return null;
+}
+/* Semana de Asignación que sirve para sacar km de un archivo (Plantilla o Monitor) de cierta fecha */
+function asigParaFecha(D){const A=S.asig;if(!A)return null;const w=asigSemanaDe(D,A.semanas);if(w)return A.semanas[w.ini];
+  const ks=Object.keys(A.semanas||{}).sort();if(!ks.length)return null;const k=ks.filter(x=>!D||x<=D).pop()||ks[ks.length-1];return A.semanas[k]}
+/* Plan desde la Asignación de la semana */
+function planFromAsig(sem,D){
+  const by=new Map(),ledger=[];let rows=0;
+  for(const x of sem.c){const ruta=sem.rutas[x[0]];const u=x[2]||null;const t=(+x[1].slice(0,2)*60+ +x[1].slice(3,5))*60e3;
+    let km=x[6],how='asigArch';
+    ledger.push({u,ruta,hr:x[1],km,how,st:'',cancelled:false});
+    if(!u)continue;
+    const op=S.stu?.byClave.get(+x[3])||'';
+    const c={hrH:x[1],ruta,hr:x[1],km,kl:x[4],kv:x[5],how,s:{ms:t,d:false,t:true},e:null,st:'',op};
+    let U=by.get(u);if(!U)by.set(u,U={km:0,n:0,c:[],ops:{}});U.km+=km;U.n++;U.c.push(c);if(op)U.ops[op]=(U.ops[op]||0)+1;rows++;
+  }
+  return{by,ledger,rows};
+}
+/* Plan desde el rol del día que ya tiene la app (se armó con la Plantilla de órdenes de servicio) */
+function planFromRol(rol,D){
+  const by=new Map(),ledger=[];let noKm=0;const sem=asigParaFecha(D);const sin=new Set();
+  for(const x of rol.corridas||[]){
+    const u0=unitOf(x.u);const u=u0&&u0>=8000?u0:null;const hp=parseDT(x.h);const tms=hp&&hp.t?hp.ms%DAY:null;
+    let H=kmFromHorario(x.ruta,tms,u);if(!H&&sem)H=kmFromAsig(sem,x.ruta,tms,u);
+    const km=H?H.km:0,how=H?H.how:'sin';if(!H&&u){noKm++;sin.add(x.ruta||'(sin ruta)')}
+    ledger.push({u,ruta:x.ruta,hr:tms!=null?hhmm(tms):'',km,how,st:'',cancelled:false});
+    if(!u)continue;
+    const op=String(x.n||'').trim();
+    const c={hrH:H?H.hrH:'',ruta:x.ruta,hr:tms!=null?hhmm(tms):'',km,kl:H&&isFinite(+H.kl)?+H.kl:null,kv:H&&isFinite(+H.kv)?+H.kv:null,how,s:tms!=null?{ms:tms,d:false,t:true}:null,e:null,st:'',op};
+    let U=by.get(u);if(!U)by.set(u,U={km:0,n:0,c:[],ops:{}});U.km+=km;U.n++;U.c.push(c);if(op)U.ops[op]=(U.ops[op]||0)+1;
+  }
+  return{by,ledger,noKm,noKmRoutes:[...sin]};
+}
 /* Plan (Horario, Plantilla) o realizado (Monitor) → por unidad */
 function planFromTable(t,isMonitor,codes){
   const by=new Map(),planBy=new Map(),realBy=new Map(),ledger=[];let rows=0,noKm=0,skipped=0,planRows=0,fromHor=0,cancRows=0;
@@ -886,6 +1000,7 @@ function planFromTable(t,isMonitor,codes){
     // Monitor y Plantilla: el km se cuadra con la hoja Horario de STU Germán (ruta + hora); si no aparece ahí, con RUTAS
     let km=NaN,how='',kl=NaN,kv=NaN,hrHor='';
     if(!isFinite(km)){const H=kmFromHorario(ruta,hp&&hp.t?hp.ms%DAY:null,u);if(H){km=H.km;kl=num(H.kl);kv=num(H.kv);how=H.how;hrHor=H.hrH;fromHor++}}
+    if(!isFinite(km)&&t._sem){const H=kmFromAsig(t._sem,ruta,hp&&hp.t?hp.ms%DAY:null,u);if(H){km=H.km;kl=num(H.kl);kv=num(H.kv);how=H.how;hrHor=H.hrH}}   // 5.25: si no está en Horario, el km de la Asignación semanal
     if(!isFinite(km)){how='sin';km=0;if(u){noKm++;(t._noKm=t._noKm||new Set()).add(ruta||'(sin ruta)')}}
     const stx=isMonitor&&t.map.status!=null?String(r[t.map.status]??'').trim():'';
     ledger.push({u,ruta,hr:hp&&hp.t?hhmm(hp.ms):'',km,how,st:stx,cancelled:canc});
@@ -980,8 +1095,9 @@ const PROV={W:'Webfleet',S:'Samsara'};
 
 const SLOT_DEF=[
   {k:'stu',t:'Rutas y km',sub:'Archivo de Seguimiento (opcional)',ic:'route',keep:true,d:'Km de cada ruta de la hoja RUTAS (lleno, vacío y total).'},
-  {k:'plan',t:'Flota',sub:'Plantilla de órdenes de servicio (opcional)',ic:'list',keep:true,d:'Solo se usa como plan si no hay Monitor.'},
-  {k:'mon',t:'Corridas del día real',sub:'Monitor de servicio (SMart)',ic:'check',d:'Corridas programadas y realizadas, y el operador. Es la base del km planeado.'},
+  {k:'plan',t:'Plan del día',sub:'Plantilla de órdenes de servicio',ic:'list',keep:true,d:'Lo planeado: corridas y unidad de ese día. Es la base del km planeado.'},
+  {k:'asig',t:'Plan de la semana',sub:'Asignación semanal (ej. Asignación Diciembre)',ic:'calendar',keep:true,d:'Si no hay Plantilla del día, el plan sale de la hoja de esa semana (lunes a viernes).'},
+  {k:'mon',t:'Lo que de verdad se hizo',sub:'Monitor de servicio (SMart)',ic:'check',d:'Lo real: corridas hechas, canceladas y cambios de unidad. No es el plan.'},
   {k:'W',t:'GPS Webfleet',sub:'',ic:'pin',d:'Informe de viajes.'},
   {k:'S',t:'GPS Samsara',sub:'',ic:'pin',d:'Reporte de viajes.'}
 ];
@@ -992,11 +1108,13 @@ async function ingest(file,kind){
   kind=kind||classifyByName(file.name)||sniffKind(wb);
   loadInto(kind,{name:file.name,wb,nameDate:dateFromName(file.name)});
 }
-const SAVE_KINDS={stu:'kmstu.saved.stu',plan:'kmstu.saved.plan'};
-const SAVE_LABEL={stu:'Rutas y km',plan:'Flota'};
+const SAVE_KINDS={stu:'kmstu.saved.stu',plan:'kmstu.saved.plan',asig:'kmstu.saved.asig'};
+const SAVE_LABEL={stu:'Rutas y km',plan:'Plantilla',asig:'Asignación semanal'};
 const KEEP_SHEETS={stu:n=>/^(rutas|base de datos km|horario|datos op)/.test(NORM(n))||NORM(n).includes('parque')};   // archivos que se recuerdan entre sesiones
 function rememberFile(kind,f){
   const key=SAVE_KINDS[kind];if(!key||f.saved)return;
+  if(kind==='asig'){try{localStorage.setItem(key,JSON.stringify({name:f.name,savedAt:new Date().toISOString(),semanas:asigSinIndice(S.asig.semanas)}));f.saved=true;f.savedAt=new Date().toISOString()}catch(e){toast('No se pudo guardar la Asignación en este dispositivo (sin espacio)')}
+    try{asigANube(f.name,S.asig.semanas)}catch(e){}return}
   try{const sheets={};for(const n of f.wb.SheetNames){if(KEEP_SHEETS[kind]&&!KEEP_SHEETS[kind](n))continue;sheets[n]=f.wb.aoa(n).map(r=>{const a=[...(r||[])];while(a.length&&(a[a.length-1]==null||a[a.length-1]===''))a.pop();return a})}
     localStorage.setItem(key,JSON.stringify({name:f.name,nameDate:f.nameDate,savedAt:new Date().toISOString(),sheets}));
     f.saved=true;f.savedAt=new Date().toISOString();
@@ -1004,18 +1122,55 @@ function rememberFile(kind,f){
 }
 function restoreFiles(){
   for(const [kind,key] of Object.entries(SAVE_KINDS)){
-    try{const j=JSON.parse(localStorage.getItem(key)||'null');if(!j||!j.sheets||S.files[kind])continue;
+    try{const j=JSON.parse(localStorage.getItem(key)||'null');if(kind==='asig'){if(j&&j.semanas&&!S.files.asig)asigCargar(j.name,j.semanas,{saved:true,savedAt:j.savedAt,restored:true});continue}
+      if(!j||!j.sheets||S.files[kind])continue;
       loadInto(kind,{name:j.name,wb:wbFromAoa(j.sheets),nameDate:j.nameDate,saved:true,savedAt:j.savedAt,restored:true})}catch(e){}
   }
 }
-function forgetFile(kind){try{localStorage.removeItem(SAVE_KINDS[kind])}catch{}S.files[kind]=null;renderSlots();renderLoadNotes();renderSaved();toast(`${SAVE_LABEL[kind]}: archivo quitado de este dispositivo`)}
+function forgetFile(kind){try{localStorage.removeItem(SAVE_KINDS[kind])}catch{}S.files[kind]=null;if(kind==='asig'){S.asig=null;for(const k of['plan','mon'])if(S.files[k])buildPlanFile(S.files[k])}renderSlots();renderLoadNotes();renderSaved();toast(`${SAVE_LABEL[kind]}: archivo quitado de este dispositivo`)}
 function renderSaved(){
   const el=document.getElementById('savedFiles');if(!el)return;
   el.innerHTML=Object.entries(SAVE_KINDS).map(([k,key])=>{let j=null;try{j=JSON.parse(localStorage.getItem(key)||'null')}catch{}
     return`<div class="row spread" style="gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><div><div class="small muted">${SAVE_LABEL[k]}</div>${j?`<b>${esc(j.name)}</b><div class="small muted">Guardado el ${esc(new Date(j.savedAt).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'}))}</div>`:'<span class="small muted">Sin archivo guardado. El último que subas se queda aquí.</span>'}</div>${j?`<button class="btn danger" data-unsave="${k}">${ic('ban')}Quitar</button>`:''}</div>`}).join('');
 }
+/* 5.25 · Asignación semanal */
+function asigSinIndice(sem){const o={};for(const [k,v] of Object.entries(sem||{}))o[k]={hoja:v.hoja,rutas:v.rutas,c:v.c};return o}
+function asigCargar(name,semanas,extra){
+  const prev=S.asig&&S.asig.semanas||{};S.asig={name,semanas:Object.assign({},prev,semanas)};
+  const ks=Object.keys(S.asig.semanas).sort();const n=Object.values(semanas).reduce((a,v)=>a+v.c.length,0);
+  const f=Object.assign({kind:'asig',name,info:ks.length?`${Object.keys(semanas).length} semanas · ${n} corridas · de ${dShort(ks[0])} a ${dShort(ks[ks.length-1])}`:'No se encontraron hojas de semana (ej. "07 Dic Sem 50")'},extra||{});
+  if(!ks.length)f.res={err:f.info};
+  S.files.asig=f;kmCache.clear();horCache.clear();
+  for(const k of['plan','mon'])if(S.files[k]&&S.files[k].table)buildPlanFile(S.files[k]);
+  return f;
+}
+function asigANube(name,semanas){
+  const P=window.parent!==window&&window.parent.STU_PUENTE;if(!P||!P.asignacion)return;
+  for(const [k,v] of Object.entries(semanas||{}))P.asignacion.guardar(k,{hoja:v.hoja,rutas:v.rutas,c:v.c},name);
+}
+async function asigDeNube(D){
+  try{const P=window.parent!==window&&window.parent.STU_PUENTE;if(!P||!P.asignacion||!D)return;
+    if(S.asig&&asigSemanaDe(D,S.asig.semanas))return;
+    const idx=await P.asignacion.indice();const k=Object.keys(idx||{}).filter(x=>{const dd=(Date.parse(D)-Date.parse(x))/DAY;return dd>=0&&dd<=6}).sort().pop();if(!k)return;
+    const v=await P.asignacion.leer(k);if(v&&v.c&&v.c.length){const f=asigCargar((idx[k]&&idx[k].nombre)||'Asignación (nube)',{[k]:v},{saved:true,restored:true,nube:true});f.info+=' · de la nube'}
+  }catch(e){}
+}
+/* Antes de calcular un día: trae de la app el rol de ese día (hecho con la Plantilla) y la semana de Asignación si falta */
+async function prepPlan(D){
+  if(!D)return;if(S.sample){S.rolDia=null;return}
+  await asigDeNube(D);
+  try{const P=window.parent!==window&&window.parent.STU_PUENTE;S.rolDia={D,rol:P&&P.rolDelDia?await P.rolDelDia(D):null}}catch(e){S.rolDia={D,rol:null}}
+}
+/* Reportes › Archivos manda aquí la Asignación semanal */
+window.kmGuardarAsig=async function(file){
+  let wb;try{wb=await readWorkbook(file)}catch(e){return null}
+  const sem=parseAsig(wb,file.name);const ks=Object.keys(sem).sort();if(!ks.length)return{semanas:0};
+  const g=asigCargar(file.name,sem,{nameDate:dateFromName(file.name)});rememberFile('asig',g);try{renderSlots();renderSaved()}catch(e){}
+  return{semanas:ks.length,de:ks[0],a:ks[ks.length-1]};
+};
 function loadInto(kind,f){
   f.kind=kind;
+  if(kind==='asig'){const sem=parseAsig(f.wb,f.name);const g=asigCargar(f.name,sem,{nameDate:f.nameDate});rememberFile('asig',g);renderSlots();renderLoadNotes();try{renderSaved()}catch{};return}
   if(kind==='stu'){S.stu=parseSTU(f.wb);f.info=`${S.stu.routes.size} rutas · ${S.stu.ops.size} operadores · ${S.stu.horario?S.stu.horario.aoa.length-S.stu.horario.hdr-1:0} renglones de Horario`;
     // si hay plan/monitor cargados, recalcular km por ruta
     for(const k of['plan','mon'])if(S.files[k])buildPlanFile(S.files[k]);}
@@ -1029,11 +1184,12 @@ function loadInto(kind,f){
 function buildPlanFile(f){
   kmCache.clear();horCache.clear();if(!f.codes)f.codes=findCodes(f.wb);
   if(f.table)delete f.table._noKm;
-  f.res=planFromTable(f.table,f.kind==='mon',f.codes);
-  f.noKmRoutes=f.table&&f.table._noKm?[...f.table._noKm]:[];
   // fecha que traen los datos (columna Fecha / Fecha Inicial)
   const t=f.table;f.dataDate=null;
   if(t){const ci=t.headers.findIndex(h=>/^fecha/.test(NORM(h)));if(ci>=0){const c={};for(const r of t.aoa.slice(t.hdr+1,t.hdr+300)){const p=parseDT(r[ci]);if(p&&p.d){const k=dayKey(p.ms);c[k]=(c[k]||0)+1}}f.dataDate=Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0]||null}}
+  if(t)t._sem=asigParaFecha(f.dataDate||f.nameDate);   // 5.25: km de respaldo de la Asignación semanal
+  f.res=planFromTable(f.table,f.kind==='mon',f.codes);
+  f.noKmRoutes=f.table&&f.table._noKm?[...f.table._noKm]:[];
   f.info=f.res.err||(f.kind==='mon'?`${f.res.planRows} corridas programadas · ${f.res.cancRows} canceladas · ${f.res.rows} hechas · ${f.res.planBy.size} unidades${f.res.noKm?` · ${f.res.noKm} sin km`:''}`:`${f.res.rows} corridas · ${f.res.by.size} unidades${f.res.noKm?` · ${f.res.noKm} sin km en catálogo`:''}`);
 }
 function buildTeleFile(f){
@@ -1055,25 +1211,45 @@ function buildTeleFile(f){
 /* ============================================================
    CÁLCULO DEL DÍA
    ============================================================ */
-function planSource(){
-  const v=$('#planSrc').value;const M=S.files.mon;
-  if((v==='monitor'||v==='auto')&&M&&M.res&&M.res.planBy&&M.res.planBy.size)
-    return{by:M.res.planBy,realBy:M.res.realBy,ledger:M.res.ledger,kind:'monitor',label:'Monitor (corridas programadas, km de Horario) · '+M.name,date:M.dataDate||M.nameDate,n:M.res.planRows};
-  if(v==='plantilla'||(v==='auto'&&S.files.plan&&S.files.plan.res&&S.files.plan.res.by.size))
-    return S.files.plan&&S.files.plan.res?{by:S.files.plan.res.by,ledger:S.files.plan.res.ledger,kind:'plantilla',label:'Plantilla · '+S.files.plan.name,date:S.files.plan.nameDate}:null;
-  if(S.stu&&S.stu.horario){const r=planFromTable(S.stu.horario,false);return{by:r.by,ledger:r.ledger,kind:'horario',label:'Horario · '+(S.files.stu?.name||'STU Germán'),date:S.files.stu?.nameDate}}
+/* 5.25 · De dónde sale el PLAN (lo que se pensaba hacer):
+   1) Plantilla de órdenes de servicio de ese día (archivo, o el rol del día que ya tiene la app)
+   2) Asignación semanal (la hoja de esa semana, lunes a viernes)
+   3) Hoja Horario del Seguimiento
+   4) Solo si no hay nada de lo anterior: el Monitor (y se avisa). El Monitor es LO REAL: cancelaciones y cambios de unidad. */
+function planSource(D){
+  D=D||KM_D||$('#opDate').value;
+  const v=$('#planSrc').value;const M=S.files.mon;const PL=S.files.plan;
+  const plDate=PL&&(PL.dataDate||PL.nameDate);
+  const monPlan=()=>M&&M.res&&M.res.planBy&&M.res.planBy.size?{by:M.res.planBy,realBy:M.res.realBy,ledger:M.res.ledger,kind:'monitor',label:(v==='monitor'?'Monitor':'Monitor (no había Plantilla ni Asignación de ese día)')+' · '+M.name,date:M.dataDate||M.nameDate,n:M.res.planRows}:null;
+  if(v==='monitor')return monPlan();
+  if(v==='plantilla'||v==='auto'){
+    if(PL&&PL.res&&PL.res.by.size&&(v==='plantilla'||!plDate||!D||plDate===D))return{by:PL.res.by,ledger:PL.res.ledger,kind:'plantilla',label:'Plantilla · '+PL.name,date:plDate};
+    const R=S.rolDia&&S.rolDia.D===D?S.rolDia.rol:null;
+    if(R&&R.corridas&&R.corridas.length){const r=planFromRol(R,D);if(r.by.size)return{by:r.by,ledger:r.ledger,kind:'rol',label:'Plantilla (rol del día en la app)',date:D,noKmRoutes:r.noKmRoutes}}
+    if(v==='plantilla')return null;
+  }
+  if(v==='asignacion'||v==='auto'){
+    const w=S.asig&&asigSemanaDe(D,S.asig.semanas);
+    if(w&&(!w.fin||v==='asignacion')){const sem=S.asig.semanas[w.ini];const r=planFromAsig(sem,D);if(r.by.size)return{by:r.by,ledger:r.ledger,kind:'asignacion',label:`Asignación semanal · hoja «${sem.hoja}»`,date:w.ini}}
+    if(v==='asignacion')return null;
+  }
+  if((v==='horario'||v==='auto')&&S.stu&&S.stu.horario){const r=planFromTable(S.stu.horario,false);return{by:r.by,ledger:r.ledger,kind:'horario',label:'Horario · '+(S.files.stu?.name||'STU Germán'),date:S.files.stu?.nameDate}}
+  if(v==='auto')return monPlan();
   return null;
 }
 function processDay(D){KM_D=D;
   S._cmpCache=new Map();
-  const plan=planSource();
-  const mon=S.files.mon?.res?.by||null;
+  const plan=planSource(D);
+  const Mf=S.files.mon,mD=Mf&&(Mf.dataDate||Mf.nameDate),monOk=!!Mf&&(!mD||!D||mD===D||(plan&&plan.kind==='monitor'));   // 5.25: un Monitor de otro día no cuenta
+  const mon=monOk?Mf?.res?.by||null:null;
+  const monReal=monOk&&plan&&plan.kind!=='monitor'?Mf?.res?.realBy||null:null;   // 5.25: con plan de Plantilla/Asignación, el Monitor ajusta el plan (cancelaciones y cambios de unidad)
   const units=new Map();
   const ensure=u=>{let U=units.get(u);if(!U)units.set(u,U={u,p:provOf(u),kp:0,np:0,kq:0,nq:0,c:[],kr:null,nv:0,trips:[],sw:0,cx:0,cxKm:0,ex:[],exKm:0,km:null,nm:0,op:''});return U};
   if(plan)for(const [u,P] of plan.by){if(!provOf(u))continue;const U=ensure(u);U.kp=P.km;U.np=P.n;U.kq=P.km;U.nq=P.n;U.c=P.c;
     const top=Object.entries(P.ops).sort((a,b)=>b[1]-a[1])[0];if(top)U.op=top[0]}
   // planeado real = programado sin canceladas
   if(plan&&plan.realBy)for(const U of units.values()){const P=plan.realBy.get(U.u);U.kq=P?P.km:0;U.nq=P?P.n:0}
+  if(monReal){for(const [u] of monReal)if(provOf(u))ensure(u);for(const U of units.values()){const P=monReal.get(U.u);U.kq=P?P.km:0;U.nq=P?P.n:0}}
   // Monitor (SMart): km de corridas realizadas × km de ruta del catálogo, y el operador que registró SMart
   if(mon)for(const [u,P] of mon){if(!provOf(u))continue;const U=ensure(u);U.km=P.km;U.nm=P.n;U.mc=P.c;
     const top=Object.entries(P.ops).sort((a,b)=>b[1]-a[1])[0];if(top){U.op=top[0];U.opSrc='Monitor'}}
@@ -1104,8 +1280,8 @@ function processDay(D){KM_D=D;
     if(U.kr==null&&loaded.has(U.p))U.kr=0;
     U.trips.sort((a,b)=>(a.s??a.e??0)-(b.s??b.e??0));
   }
-  S.day={D,units,cxList,swList,out,loaded,emptyProv,otherDay,planLedger:[...(plan?.ledger||[]),...gLedger],nGuard:gLedger.length,planKind:plan?.kind||'',planFile:plan?.label||'',planLabel:plan?plan.label:'Sin plan',planDate:plan?.date||null,
-    monLabel:S.files.mon?S.files.mon.name:null,src:{plan:plan?plan.label:'',W:S.files.W?.name||'',S:S.files.S?.name||'',mon:S.files.mon?.name||''},fromHist:false};
+  S.day={D,units,cxList,swList,out,loaded,emptyProv,otherDay,planLedger:[...(plan?.ledger||[]),...gLedger],nGuard:gLedger.length,planKind:plan?.kind||'',kqMon:!!monReal,planFile:plan?.label||'',planLabel:plan?plan.label:'Sin plan',planDate:plan?.date||null,
+    monLabel:mon?S.files.mon.name:null,src:{plan:plan?plan.label:'',W:S.files.W?.name||'',S:S.files.S?.name||'',mon:mon?S.files.mon.name:''},fromHist:false};
   tagAll();
 }
 function tagsOf(U,D){
@@ -1187,11 +1363,15 @@ function renderLoadNotes(){
     if(f.rebased)n.push(['warn',`${PROV[k]}: la columna Fecha dice ${dmy(f.rebased.from)}, pero el archivo es del ${dmy(f.rebased.to)}. Se tomó la fecha del nombre del archivo y sus ${f.res.trips.length} viajes se cuentan el ${dmy(f.rebased.to)}.`]);
     else if(f.nameDate&&f.dataDate&&f.nameDate!==f.dataDate)n.push(['bad',`${PROV[k]}: el nombre del archivo dice ${dShort(f.nameDate)} pero sus viajes son de varias fechas (${Object.keys(f.days).map(dShort).join(', ')}).`]);
   }
-  const usePl2=$('#planSrc').value==='plantilla'||(!S.files.mon&&$('#planSrc').value!=='horario');
-  for(const k of['plan','mon']){const f=S.files[k];if(k==='plan'&&!usePl2)continue;if(f&&f.noKmRoutes&&f.noKmRoutes.length)n.push(['warn',`${k==='plan'?'Plantilla':'Monitor'}: ${f.noKmRoutes.length} rutas sin kilometraje en el catálogo RUTAS (cuentan 0 km): ${f.noKmRoutes.slice(0,8).join(', ')}${f.noKmRoutes.length>8?'…':''}`])}
-  const p=S.files.plan;const pd=p&&(p.dataDate||p.nameDate);const usePl=$('#planSrc').value==='plantilla'||(!S.files.mon&&$('#planSrc').value!=='horario');if(p&&usePl&&D&&pd&&pd!==D)n.push(['warn',`La Plantilla es del ${dmy(pd)} y la operación es del ${dmy(D)}. Se usará como programa del día; revisa que el rol no haya cambiado.`]);
+  // 5.25: el plan sale de la Plantilla del día, luego de la Asignación semanal, luego del Horario. El Monitor es lo real.
+  const src=$('#planSrc').value,p=S.files.plan,pd=p&&(p.dataDate||p.nameDate);
+  if(p&&D&&pd&&pd!==D&&src==='auto')n.push(['info',`La Plantilla cargada es del ${dmy(pd)} y la operación es del ${dmy(D)}: no se usa como plan de ese día.`,pd]);
+  if(p&&D&&pd&&pd!==D&&src==='plantilla')n.push(['warn',`La Plantilla es del ${dmy(pd)} y la operación es del ${dmy(D)}. Se usará como plan porque así lo elegiste.`,pd]);
+  for(const k of['plan','mon']){const f=S.files[k];if(f&&f.noKmRoutes&&f.noKmRoutes.length)n.push(['warn',`${k==='plan'?'Plantilla':'Monitor'}: ${f.noKmRoutes.length} rutas sin km en Horario ni en la Asignación (cuentan 0 km): ${f.noKmRoutes.slice(0,8).join(', ')}${f.noKmRoutes.length>8?'…':''}`])}
+  if(S.asig&&D){const w=asigSemanaDe(D,S.asig.semanas);if(!w)n.push(['info',`La Asignación semanal no tiene la semana del ${dmy(D)}.`]);else if(w.fin&&src==='auto')n.push(['info',`El ${dmy(D)} es fin de semana: la Asignación (lunes a viernes) no se usa como plan.`])}
+  if(S.files.mon&&!S.files.plan&&!S.asig&&src==='auto')n.push(['info','El Monitor es lo que de verdad se hizo, no el plan. Para el km planeado carga la Plantilla del día o la Asignación semanal (si estás en la app, se usa solo el rol del día).']);
   const m=S.files.mon;const md=m&&(m.dataDate||m.nameDate);if(m&&D&&md&&md!==D)n.push(['warn',`El Monitor es del ${dmy(md)} y la operación es del ${dmy(D)}.`]);
-  const st=S.files.stu;if(st&&D&&st.nameDate&&st.nameDate!==D&&!S.files.plan&&!S.files.mon)n.push(['info',`El plan sale de la hoja Horario de STU Germán (${dmy(st.nameDate)}). Si el rol del ${dmy(D)} fue distinto, carga la Plantilla de ese día.`]);
+  const st=S.files.stu;if(st&&D&&st.nameDate&&st.nameDate!==D&&!S.files.plan&&!S.files.mon&&!S.asig)n.push(['info',`El plan sale de la hoja Horario de STU Germán (${dmy(st.nameDate)}). Si el rol del ${dmy(D)} fue distinto, carga la Plantilla de ese día.`]);
   $('#loadNotes').innerHTML=n.map(noteHTML).join('');
 }
 
@@ -1236,11 +1416,15 @@ function renderDay(){
   const dv=kr-kp, pc=kp?dv/kp*100:null;
   $('#kpis').innerHTML=[
     ...(hasMon?[]:[['bus','mut','Unidades',f0(all.length),`${all.filter(U=>U.p==='W').length} Webfleet · ${all.filter(U=>U.p==='S').length} Samsara`]]),
+    ...(d.planKind&&d.planKind!=='monitor'?[  // 5.25: plan = Plantilla / Asignación / Horario; el Monitor dice lo que de verdad se hizo
+    ['route','','Km planeado',f0(kpAll),`${npAll} corridas de la ${d.planKind==='asignacion'?'Asignación semanal':d.planKind==='horario'?'hoja Horario':'Plantilla del día'}<br><span class="more">${S.whyOpen?'Ocultar detalle':'Ver de dónde sale ›'}</span>`,'why'],
+    d.kqMon?['list','','Km según Monitor',f0(kqAll),`${nqAll} corridas sin las canceladas, ya con los cambios de unidad${kpAll?` · ${pct((kqAll-kpAll)/kpAll*100)} vs. plan`:''}`]
+      :['list','mut','Km según Monitor','—','Sin Monitor de ese día: se compara contra el plan']]:[
     ['route','','Km planeado',f0(kpAll),`${npAll} corridas programadas${npAll>nqAll?` · incluye ${npAll-nqAll} canceladas`:''}<br><span class="more">${S.whyOpen?'Ocultar detalle':'Ver de dónde sale ›'}</span>`,'why'],
-    ['list','','Km planeado real',f0(kqAll),npAll>nqAll?`${nqAll} corridas · se quitaron <b>${npAll-nqAll} canceladas</b> (−${f0(kpAll-kqAll)} km)<br><span class="more">${S.whyOpen?'Ocultar detalle':'Ver cuáles ›'}</span>`:`${nqAll} corridas · no hubo canceladas`,npAll>nqAll?'why':''],
+    ['list','','Km planeado real',f0(kqAll),npAll>nqAll?`${nqAll} corridas · se quitaron <b>${npAll-nqAll} canceladas</b> (−${f0(kpAll-kqAll)} km)<br><span class="more">${S.whyOpen?'Ocultar detalle':'Ver cuáles ›'}</span>`:`${nqAll} corridas · no hubo canceladas`,npAll>nqAll?'why':'']]),
     ...(hasMon?[['check','ok','Km corridas hechas',f0(kmH),'realizadas × km de Horario']]:[]),
     ['pin','','Km real (GPS)',f0(kr),`Webfleet <b>${f0(krW)}</b> · Samsara <b>${f0(krS)}</b><br>${withR.reduce((s,U)=>s+U.nv,0)} viajes contados<span class="cpk" aria-label="Copiar km real"><button type="button" data-cp="T" title="Copiar el total">${ic('file')}Total</button><button type="button" data-cp="W" title="Copiar el km real de Webfleet">Webfleet</button><button type="button" data-cp="S" title="Copiar el km real de Samsara">Samsara</button><button type="button" data-cp="U" title="Copiar unidad por unidad para pegar en Excel">Por unidad</button></span>`],
-    ['diff',dv>0?'warn':dv<0?'bad':'ok','Diferencia',`<span class="${dv>0?'pos':dv<0?'neg':'okc'}">${(dv>0?'+':'')+f0(dv)}</span>`,pct(pc)+' real GPS vs. planeado real'],
+    ['diff',dv>0?'warn':dv<0?'bad':'ok','Diferencia',`<span class="${dv>0?'pos':dv<0?'neg':'okc'}">${(dv>0?'+':'')+f0(dv)}</span>`,pct(pc)+(d.kqMon?' real GPS vs. Monitor':d.planKind&&d.planKind!=='monitor'?' real GPS vs. planeado':' real GPS vs. planeado real')],
     ['ban','mut','Km excluido',f0(exKm),`${exAll.length} viajes fuera del conteo${exAll.length?'<br><span class="more">Ver detalle ›</span>':''}`,exAll.length?'ex':''],
     ['alert','bad','Alertas',f0(cnt('EX')+cnt('DF')+cnt('SG')),`${cnt('SG')} sin GPS · ${cnt('DF')} déficit · ${cnt('EX')} exceso`],
     ['moon','sw','Switch',f0(cnt('SW')),`${f1(d.swList.reduce((s,t)=>s+t.km,0))} km de viajes arrastrados${d.swList.length?'<br><span class="more">Ver detalle ›</span>':''}`,d.swList.length?'sw':'']
@@ -1266,7 +1450,7 @@ function renderDay(){
   $('#filters').innerHTML=F.map(([k,l,c,n])=>`<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${c?`<span class="dot" style="color:${c}"></span>`:''}${l}<span class="n">${n}</span></button>`).join('');
   const fu=$('#fUnit');const opts=all.map(U=>U.u).sort((a,b)=>a-b);
   fu.innerHTML='<option value="">Todas las unidades</option>'+opts.map(u=>`<option value="${u}"${String(u)===S.unit?' selected':''}>${u} · ${PROV[provOf(u)]||''}</option>`).join('');
-  const H=[['u','Unidad'],['op','Operador'],['np','Corridas','n'],['kp','Km plan','n'],['kq','Km plan real','n'],...(hasMon?[['km','Km hechas','n']]:[]),['kr','Km real','n'],['dev','Dif.','n'],['pc','%','n'],['ex','Excluido','n'],['tags','Estado'],['npos','No pos'],['cm','Comentarios'],['x','']];
+  const H=[['u','Unidad'],['op','Operador'],['np','Corridas','n'],['kp','Km plan','n'],['kq',S.day&&S.day.kqMon?'Km Monitor':'Km plan real','n'],...(hasMon?[['km','Km hechas','n']]:[]),['kr','Km real','n'],['dev','Dif.','n'],['pc','%','n'],['ex','Excluido','n'],['tags','Estado'],['npos','No pos'],['cm','Comentarios'],['x','']];
   const rows=rowsSorted();const cols=H.length;S._order=rows.map(U=>U.u);
   const arrow=k=>S.sort.k===k?`<span class="ar">${S.sort.d>0?' ▲':' ▼'}</span>`:'';
   $('#tblDay').innerHTML=`<thead><tr>${H.map(([k,l,c])=>`<th class="${c||''}${k==='x'?'':' sortable'}" data-sort="${k}" title="${k==='x'?'':'Ordenar'}">${l}${arrow(k)}</th>`).join('')}</tr></thead><tbody>${
@@ -1297,7 +1481,7 @@ function renderDay(){
   {const c=S.dayNotes[d.D]||'';setSum('cm',c?c.replace(/\s+/g,' ').slice(0,140):'Sin comentarios')}
   $('#lstSw').innerHTML=li(d.swList,t=>`<li><span><span class="eco">${t.u}</span> ${esc(tsShort(t.s))} → ${esc(tsShort(t.e))} · ${isFinite(t.dur)?t.dur.toFixed(1)+' h':''} <span class="small muted">${esc(swTxt(t))}</span></span><b>${f1(t.km)} km</b></li>`);
 }
-const HOW={guardia:'Guardias y apoyos TP (pegados en Cargar)',unidad:'Hoja Horario: misma unidad, ruta y hora',hora:'Hoja Horario: misma ruta y hora',horaCerca:'Hoja Horario: misma ruta, salida más cercana',ruta:'Hoja Horario: km más común de la ruta',
+const HOW={asig:'Asignación semanal: misma ruta y hora',asigU:'Asignación semanal: misma unidad y hora',asigR:'Asignación semanal: km más común de la ruta',asigArch:'Km de la Asignación semanal',guardia:'Guardias y apoyos TP (pegados en Cargar)',unidad:'Hoja Horario: misma unidad, ruta y hora',hora:'Hoja Horario: misma ruta y hora',horaCerca:'Hoja Horario: misma ruta, salida más cercana',ruta:'Hoja Horario: km más común de la ruta',
   rutas:'Hoja RUTAS (la ruta no está en Horario)',archivo:'Km que trae el propio archivo',sin:'La ruta y hora no están en la hoja Horario (cuenta 0)'};
 function renderPlanWhy(kpAll){
   const el=$('#planWhy');const d=S.day;
@@ -1309,7 +1493,7 @@ function renderPlanWhy(kpAll){
   const asg=L.filter(x=>x.u&&provOf(x.u)),noU=L.filter(x=>!x.u),outR=L.filter(x=>x.u&&!provOf(x.u)),canc=asg.filter(x=>x.cancelled);
   const kpA=sum(asg);
   // 1) la cuenta
-  const src=d.planKind==='monitor'?'corridas del Monitor con unidad':d.planKind==='plantilla'?'corridas de la Plantilla':'corridas de la hoja Horario';
+  const src=d.planKind==='monitor'?'corridas del Monitor con unidad':d.planKind==='asignacion'?'corridas de la Asignación semanal':d.planKind==='rol'?'corridas del rol del día (Plantilla)':d.planKind==='plantilla'?'corridas de la Plantilla':'corridas de la hoja Horario';
   const okA=asg.filter(x=>!x.cancelled);
   const eq=`<div class="eq"><div class="box"><b>${f0(kpA)} km</b><span>Km planeado · ${f0(asg.length)} ${src}</span></div><div class="op">−</div><div class="box"><b class="${canc.length?'':'zero'}">${f0(sum(canc))} km</b><span>${f0(canc.length)} corridas canceladas</span></div><div class="op">=</div><div class="box res"><b>${f0(sum(okA))} km</b><span>Km planeado real · ${f0(okA.length)} corridas</span></div></div>`;
   // 2) reparto de las corridas del archivo
@@ -1317,8 +1501,8 @@ function renderPlanWhy(kpAll){
   const bar=`<div><h4>${ic('list')}Las ${f0(L.length)} corridas del archivo</h4><div class="stack">${seg.map(([,a,c])=>`<i style="width:${(a.length/L.length*100).toFixed(2)}%;background:${c}"></i>`).join('')}</div>
     <div class="legend">${seg.map(([l,a,c])=>`<span><span class="sw8" style="background:${c}"></span>${l}: <b>${f0(a.length)}</b> <em>${f0(sum(a))} km</em></span>`).join('')}</div></div>`;
   // 3) cómo se encontró el km (en el orden en que se busca)
-  const order=['hora','guardia','sin'].filter(h=>h!=='archivo'||d.planKind!=='monitor');
-  const STEP={guardia:'Captura de guardias y apoyos TP (no están en SMart)',unidad:'Horario: misma unidad, ruta y hora',hora:'Horario: misma ruta y misma hora',horaCerca:'Horario: misma ruta, salida más cercana (±45 min)',ruta:'Horario: km más común de la ruta',rutas:'Hoja RUTAS (no está en Horario)',archivo:'Km que trae el archivo',sin:'No está en Horario (cuenta 0)'};
+  const order=['asigArch','hora','asig','asigU','asigR','guardia','sin'].filter(h=>!/^asig/.test(h)||asg.some(x=>x.how===h));
+  const STEP={asig:'Asignación semanal: misma ruta y hora',asigU:'Asignación semanal: misma unidad y hora',asigR:'Asignación semanal: km más común de la ruta',asigArch:'Km de la Asignación semanal',guardia:'Captura de guardias y apoyos TP (no están en SMart)',unidad:'Horario: misma unidad, ruta y hora',hora:'Horario: misma ruta y misma hora',horaCerca:'Horario: misma ruta, salida más cercana (±45 min)',ruta:'Horario: km más común de la ruta',rutas:'Hoja RUTAS (no está en Horario)',archivo:'Km que trae el archivo',sin:'No está en Horario (cuenta 0)'};
   const byHow={};for(const x of asg){const h=byHow[x.how]||(byHow[x.how]={n:0,km:0});h.n++;h.km+=x.km}
   const steps=`<div><h4>${ic('search')}Cómo se encontró el km de cada corrida</h4><div class="steps">${order.map((h,i)=>{const v=byHow[h]||{n:0,km:0};
     return`<div class="step${v.n?'':' zero'}${h==='sin'?' bad':''}"><span class="num">${h==='sin'?'!':i+1}</span><span class="t">${STEP[h]}</span><span class="n">${f0(v.n)} <small>corridas · ${f1(v.km)} km</small></span></div>`}).join('')}</div></div>`;
@@ -1688,11 +1872,12 @@ function loadSample(){
    ============================================================ */
 function show(v){for(const s of['cargar','dia','hist','reglas']){$('#v-'+s).hidden=s!==v;$('#tab-'+s).setAttribute('aria-selected',s===v)}
   if(v==='hist')renderHist();window.scrollTo(0,0)}
-function run(){
+async function run(){
   let D=$('#opDate').value;
   if(D&&!plausible(D)){const b=bestDate();if(b){toast(`La fecha ${dmy(D)} no es válida; se usa ${dmy(b)}`);D=b;$('#opDate').value=b;$('#opDate').dataset.user=''}else{toast(`La fecha ${dmy(D)} no es válida. Elige la fecha de la operación.`);return}}
   if(!D){const b=bestDate();if(b){D=b;$('#opDate').value=b}else{toast('Elige la fecha operativa');return}}
-  if(!S.stu&&!S.files.plan&&!S.files.mon){toast('Carga primero las Corridas del día real (Monitor), Flota o Rutas y km');return}
+  if(!S.stu&&!S.files.plan&&!S.files.mon&&!S.asig&&!(window.parent!==window&&window.parent.STU_PUENTE&&window.parent.STU_PUENTE.rolDelDia)){toast('Carga primero la Plantilla, la Asignación semanal, el Monitor o Rutas y km');return}
+  await prepPlan(D);
   processDay(D);S.open.clear();S.filter='all';S.unit='';renderDay();show('dia');
 }
 $$('nav.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='dia'&&S.day)renderDay();show(b.dataset.v)});
@@ -2082,11 +2267,12 @@ body.k58 label.toggle { pointer-events: none; opacity: .65; }
       const m = cfg.mon && cfg.mon[D];
       if (m && m.hojas) { try { loadInto('mon', { name: m.nombre || ('Monitor ' + D), wb: wbFromAoa(m.hojas), nameDate: D, saved: true }); } catch (e) { S.files.mon = null; } }
       else S.files.mon = null;
+      await prepPlan(D);
       processDay(D);
       const d = S.day;
       if (cfg.publicar) { try { if (window.kmMandarDia) window.kmMandarDia(); } catch (e) {} try { await Store.put(dayRecord()); } catch (e) {} }
       porDiaObj[D] = d;
-      const pk = /^Monitor/.test(d.planLabel || '') ? 'Monitor' : /^Plantilla/.test(d.planLabel || '') ? 'Plantilla' : d.planLabel === 'Sin plan' ? 'Sin plan' : 'Horario';
+      const pk = /^Monitor/.test(d.planLabel || '') ? 'Monitor (sin plan)' : /^Plantilla/.test(d.planLabel || '') ? 'Plantilla' : /^Asignaci/.test(d.planLabel || '') ? 'Asignación' : d.planLabel === 'Sin plan' ? 'Sin plan' : 'Horario';
       fuentes[pk] = (fuentes[pk] || 0) + 1;
       pool.push(...runPool().map(x => Object.assign({}, x, { D })));
       d.swList.forEach(t => sw.push(t)); d.cxList.forEach(t => cx.push(t)); (d.planLedger || []).forEach(t => ledger.push(t));

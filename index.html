@@ -5399,7 +5399,7 @@ function actualizarBadgePendientes() {
             if (!asg.op) { if (!tipo) tipo = asg.pendiente ? "Operador pendiente" : "Sin operador"; else detalle.push(asg.pendiente ? "Operador pendiente" : "Sin operador"); }
             else if (opInactivo) {
                 let m = getOpMeta(asg.op);
-                let est = m.esTurismo ? "Apoyo Turismo (no activo)" : (m.puntualidad === 0 ? "Puntualidad 0 / Baja" : (getReasonForEntity(asg.op) || "Inactivo"));
+                let est = m.esTurismo ? "Apoyo Turismo (no activo)" : (m.esBaja ? "Baja" : (getReasonForEntity(asg.op) || "Inactivo"));
                 if (!tipo) { tipo = "Operador no disponible"; tipoCls = "t-dif"; }
                 detalle.push(`${escHtml(nombreBonito(asg.op))} · ${STU_ESTADOS_COLOR[est] ? stuPillEstado(est) : escHtml(est)}`);
             }
@@ -5858,7 +5858,7 @@ function guardarFlotaDedicadoNucleo() {
         store.operadoresMeta[kOp].telEmpresa = telHVal;
         store.operadoresMeta[kOp].tel = telHVal || telGVal;
         store.operadoresMeta[kOp].esTurismo = (stOp === "Apoyo Turismo");
-        store.operadoresMeta[kOp].esBaja = (stOp === "Baja" || puntVal === 0);
+        store.operadoresMeta[kOp].esBaja = (stOp === "Baja"); // 5.24: puntualidad 0 ya no es baja
 
         let opCode = Object.keys(store.operadoresDB).find(k => store.operadoresDB[k] === checkOp);
         if (STU_ESTADOS_GENERALES.includes(stOp) || stOp === "Baja") {
@@ -9961,7 +9961,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "5.23 · Notas del editor: estado de unidades y Flota con cambios, cronograma (mover, columnas, foco), solo el autor edita, filtro de operador y unidad en Reportes · 5.22 · Modo editor (notas sobre la app real) · 5.21 · Más rápida en celular: escucha por partes y búsquedas con memoria · 5.20 · Corregir cambios ya enterados, Mi emoji, permisos de la app al calendario, audio en compu, unidades por GPS, Diésel con gráficas · 5.19 · Samsara se lee bien, «Lo registró» sin contraseñas, reloj fijo · 5.18 · Reportes en un solo lugar: Asistencia, Emergencias y Avisos de operadores, Historial y Reporte de cambios · 5.17 · Calendario BUAP en la app de operadores · 5.16 · Permisos por cuenta · 5.15 · Unidades en tarjetas con estado y corridas de hoy · 5.14 · Audio para todos con voz (mantener presionado), Entrega de turno con pendientes y quién no está · 5.13 · Cancelar ruta (3 s), rutas editables y descargables, taller editable sin cambiar estados solo · 5.11 · Pendientes para todos con emoji y aviso, botón en Flota · 5.10 · Permisos solo DE/JE/SU, «+» con avisos y audio, audio con 5 s para cancelar, agenda en pantalla completa, emoji de quien anota · 5.9 · Más rápida y con menos batería, abre sin internet con la copia de hoy, se manda solo a operadores al subir · 5.8 · Menú nuevo por puesto con colores, reloj con segundos, caja única que pregunta y se puede cancelar, envío seguro a operadores (con km, 45 días), velocímetro de pantalla completa · 5.7.2 · Blindaje de la nube: todo se lee de la nube, nadie puede borrar con un equipo atrasado, foto previa, respaldos 30 días y 12 meses, Revisar mi información · 5.7.1 · Reportes ya no se quedan cargando (tiempo límite y diagnóstico) · 5.7 · Reportes por periodo global, archivos por día con versiones, respaldo del mes · 5.6 · Reportes por periodo y por unidad, app de operadores conectada · 5.5 Operadores · 5.4 · Motivos en dos pasos · Reporte de cambios · Estrella Roja · Rutas, Unidades y Taller · Logo nuevo · 5.3 · Más rápida · Encabezado fijo · Días fáciles · Revisión del rol como apartado · Rol en imagen · Contador de palomitas · Ocultas por persona · Flota manual con copia por día · Permisos por casillas · 5.1.2 · Reportes con datos reales · Archivos del día en Reportes · Flota solo del rol del día · Reportes en un solo apartado · Flota con Headcount y Entrega de turno · Colores de ruta · Activas tipo Excel en computadora · Avisos solo del día";
+const STU_VERSION = "5.25 · Kilometraje: el plan sale de la Plantilla del día o de la Asignación semanal; el Monitor es lo real (cancelaciones y cambios de unidad)";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10469,7 +10469,7 @@ function renderFlota() {
         let opLow = (opReason || "").toLowerCase();
         let nLow = (r.n || "").toLowerCase();
         let isTurismo = opMeta.esTurismo;
-        let isBaja = window._stuSoloRol ? !!flBajaFecha(r.n) : (opMeta.esBaja || (opMeta.puntualidad !== null && opMeta.puntualidad === 0)); // 5.1.1: solo bajas marcadas en la app
+        let isBaja = window._stuSoloRol ? !!flBajaFecha(r.n) : opMeta.esBaja; // 5.24: solo bajas marcadas en la app (puntualidad 0 ya no cuenta)
         let isApoyo = !isTurismo && (opLow.includes("apoyo") || nLow.includes("apoyo"));
 
         if (isTurismo) {
@@ -18850,7 +18850,7 @@ function stuAbrirModulo(clave) {
     caja.className = "modulo-caja";
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.23"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.25"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -25797,7 +25797,7 @@ function s65Bloque() {
     const R = [];
     Object.entries(store.estadosRango || {}).forEach(([k, v]) => Object.values(v || {}).forEach(x => { if (x && !x.anulado && x.desde && x.desde <= hoy && (!x.hasta || x.hasta >= hoy)) R.push({ n: x.nombre || (store.operadoresDB || {})[k] || k, e: x.estado || "", h: x.hasta || "" }); }));
     const li = (t, s) => `<div class="s65-li"><b>${t}</b>${s ? `<small>${s}</small>` : ""}</div>`;
-    return `<div class="s65"><div class="s65-c"><h4>📝 Pendientes abiertos <span>${P.length}</span></h4>${P.length ? P.map(p => li(escHtml(p.texto || ""), [p.prioridad === "urgente" ? "⚑ Urgente" : "", p.resp ? "Para: " + escHtml(p.resp) : "", p.por ? "Anotó: " + escHtml(p.por) : "", p.fecha && p.fecha < hoy ? "desde " + escHtml(p.fecha.slice(8) + "/" + p.fecha.slice(5, 7)) : ""].filter(Boolean).join(" · "))).join("") : '<p class="s65-v">Nada pendiente 👍</p>'}
+    return `<div class="s65"><div class="s65-c"><h4>📝 Pendientes abiertos <span>${P.length}</span></h4>${P.length ? P.map(p => li((p.operador || p.unidad ? `${escHtml([p.unidad ? "U " + p.unidad : "", p.operador || ""].filter(Boolean).join(" · "))}</b> <span class="s65-tx">` : "</b><span class=\"s65-tx\">") + escHtml(p.texto || "") + "</span><b hidden>", [p.prioridad === "urgente" ? "⚑ Urgente" : "", p.resp ? "Para: " + escHtml(p.resp) : "", p.por ? "Anotó: " + escHtml(typeof stuSinClave === "function" ? stuSinClave(p.por) : p.por) : "", p.fecha && p.fecha < hoy ? "desde " + escHtml(p.fecha.slice(8) + "/" + p.fecha.slice(5, 7)) : ""].filter(Boolean).join(" · "))).join("") : '<p class="s65-v">Nada pendiente 👍</p>'}
         <button type="button" class="s60-cal" style="margin-top:6px" onclick="pdAbrir('todos')">Ver todos los pendientes</button></div>
       <div class="s65-c"><h4>📅 Hoy no están <span>${R.length}</span></h4>${R.length ? R.slice(0, 20).map(r => li(escHtml(String(r.n)), escHtml(r.e) + (r.h ? " · hasta " + escHtml(r.h.slice(8) + "/" + r.h.slice(5, 7)) : ""))).join("") : '<p class="s65-v">Todos disponibles</p>'}
         <button type="button" class="s60-cal" style="margin-top:6px;background:#E31B23" onclick="try{s52AbrirCalendario()}catch(e){}">📅 Abrir calendario</button></div></div>`;
@@ -26464,6 +26464,13 @@ function s73EsAutor(p) {
 // 3d) cronograma: la barra dice el NOMBRE, nombres más visibles, vencidos en gris, columnas que se estiran,
 //     cruz de enfoque (fila y día) y los pendientes también se mueven y se estiran con el mouse
 const S73_COLS = (() => { try { return JSON.parse(localStorage.getItem("stu73_cols") || "null") || [118, 182, 104, 112, 124, 56]; } catch (e) { return [118, 182, 104, 112, 124, 56]; } })();
+// «Luis Fernando Zapata Hernandez» → «Luis Fernando Z. H.» (nombre completo y solo iniciales de los apellidos)
+function s73Corto(n) {
+    const w = String(n || "").trim().split(/\s+/).filter(Boolean);
+    if (w.length < 2) return w.join(" ");
+    const ape = w.length >= 3 ? 2 : 1;
+    return w.slice(0, w.length - ape).join(" ") + " " + w.slice(-ape).map(x => x[0].toUpperCase() + ".").join(" ");
+}
 function s73AplicarCols(ntl) {
     if (!ntl) return;
     const [a, b, c, d, e, w] = S73_COLS;
@@ -26482,7 +26489,7 @@ function s73AplicarCols(ntl) {
             const dia = caja.querySelector(".ntl-cab .ntl-der .ntl-d"); if (dia) { const h = document.createElement("i"); h.className = "s73-agarra"; h.dataset.col = 5; h.title = "Ancho de los días"; dia.appendChild(h); }
             caja.querySelectorAll(".ntl-fila").forEach(f => {
                 const nom = f.querySelector(".c.n .ntl-nom"), bar = f.querySelector(".ntl-barra"), sp = bar && bar.querySelector("span");
-                if (sp && nom) { const extra = bar.dataset.k52 ? (f.querySelector(".c.m select") || {}).value || "" : ""; sp.textContent = nom.textContent.trim(); if (extra) bar.title = extra + " · " + nom.textContent.trim(); }
+                if (sp && nom) { const extra = bar.dataset.k52 ? (f.querySelector(".c.m select") || {}).value || "" : ""; sp.textContent = bar.dataset.k52 ? s73Corto(nom.textContent.trim()) : nom.textContent.trim(); if (extra) bar.title = extra + " · " + nom.textContent.trim(); }
                 if (f.querySelector(".ntl-pill.st.vencido")) f.classList.add("s73-vencido");
                 if (bar && !bar.dataset.k52) { const m = (bar.getAttribute("onclick") || "").match(/pdAnotar\('([^']+)'\)/); if (m) bar.dataset.pd73 = m[1]; }
             });
@@ -26554,8 +26561,6 @@ function s73AplicarCols(ntl) {
     .ntl-cab .c,.ntl-cab .ntl-d{position:relative}
     .s73-agarra{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:6}
     .s73-agarra:hover,.s73-agarra:active{background:rgba(29,63,148,.35)}
-    .ntl-nom{font-weight:800!important;font-size:14px!important;color:#14213D!important}
-    .ntl-barra{font-size:13px!important}.ntl-barra span{font-weight:800!important}
     .ntl-barra[data-pd73]{cursor:grab;touch-action:none;box-shadow:inset -4px 0 0 rgba(255,255,255,.55)}
     .s73-vencido .ntl-izq{background:#F1F2F4!important}.s73-vencido .ntl-izq *,.s73-vencido .ntl-barra{color:#8A919C!important}
     .s73-vencido .ntl-barra{background:#E3E5E8!important;filter:saturate(0)}.s73-vencido .ntl-pill.st.vencido{background:#E3E5E8!important;color:#6B7280!important}
@@ -26571,6 +26576,174 @@ function s73AplicarCols(ntl) {
     const st = document.createElement("style");
     st.textContent = `body.pc-view .modulo-caja{left:0!important;right:0!important;width:auto!important;max-width:none!important}`;
     document.head.appendChild(st);
+})();
+// ===================== 5.24 · Capa s74 =====================
+// Notas del modo editor (6/dic, tarde).
+// 1) BAJA solo si se marcó «Baja» en la app (o tiene fecha de baja). Puntualidad 0 o una marca vieja ya no la hacen baja.
+(function () {
+    if (typeof getOpMetaCompleto !== "function") return;
+    const orig = getOpMetaCompleto;
+    getOpMetaCompleto = function (opName) {
+        const m = orig.apply(this, arguments);
+        try {
+            if (m && m.esBaja) {
+                const r = String(getReasonForEntity(opName) || "");
+                const fecha = (store.bajasFecha || {})[fbKey(opName)];
+                if (r !== "Baja" && !fecha) m.esBaja = false;
+            }
+        } catch (e) {}
+        return m;
+    };
+})();
+// 2) Apoyo Turismo: fuera de Flota y del headcount (no cuenta para el servicio)
+(function () {
+    if (typeof renderFlota !== "function") return;
+    const orig = renderFlota;
+    renderFlota = function () {
+        const r = orig.apply(this, arguments);
+        try {
+            const tb = document.querySelector("#list .flota-pagina table");
+            if (tb && !tb.dataset.s74) {
+                tb.dataset.s74 = "1";
+                // fuera los de Apoyo Turismo
+                tb.querySelectorAll("tbody tr").forEach(tr => { if (/Apoyo Turismo/i.test(tr.textContent)) tr.remove(); });
+                // numeración para pasar lista
+                const th = tb.querySelector("thead tr"); if (th) { const c = document.createElement("th"); c.textContent = "#"; c.className = "s74-num"; th.insertBefore(c, th.firstChild); }
+                let i = 0; tb.querySelectorAll("tbody tr").forEach(tr => { const c = document.createElement("td"); c.className = "s74-num"; c.textContent = tr.style.display === "none" ? "" : ++i; tr.insertBefore(c, tr.firstChild); });
+            }
+        } catch (e) {}
+        return r;
+    };
+})();
+// 3) Estado de unidad: gana el ÚLTIMO cambio que se hizo (antes un cambio viejo de un día que sigue cargado le ganaba a uno nuevo)
+(function () {
+    if (typeof stuEventoUnidad !== "function") return;
+    stuEventoUnidad = function (u) {
+        if (!u || u === "VACIO") return null;
+        const lista = stuEventosUnidad(u);
+        if (!lista.length || !store.currentDay) return null;
+        const hoy = stuOrdenDia(store.currentDay);
+        let mejor = null;
+        lista.forEach(ev => {
+            const o = store.days && store.days[ev.desde] ? stuOrdenDia(ev.desde) : -1;
+            if (o > hoy) return; // un estado puesto para un día que todavía no llega
+            if (!mejor || (ev.ts || 0) >= (mejor.ts || 0)) mejor = ev;
+        });
+        return mejor;
+    };
+})();
+// al poner una unidad «Activa» desde su ficha se borra también el motivo viejo de Flota (si lo había)
+(function () {
+    if (typeof stuGuardarEstadoUnidad !== "function") return;
+    const orig = stuGuardarEstadoUnidad;
+    stuGuardarEstadoUnidad = function (u, estado) {
+        const r = orig.apply(this, arguments);
+        try {
+            if (estado === "Activa" && getReasonForEntity(fbKey(u))) {
+                setReasonForEntity(u, null);
+                savePatch({ ["unassignedReasons/" + fbKey(u)]: null });
+            }
+        } catch (e) {}
+        return r;
+    };
+})();
+(function () {
+    const st = document.createElement("style");
+    st.textContent = `.s74-num{width:38px;text-align:center!important;color:#66758C;font-weight:700;font-variant-numeric:tabular-nums}`;
+    document.head.appendChild(st);
+})();
+// 4) Cronograma: «Status» con botón para ver también lo resuelto, y el arrastre se VE (la barra se mueve o se alarga mientras arrastras)
+(function () {
+    if (typeof pdVistaCronoPC !== "function") return;
+    const orig = pdVistaCronoPC;
+    pdVistaCronoPC = function (caja) {
+        const r = orig.apply(this, arguments);
+        try {
+            const st = [...caja.querySelectorAll(".ntl-cab .ntl-izq .c")].find(c => /^Status/.test(c.textContent.trim()));
+            if (st && !st.querySelector(".s74-res")) {
+                const b = document.createElement("button"); b.type = "button"; b.className = "s74-res" + (pdVerHechos ? " on" : "");
+                b.textContent = pdVerHechos ? "✓ con resueltos" : "+ ver resueltos"; b.title = "Mostrar también lo que ya se resolvió o completó";
+                b.onclick = ev => { ev.stopPropagation(); pdVerHechos = !pdVerHechos; const ch = document.getElementById("pdpHechos"); if (ch) ch.checked = pdVerHechos; pdPintarLista(); };
+                st.appendChild(b);
+            }
+        } catch (e) {}
+        return r;
+    };
+})();
+(function () {
+    let A = null;
+    document.addEventListener("pointerdown", ev => {
+        if (!document.body.classList.contains("pc-view") || ev.button !== 0) return;
+        const b = ev.target.closest && ev.target.closest(".ntl-barra"); if (!b) return;
+        const rc = b.getBoundingClientRect(), ntl = b.closest(".ntl");
+        const w = parseFloat(getComputedStyle(ntl).getPropertyValue("--w")) || 56;
+        A = { b, x0: ev.clientX, w0: rc.width, alargar: ev.clientX > rc.right - 14, w };
+    }, true);
+    document.addEventListener("pointermove", ev => {
+        if (!A) return;
+        if (!A.b.classList.contains("s52-arrastra")) return; // solo si de verdad empezó un arrastre (permiso o pendiente)
+        const dias = Math.round((ev.clientX - A.x0) / A.w), dx = dias * A.w;
+        A.b.classList.add("s74-vivo");
+        if (A.alargar) { A.b.style.width = Math.max(A.w * 0.8, A.w0 + dx) + "px"; A.b.style.transform = ""; }
+        else { A.b.style.transform = `translateX(${dx}px)`; }
+    });
+    const fin = () => { if (A) { A.b.style.transform = ""; A.b.style.width = ""; A.b.classList.remove("s74-vivo"); } A = null; };
+    document.addEventListener("pointerup", () => setTimeout(fin, 0));
+    document.addEventListener("pointercancel", fin);
+})();
+(function () {
+    const st = document.createElement("style");
+    st.textContent = `.s74-res{display:inline-block;margin-left:6px;border:1px solid #C9D4EE;background:#fff;color:#1D3F94;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700;cursor:pointer}
+    .s74-res.on{background:#1D3F94;color:#fff;border-color:#1D3F94}
+    body.pc-view .ntl-barra::after{content:"";position:absolute;right:0;top:15%;bottom:15%;width:6px;border-radius:3px;background:rgba(20,33,61,.28);cursor:ew-resize;opacity:0;transition:opacity .15s}
+    body.pc-view .ntl-barra:hover::after{opacity:1}
+    .ntl-barra.s74-vivo{z-index:5;box-shadow:0 6px 18px rgba(20,33,61,.35)!important;outline:2px dashed #1D3F94;outline-offset:2px;transition:none!important;opacity:.95}
+    .s65-tx{font-weight:400}`;
+    document.head.appendChild(st);
+})();
+// ===================== 5.25 · Capa s75 =====================
+// Kilometraje: el PLAN sale de la Plantilla de órdenes de servicio (el rol del día) o de la Asignación semanal.
+// El Monitor de servicio es LO REAL (cancelaciones y cambios de unidad).
+// 1) STU_PUENTE.rolDelDia(iso): las corridas del rol de ese día tal como se planearon (unidad y operador originales,
+//    sin cambios hechos después, sin vueltas extra ni guardias).
+// 2) STU_PUENTE.asignacion: guarda y lee la Asignación semanal en la nube (operaciones_v6_base/asignacion/<lunes>).
+//    Si la regla de Firebase aún no se publica, no pasa nada: se queda en el equipo.
+(function () {
+    if (!window.STU_PUENTE) return;
+    window.STU_PUENTE.rolDelDia = async function (iso) {
+        try {
+            if (!iso || !store.days) return null;
+            const k = Object.keys(store.days).find(x => stuIsoDia(x) === iso);
+            if (!k) return null;
+            const corridas = (store.days[k].trips || []).filter(t => t && !t.vx && !(typeof esViajeGuardia === "function" && esViajeGuardia(t))).map(t => ({
+                h: String(t.h || ""), ruta: formatRouteName(t.o, t.d), u: t.u ? String(t.u) : "", n: t.n || ""
+            }));
+            return { dia: k, corridas };
+        } catch (e) { return null; }
+    };
+    const okSemana = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
+    window.STU_PUENTE.asignacion = {
+        guardar: function (semana, datos, nombre) {
+            try {
+                if (!okSemana(semana) || !datos || !stuNubeLista()) return;
+                const json = JSON.stringify(datos);
+                if (json.length > 190000) return;
+                const raiz = firebase.database().ref(STU_BASE_RAIZ);
+                const meta = { nombre: String(nombre || "Asignación.xlsx").slice(0, 120), ts: Date.now(), por: stuQuienSoy() };
+                raiz.child("asignacion/" + semana).set(Object.assign({ json }, meta)).then(() => raiz.child("asignacionIndice/" + semana).set(meta)).catch(() => {});
+            } catch (e) {}
+        },
+        indice: async function () {
+            try { if (!stuNubeLista()) return {}; return (await firebase.database().ref(STU_BASE_RAIZ + "/asignacionIndice").once("value")).val() || {}; } catch (e) { return {}; }
+        },
+        leer: async function (semana) {
+            try {
+                if (!okSemana(semana) || !stuNubeLista()) return null;
+                const v = (await firebase.database().ref(STU_BASE_RAIZ + "/asignacion/" + semana).once("value")).val();
+                return v && v.json ? JSON.parse(v.json) : null;
+            } catch (e) { return null; }
+        }
+    };
 })();
 </script>
 </body>

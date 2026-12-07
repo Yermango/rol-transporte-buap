@@ -32,7 +32,7 @@
    ========================================================================== */
 
 const PREFIJO_CACHE = "stu-buap-pwa-";
-const CACHE_NAME = PREFIJO_CACHE + "v46";
+const CACHE_NAME = PREFIJO_CACHE + "v48";
 const ASSETS = [
   "./",
   "./index.html",
