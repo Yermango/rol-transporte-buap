@@ -1612,6 +1612,7 @@ body.e58 #v-detalle { margin-top: 18px; }
     av.textContent = vacio ? 'No hay ' + (document.body.classList.contains('solo-cond') ? 'eventos de conducción' : 'excesos de velocidad') + ' subidos ' + (cfg.titulo || '') + '. Súbelos en Reportes › Archivos.' : '';
     return { excesos: DATA.events.filter(e => e.esExceso).length, eventos: (DATA.conduccion || []).length };
   };
+  window.E58_DATOS = () => DATA; // 5.32: el explorador de Reportes lee lo que ya se calculó aquí (no cambia nada)
   window.E58_LISTO = true;
 })();
 </script>

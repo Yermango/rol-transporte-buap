@@ -879,7 +879,11 @@ function buildFromSeed(){
     settings:{view: window.innerWidth<760 ? 'mobile' : 'pc'}
   };
 }
-const D = () => DB.days[DB.currentDayId];
+// 5.30: un día que viene de la nube puede llegar sin listas (Firebase no guarda listas vacías) → «Agregar cambio» no hacía nada
+function s530Dia(d){ if(!d) return d; ['headcount','cambios','incidencias'].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=d[k]&&typeof d[k]==='object'?Object.values(d[k]):[]; });
+  d.cambios.forEach(r=>{ if(!r.id) r.id=uid(); if(!Array.isArray(r.rutas)) r.rutas=r.rutas&&typeof r.rutas==='object'?Object.values(r.rutas):[]; while(r.rutas.length<5) r.rutas.push({ruta:'',hora:''}); });
+  d.headcount.forEach(r=>{ if(!r.id) r.id=uid(); }); d.incidencias.forEach(r=>{ if(!r.id) r.id=uid(); if(!r.estado) r.estado='Abierta'; }); return d; }
+const D = () => s530Dia(DB.days[DB.currentDayId]);
 function touch(){ const d=D(); if(d) d.updated=Date.now(); scheduleSave(); }
 function sortedDays(db=DB){
   const ord=t=>{ const i=TURNOS.indexOf(t); return i<0?9:i; };
@@ -2222,7 +2226,7 @@ html.en-flota body{overflow-x:hidden}
       if (!d || !d.id) return;
       const local = DB.days[d.id];
       // En lectura manda la nube; quien edita conserva su versión si es más nueva que lo entregado
-      if (soloLectura || !local || (Number(local.updated || 0) <= Number(d.entregadoTs || d.updated || 0))) { DB.days[d.id] = d; n++; }
+      if (soloLectura || !local || (Number(local.updated || 0) <= Number(d.entregadoTs || d.updated || 0))) { DB.days[d.id] = s530Dia(d); n++; }
       else if (local) local.entregado = local.entregado || { por: d.entregadoPor, ts: d.entregadoTs };
     });
     if (soloLectura) {

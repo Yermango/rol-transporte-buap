@@ -365,6 +365,48 @@ body.integrado main.wrap { padding-top: 10px; }
 .vz-hm .cl.hot{box-shadow:inset 0 0 0 1.5px #D85A30}
 .vz-hm .dd{font-weight:700;font-size:11px}
 .vz-u{border:1px solid #F0C9CB;background:#fff;color:#993C1D;border-radius:6px;padding:2px 7px;font-weight:700;font-size:12px;font-family:inherit;cursor:pointer;margin:2px}
+/* 5.30 · Explorador de kilometraje */
+.kx{font-variant-numeric:tabular-nums}
+.kx-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kx-seg{display:flex;background:#F1F3F6;padding:3px;gap:2px}
+.kx-seg button{border:0;background:none;font:inherit;font-size:13px;font-weight:500;color:var(--muted);padding:6px 13px;cursor:pointer;transition:background .25s,color .25s}
+.kx-seg button.on{background:var(--accent);color:#fff}
+.kx-sel{font:inherit;font-size:13px;border:1px solid var(--line);padding:6px 8px;background:#fff;min-width:220px;max-width:380px;color:var(--ink)}
+.kx-pk{border:1px solid var(--line);padding:6px 10px;font-size:13px}
+.kx-lnk{border:0;background:none;color:var(--accent);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:4px}
+.kx-sp{flex:1}
+.kx-tog{display:flex;gap:2px}.kx-tog button{border:1px solid var(--line);background:#fff;font:inherit;font-size:12px;padding:5px 10px;color:var(--muted);cursor:pointer}
+.kx-tog button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.kx-frase{margin:12px 0 4px;font-size:14px;line-height:1.5;color:#2A3040;animation:kxIn .45s ease both}
+.kx-frase b{font-weight:600}.kx-r{color:#D2402A;font-weight:600}.kx-a{color:#2F6FD6;font-weight:600}
+.kx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0 6px}
+.kx-k{border:1px solid var(--line);padding:8px 10px;animation:kxIn .4s ease both}
+.kx-kl{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}.kx-kl i{width:8px;height:8px;display:inline-block}
+.kx-kv{font-size:18px;font-weight:600;margin-top:2px;letter-spacing:-.02em}.kx-ks{font-size:11px;color:var(--muted)}
+.kx-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;margin-top:8px}
+.kx-cb{position:relative;min-width:0}.kx-cb svg{display:block;width:100%;overflow:visible}
+.kx-ax text{font-size:10.5px;fill:#9096A2}.kx-ax line{stroke:#EEF0F3}.kx-ll{font-size:11px;fill:#6B7280;font-weight:500}
+.kx-grow{animation:kxGrow .5s ease both;transform-box:fill-box;transform-origin:left center}
+.kx-pop{animation:kxPop .4s .3s ease both;transform-box:fill-box;transform-origin:center}
+.kx-tt{position:absolute;pointer-events:none;background:#fff;border:1px solid #D9DDE5;box-shadow:0 8px 24px rgba(20,30,60,.12);padding:10px 12px;width:262px;font-size:12px;opacity:0;transition:opacity .15s;z-index:5}
+.kx-th{font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between}.kx-tr{display:flex;justify-content:space-between;margin:2px 0}
+.kx-td{margin-top:6px;padding-top:6px;border-top:1px solid #EEF0F3;font-weight:600}
+.kx-tq{margin-top:6px;color:#4B5263;line-height:1.4}.kx-tq i{display:inline-block;width:7px;height:7px;margin-right:5px}
+.kx-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:6px}.kx-leg span{display:flex;align-items:center;gap:5px}.kx-leg i{display:inline-block;width:12px;height:8px}
+.kx-side{border-left:1px solid var(--line);padding-left:14px;min-width:0}
+.kx-side h4{font-size:11.5px;margin:0 0 8px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.kx-list{overflow:auto;max-height:440px;scroll-behavior:smooth}
+.kx-it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;padding:7px 6px;border-bottom:1px solid #F1F2F5;transition:background .2s;animation:kxIn .35s ease both}
+.kx-it[data-kxu]{cursor:pointer}.kx-it[data-kxu]:hover{background:#F5F7FB}
+.kx-it.hl{background:var(--accent-soft)}.kx-t{color:var(--muted);font-size:11.5px;line-height:1.3}
+.kx-n{font-weight:500;line-height:1.3;font-size:12.5px;overflow-wrap:anywhere}.kx-n small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.kx-km{text-align:right;font-weight:600;font-size:12px;white-space:nowrap}.kx-km small{display:block;font-weight:500;font-size:11px}
+.kx-tag{display:inline-block;width:7px;height:7px;margin-right:6px;vertical-align:1px}
+@keyframes kxIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes kxGrow{from{transform:scaleX(0)}to{transform:none}}
+@keyframes kxPop{from{transform:scale(0)}to{transform:none}}
+@media (max-width:820px){.kx-grid{grid-template-columns:1fr}.kx-side{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}.kx-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.kx *{animation:none!important;transition:none!important}}
 </style>
 
 <header class="top">
@@ -442,7 +484,7 @@ body.integrado main.wrap { padding-top: 10px; }
   <div class="panel why" id="planWhy" hidden></div>
   <div class="notes" id="dayNotes"></div>
   <div class="sec open" data-sec="graf">
-    <button class="sec-h" type="button" aria-expanded="true"><span class="sec-t"><i data-ic="diff"></i>Gráficas del día</span><span class="sec-s" id="sum-graf"></span><i data-ic="chev"></i></button>
+    <button class="sec-h" type="button" aria-expanded="true"><span class="sec-t"><i data-ic="diff"></i>Explorador de kilometraje</span><span class="sec-s" id="sum-graf"></span><i data-ic="chev"></i></button>
     <div class="sec-b"><div id="vizFlota"></div></div>
   </div>
   <div class="sec" data-sec="units">
@@ -1732,10 +1774,17 @@ function detailHTML(U){
    Con pasaje / en vacío / encierro se deduce: viaje que empieza dentro de la corrida = con pasaje;
    antes de que empiece = acomodo en vacío; de o hacia el encierro = encierro.
    ============================================================ */
-const VZ_ENC=/9 sur b|encierro|patio|pension|pensi[oó]n/i;   // direcciones de encierro (pídeselas a Germán)
+// 5.31 · Encierros (Germán, 7/dic): 9 Sur B, Pedrera, Amozoc, CAPU Sur y CU / Terminal STU.
+// Se reconocen por cómo los escribe el GPS. «Pedrera» solo cuenta si el lugar EMPIEZA con ese nombre (así no se confunde con
+// las paradas «Blvd. Pedrera» o «Boulevard de la Pedrera»). Los domicilios de personas nunca cuentan.
+const VZ_ENC_L=[/9 sur b/i,/^\s*pedrera\b/i,/amozoc/i,/capu sur/i,/terminal stu/i,/encierro|pensi[oó]n/i];
+const vzEsEnc=s=>{s=String(s||'');return!!s&&!/^\s*domicilio/i.test(s)&&VZ_ENC_L.some(r=>r.test(s))};
+const VZ_ENC={test:vzEsEnc};
 const vzLugar=s=>{let x=String(s||'').split(',')[0].trim();x=x.replace(/\s*-\s*\d+.*$/,'').replace(/\s+/g,' ');if(/^calle 9 sur b/i.test(x))x='Encierro';return x.length>26?x.slice(0,25)+'…':x||'—'};
 const vzH=ms=>(((ms%DAY)+DAY)%DAY)/36e5;   // mismas horas que hhmm() (UTC = hora de los archivos)
-function vzTipo(t,r){if(VZ_ENC.test(t.from||'')||VZ_ENC.test(t.to||''))return'e';if(!r||t.s==null)return'v';return t.s>=r.s0-10*60e3?'l':'v'}
+// 5.31: un viaje DENTRO de una corrida siempre es «con pasaje», aunque salga de la Terminal STU (de ahí salen muchas rutas).
+// Fuera de corrida: si toca un encierro es «encierro»; si no, «en vacío».
+function vzTipo(t,r){const enc=vzEsEnc(t.from)||vzEsEnc(t.to);if(r&&t.s!=null&&t.s>=r.s0-10*60e3)return'l';return enc?'e':'v'}
 function vzDatos(U){
   const C=compareRuns(U,S.day.D);const legs=[];
   C.runs.forEach((r,ri)=>r.trips.forEach(t=>legs.push({...t,km:t.part??t.km,ri,tp:vzTipo(t,r)})));
@@ -1829,53 +1878,224 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-vzinfo]');if(b){const c=b.closest('.vz-card');const n=c&&c.querySelector('.vz-nar');if(n)n.textContent=b.dataset.vzinfo;c.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')}
 });
 /* ---------- Toda la flota ---------- */
-function renderVizFlota(){
-  const el=$('#vizFlota');if(!el)return;const d=S.day;
-  if(!d||d.fromHist){el.innerHTML='<div class="small muted">Calcula un día para ver las gráficas.</div>';setSum('graf','');return}
-  const hrs={},hp={},us=[];let H0=24,H1=0,R0=24,R1=0;
-  // 5.29: con Monitor cargado, el plan de la flota son las corridas hechas (igual que el cuadro "Diferencia")
-  const hayMon=[...d.units.values()].some(U=>U.mc&&U.mc.length);
-  for(const U of d.units.values()){if(U.kr==null)continue;const{C,legs}=vzDatos(U);const RU=hayMon&&C.src!=='mon'?[]:C.runs;if(!RU.length&&!legs.length)continue;
-    const p={},g={};RU.forEach(r=>{const a=vzH(r.s0),b=Math.max(a+.25,vzH(r.e0));R0=Math.min(R0,Math.floor(a));R1=Math.max(R1,Math.ceil(b));for(let h=Math.floor(a);h<b;h++){const ov=Math.min(b,h+1)-Math.max(a,h);if(ov>0)p[h]=(p[h]||0)+r.km*ov/(b-a)}});
-    legs.forEach(t=>{if(t.s==null)return;const a=vzH(t.s),b=Math.max(a+.02,vzH(t.e??t.s));for(let h=Math.floor(a);h<b;h++){const ov=Math.min(b,h+1)-Math.max(a,h);if(ov>0)g[h]=(g[h]||0)+t.km*ov/(b-a)}});
-    Object.keys({...p,...g}).forEach(h=>{h=+h;H0=Math.min(H0,h);H1=Math.max(H1,h)});
-    const tp=Object.values(p).reduce((s,v)=>s+v,0),tg=Object.values(g).reduce((s,v)=>s+v,0);us.push({u:U.u,p,g,dif:tg-tp,pc:tp?(tg-tp)/tp*100:0});
-    Object.keys({...p,...g}).forEach(h=>{hrs[h]=(hrs[h]||0)+(g[h]||0);hp[h]=(hp[h]||0)+(p[h]||0)})}
-  if(!us.length){el.innerHTML='<div class="small muted">No hay unidades con corridas y GPS para graficar.</div>';return}
-  // solo el horario de las corridas (una hora antes y una después); lo de fuera se dice aparte
-  if(R0>R1){R0=H0;R1=H1+1}
-  const TP=Object.values(hp).reduce((a,v)=>a+v,0),TG=Object.values(hrs).reduce((a,v)=>a+v,0);
-  const A0=Math.max(H0,R0-1),A1=Math.min(H1,R1);let fuera=0;Object.keys(hrs).forEach(h=>{if(+h<A0||+h>A1)fuera+=hrs[h]});H0=A0;H1=A1;
-  const horas=[];for(let h=H0;h<=H1;h++)horas.push(h);
-  // despunte de la flota: km acumulados por hora
-  let aP=0,aG=0;const cum=horas.map(h=>{aP+=hp[h]||0;aG+=hrs[h]||0;return[h,aP,aG]});
-  const salto=horas.map((h,i)=>[h,((hrs[h]||0)-(hp[h]||0))]).sort((a,b)=>b[1]-a[1])[0];
-  const MX=Math.max(aP,aG)*1.06||1,W=1000,HH=220,X=i=>i/(horas.length-1||1)*W,Y=v=>HH-14-v/MX*(HH-30);
-  const lp=cum.map((c,i)=>(i?'L':'M')+X(i)+' '+Y(c[1])).join(''),lg=cum.map((c,i)=>(i?'L':'M')+X(i)+' '+Y(c[2])).join('');
-  const area=cum.map((c,i)=>i?`<path d="M${X(i-1)} ${Y(cum[i-1][1])}L${X(i)} ${Y(c[1])}L${X(i)} ${Y(c[2])}L${X(i-1)} ${Y(cum[i-1][2])}Z" fill="${c[2]+cum[i-1][2]>=c[1]+cum[i-1][1]?'#F5C4B3':'#B5D4F4'}"/>`:'').join('');
-  const si=horas.indexOf(salto[0]);
-  const quien=us.map(x=>({u:x.u,d:(x.g[salto[0]]||0)-(x.p[salto[0]]||0)})).filter(x=>x.d>0.5).sort((a,b)=>b.d-a.d).slice(0,6);
-  // mapa de calor: las 14 unidades con más diferencia (de más o de menos)
-  const top=[...us].sort((a,b)=>Math.abs(b.dif)-Math.abs(a.dif)).slice(0,14).sort((a,b)=>b.dif-a.dif);
-  const pcH=(x,h)=>{const p=x.p[h]||0,g=x.g[h]||0;if(p<3&&g<3)return null;return p?(g-p)/p*100:100};
-  const col=v=>v==null?'transparent':v<-40?'#185FA5':v<-15?'#B5D4F4':v<=15?'#E8E6DF':v<=40?'#F5C4B3':'#D85A30';
-  const exH=horas.map(h=>us.reduce((s,x)=>s+Math.max(0,(x.g[h]||0)-(x.p[h]||0)),0)),mxE=Math.max(...exH)||1,hot=exH.indexOf(mxE);
-  const peor=top[0];
-  el.innerHTML=`<div class="vz-dic"><b>En pocas palabras:</b> la flota recorrió ${f1(TG)} km (GPS) contra ${f1(TP)} km ${hayMon?'de corridas hechas según Monitor':'planeados'} (${TG>=TP?'+':''}${f1(TG-TP)} km). La hora en que más se recorre de más es <b>${horas[hot]}:00 a ${horas[hot]+1}:00</b>${quien.length?`, sobre todo por ${quien.slice(0,3).map(q=>'la '+q.u).join(', ')}`:''}. La unidad con más diferencia en el día es la <b>${peor.u}</b> (${peor.dif>=0?'+':''}${f1(peor.dif)} km).${fuera>1?` Además, ${f1(fuera)} km se recorrieron fuera del horario de corridas.`:''}</div>
-  <div class="vz-grid"><div class="vz-card"><div class="vz-t">${ic('diff')}Despunte de la flota<span class="vz-s">km acumulados de todas las unidades</span></div>
-    <div class="vz-ch"><svg viewBox="0 0 ${W} ${HH}" preserveAspectRatio="none"><g class="vz-ar">${area}</g><path d="${lp}" class="vz-lp"/><path d="${lg}" class="vz-lg" pathLength="1"/>${si>=0?`<circle cx="${X(si)}" cy="${Y(cum[si][2])}" r="9" class="vz-pt"/>`:''}</svg>${horas.map((h,i)=>i%2?'':`<span class="vz-x" style="left:${X(i)/10}%">${h}:00</span>`).join('')}</div>
-    <div class="vz-ley"><span><i style="border-top:2px dashed #5F5E5A"></i>${hayMon?'Corridas hechas (Monitor)':'Planeado'}</span><span><i style="border-top:3px solid var(--accent)"></i>Real GPS</span><span><i class="dot" style="background:#D85A30"></i>Donde más se despunta</span></div>
-    <div class="vz-nar">${quien.length?`Entre las ${salto[0]}:00 y las ${salto[0]+1}:00 se juntan ${f1(salto[1])} km de más. Unidades: ${quien.map(q=>`<button class="vz-u" type="button" data-vzu="${q.u}">${q.u} +${f1(q.d)}</button>`).join(' ')}`:'Ninguna hora sale claramente de más.'}</div></div>
-  <div class="vz-card"><div class="vz-t">${ic('history')}¿A qué hora se recorre de más?<span class="vz-s">las ${top.length} unidades con más diferencia · toca un cuadro</span></div>
-    <div class="vz-hm" style="grid-template-columns:46px repeat(${horas.length},minmax(0,1fr)) 52px">
-      <div class="lbl">km de más</div>${exH.map((v,i)=>`<div class="cb"><i style="height:${v/mxE*100}%;background:${i===hot?'#D85A30':'#F5C4B3'};animation-delay:${i*30}ms"></i></div>`).join('')}<div></div>
-      <div></div>${horas.map((h,i)=>`<div class="hh${i===hot?' hot':''}">${h}</div>`).join('')}<div class="hh">Día</div>
-      ${top.map((x,r)=>`<div class="uu" data-vzu="${x.u}">${x.u}</div>${horas.map((h,i)=>{const v=pcH(x,h);return`<div class="cl${i===hot?' hot':''}" style="background:${col(v)};animation-delay:${(r*horas.length+i)*4}ms" data-vzinfo="${esc(v==null?`La ${x.u} no tuvo corridas ni viajes a las ${h}:00.`:`La ${x.u} entre las ${h}:00 y las ${h+1}:00: plan ${f1(x.p[h]||0)} km, GPS ${f1(x.g[h]||0)} km (${Math.abs(v)<=15?'normal':v>0?f1(v)+' % de más':f1(-v)+' % de menos'}).`)}"></div>`}).join('')}<div class="dd" style="color:${x.dif>=0?'#993C1D':'#185FA5'}">${x.dif>=0?'+':''}${f1(x.dif)}</div>`).join('')}
-    </div>
-    <div class="vz-ley"><span><i class="sq" style="background:#185FA5"></i>Mucho menos</span><span><i class="sq" style="background:#B5D4F4"></i>Menos</span><span><i class="sq" style="background:#E8E6DF"></i>Normal (±15 %)</span><span><i class="sq" style="background:#F5C4B3"></i>De más</span><span><i class="sq" style="background:#D85A30"></i>Mucho de más</span></div>
-    <div class="vz-nar">Toca un cuadro para leerlo en palabras, o una unidad para abrir su detalle.</div></div></div>`;
-  setSum('graf',`${TG>=TP?'+':''}${f1(TG-TP)} km en el día · se recorre de más sobre todo a las ${horas[hot]}:00`);
+/* ===================== 5.30 · Explorador de kilometraje =====================
+   Una sola gráfica para Flota, Unidad, Ruta u Operador. Funciona con un día (por hora) y con varios días (por día).
+   Plan = corridas (las del Monitor si hay; si no, las del plan). Real = viajes del GPS. No cambia ningún número del encabezado. */
+const KX={modo:'flota',sel:{},vista:'',cache:null,anim:0,raf:0,cur:null,geo:null};
+const kxS0=n=>(n>0?'+':'')+f0(n),kxS1=n=>(n>0?'+':'')+f1(n);
+const kxLug=s=>{s=String(s||'').trim();if(!s)return'?';const a=s.split(',')[0].trim();return a.length>38?a.slice(0,36)+'…':a};
+const kxP=s=>{const m=String(s||'').match(/(\d{1,2}):(\d{2})/);return m?+m[1]+ +m[2]/60:null};
+const kxHm=h=>{const m=Math.round(h*60);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const KXC={l:'#1c3f94',v:'#E0533D',e:'#9AA0AA'},KXN={l:'Con pasaje',v:'En vacío',e:'Encierro'};
+const KXE={sw:['#7C5CD6','Switch encendido','S'],ex:['#8E949E','Km excluido','E'],co:['#D99A1E','Comentario','C']};
+function kxDias(){const d=S.day;if(!d||d.fromHist)return[];return d.rango?(d.Ds||[]).map(D=>({D,d:d.porDiaObj[D]})).filter(x=>x.d):[{D:d.D,d}]}
+/* todo lo que se grafica, calculado una sola vez por día/periodo */
+function kxBase(){
+  const day=S.day;if(KX.cache&&KX.cache.day===day)return KX.cache;
+  KX.vista='';KX.cur=null;
+  const runs=[],legs=[],ev=[],dias=kxDias();let hayMon=false;
+  for(const {D,d} of dias){
+    const prev=S.day;S.day=d;
+    try{
+      const mon=[...d.units.values()].some(U=>U.mc&&U.mc.length);if(mon)hayMon=true;
+      for(const U of d.units.values()){
+        (U.ex||[]).forEach(t=>ev.push({D,u:U.u,h:t.s!=null?vzH(t.s):null,tp:'ex',km:t.km||0,txt:`${U.u} · ${t.short||'fuera del conteo'} (${f1(t.km||0)} km)`}));
+        const n=((S.notes||{})[D]||{})[U.u];if(n)ev.push({D,u:U.u,h:null,tp:'co',km:0,txt:`${U.u}: ${n}`});
+        if(U.kr==null)continue;
+        const C=compareRuns(U,D),useR=!(mon&&C.src!=='mon');
+        if(useR)C.runs.forEach((r,ri)=>{const a=vzH(r.s0);runs.push({D,u:U.u,op:r.op||U.op||'',ruta:cleanRuta(r.ruta||'—'),a,b:Math.max(a+.25,vzH(r.e0)),km:r.km||0,gps:r.gps||0,id:D+'|'+U.u+'|'+ri})});
+        const add=(t,r,ri)=>{const s=t.s??t.e;if(s==null)return;const a=vzH(s),b=Math.max(a+.02,vzH(t.e??s));
+          legs.push({D,u:U.u,a,b:b<a?a+.02:b,km:t.part??t.km,from:t.from||'',to:t.to||'',tp:vzTipo(t,r),rid:r&&useR?D+'|'+U.u+'|'+ri:null,sw:!!t.sw})};
+        C.runs.forEach((r,ri)=>r.trips.forEach(t=>add(t,r,ri)));C.after.forEach(t=>add(t,null));(C.loose||[]).forEach(t=>add(t,null));
+        U.trips.forEach(t=>{if(t.sw)ev.push({D,u:U.u,h:vzH(t.s??t.e??0),tp:'sw',km:t.km,txt:`${U.u} · ${f1(t.km)} km arrastrados`})});
+      }
+    }finally{S.day=prev}
+  }
+  const Ds=new Set(dias.map(x=>x.D));
+  (window.K58_INC||[]).forEach(x=>{if(Ds.has(x.d))ev.push({D:x.d,u:x.u?+x.u:null,h:kxP(x.h),tp:'co',km:0,ruta:x.ruta||'',txt:`${x.u?x.u+': ':''}${x.txt}`})});
+  const sum=(xs,k)=>xs.reduce((s,x)=>s+(x[k]||0),0);
+  const per=(xs,key)=>{const m=new Map();xs.forEach(x=>{const k=key(x);if(k)m.set(k,(m.get(k)||0)+x.km)});return m};
+  const pu=per(runs,x=>x.u),gu=per(legs,x=>x.u),units=[...new Set([...pu.keys(),...gu.keys()])].map(u=>({k:u,t:String(u),d:(gu.get(u)||0)-(pu.get(u)||0)})).sort((a,b)=>b.d-a.d);
+  const ridR=new Map(runs.map(r=>[r.id,r]));
+  const agr=key=>{const m=new Map();runs.forEach(r=>{const k=key(r);if(!k)return;const x=m.get(k)||(m.set(k,{k,t:'',d:0,n:0}),m.get(k));x.t=x.t||(key===kOp?r.op:k);x.d+=r.gps-r.km;x.n++});return[...m.values()].sort((a,b)=>b.d-a.d)};
+  const kOp=r=>r.op?(r.ko||(r.ko=KEY(r.op))):null;
+  const rutas=agr(r=>r.ruta),ops=agr(kOp);
+  return KX.cache={day,dias,runs,legs,ev,hayMon,units,rutas,ops,ridR};
 }
+/* lo que entra según Flota / Unidad / Ruta / Operador */
+function kxFiltro(B){
+  const m=KX.modo,s=KX.sel[m];
+  if(m==='flota'||s==null||s==='')return{runs:B.runs,legs:B.legs,ev:B.ev};
+  if(m==='unidad'){const u=+s;return{runs:B.runs.filter(r=>r.u===u),legs:B.legs.filter(l=>l.u===u),ev:B.ev.filter(e=>e.u===u)}}
+  if(m==='ruta'){const runs=B.runs.filter(r=>r.ruta===s),ids=new Set(runs.map(r=>r.id));return{runs,legs:B.legs.filter(l=>l.rid&&ids.has(l.rid)),ev:B.ev.filter(e=>e.ruta&&cleanRuta(e.ruta)===s)}}
+  const runs=B.runs.filter(r=>(r.ko||(r.ko=KEY(r.op||'')))===s),ids=new Set(runs.map(r=>r.id)),win=new Map();
+  runs.forEach(r=>{const k=r.D+'|'+r.u,w=win.get(k);win.set(k,w?[Math.min(w[0],r.a-1.2),Math.max(w[1],r.b+.8)]:[r.a-1.2,r.b+.8])});
+  const dentro=(D,u,h)=>{const w=win.get(D+'|'+u);return w&&(h==null||(h>=w[0]&&h<=w[1]))};
+  return{runs,legs:B.legs.filter(l=>(l.rid&&ids.has(l.rid))||(!l.rid&&dentro(l.D,l.u,l.a))),ev:B.ev.filter(e=>dentro(e.D,e.u,e.h))};
+}
+/* series: por hora (un día o la suma del periodo) o por día */
+function kxSerie(B,F){
+  const multi=B.dias.length>1,v=KX.vista||(multi?'dia':'hora');
+  if(v==='dia'){const xs=B.dias.map(x=>x.D),ix=new Map(xs.map((D,i)=>[D,i])),p=xs.map(()=>0),g=xs.map(()=>0);
+    F.runs.forEach(r=>p[ix.get(r.D)]+=r.km);F.legs.forEach(l=>g[ix.get(l.D)]+=l.km);
+    return{v,xs,lab:xs.map(D=>D.slice(8,10)+'/'+D.slice(5,7)),p,g,un:'km por día',step:1}}
+  let h0=24,h1=0;F.runs.forEach(r=>{h0=Math.min(h0,r.a);h1=Math.max(h1,r.b)});F.legs.forEach(l=>{if(l.km>.05){h0=Math.min(h0,l.a);h1=Math.max(h1,l.b)}});
+  if(h0>h1){h0=5;h1=22}h0=Math.max(0,Math.floor(h0));h1=Math.min(24,Math.ceil(h1));if(h1-h0<4)h1=Math.min(24,h0+4);
+  const ST=.5,n=Math.round((h1-h0)/ST),p=new Array(n).fill(0),g=new Array(n).fill(0);
+  const spread=(arr,a,b,km)=>{if(!(km>0))return;if(b<=a)b=a+.05;for(let i=Math.max(0,Math.floor((a-h0)/ST));i<n;i++){const x0=h0+i*ST,x1=x0+ST;if(x0>=b)break;const ov=Math.min(b,x1)-Math.max(a,x0);if(ov>0)arr[i]+=km*ov/(b-a)}};
+  F.runs.forEach(r=>spread(p,r.a,r.b,r.km));F.legs.forEach(l=>spread(g,l.a,l.b,l.km));
+  const xs=p.map((_,i)=>h0+i*ST);
+  if(v==='acum'){let a=0,b=0;return{v,xs,h0,h1,ST,p:p.map(x=>a+=x),g:g.map(x=>b+=x),pr:p,gr:g,un:'km acumulados',step:ST}}
+  return{v,xs,h0,h1,ST,p,g,pr:p,gr:g,un:multi?'km por hora (suma de '+B.dias.length+' días)':'km por hora',step:ST};
+}
+function kxTitulo(){const m=KX.modo,s=KX.sel[m],B=KX.cache;
+  if(m==='flota'||s==null||s==='')return'La flota';if(m==='unidad')return'La '+s;if(m==='ruta')return'La ruta '+s;
+  const o=B.ops.find(x=>x.k===s);return o?o.t:'El operador'}
+function kxFrase(B,F,SR,tp,tg){
+  const d=tg-tp,pc=tp?d/tp*100:null,quien=kxTitulo(),plan=B.hayMon?'de corridas hechas (Monitor)':'de corridas planeadas';
+  if(!F.runs.length&&!F.legs.length)return`<b>${esc(quien)}</b> no tiene corridas ni GPS en ${B.dias.length>1?'este periodo':'este día'}.`;
+  let t=`<b>${esc(quien)}</b> recorrió <b>${f0(tg)} km</b> con GPS contra <b>${f0(tp)} km</b> ${plan}: <span class="${d>=0?'kx-r':'kx-a'}">${kxS0((d))} km${pc!=null?' ('+pct(pc)+')':''}</span>.`;
+  if(SR.v==='dia'){let bi=-1,bv=0;SR.p.forEach((x,i)=>{const v=SR.g[i]-x;if(v>bv){bv=v;bi=i}});
+    if(bi>=0){const D=SR.xs[bi];t+=` El día que más se pasó fue el <b>${SR.lab[bi]}</b> (${kxS0((bv))} km)`;
+      if(KX.modo==='flota'){const top=kxTopU(F,x=>x.D===D,3);if(top.length)t+=`: sobre todo ${top.map(x=>'<b>'+x.u+'</b>').join(', ')}`}t+='.'}
+    return t}
+  const pr=SR.pr||SR.p,gr=SR.gr||SR.g;let bi=-1,bv=0;for(let i=0;i<pr.length;i++){const v=(gr[i]-pr[i])+((gr[i+1]||0)-(pr[i+1]||0));if(v>bv){bv=v;bi=i}}
+  if(bi<0)return t;const a=SR.xs[bi],b=a+SR.ST*2;t+=` Donde más se pasó fue de <b>${kxHm(a)} a ${kxHm(b)}</b>`;
+  if(KX.modo==='flota'){const top=kxTopU(F,x=>x.a<b&&x.b>a,3);if(top.length)t+=`: ${top.map(x=>'<b>'+x.u+'</b> ('+kxS0((x.d))+')').join(', ')}`;return t+'.'}
+  const L=F.legs.filter(l=>l.a<b&&l.b>a&&(!l.rid||l.tp!=='l')).sort((x,y)=>y.km-x.km)[0];
+  if(L)t+=` — ${L.tp==='e'?'movimiento de encierro':L.tp==='v'?'viaje en vacío':'viaje sin corrida'} <b>${esc(kxLug(L.from))} → ${esc(kxLug(L.to))}</b> (${f1(L.km)} km${L.rid?'':' sin corrida'})`;
+  else{const r=F.runs.filter(r=>r.a<b&&r.b>a).sort((x,y)=>(y.gps-y.km)-(x.gps-x.km))[0];if(r&&r.gps-r.km>.5)t+=` — en la corrida <b>${esc(r.ruta)}</b>${KX.modo!=='unidad'?' ('+r.u+')':''}: el GPS marcó ${f1(r.gps)} km contra ${f1(r.km)} km de la ruta`}
+  return t+'.'}
+function kxTopU(F,f,n){const m=new Map();F.runs.filter(f).forEach(r=>m.set(r.u,(m.get(r.u)||0)-r.km));F.legs.filter(f).forEach(l=>m.set(l.u,(m.get(l.u)||0)+l.km));
+  return[...m].map(([u,d])=>({u,d})).filter(x=>x.d>.5).sort((a,b)=>b.d-a.d).slice(0,n)}
+/* lista de la derecha */
+function kxLista(B,F,SR){
+  const multi=SR.v==='dia',m=KX.modo,row=(k,t,n,s,km,d,c,extra='')=>`<div class="kx-it" ${k} ${extra}><div class="kx-t">${t}</div><div class="kx-n"><span class="kx-tag" style="background:${c}"></span>${n}<small>${s}</small></div><div class="kx-km">${km}<small class="${d>.5?'kx-r':d<-.5?'kx-a':'muted'}">${Math.abs(d)<.5?'= plan':kxS1(d)+' km'}</small></div></div>`;
+  if(m==='flota'){const top=kxTopAll(F).slice(0,40);
+    return['Las que más se pasaron',top.map((x,i)=>row(`data-kxu="${x.u}" data-kxk="u${x.u}"`,'#'+(i+1),'Unidad '+x.u,x.n+' corridas'+(x.op?' · '+esc(x.op):''),f1(x.g)+' km',x.d,'var(--accent)','title="Ver la unidad en el explorador"')).join('')]}
+  if(B.dias.length>1){return['Día por día',SR.xs.map((D,i)=>row(`data-kxd="${i}"`,SR.lab[i],dmy(D),F.runs.filter(r=>r.D===D).length+' corridas',f1(SR.g[i])+' km',SR.g[i]-SR.p[i],'var(--accent)')).join('')]}
+  if(m==='ruta'){return['Cada vez que se hizo la ruta',F.runs.slice().sort((a,b)=>a.a-b.a).map(r=>row(`data-a="${r.a}" data-b="${r.b}"`,kxHm(r.a),'Unidad '+r.u,'Plan '+f1(r.km)+' km'+(r.op?' · '+esc(r.op):''),f1(r.gps)+' km',r.gps-r.km,'var(--accent)')).join('')]}
+  const it=[];F.runs.forEach(r=>it.push({a:r.a,b:r.b,r}));F.legs.filter(l=>!l.rid).forEach(l=>it.push({a:l.a,b:l.b,l}));it.sort((x,y)=>x.a-y.a);
+  return['Lo que marcó el GPS',it.map(x=>x.r?row(`data-a="${x.a}" data-b="${x.b}"`,kxHm(x.a)+'<br>'+kxHm(x.b),esc(x.r.ruta),'Corrida'+(m==='op'?' · '+x.r.u:'')+' · plan '+f1(x.r.km)+' km',f1(x.r.gps)+' km',x.r.gps-x.r.km,'#1c3f94')
+    :row(`data-a="${x.a}" data-b="${x.b}"`,kxHm(x.a)+'<br>'+kxHm(x.b),esc(kxLug(x.l.from))+' → '+esc(kxLug(x.l.to)),KXN[x.l.tp]+' · sin corrida'+(x.l.sw?' · switch':'')+(m==='op'?' · '+x.l.u:''),f1(x.l.km)+' km',x.l.km,KXC[x.l.tp])).join('')]}
+function kxTopAll(F){const m=new Map(),g=u=>m.get(u)||(m.set(u,{u,p:0,g:0,n:0,op:''}),m.get(u));F.runs.forEach(r=>{const x=g(r.u);x.p+=r.km;x.n++;if(!x.op)x.op=r.op});F.legs.forEach(l=>g(l.u).g+=l.km);
+  return[...m.values()].map(x=>({...x,d:x.g-x.p})).sort((a,b)=>b.d-a.d)}
+/* dibujo */
+let KXW=900;const KXTH=220,KXLH=26,KXL0=86;
+function kxX(i,n){return KXL0+(n<=1?0:i/(n-1))*(KXW-KXL0-18)}
+function kxPaths(SR,p,g,k){
+  const n=p.length,mx=KX.geo.mx,Y=v=>14+KXTH-Math.max(0,v)/mx*KXTH,X=i=>kxX(i,n);
+  const sm=a=>{let d='M'+X(0).toFixed(1)+','+Y(a[0]).toFixed(1);for(let i=1;i<n;i++){const c=((X(i-1)+X(i))/2).toFixed(1);d+=`C${c},${Y(a[i-1]).toFixed(1)} ${c},${Y(a[i]).toFixed(1)} ${X(i).toFixed(1)},${Y(a[i]).toFixed(1)}`}return d};
+  let up='',dn='';for(let i=0;i<n-1;i++){const d0=g[i]-p[i],d1=g[i+1]-p[i+1];if(Math.abs(d0)+Math.abs(d1)<mx*.004)continue;
+    const s=`M${X(i).toFixed(1)},${Y(p[i]).toFixed(1)}L${X(i+1).toFixed(1)},${Y(p[i+1]).toFixed(1)}L${X(i+1).toFixed(1)},${Y(g[i+1]).toFixed(1)}L${X(i).toFixed(1)},${Y(g[i]).toFixed(1)}Z`;if(d0+d1>0)up+=s;else dn+=s}
+  const sv=document.getElementById('kxSv');if(!sv)return;
+  sv.querySelector('#kxA').setAttribute('d',n>1?sm(g)+`L${X(n-1)},${Y(0)}L${X(0)},${Y(0)}Z`:'');sv.querySelector('#kxUp').setAttribute('d',up);sv.querySelector('#kxDn').setAttribute('d',dn);
+  sv.querySelector('#kxPl').setAttribute('d',n>1?sm(p):'');sv.querySelector('#kxGl').setAttribute('d',n>1?sm(g):'');
+  sv.querySelector('#kxClip').setAttribute('width',KXW*k);
+}
+function kxRender(){
+  const el=$('#vizFlota');if(!el)return;const d=S.day;
+  if(!d||d.fromHist){el.innerHTML='<div class="small muted">Calcula un día para ver el explorador.</div>';setSum('graf','');return}
+  const B=kxBase();
+  if(!B.runs.length&&!B.legs.length){el.innerHTML='<div class="small muted">No hay corridas ni viajes GPS para graficar.</div>';setSum('graf','');return}
+  if(KX.modo!=='flota'&&KX.sel[KX.modo]==null){const L=KX.modo==='unidad'?B.units:KX.modo==='ruta'?B.rutas:B.ops;KX.sel[KX.modo]=L.length?String(L[0].k):''}
+  const F=kxFiltro(B),SR=kxSerie(B,F),multi=B.dias.length>1;
+  const tp=F.runs.reduce((s,r)=>s+r.km,0),tg=F.legs.reduce((s,l)=>s+l.km,0),dif=tg-tp;
+  const ex=F.ev.filter(e=>e.tp==='ex'),sw=F.ev.filter(e=>e.tp==='sw'),co=F.ev.filter(e=>e.tp==='co');
+  const opts=(L,f)=>L.map(x=>`<option value="${esc(String(x.k))}"${String(KX.sel[KX.modo])===String(x.k)?' selected':''}>${esc(f(x))}</option>`).join('');
+  const pick=KX.modo==='flota'?`<span class="kx-pk"><span class="muted">Viendo</span> <b>Toda la flota</b> <span class="muted">· ${B.units.length} unidades</span></span>`
+    :`<select class="kx-sel" id="kxSel" aria-label="Elegir">${KX.modo==='unidad'?opts(B.units,x=>x.t+'  ·  '+kxS0((x.d))+' km'):KX.modo==='ruta'?opts(B.rutas,x=>x.t+'  ·  '+x.n+' corr. · '+kxS0((x.d))+' km'):opts(B.ops,x=>x.t+'  ·  '+x.n+' corr. · '+kxS0((x.d))+' km')}</select>`;
+  const vistas=multi?[['dia','Por día'],['hora','Por hora'],['acum','Acumulado']]:[['hora','Por hora'],['acum','Acumulado']];
+  const vAct=SR.v;
+  const K=[['Corridas (plan)','#5B6170',f0(tp)+' km',B.hayMon?'según Monitor':'planeadas'],['GPS (real)','var(--accent)',f0(tg)+' km','lo que marcó'],
+    ['Diferencia',dif>=0?'#E0533D':'#2F6FD6',`<span class="${dif>=0?'kx-r':'kx-a'}">${kxS0((dif))} km</span>`,tp?pct(dif/tp*100):'—'],
+    ['Km excluidos',KXE.ex[0],f1(ex.reduce((s,e)=>s+e.km,0))+' km',ex.length+' viajes'],['Switch encendido',KXE.sw[0],sw.length,f1(sw.reduce((s,e)=>s+e.km,0))+' km arrastrados'],['Comentarios',KXE.co[0],co.length,'unidad, día y Activas']];
+  const [sideT,sideH]=kxLista(B,F,SR);
+  el.innerHTML=`<div class="kx">
+   <div class="kx-top"><div class="kx-seg" role="tablist">${[['flota','Flota'],['unidad','Unidad'],['ruta','Ruta'],['op','Operador']].map(([k,l])=>`<button type="button" data-kxm="${k}" class="${KX.modo===k?'on':''}">${l}</button>`).join('')}</div>
+    ${pick}${KX.modo==='unidad'?`<button type="button" class="kx-lnk" data-gou="${esc(KX.sel.unidad)}">Ver su tabla ›</button>`:''}<span class="kx-sp"></span>
+    <div class="kx-tog">${vistas.map(([k,l])=>`<button type="button" data-kxv="${k}" class="${vAct===k?'on':''}">${l}</button>`).join('')}</div></div>
+   <div class="kx-frase">${kxFrase(B,F,SR,tp,tg)}</div>
+   <div class="kx-kpis">${K.map(([l,c,v,s])=>`<div class="kx-k"><div class="kx-kl"><i style="background:${c}"></i>${l}</div><div class="kx-kv">${v}</div><div class="kx-ks">${s}</div></div>`).join('')}</div>
+   <div class="kx-grid"><div class="kx-cb" id="kxCb"><svg id="kxSv"></svg><div class="kx-tt" id="kxTt"></div><div class="kx-leg" id="kxLeg"></div></div>
+   <div class="kx-side"><h4>${sideT}</h4><div class="kx-list" id="kxList">${sideH||'<div class="small muted">Sin datos.</div>'}</div></div></div></div>`;
+  kxSvg(B,F,SR);
+  setSum('graf',`${kxS0((dif))} km${tp?' ('+pct(dif/tp*100)+')':''} · ${KX.modo==='flota'?'toda la flota':esc(kxTitulo())}`);
+}
+function kxSvg(B,F,SR){
+  const cbW=($('#kxCb')||{}).clientWidth||0;KXW=Math.max(520,Math.min(1400,Math.round(cbW)||900));
+  const sv=$('#kxSv'),n=SR.p.length,lanes=[],multi=SR.v==='dia';
+  const xOfH=h=>SR.h0==null?0:KXL0+(h-SR.h0-SR.ST/2)/((n-1)*SR.ST)*(KXW-KXL0-18);
+  const clamp=x=>Math.max(KXL0,Math.min(KXW-18,x));
+  if(multi||KX.modo==='flota'){const pr=SR.pr||SR.p,gr=SR.gr||SR.g;lanes.push({n:'Diferencia',heat:pr.map((x,i)=>{if(x<1&&gr[i]<1)return null;return(gr[i]-x)/Math.max(x,1)*100})})}
+  if(!multi&&(KX.modo==='unidad'||KX.modo==='op')){
+    lanes.push({n:'Corridas',bars:F.runs.map(r=>({a:r.a,b:r.b,c:'#D6DEF2',bd:'#1c3f94',t:r.ruta+' · plan '+f1(r.km)+' km · GPS '+f1(r.gps)+' km'}))});
+    lanes.push({n:'GPS',bars:F.legs.map(l=>({a:l.a,b:l.b,c:KXC[l.tp],t:kxLug(l.from)+' → '+kxLug(l.to)+' · '+f1(l.km)+' km'}))});
+    if(KX.modo==='op'){const us=new Map();F.runs.forEach(r=>{const w=us.get(r.u);us.set(r.u,w?[Math.min(w[0],r.a),Math.max(w[1],r.b)]:[r.a,r.b])});lanes.push({n:'Unidad',bars:[...us].map(([u,w])=>({a:w[0],b:w[1],c:'#EEF1F7',t:'Unidad '+u,lbl:String(u)}))})}
+  }
+  if(!multi&&KX.modo==='ruta'){const us=[...new Set(F.runs.map(r=>r.u))].slice(0,8);us.forEach(u=>lanes.push({n:String(u),bars:F.runs.filter(r=>r.u===u).map(r=>{const pc=r.km?(r.gps-r.km)/r.km*100:0;return{a:r.a,b:r.b,c:pc>S.cfg.tol?'#E0533D':pc<-S.cfg.tol?'#2F6FD6':'#1c3f94',t:'Unidad '+u+' · '+kxHm(r.a)+' · plan '+f1(r.km)+' · GPS '+f1(r.gps)+' km'}})}))}
+  const pins=multi?[]:F.ev.filter(e=>e.h!=null&&e.h>=SR.h0&&e.h<=SR.h1);
+  const mx=Math.max(1,...SR.p,...SR.g)*1.1;KX.geo={mx,n,SR,F};
+  const LT=KXTH+44,HT=LT+lanes.length*KXLH+(pins.length?30:6);
+  let ax='';for(let k=0;k<=4;k++){const v=mx/1.1*k/4,y=14+KXTH-v/mx*KXTH;ax+=`<line x1="${KXL0}" x2="${KXW-18}" y1="${y}" y2="${y}"/><text x="${KXL0-6}" y="${y+3}" text-anchor="end">${f0(v)}</text>`}
+  const every=Math.max(1,Math.ceil(n/(multi?16:10)));
+  if(multi){for(let i=0;i<n;i+=every)ax+=`<text x="${kxX(i,n)}" y="${KXTH+32}" text-anchor="middle">${SR.lab[i]}</text>`}
+  else{const sp=SR.h1-SR.h0>12?2:1;for(let h=Math.ceil(SR.h0);h<=SR.h1;h+=sp){const x=xOfH(h);if(x>=KXL0-2&&x<=KXW-16)ax+=`<text x="${x}" y="${KXTH+32}" text-anchor="middle">${h}:00</text>`}}
+  let ln='';lanes.forEach((L,k)=>{const y=LT+k*KXLH;ln+=`<text class="kx-ll" x="0" y="${y+KXLH/2+3}">${esc(L.n)}</text><line x1="${KXL0}" x2="${KXW-18}" y1="${y+KXLH}" y2="${y+KXLH}" stroke="#F1F2F5"/>`;
+    if(L.heat){const w=n>1?(kxX(1,n)-kxX(0,n)):KXW-KXL0-18;L.heat.forEach((v,i)=>{if(v==null)return;const c=v>40?'#E0533D':v>15?'#F2A796':v<-40?'#2F6FD6':v<-15?'#9CBDEE':'#E9EBEF';const hx0=Math.max(KXL0,kxX(i,n)-w/2+.5),hx1=Math.min(KXW-18,kxX(i,n)+w/2-.5);ln+=`<rect class="kx-grow" style="animation-delay:${i*12}ms" x="${hx0}" y="${y+6}" width="${Math.max(1,hx1-hx0)}" height="${KXLH-12}" fill="${c}"><title>${multi?SR.lab[i]:kxHm(SR.xs[i])}: ${v>0?'+':''}${Math.round(v)} %</title></rect>`})}
+    (L.bars||[]).forEach(b=>{const x0=clamp(xOfH(b.a)),x1=Math.max(x0+2.5,clamp(xOfH(b.b)));ln+=`<rect class="kx-grow" x="${x0.toFixed(1)}" y="${y+6}" width="${(x1-x0).toFixed(1)}" height="${KXLH-12}" fill="${b.c}"${b.bd?` stroke="${b.bd}" stroke-width=".8"`:''}><title>${esc(b.t)}</title></rect>`+(b.lbl&&x1-x0>34?`<text x="${x0+5}" y="${y+KXLH/2+3.5}" font-size="10.5" font-weight="600" fill="#4B5263">${esc(b.lbl)}</text>`:'')})});
+  let pn='';const py=LT+lanes.length*KXLH+16;pins.forEach(e=>{const x=clamp(xOfH(e.h)),[c,,l]=KXE[e.tp];pn+=`<g><line x1="${x}" x2="${x}" y1="14" y2="${py-8}" stroke="${c}" stroke-dasharray="2 3" opacity=".5"/><circle cx="${x}" cy="${py}" r="7.5" fill="${c}" class="kx-pop"/><text x="${x}" y="${py+3.5}" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">${l}</text><title>${esc(KXE[e.tp][1]+' · '+e.txt)}</title></g>`});
+  sv.setAttribute('viewBox',`0 0 ${KXW} ${HT}`);
+  sv.innerHTML=`<defs><clipPath id="kxCp"><rect id="kxClip" x="0" y="0" width="${KXW}" height="${KXTH+20}"/></clipPath><linearGradient id="kxGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c3f94" stop-opacity=".26"/><stop offset="1" stop-color="#1c3f94" stop-opacity=".02"/></linearGradient></defs>
+   <g class="kx-ax">${ax}<text x="${KXL0}" y="6">${SR.un}</text></g>
+   <g clip-path="url(#kxCp)"><path id="kxA" fill="url(#kxGr)"/><path id="kxUp" fill="#E0533D" opacity=".22"/><path id="kxDn" fill="#2F6FD6" opacity=".2"/><path id="kxPl" fill="none" stroke="#5B6170" stroke-width="1.6" stroke-dasharray="5 4"/><path id="kxGl" fill="none" stroke="#1c3f94" stroke-width="2.2"/></g>
+   ${ln}${pn}<g id="kxCr" style="display:none"><line id="kxCl" y1="10" y2="${HT-6}" stroke="#1F2430"/><circle id="kxCg" r="4.5" fill="#1c3f94" stroke="#fff" stroke-width="2"/><circle id="kxCpn" r="4" fill="#fff" stroke="#5B6170" stroke-width="2"/></g>
+   <rect id="kxHit" x="${KXL0}" y="0" width="${KXW-KXL0-18}" height="${HT}" fill="transparent" style="touch-action:pan-y"/>`;
+  $('#kxLeg').innerHTML=`<span><i style="border-top:2px dashed #5B6170;height:0"></i>Corridas (plan)</span><span><i style="background:#1c3f94;height:2px"></i>GPS (real)</span><span><i style="background:#F9D9D2"></i>De más</span><span><i style="background:#D8E4F8"></i>De menos</span>`+
+    (!multi&&(KX.modo==='unidad'||KX.modo==='op')?Object.keys(KXC).map(k=>`<span><i style="background:${KXC[k]}"></i>${KXN[k]}</span>`).join(''):'')+(pins.length?Object.values(KXE).map(([c,l])=>`<span><i style="background:${c};width:9px;height:9px;border-radius:50%"></i>${l}</span>`).join(''):'');
+  // animación: de la gráfica anterior a la nueva (si tienen el mismo tamaño) o dibujándose de izquierda a derecha
+  const prev=KX.cur,same=prev&&prev.p.length===n,fp=same?prev.p:SR.p,fg=same?prev.g:SR.g,t0=performance.now();cancelAnimationFrame(KX.anim);
+  const red=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const st=t=>{const q=red?1:Math.min(1,(t-t0)/700),e=1-Math.pow(1-q,3);const p=same?SR.p.map((v,i)=>fp[i]+(v-fp[i])*e):SR.p,g=same?SR.g.map((v,i)=>fg[i]+(v-fg[i])*e):SR.g;
+    kxPaths(SR,p,g,same?1:e);if(q<1)KX.anim=requestAnimationFrame(st);else KX.cur={p:SR.p,g:SR.g}};KX.anim=requestAnimationFrame(st);
+  const hit=$('#kxHit');const mv=ev=>{const r=sv.getBoundingClientRect(),x=(ev.clientX-r.left)*KXW/r.width;cancelAnimationFrame(KX.raf);KX.raf=requestAnimationFrame(()=>kxHover(Math.round((x-KXL0)/(KXW-KXL0-18)*(n-1))))};
+  hit.addEventListener('pointermove',mv);hit.addEventListener('pointerdown',mv);hit.addEventListener('pointerleave',()=>kxHover(null));
+}
+function kxHover(i){
+  const G=KX.geo,cr=$('#kxCr'),tt=$('#kxTt');if(!G||!cr)return;const {SR,F,n,mx}=G,multi=SR.v==='dia';
+  document.querySelectorAll('#kxList .kx-it.hl').forEach(e=>e.classList.remove('hl'));
+  if(i==null||i<0||i>=n){cr.style.display='none';tt.style.opacity=0;return}
+  const X=kxX(i,n),Y=v=>14+KXTH-Math.max(0,v)/mx*KXTH,cur=KX.cur||{p:SR.p,g:SR.g};
+  cr.style.display='';$('#kxCl').setAttribute('x1',X);$('#kxCl').setAttribute('x2',X);$('#kxCg').setAttribute('cx',X);$('#kxCg').setAttribute('cy',Y(cur.g[i]));$('#kxCpn').setAttribute('cx',X);$('#kxCpn').setAttribute('cy',Y(cur.p[i]));
+  let pp,gg,lab,act=[],ev=[],rows=[];
+  if(multi){const D=SR.xs[i];pp=SR.p[i];gg=SR.g[i];lab=dmy(D);
+    if(KX.modo==='flota')act=kxTopU(F,x=>x.D===D,3).map(x=>`<div><i style="background:#E0533D"></i>${x.u} · ${kxS0((x.d))} km</div>`);
+    ev=F.ev.filter(e=>e.D===D);rows=[...document.querySelectorAll(`#kxList [data-kxd="${i}"]`)];}
+  else{const pr=SR.pr||SR.p,gr=SR.gr||SR.g,a=SR.xs[i],b=a+SR.ST;pp=pr[i];gg=gr[i];lab=kxHm(a)+' – '+kxHm(b);
+    if(KX.modo==='flota')act=kxTopU(F,x=>x.a<b&&x.b>a,3).map(x=>`<div><i style="background:#E0533D"></i>${x.u} · ${kxS1(x.d)} km</div>`);
+    else act=F.legs.filter(l=>l.a<b&&l.b>a).slice(0,3).map(l=>`<div><i style="background:${KXC[l.tp]}"></i>${esc(kxLug(l.from))} → ${esc(kxLug(l.to))} · ${f1(l.km)} km${KX.modo!=='unidad'?' · '+l.u:''}</div>`);
+    ev=F.ev.filter(e=>e.h!=null&&e.h>=a-.25&&e.h<=b+.25&&(KX.cache.dias.length===1));
+    rows=[...document.querySelectorAll('#kxList [data-a]')].filter(e=>+e.dataset.a<b&&+e.dataset.b>a)}
+  const d=gg-pp;
+  tt.innerHTML=`<div class="kx-th"><span>${lab}</span><span class="${d>.5?'kx-r':d<-.5?'kx-a':'muted'}">${d>.5?'de más':d<-.5?'de menos':'igual'}</span></div>
+   <div class="kx-tr"><span>Corridas (plan)</span><b>${f1(pp)} km</b></div><div class="kx-tr"><span>GPS (real)</span><b>${f1(gg)} km</b></div>
+   <div class="kx-tr kx-td"><span>Diferencia</span><span class="${d>0?'kx-r':'kx-a'}">${kxS1(d)} km${pp>1?' ('+pct(d/pp*100)+')':''}</span></div>
+   ${act.length||ev.length?`<div class="kx-tq">${act.join('')}${ev.slice(0,3).map(e=>`<div><i style="background:${KXE[e.tp][0]}"></i>${esc(KXE[e.tp][1]+' · '+e.txt).slice(0,110)}</div>`).join('')}${ev.length>3?`<div class="muted">y ${ev.length-3} más</div>`:''}</div>`:''}`;
+  rows.forEach(e=>e.classList.add('hl'));
+  if(rows[0]){const L=$('#kxList');const t=rows[0].offsetTop-L.offsetTop-40;if(Math.abs(L.scrollTop-t)>24)L.scrollTop=t}
+  const sv=$('#kxSv'),r=sv.getBoundingClientRect(),cb=$('#kxCb').getBoundingClientRect(),px=X*r.width/KXW;
+  tt.style.left=Math.max(0,px+280>cb.width?px-276:px+14)+'px';tt.style.top='34px';tt.style.opacity=1;
+}
+function renderVizFlota(){const d=S.day;if(d&&d.rango&&(d.Ds||[]).length>3&&!(KX.cache&&KX.cache.day===d)){const el=$('#vizFlota');if(el)el.innerHTML='<div class="small muted">Preparando el explorador…</div>';clearTimeout(KX.tm);KX.tm=setTimeout(()=>{if(S.day===d)renderVizFlota0()},60);return}renderVizFlota0()}
+function renderVizFlota0(){try{kxRender()}catch(e){console.error(e);const el=$('#vizFlota');if(el)el.innerHTML='<div class="small muted">No se pudo dibujar el explorador.</div>'}}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-kxm]');if(m){KX.modo=m.dataset.kxm;KX.vista='';kxRender();return}
+  const v=e.target.closest('[data-kxv]');if(v){KX.vista=v.dataset.kxv;KX.cur=null;kxRender();return}
+  const u=e.target.closest('[data-kxu]');if(u){KX.modo='unidad';KX.sel.unidad=u.dataset.kxu;KX.cur=null;kxRender();return}
+});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='kxSel'){KX.sel[KX.modo]=e.target.value;kxRender()}});
+window.addEventListener('resize',()=>{clearTimeout(KX.rz);KX.rz=setTimeout(()=>{const c=$('#kxCb');if(c&&Math.abs(c.clientWidth-KXW)>40&&KX.cache&&KX.cache.day===S.day){KX.cur=null;kxRender()}},250)});
+
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vzu]');if(!b)return;const u=+b.dataset.vzu;try{setSec('units',true);goUnit(u);setTimeout(()=>{const r=document.querySelector(`tr.unit[data-u="${u}"]`);r&&r.scrollIntoView({block:'start',behavior:'smooth'})},120)}catch(x){}});
 
 /* ============================================================
@@ -2453,7 +2673,7 @@ body.k58 label.toggle { pointer-events: none; opacity: .65; }
   /* cfg = { a, b, W: { name, aoa } | null, S: { name, aoa } | null, mon: { 'AAAA-MM-DD': { nombre, hojas } }, inc: [...], publicar: bool } */
   window.kmRango = async function (cfg) {
     await puenteListo();
-    S.sample = false; INC = cfg.inc || [];
+    S.sample = false; INC = cfg.inc || []; window.K58_INC = INC;   // 5.30: el explorador también muestra las incidencias de Activas
     for (const P of ['W', 'S']) {
       const x = cfg[P];
       if (x && x.aoa && x.aoa.length > 1) loadInto(P, { name: x.name || ('GPS ' + P), wb: wbFromAoa({ Viajes: x.aoa }), nameDate: null, saved: true, noRebase: true });
