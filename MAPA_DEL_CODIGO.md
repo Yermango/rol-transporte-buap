@@ -43,6 +43,9 @@ Autor: **Ing. Germán Pérez Hernández**. Lee esto antes de cambiar algo.
 | 5.27 | s77 | Mapa del sistema: 11 procesos con qué entra, qué pasa, dueño, resultado, cómo se mide y meta; número de hoy en vivo |
 | 5.28 | s78 | Actualizaciones en la campana, Sugerencias y Calendario en la barra, Modo editor dentro de la barra, encabezado fijo en Pendientes; Reportes con Inter, gráficas animadas y premio al justificar |
 | 5.29 | — (kilometraje.html) | Kilometraje con gráficas: despunte plan vs GPS, línea del día, cada corrida con su porqué, recorrido tipo metro y mapa de calor de la flota |
+| 5.30 | s80 (+ kilometraje.html, entrega-turno.html) | Explorador de kilometraje (Flota/Unidad/Ruta/Operador, por hora o por día), «Agregar cambio» arreglado, texto de incidencias visible en Activas |
+| 5.31 | — (app58, css58, kilometraje.html) | Explorador de puntualidad y encierros (Pedrera, Amozoc, CAPU Sur, Terminal STU) |
+| 5.32 | — (app58, css58, excesos.html) | Explorador en Cambios programados, Excesos, Eventos de manejo y Diésel |
 
 (Las capas anteriores a la s57 ya forman parte de la base.)
 

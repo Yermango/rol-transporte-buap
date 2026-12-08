@@ -416,3 +416,22 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
 - Flota (`renderVizFlota`, sección nueva «Gráficas del día» `data-sec=graf`, abierta por defecto): frase «En pocas palabras», despunte de la flota y mapa de calor por hora (14 unidades con más diferencia; ±15 % = normal; recortado al horario de corridas, lo de fuera se dice aparte).
 - Con Monitor cargado, la gráfica de la flota compara contra las corridas hechas (cuadra con el cuadro «Diferencia»); las unidades sin corridas en Monitor no suman plan, pero su GPS sí.
 - app58: el radio 2px forzado no aplica a `.vz-card`/`.vz-dic`.
+
+## 5.30 · Explorador de kilometraje + notas del editor (7/dic noche) (kilometraje.html + capa_s80.js + entrega-turno.html)
+- OJO: dentro de Reportes, Kilometraje SIEMPRE corre en modo periodo (`kmRango`, `S.day.rango`, `porDiaObj`), aunque sea 1 día. Probar por ese camino (t80.py), no llamando `processDay` a mano. Por eso las gráficas de flota de la 5.29 salían vacías.
+- `kx*` (reemplaza a `renderVizFlota` de la 5.29; las gráficas de la unidad `vzUnidad` siguen en su detalle): `kxBase()` arma una sola vez por `S.day` corridas (`compareRuns`, las del Monitor si hay) + viajes GPS + eventos (excluidos `U.ex`, switch `t.sw`, comentarios `S.notes` y `window.K58_INC` = incidencias de Activas). `kxFiltro` = Flota/Unidad/Ruta/Operador. `kxSerie`: 1 día → por hora (½ h) o acumulado; varios días → por día, por hora (suma) o acumulado. Lista de la derecha sincronizada con el mouse. Animación: solo se mueven los `path`, no se redibuja todo. Periodos de más de 3 días se dibujan con `setTimeout` (no congela).
+- El encabezado de Kilometraje (KPIs) NO cambió.
+- Entrega de turno: `s530Dia(d)` asegura listas `headcount/cambios/incidencias` y `rutas` (Firebase no guarda listas vacías → un día de la nube sin cambios hacía tronar «➕ Agregar cambio»). `D()` lo aplica siempre. El iframe de Flota ya no pide `?v=5.7`.
+- Activas (capa s80): el texto de la incidencia (`torre.nota`) se ve junto al icono en la columna «Incidencias» (2 renglones máx., completo al pasar el mouse) y en la etiqueta 💬 del teléfono. Columna «Incidencias» por defecto `minmax(120px,1.5fr)`.
+
+## 5.31 · Explorador de puntualidad + encierros (app58 + css58 + kilometraje.html)
+- Reportes tiene un motor común `EXP` (expMontar/expSvg/expPaths/expHover): cada reporte da una config (modos, items, vistas y `armar(modo, sel, vista)` → series, meta, carriles con marcas por hora o celdas por día, lista, cuadros, frase, tip). `pintar()` llama `expMontar()` si hay `#expx`. Sirve para Cambios, Excesos, Eventos y Diésel después.
+- Puntualidad (`expPU`): Flota/Unidad/Ruta/Operador con los totales de `idx[d]` (h, u, r, o). Por día = % a tiempo vs meta; por hora en Flota = % por hora (`idx.h`); por hora con una unidad/ruta/operador = vueltas tarde por hora (no hay totales por hora de cada uno). Carriles: tarde (rojo sin motivo, azul con motivo), sin registro, incidencia de Activas. Lo de antes de Puntualidad sigue igual debajo.
+- Kilometraje: encierros = 9 Sur B, «Pedrera…» (solo si el lugar EMPIEZA así; las paradas «Blvd. Pedrera» no), Amozoc, CAPU Sur, Terminal STU, «encierro/pensión»; nunca «DOMICILIO…». Un viaje dentro de una corrida siempre es «con pasaje» (de la Terminal STU salen muchas rutas).
+
+## 5.32 · Explorador en Cambios, Excesos, Eventos y Diésel (app58 + css58 + excesos.html)
+- `expEventos(o)`: config común para reportes de «cosas que pasan» (items {d, h decimal, us, ruta, ops, cat, txt, sub, val}); por día (con línea del promedio del periodo) o por hora; un carril por categoría.
+- Cambios (`expCP`): hora = cuándo se hizo el cambio (`hc`, si no la de la vuelta); categorías de motivo `expMotCat` (taller/falla, falta de operador, permiso, préstamo, otro, sin motivo).
+- Excesos (`expVE`) y Eventos (`expEV`): el explorador va arriba del módulo excesos.html (`#expMod`), leyendo lo que ese módulo ya calculó con `window.E58_DATOS()`. `mostrarModulo` llama `expModulo(t)`.
+- Diésel (`expDI`): Flota/Unidad; Rendimiento (km/l por día vs promedio de la flota; abajo = mal) o Litros (por día vs promedio). Carriles: cargas 10 % abajo del promedio y cargas sin medir.
+- Solo un `#expx` a la vez (pintar limpia el otro).
