@@ -327,6 +327,82 @@ select.dsem.on{background:#1D3F94;color:#fff;border-color:#1D3F94}
 @media (max-width:900px){.df-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.df-dos,.df-calc{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.dfx *{animation:none!important}}
 
+/* 5.36 · Justificar impuntuales: panel de un clic, motivos en botones, emojis que brincan */
+.pj-ayuda { margin: 2px 0 8px; font-size: 12.5px; color: #334155; }
+.pj-cat { margin-left: auto; }
+.pj-dev { background: #7C3AED; color: #fff; font-size: 10px; padding: 1px 5px; margin-left: 4px; font-weight: 700; }
+.xl[data-g="pun"] tbody tr { cursor: pointer; }
+.xl[data-g="pun"] tbody tr:hover td { background: #F5F8FD; }
+.xl[data-g="pun"] tbody tr.pj-on td { background: #E8EEFC !important; }
+.xl[data-g="pun"] tbody tr.pj-on td.rn { box-shadow: inset 4px 0 0 #1D3F94; }
+.xl[data-g="pun"] input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; vertical-align: middle; }
+.pj { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); background: #fff; border-left: 1px solid #DCE3EE; box-shadow: -18px 0 40px rgba(15, 30, 74, .14); z-index: 900; display: flex; flex-direction: column; transform: translateX(105%); transition: transform .32s cubic-bezier(.3, 1, .4, 1); outline: none; font-variant-numeric: tabular-nums; }
+.pj.on { transform: none; }
+.pj-h { background: #1D3F94; color: #fff; padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px; flex: none; }
+.pj-h h3 { margin: 0; font-size: 15.5px; } .pj-h small { opacity: .85; font-size: 12px; }
+.pj-x { margin-left: 4px; background: none; border: 0; color: #fff; font-size: 18px; cursor: pointer; padding: 0 4px; }
+.pj-racha { margin-left: auto; background: rgba(255, 255, 255, .16); padding: 3px 8px; font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+.pj-b { padding: 12px 14px; overflow: auto; flex: 1; }
+.pj-dato { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pj-dato div { background: #F4F6FA; padding: 7px 9px; } .pj-dato small { display: block; color: #5B6B80; font-size: 10.5px; } .pj-dato b { font-size: 14.5px; } .pj-dato .tarde b { color: #C8343C; }
+.pj-lista { display: flex; flex-wrap: wrap; gap: 4px; max-height: 110px; overflow: auto; } .pj-lista span { background: #F4F6FA; padding: 3px 7px; font-size: 11.5px; }
+.pj-l { font-size: 11.5px; font-weight: 700; color: #5B6B80; text-transform: uppercase; letter-spacing: .05em; margin: 14px 0 6px; display: flex; gap: 6px; }
+.pj-l span { margin-left: auto; font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 11px; }
+.pj-act { border: 1px solid #F3C58A; background: #FFF8EC; padding: 9px 11px; display: flex; gap: 8px; align-items: flex-start; }
+.pj-act p { margin: 0; flex: 1; line-height: 1.4; color: #7C2D12; }
+.pj-act button { border: 1px solid #B45309; background: #fff; color: #B45309; font: inherit; font-weight: 700; padding: 5px 9px; cursor: pointer; white-space: nowrap; }
+.pj-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.pj-chip { display: flex; align-items: center; gap: 8px; border: 1.5px solid #E3E8F0; background: #fff; padding: 9px 10px; cursor: pointer; font: inherit; font-weight: 600; text-align: left; color: #1F2430; transition: border-color .15s, background .15s, box-shadow .15s; min-height: 42px; }
+.pj-chip:hover { border-color: #B9C6DE; }
+.pj-chip .pj-e { font-size: 17px; line-height: 1; } .pj-chip .pj-t { flex: 1; line-height: 1.2; }
+.pj-chip kbd { font: 600 10.5px ui-monospace, Menlo, monospace; color: #5B6B80; border: 1px solid #E3E8F0; padding: 0 5px; }
+.pj-chip.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 25%, transparent); }
+.pj-chip.on::after { content: "✓"; color: var(--c); font-weight: 800; }
+.pj-chip.pop .pj-e { animation: pjPop .45s ease; }
+.pj-tiembla { animation: pjTiembla .4s ease; }
+.pj-txw { position: relative; }
+#pjTx { width: 100%; min-height: 110px; border: 1.5px solid #E3E8F0; padding: 10px 40px 10px 10px; font: inherit; font-size: 14px; line-height: 1.45; resize: vertical; box-sizing: border-box; }
+#pjTx:focus { outline: none; border-color: #1D3F94; box-shadow: 0 0 0 3px rgba(29, 63, 148, .12); }
+.pj-yo { position: absolute; right: 9px; bottom: 10px; font-size: 20px; pointer-events: none; }
+.pj-animo { font-size: 12px; color: #1F8A4C; font-weight: 600; margin-top: 4px; min-height: 16px; }
+.pj-rap { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+.pj-rap button { border: 1px dashed #B9C6DE; background: #F8FAFD; font: inherit; font-size: 11.5px; padding: 4px 8px; cursor: pointer; color: #334155; }
+.pj-quien { font-size: 11.5px; color: #5B6B80; margin-top: 10px; }
+.pj-quitar { margin-top: 10px; background: none; border: 0; color: #C8343C; font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; padding: 0; }
+.pj-pie { display: flex; gap: 8px; align-items: center; padding: 11px 14px; border-top: 1px solid #E3E8F0; background: #FAFBFD; flex: none; }
+.pj-pie .btn { padding: 10px 14px; } .pj-pie #pjOk { flex: 1; }
+.pj-falt { font-size: 12px; color: #5B6B80; margin-right: auto; }
+.pj-big { position: absolute; left: 50%; top: 42%; font-size: 76px; transform: translate(-50%, -50%); pointer-events: none; animation: pjBig 1s ease-out forwards; }
+.pj-fl { position: fixed; z-index: 2000; pointer-events: none; line-height: 1; animation: pjSube 1.4s cubic-bezier(.2, .7, .3, 1) forwards; will-change: transform, opacity; }
+.pj-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: #0F1E4A; color: #fff; padding: 8px 10px 8px 14px; display: flex; gap: 10px; align-items: center; z-index: 850; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); animation: pjEntra .25s ease; }
+.pj-bar .btn.sec { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .5); }
+.pj-modal { position: fixed; inset: 0; background: rgba(15, 30, 74, .35); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+.pj-mbox { background: #fff; width: 860px; max-width: 96vw; max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); animation: pjEntra .2s ease; }
+.pj-mbox .pj-h { background: #0F1E4A; }
+.pj-cab, .pj-it { display: grid; grid-template-columns: 40px 54px 1fr 1.5fr 44px 50px; gap: 8px; align-items: center; padding: 0 14px; }
+.pj-cab { font-size: 11px; color: #5B6B80; font-weight: 700; padding-top: 8px; }
+.pj-lm { overflow: auto; padding: 4px 0 8px; }
+.pj-it { padding-top: 6px; padding-bottom: 6px; border-bottom: 1px solid #EEF0F3; }
+.pj-it.off input:not([type=checkbox]) { opacity: .45; }
+.pj-it.nv { animation: pjBrillo 1.2s ease; }
+.pj-it input { font: inherit; border: 1px solid #E3E8F0; padding: 6px; min-width: 0; }
+.pj-it .pj-ie { text-align: center; font-size: 17px; }
+.pj-it input[type=color] { padding: 1px; height: 32px; width: 40px; }
+.pj-ord { display: flex; flex-direction: column; } .pj-ord button { border: 0; background: none; cursor: pointer; color: #64748B; font-size: 10px; line-height: 1.2; }
+.pj-sw input { display: none; } .pj-sw i { display: inline-block; width: 36px; height: 20px; background: #CBD5E1; border-radius: 10px; position: relative; cursor: pointer; transition: background .2s; }
+.pj-sw i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: left .2s; }
+.pj-sw input:checked + i { background: #1F8A4C; } .pj-sw input:checked + i::after { left: 18px; }
+@keyframes pjSube { 0% { opacity: 0; transform: translate(0, 0) scale(.4) rotate(0); } 15% { opacity: 1; transform: translate(calc(var(--dx) * .15), -18px) scale(1.25) rotate(calc(var(--r) * .3)); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.9) rotate(var(--r)); } }
+@keyframes pjBig { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 35% { opacity: 1; transform: translate(-50%, -60%) scale(1.25); } 100% { opacity: 0; transform: translate(-50%, -110%) scale(1); } }
+@keyframes pjPop { 0% { transform: scale(1); } 45% { transform: scale(1.6) rotate(-10deg); } 100% { transform: scale(1); } }
+@keyframes pjTiembla { 0%, 100% { transform: none; } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes pjEntra { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.pj-mbox { animation-name: none; }
+@keyframes pjBrillo { 0% { background: #FFF7D6; } 100% { background: #fff; } }
+@media (max-width: 700px) { .pj-chips { grid-template-columns: 1fr; } .pj-cab { display: none; } .pj-it { grid-template-columns: 30px 44px 1fr 40px 46px; } .pj-it [data-f="d"] { grid-column: 3 / 6; } }
+@media (prefers-reduced-motion: reduce) { .pj, .pj-chip.pop .pj-e, .pj-bar { transition: none; animation: none; } }
+@media (min-width: 1000px) { body.pj-abierto .xl[data-g="pun"] { max-width: calc(100vw - 480px); } }
+
 </style>
 </head>
 <body>
@@ -747,7 +823,7 @@ function marcoOculto(nombre, q, listo) {
     const k = nombre + q;
     if (MARCOS[k] && MARCOS[k]._w) return ok(MARCOS[k]._w);
     const fr = document.createElement("iframe");
-    fr.src = nombre + ".html?" + q + "&v=5.35"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
+    fr.src = nombre + ".html?" + q + "&v=5.36"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
     fr.style.cssText = "position:fixed;left:-10000px;top:0;width:1300px;height:900px;border:0;visibility:hidden";
     const t = setTimeout(() => mal(new Error("el módulo " + nombre + " no cargó")), 45000);
     fr.onload = async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !listo(w); i++) await espera(100); clearTimeout(t); if (!listo(w)) return mal(new Error("el módulo " + nombre + " no está listo")); fr._w = w; ok(w); };
@@ -916,7 +992,7 @@ async function datosPU() {
       const ic = inc.find(x => x.d === d && x.u === u && Math.abs((hm(x.h) || 0) - (hm(hp) || 0)) <= 15) || inc.find(x => x.d === d && norm(x.ruta) === norm(ruta) && x.h === hp.slice(0, 5));
       filas.push({ id: d + "|" + clave, d, clave, u, ind: f[P.t] === "I" ? "IDA" : "VUELTA", hp, hr: String(f[P.hr] || "").slice(0, 5), min: f[P.m], ruta, op: f[P.op] || "",
         m: (X.notas[clave] || {}).m || (n.auto ? n.m : "") || "", auto: !!n.auto && !(X.notas[clave] || {}).m, t: (X.notas[clave] || {}).t || "", por: (X.notas[clave] || {}).por || "", emo: (X.notas[clave] || {}).emo || "", ts: (X.notas[clave] || {}).ts || 0,
-        inc: ic ? (ic.inc ? "Incidencia: " : "Nota: ") + (ic.txt || "") + (ic.por ? " · " + sinClave(ic.por) : "") : "" });
+        incTxt: ic ? String(ic.txt || "") : "", inc: ic ? (ic.inc ? "Incidencia: " : "Nota: ") + (ic.txt || "") + (ic.por ? " · " + sinClave(ic.por) : "") : "" });
     });
   });
   return { idx, dias, filas };
@@ -1205,7 +1281,7 @@ async function expModulo(t) {
 }
 
 async function vistaPU() {
-  let D = await datos("PU", datosPU); const idx = D.idx;
+  let D = await datos("PU", datosPU); const idx = D.idx; pjColores(); // 5.36
   if (DSEM !== "todos") D = Object.assign({}, D, { dias: D.dias.filter(diaOk), filas: D.filas.filter(x => diaOk(x.d)) }); // 5.33
   try { EXP.cfg = expPU(D); } catch (e) { console.error(e); EXP.cfg = null; } // 5.31
   let tot = 0, ok = 0, g = 0, sr = 0; const rut = {}, op = {}, uni = {}, hr = {};
@@ -1243,15 +1319,187 @@ async function vistaPU() {
     '<div class="g3"><div class="c"><div class="st">Rutas más impuntuales</div>' + ranking(filActivo() ? Object.entries(rut).sort((a, b) => b[1][0] - a[1][0]).slice(0, 6).map(([k, v]) => [k, v[0], v[0] + " tarde"]) : peor(rut)) + '</div><div class="c"><div class="st">Operadores más impuntuales</div>' + ranking(peor(op)) + '</div><div class="c"><div class="st">Unidades más impuntuales</div>' + ranking(peor(uni)) + "</div></div>" +
     (filActivo() ? "" : '<div class="g3 s76honor"><div class="c"><div class="st">🏅 Rutas más puntuales</div>' + ranking(mejor(rut), { c: "#1F8A4C" }) + '</div><div class="c"><div class="st">🏅 Operadores más puntuales</div>' + ranking(mejor(op), { c: "#1F8A4C" }) + '</div><div class="c"><div class="st">🏅 Unidades más puntuales</div>' + ranking(mejor(uni), { c: "#1F8A4C" }) + "</div></div>") +
     '<div class="g2"><div class="c"><div class="st">¿Por qué llegaron tarde?</div><div id="donaMot">' + donaMot(D.filas) + '</div></div><div class="c"><div class="st">Vueltas tarde por hora de salida</div>' + graf(Object.keys(hr).sort().map(h => [h, filActivo() ? hr[h][0] : hr[h][0] - hr[h][1]]), "#E31B23", { etq: h => h + ":00" }) + "</div></div>" +
-    '<div class="c"><div class="st">Justificación de impuntuales</div><div class="chips" style="margin-bottom:8px">' + [["todas", "Todas (" + D.filas.length + ")"], ["sinmot", "Por justificar (" + D.filas.filter(x => !x.m).length + ")"], ["inc", "Con incidencia en Activas (" + D.filas.filter(x => x.inc).length + ")"], ["sr", "Sin registro (" + D.filas.filter(x => !x.hr).length + ")"]].map(([k, t]) => '<button data-pf="' + k + '" class="' + (F === k ? "on" : "") + '">' + t + "</button>").join("") + (S.pm ? '<span class="chip" style="background:#FFF1DD;color:#9a5c00">Motivo: ' + esc(motTxt(S.pm)) + "</span>" : "") + '<input class="bus" data-pq="1" placeholder="Buscar unidad, ruta u operador…" value="' + esc(S.pq) + '"></div>' +
-    hoja("pun", [{ k: "d", t: "Día", w: 84, f: r => corto(r.d) }, { k: "u", t: "Unidad", w: 70, f: r => "<b>" + esc(r.u) + "</b>" }, { k: "ind", t: "Ida/Vuelta", w: 84 }, { k: "hp", t: "Programada", w: 92, num: 1 }, { k: "hr", t: "Real", w: 80, num: 1, f: r => r.hr || '<span class="mut">Sin registro</span>' }, { k: "min", t: "Min tarde", w: 80, num: 1, f: r => r.min == null ? "" : '<b style="color:#C8343C">+' + n1(r.min) + "</b>" }, { k: "ruta", t: "Ruta", w: 190 }, { k: "op", t: "Operador", w: 200 },
-      { k: "inc", t: "Incidencia reportada (Activas)", w: 260, f: r => r.inc ? '<span class="inc">⚠ ' + esc(r.inc) + "</span>" : '<span class="mut">—</span>' },
-      { k: "m", t: "Motivo ✎", w: 190, ed: 1, opts: opcs, v: r => motTxt(motDe(r)), f: r => r.m ? '<span class="chip" style="background:' + (MOT_COL[r.m] || "#999") + "22;color:" + (MOT_COL[r.m] || "#333") + '">' + esc(motTxt(r.m)) + (r.auto ? " (auto)" : "") + "</span>" : '<span style="color:#C8343C;font-weight:800">Por justificar</span>' + (r.inc ? ' <span class="mut" style="font-size:11px">· ver incidencia</span>' : "") },
-      { k: "t", t: "Comentario ✎", w: 260, ed: 1, f: r => (r.por && r.t ? '<span class="s78e">' + esc(r.emo || "🙂") + "</span> " : "") + esc(r.t || "") + (r.por ? ' <span class="mut" style="font-size:11px">· ' + esc(sinClave(r.por)) + (r.ts ? " " + new Date(r.ts).toTimeString().slice(0, 5) : "") + "</span>" : "") }],
-      ver, { puede, porque: area() + " solo puede ver. Justifican: Torre de Control, Supervisión, Despacho y Desarrollo.",
-        alGuardar: async (r, c) => { const n = await R58.pun.nota(r.d, r.clave, c.k, r[c.k]); r.por = (n && n.por) || quien(); r.emo = (n && n.emo) || ""; r.ts = (n && n.ts) || Date.now(); r.auto = false; const el = $("donaMot"); if (el) el.innerHTML = donaMot(D.filas); },
-        nota: "«Incidencia reportada» sale sola de lo que se anotó en Activas a esa vuelta. Cada motivo o comentario guarda quién y a qué hora, y se ve igual en la pantalla de Puntualidad de la app." }) + "</div>";
+    '<div class="c"><div class="st">Justificación de impuntuales</div><div class="chips" style="margin-bottom:8px">' + [["todas", "Todas (" + D.filas.length + ")"], ["sinmot", "Por justificar (" + D.filas.filter(x => !x.m).length + ")"], ["inc", "Con incidencia en Activas (" + D.filas.filter(x => x.inc).length + ")"], ["sr", "Sin registro (" + D.filas.filter(x => !x.hr).length + ")"]].map(([k, t]) => '<button data-pf="' + k + '" class="' + (F === k ? "on" : "") + '">' + t + "</button>").join("") + (S.pm ? '<span class="chip" style="background:#FFF1DD;color:#9a5c00">Motivo: ' + esc(motTxt(S.pm)) + "</span>" : "") + '<input class="bus" data-pq="1" placeholder="Buscar unidad, ruta u operador…" value="' + esc(S.pq) + '">' + (pjDev() ? '<button class="btn sec mini pj-cat" data-pjcat="1">⚙ Motivos <span class="pj-dev">Desarrollo</span></button>' : "") + "</div>" +
+    (puede ? '<p class="pj-ayuda">👆 <b>Toca una vuelta</b> para justificarla (un solo clic). Palomea varias para justificarlas juntas. <span class="mut">Atajos en el panel: números 1–9 eligen motivo · Enter guarda y pasa a la siguiente · Esc cierra.</span></p>' : "") +
+    hoja("pun", (puede ? [{ k: "sel", t: '<input type="checkbox" data-pjall="1" aria-label="Seleccionar todas" title="Seleccionar todas las de la lista">', w: 36, noXls: 1, f: r => '<input type="checkbox" data-pjs="' + esc(pjK(r)) + '"' + (PJ.sel[pjK(r)] ? " checked" : "") + ' aria-label="Seleccionar">' }] : []).concat([{ k: "d", t: "Día", w: 84, f: r => corto(r.d) }, { k: "u", t: "Unidad", w: 70, f: r => "<b>" + esc(r.u) + "</b>" }, { k: "ind", t: "Ida/Vuelta", w: 84 }, { k: "hp", t: "Programada", w: 92, num: 1 }, { k: "hr", t: "Real", w: 80, num: 1, f: r => r.hr || '<span class="mut">Sin registro</span>' }, { k: "min", t: "Min tarde", w: 80, num: 1, f: r => r.min == null ? "" : '<b style="color:#C8343C">+' + n1(r.min) + "</b>" }, { k: "ruta", t: "Ruta", w: 190 }, { k: "op", t: "Operador", w: 200 },
+      { k: "inc", t: "Nota en Activas", w: 260, f: r => r.inc ? '<span class="inc">💬 ' + esc(r.inc) + "</span>" : '<span class="mut">—</span>' },
+      { k: "m", t: "Motivo", w: 190, v: r => motTxt(motDe(r)), f: r => r.m ? '<span class="chip" style="background:' + (MOT_COL[r.m] || "#999") + "22;color:" + (MOT_COL[r.m] || "#333") + '">' + esc(pjEmo(r.m)) + " " + esc(motTxt(r.m)) + (r.auto ? " (auto)" : "") + "</span>" : '<span style="color:#C8343C;font-weight:800">Por justificar</span>' + (r.inc ? ' <span class="mut" style="font-size:11px">· hay nota</span>' : "") },
+      { k: "t", t: "Comentario", w: 260, f: r => (r.por && r.t ? '<span class="s78e">' + esc(r.emo || "🙂") + "</span> " : "") + esc(r.t || "") + (r.por ? ' <span class="mut" style="font-size:11px">· ' + esc(sinClave(r.por)) + (r.ts ? " " + new Date(r.ts).toTimeString().slice(0, 5) : "") + "</span>" : "") }]),
+      ver, { puede: false, porque: puede ? "Toca la vuelta para justificarla" : area() + " solo puede ver. Justifican: Torre de Control, Supervisión, Despacho y Desarrollo.",
+        nota: "«Nota en Activas» sale sola de lo que se anotó en Activas a esa vuelta (mismo día y unidad, hasta 15 min de diferencia; o misma ruta y hora). Cada motivo o comentario guarda quién y a qué hora, y se ve igual en la pantalla de Puntualidad de la app." }) + "</div>" + pjGuardarLista(ver, D.filas, puede);
 }
+/* =====================================================================
+   5.36 · JUSTIFICAR IMPUNTUALES — un clic abre un panel cómodo
+   Motivos en botones grandes (catálogo que edita Desarrollo), comentario grande, «Usar lo de Activas»,
+   «Guardar y siguiente», varias juntas, y emojis que brincan al escribir y al guardar (para animar a justificar).
+   Guarda con R58.pun.notas (motivo + comentario en una sola subida). Nada de los datos viejos cambia.
+   ===================================================================== */
+const PJ = { cur: null, sel: {}, filas: [], puede: false, mas: false, ult: 0 };
+const pjK = r => r.d + "|" + r.clave;
+const pjDev = () => { try { return !!(R58.pun.puedeCatalogo && R58.pun.puedeCatalogo()); } catch (e) { return false; } };
+const pjMot = () => { try { return R58.pun.motivos || []; } catch (e) { return []; } };
+const pjEmo = k => (pjMot().find(m => m.k === k) || {}).e || "";
+const pjYo = () => { try { return (R58.pun.emoji && R58.pun.emoji()) || "🙂"; } catch (e) { return "🙂"; } };
+function pjColores() { pjMot().forEach(m => { if (m.c) MOT_COL[m.k] = m.c; }); }
+function pjGuardarLista(ver, todas, puede) { PJ.filas = todas; PJ.puede = !!puede; setTimeout(pjBarra, 0); return ""; }
+const pjQuieto = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+function pjRacha(sumar) { const hoy = new Date().toDateString(); let o = {}; try { o = JSON.parse(localStorage.getItem("stu83_racha") || "{}"); } catch (e) {} if (o.d !== hoy) o = { d: hoy, n: 0 }; if (sumar) { o.n += sumar; try { localStorage.setItem("stu83_racha", JSON.stringify(o)); } catch (e) {} } return o.n; }
+const pjFaltan = () => PJ.filas.filter(x => !x.m).length;
+
+/* ---------- emojis que brincan ---------- */
+const PJ_EMOS = ["✨", "💪", "👏", "🔥", "🙌", "😎", "⭐", "💬", "🚀"];
+function pjFlota(x, y, emo, t, dur) {
+  if (pjQuieto() || document.querySelectorAll(".pj-fl").length > 34) return;
+  const s = document.createElement("span"); s.className = "pj-fl"; s.textContent = emo;
+  s.style.left = x + "px"; s.style.top = y + "px"; s.style.fontSize = (t || 22) + "px"; s.style.animationDuration = (dur || 1400) + "ms";
+  s.style.setProperty("--dx", ((Math.random() - .5) * 110).toFixed(0) + "px"); s.style.setProperty("--dy", (-(120 + Math.random() * 120)).toFixed(0) + "px"); s.style.setProperty("--r", ((Math.random() - .5) * 60).toFixed(0) + "deg");
+  document.body.appendChild(s); setTimeout(() => s.remove(), (dur || 1400) + 80);
+}
+function pjLluvia(el, n, emo) { if (!el) return; const b = el.getBoundingClientRect(); for (let i = 0; i < n; i++) setTimeout(() => pjFlota(b.left + b.width * (.15 + Math.random() * .7), b.top + 4, i % 3 === 0 && emo ? emo : PJ_EMOS[Math.floor(Math.random() * PJ_EMOS.length)], 18 + Math.random() * 18, 1200 + Math.random() * 800), i * 45); }
+function pjGrande(emo) { if (pjQuieto()) return; const p = $("pj"); if (!p) return; const s = document.createElement("div"); s.className = "pj-big"; s.textContent = emo; p.appendChild(s); setTimeout(() => s.remove(), 1100); }
+const PJ_ANIMO = [[0, "¿Qué pasó? Cuéntalo con tus palabras 🙂"], [8, "¡Eso! Sigue… ✍️"], [30, "¡Vas muy bien! ✨"], [70, "¡Así sí se entiende! 🙌"], [140, "¡Detalladísimo! 🏆"]];
+function pjAnimo(n) { let t = PJ_ANIMO[0][1]; PJ_ANIMO.forEach(([k, v]) => { if (n >= k) t = v; }); return t; }
+
+/* ---------- el panel ---------- */
+function pjFila(r) { const L = XD.pun ? XD.pun.L : []; return L.indexOf(r); }
+function pjMarcar() { document.querySelectorAll('.xl[data-g="pun"] tr.pj-on').forEach(t => t.classList.remove("pj-on")); if (!PJ.cur || PJ.mas) return; const i = pjFila(PJ.cur); const tr = i >= 0 && document.querySelector('.xl[data-g="pun"] tbody tr:nth-child(' + (i + 1) + ")"); if (tr) { tr.classList.add("pj-on"); tr.scrollIntoView({ block: "nearest" }); } }
+function pjChips(sel) {
+  const L = pjMot().filter(m => (m.on !== false && !m.auto) || m.k === sel);
+  return '<div class="pj-chips">' + L.map((m, j) => '<button type="button" class="pj-chip' + (m.k === sel ? " on" : "") + '" style="--c:' + esc(m.c || "#64748B") + '" data-pjm="' + esc(m.k) + '" title="' + esc(m.d || "") + '"><span class="pj-e">' + esc(m.e || "•") + "</span><span class=\"pj-t\">" + esc(m.t) + "</span>" + (j < 9 ? "<kbd>" + (j + 1) + "</kbd>" : "") + "</button>").join("") + "</div>";
+}
+function pjArmar(r, varios) {
+  const yo = pjYo(), racha = pjRacha(0), falt = pjFaltan();
+  const cab = varios ? '<div class="pj-h"><div><h3>Justificar ' + varios.length + " vueltas juntas</h3><small>Se les pone el mismo motivo y comentario a todas</small></div>" :
+    '<div class="pj-h"><div><h3>' + esc(r.ruta || "—") + "</h3><small>Unidad " + esc(r.u) + " · " + esc(r.op || "") + " · " + esc(r.ind || "") + " · " + esc(corto(r.d)) + "</small></div>";
+  const datosH = varios ? '<div class="pj-lista">' + varios.slice(0, 40).map(x => "<span><b>" + esc(x.u) + "</b> " + esc(String(x.hp || "").slice(0, 5)) + " · " + esc(x.ruta || "") + "</span>").join("") + (varios.length > 40 ? "<span>y " + (varios.length - 40) + " más</span>" : "") + "</div>" :
+    '<div class="pj-dato"><div><small>Programada</small><b>' + esc(String(r.hp || "").slice(0, 5)) + "</b></div><div><small>Real</small><b>" + esc(r.hr ? String(r.hr).slice(0, 5) : "—") + '</b></div><div class="tarde"><small>Retraso</small><b>' + (r.min != null ? "+" + n1(r.min) + " min" : "Sin registro") + "</b></div></div>" +
+    (r.inc ? '<div class="pj-l">Lo que anotaron en Activas</div><div class="pj-act"><p>💬 ' + esc(r.inc) + '</p><button type="button" data-pjusar="1">Usar ↓</button></div>' : "");
+  const ya = !varios && r.por ? '<div class="pj-quien">' + esc(r.emo || "🙂") + " Última vez: " + esc(sinClave(r.por)) + (r.ts ? " · " + new Date(r.ts).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "") + "</div>" : "";
+  return cab + (racha ? '<span class="pj-racha" title="Las que llevas hoy en este equipo">🔥 ' + racha + "</span>" : '<span style="margin-left:auto"></span>') + '<button type="button" class="pj-x" data-pjx="1" aria-label="Cerrar">✕</button></div>' +
+    '<div class="pj-b">' + datosH +
+    '<div class="pj-l">Motivo <span>toca uno' + (varios ? "" : " o usa los números") + "</span></div>" + pjChips(varios ? "" : r.m) +
+    '<div class="pj-l">Comentario <span>opcional · qué pasó</span></div><div class="pj-txw"><textarea id="pjTx" maxlength="1000" placeholder="Escribe con calma: aquí cabe todo lo que pasó.">' + esc(varios ? "" : r.t || "") + '</textarea><span class="pj-yo" title="Tu emoji">' + esc(yo) + "</span></div>" +
+    '<div class="pj-animo" id="pjAnimo">' + pjAnimo((varios ? "" : r.t || "").length) + "</div>" +
+    '<div class="pj-rap">' + ["Tráfico en Periférico", "Salió tarde de CU", "Esperó al operador", "Cambio de unidad", "Lo canceló jefatura"].map(x => '<button type="button" data-pjr="' + esc(x) + '">+ ' + esc(x) + "</button>").join("") + "</div>" + ya +
+    (!varios && r.m && !r.auto ? '<button type="button" class="pj-quitar" data-pjquitar="1">Quitar la justificación</button>' : "") +
+    "</div>" +
+    '<div class="pj-pie"><span class="pj-falt">' + (falt ? "Faltan <b>" + falt + "</b>" : "✓ Todas listas") + '</span><button type="button" class="btn sec" data-pjx="1">Cerrar</button><button type="button" class="btn" id="pjOk" data-pjok="1">' + (varios ? "Justificar las " + varios.length : "Guardar y siguiente ⟶") + "</button></div>";
+}
+function pjAbrir(r, varios) {
+  if (!PJ.puede) return;
+  PJ.cur = r; PJ.mas = !!varios; PJ.varios = varios || null;
+  let p = $("pj"); if (!p) { p = document.createElement("aside"); p.id = "pj"; p.className = "pj"; p.tabIndex = -1; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Justificar vuelta"); document.body.appendChild(p); }
+  p.innerHTML = pjArmar(r, varios); document.body.classList.add("pj-abierto");
+  requestAnimationFrame(() => p.classList.add("on")); pjMarcar(); p.focus({ preventScroll: true });
+}
+function pjCerrar() { const p = $("pj"); PJ.cur = null; PJ.mas = false; PJ.varios = null; if (p) { p.classList.remove("on"); setTimeout(() => { if (!PJ.cur && p.parentNode) p.remove(); }, 300); } document.body.classList.remove("pj-abierto"); pjMarcar(); }
+function pjRefrescar(r) {
+  const i = pjFila(r); if (i < 0) return; const tr = document.querySelector('.xl[data-g="pun"] tbody tr:nth-child(' + (i + 1) + ")"); if (!tr) return;
+  const cols = XD.pun.cols; tr.querySelectorAll("td[data-x]").forEach((td, j) => { if (cols[j]) td.innerHTML = celda(cols[j], r); });
+  premio("pun", i);
+}
+function pjDespues() {
+  const el = $("donaMot"); if (el) el.innerHTML = donaMot(PJ.filas);
+  const b = document.querySelector('[data-pf="sinmot"]'); if (b) b.textContent = "Por justificar (" + pjFaltan() + ")";
+}
+async function pjGuardar(quitar) {
+  if (Date.now() - PJ.ult < 400) return; PJ.ult = Date.now();
+  const p = $("pj"); if (!p) return; const on = p.querySelector(".pj-chip.on"), tx = $("pjTx"), m = quitar ? "" : on ? on.dataset.pjm : "", t = quitar ? "" : (tx ? tx.value.trim() : "");
+  if (!quitar && !m) { toast("Elige un motivo 👆"); const c = p.querySelector(".pj-chips"); if (c) { c.classList.remove("pj-tiembla"); void c.offsetWidth; c.classList.add("pj-tiembla"); } return; }
+  const L = PJ.varios || [PJ.cur], btn = $("pjOk"); if (btn) { btn.disabled = true; btn.textContent = "Guardando…"; }
+  try {
+    const porDia = {}; L.forEach(r => { (porDia[r.d] = porDia[r.d] || []).push(r); });
+    for (const d of Object.keys(porDia)) {
+      const res = await R58.pun.notas(d, porDia[d].map(r => ({ clave: r.clave, m, t })));
+      porDia[d].forEach(r => { const n = res[r.clave]; r.m = n ? n.m || "" : ""; r.t = n ? n.t || "" : ""; r.por = n ? n.por || quien() : ""; r.emo = n ? n.emo || "" : ""; r.ts = n ? n.ts || Date.now() : 0; r.auto = false; pjRefrescar(r); });
+    }
+  } catch (e) { toast("No se guardó: " + (e && e.message || e)); if (btn) { btn.disabled = false; btn.textContent = "Volver a intentar"; } return; }
+  pjDespues();
+  if (quitar) { toast("Se quitó la justificación"); return pjAbrir(PJ.cur); }
+  const n = pjRacha(L.length), yo = pjYo();
+  pjLluvia(btn, Math.min(18, 10 + L.length), yo); pjGrande(yo);
+  toast("💚 " + (L.length > 1 ? L.length + " justificadas" : "Justificada · " + motTxt(m)) + " · llevas " + n + " hoy");
+  if (PJ.varios) { PJ.sel = {}; document.querySelectorAll("[data-pjs],[data-pjall]").forEach(x => { x.checked = false; }); pjBarra(); }
+  const LV = XD.pun ? XD.pun.L.slice(0, XG.pun.max) : [], i = PJ.varios ? -1 : pjFila(PJ.cur);
+  const sig = LV.find((x, k) => k > i && !x.m) || LV.find(x => !x.m);
+  setTimeout(() => {
+    if (sig) pjAbrir(sig);
+    else { const p2 = $("pj"); if (p2) pjLluvia(p2, 26, "🎉"); toast("🎉 ¡Todas las de la lista quedaron justificadas!"); setTimeout(pjCerrar, 900); }
+  }, PJ.varios ? 500 : 380);
+}
+function pjBarra() {
+  const n = Object.keys(PJ.sel).length; let b = $("pjBar");
+  if (!n || !PJ.puede || !document.querySelector('.xl[data-g="pun"]')) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement("div"); b.id = "pjBar"; b.className = "pj-bar"; document.body.appendChild(b); }
+  b.innerHTML = "<b>" + n + "</b> seleccionada" + (n > 1 ? "s" : "") + ' <button type="button" class="btn" data-pjmas="1">Justificar juntas</button><button type="button" class="btn sec" data-pjlimpia="1">Quitar selección</button>';
+}
+function pjSeleccion() { const L = []; Object.keys(PJ.sel).forEach(k => { const r = PJ.filas.find(x => pjK(x) === k); if (r) L.push(r); }); return L; }
+
+/* ---------- catálogo de motivos (solo Desarrollo) ---------- */
+function pjCatalogo() {
+  if (!pjDev()) return toast("Solo Desarrollo cambia los motivos");
+  const L = pjMot().filter(m => !m.auto).map(m => Object.assign({}, m));
+  const fondo = document.createElement("div"); fondo.className = "pj-modal"; document.body.appendChild(fondo);
+  const fila = (m, i) => '<div class="pj-it' + (m.on === false ? " off" : "") + '" data-i="' + i + '"><span class="pj-ord"><button type="button" data-up="' + i + '" title="Subir">▲</button><button type="button" data-dn="' + i + '" title="Bajar">▼</button></span>' +
+    '<input class="pj-ie" data-f="e" value="' + esc(m.e || "") + '" maxlength="8" aria-label="Emoji"><input data-f="t" value="' + esc(m.t) + '" maxlength="60" aria-label="Nombre"><input data-f="d" value="' + esc(m.d || "") + '" maxlength="140" placeholder="Cuándo se usa (ayuda para Torre)" aria-label="Cuándo se usa">' +
+    '<input type="color" data-f="c" value="' + esc(m.c || "#64748B") + '" aria-label="Color"><label class="pj-sw" title="Encendido: Torre lo puede elegir"><input type="checkbox" data-f="on"' + (m.on !== false ? " checked" : "") + "><i></i></label></div>";
+  const pintarM = () => { fondo.innerHTML = '<div class="pj-mbox"><div class="pj-h"><div><h3>⚙ Motivos de retraso</h3><small>Los encendidos le salen a Torre de Control para elegir. No se borran: se apagan, para que lo justificado antes conserve su nombre.</small></div><button type="button" class="pj-x" data-c="x">✕</button></div>' +
+    '<div class="pj-cab"><span></span><span>Emoji</span><span>Nombre</span><span>Cuándo se usa</span><span>Color</span><span>Activo</span></div><div class="pj-lm">' + L.map(fila).join("") + "</div>" +
+    '<div class="pj-pie"><button type="button" class="btn sec" data-c="nuevo">+ Agregar motivo</button><span style="flex:1"></span><button type="button" class="btn sec" data-c="x">Cancelar</button><button type="button" class="btn" data-c="ok">Guardar motivos</button></div></div>'; };
+  const leer = () => fondo.querySelectorAll(".pj-it").forEach(it => { const m = L[+it.dataset.i]; it.querySelectorAll("[data-f]").forEach(x => { m[x.dataset.f] = x.type === "checkbox" ? x.checked : x.value; }); });
+  pintarM();
+  fondo.addEventListener("click", e => {
+    if (e.target === fondo) return fondo.remove();
+    const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+    if (d.c === "x") return fondo.remove();
+    leer();
+    if (d.up != null && +d.up > 0) { const i = +d.up; [L[i - 1], L[i]] = [L[i], L[i - 1]]; pintarM(); return; }
+    if (d.dn != null && +d.dn < L.length - 1) { const i = +d.dn; [L[i + 1], L[i]] = [L[i], L[i + 1]]; pintarM(); return; }
+    if (d.c === "nuevo") { L.push({ k: "m" + Date.now().toString(36), t: "", e: "🚧", d: "", c: "#0E7490", on: true }); pintarM(); const it = fondo.querySelector('.pj-it[data-i="' + (L.length - 1) + '"]'); if (it) { it.classList.add("nv"); it.scrollIntoView({ block: "nearest" }); it.querySelector('[data-f="t"]').focus(); } return; }
+    if (d.c === "ok") {
+      if (L.some(m => !String(m.t || "").trim())) return toast("A un motivo le falta el nombre");
+      try { R58.pun.guardarMotivos(L); pjColores(); fondo.remove(); toast("✓ Motivos guardados · Torre ya los ve"); if (PJ.cur) pjAbrir(PJ.cur, PJ.varios); pintar(); } catch (er) { toast("No se guardó: " + (er && er.message || er)); }
+    }
+  });
+  fondo.addEventListener("change", e => { const it = e.target.closest(".pj-it"); if (it && e.target.dataset.f === "on") it.classList.toggle("off", !e.target.checked); });
+}
+
+/* ---------- clics y teclado ---------- */
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-pjs]"); if (c) { e.stopPropagation(); if (c.checked) PJ.sel[c.dataset.pjs] = 1; else delete PJ.sel[c.dataset.pjs]; return pjBarra(); }
+  const a = e.target.closest("[data-pjall]"); if (a) { e.stopPropagation(); const L = XD.pun ? XD.pun.L.slice(0, XG.pun.max) : []; L.forEach(r => { if (a.checked) PJ.sel[pjK(r)] = 1; else delete PJ.sel[pjK(r)]; }); document.querySelectorAll("[data-pjs]").forEach(x => { x.checked = a.checked; }); return pjBarra(); }
+  if (e.target.closest("[data-pjcat]")) { e.stopPropagation(); return pjCatalogo(); }
+  if (e.target.closest("[data-pjmas]")) { const L = pjSeleccion(); if (L.length) pjAbrir(L[0], L); return; }
+  if (e.target.closest("[data-pjlimpia]")) { PJ.sel = {}; document.querySelectorAll("[data-pjs],[data-pjall]").forEach(x => { x.checked = false; }); return pjBarra(); }
+  const p = e.target.closest("#pj");
+  if (p) {
+    const ch = e.target.closest("[data-pjm]");
+    if (ch) { p.querySelectorAll(".pj-chip").forEach(x => x.classList.toggle("on", x === ch)); ch.classList.remove("pop"); void ch.offsetWidth; ch.classList.add("pop"); const b = ch.getBoundingClientRect(); pjFlota(b.left + 16, b.top, ch.querySelector(".pj-e").textContent, 26, 1100); return; }
+    if (e.target.closest("[data-pjx]")) return pjCerrar();
+    if (e.target.closest("[data-pjok]")) return pjGuardar();
+    if (e.target.closest("[data-pjquitar]")) return pjGuardar(true);
+    if (e.target.closest("[data-pjusar]") && PJ.cur) { const t = $("pjTx"); t.value = (t.value.trim() ? t.value.trim() + ". " : "") + (PJ.cur.incTxt || PJ.cur.inc.replace(/^(Incidencia|Nota):\s*/, "")); t.focus(); t.dispatchEvent(new Event("input", { bubbles: true })); return; }
+    const q = e.target.closest("[data-pjr]"); if (q) { const t = $("pjTx"); t.value = (t.value.trim() ? t.value.trim().replace(/[.\s]*$/, ". ") : "") + q.dataset.pjr; t.focus(); t.dispatchEvent(new Event("input", { bubbles: true })); return; }
+    return;
+  }
+  const td = e.target.closest('[data-x^="pun|"]'); if (td && PJ.puede && !e.target.closest(".rr")) { const r = XD.pun && XD.pun.L[+td.dataset.x.split("|")[1]]; if (r) pjAbrir(r); }
+}, true);
+let pjTq = 0;
+document.addEventListener("input", e => {
+  if (e.target.id !== "pjTx") return; const t = e.target, a = $("pjAnimo"); if (a) a.textContent = pjAnimo(t.value.trim().length);
+  if (e.inputType && e.inputType.startsWith("delete")) return; const ahora = Date.now(); if (ahora - pjTq < 260) return; pjTq = ahora;
+  const b = t.getBoundingClientRect(), yo = pjYo(); pjFlota(b.right - 30 - Math.random() * 60, b.bottom - 26, Math.random() < .35 ? yo : PJ_EMOS[Math.floor(Math.random() * PJ_EMOS.length)], 18 + Math.random() * 10, 1300);
+});
+document.addEventListener("keydown", e => {
+  const p = $("pj"); if (!p || !PJ.cur) return;
+  if (document.querySelector(".pj-modal")) return;
+  const enTx = e.target.id === "pjTx", enP = !!e.target.closest && !!e.target.closest("#pj");
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return pjCerrar(); }
+  if (!enP && e.target !== document.body) return;
+  if (e.key === "Enter" && !e.shiftKey && (enTx || !e.target.closest("button,input"))) { e.preventDefault(); e.stopPropagation(); return pjGuardar(); }
+  if (!enTx && /^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { const c = p.querySelectorAll(".pj-chip")[+e.key - 1]; if (c) { e.preventDefault(); c.click(); } }
+}, true);
+
 // Diésel (de la bomba)
 function leerDiesel(aoa) {
   const hi = filaEncabezado(aoa, e => e.includes("cantidad")), e = hdrNorm(aoa[hi]), c = n => e.findIndex(x => x === n || x.startsWith(n));
@@ -1660,7 +1908,7 @@ const MV = {}; // marcos visibles: { fr, w, rango }
 function marcoVisible(t) {
   const M = MOD[t]; let x = MV[t];
   if (!x) {
-    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.35";
+    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.36";
     x = MV[t] = { fr, w: null, rango: "", listo: null };
     x.listo = new Promise(ok => fr.addEventListener("load", async () => { const w = fr.contentWindow;
       try { const lk = w.document.createElement("link"); lk.rel = "stylesheet"; lk.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"; w.document.head.appendChild(lk); const st = w.document.createElement("style"); st.textContent = "body *:not(.dot):not(.sw8):not([class*='punto']):not(.ig-velo):not(.giro):not(.vz-card):not(.vz-card *):not(.vz-dic){border-radius:2px!important} body,button,input,select,textarea{font-family:Inter,system-ui,'Segoe UI',Roboto,sans-serif!important}"; w.document.head.appendChild(st); } catch (e) {} /* 5.26: esquinas casi rectas también en los módulos */
@@ -1881,7 +2129,7 @@ async function descargarExcel() {
   const ids = [...document.querySelectorAll("#cuerpo .xl[data-g]")].map(e => e.dataset.g);
   if (!ids.length) return toast("No hay tabla que descargar en este periodo");
   const X = await A.STU_PUENTE.op.xlsx(), wb = X.utils.book_new(), plano = s => String(s == null ? "" : s).replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
-  ids.forEach((id, i) => { const D = XD[id]; const aoa = [D.cols.map(c => c.t.replace(" ✎", ""))].concat(D.L.map(r => D.cols.map(c => { const v = c.k === "d" ? r.d : c.f ? plano(c.f(r)) : r[c.k]; return v == null ? "" : v; }))); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(aoa), (["Detalle", "Por unidad", "Cargas"][i] || "Hoja" + (i + 1)) + (ids.length > 1 ? "" : "")); });
+  ids.forEach((id, i) => { const D = Object.assign({}, XD[id], { cols: XD[id].cols.filter(c => !c.noXls) }); const aoa = [D.cols.map(c => c.t.replace(" ✎", ""))].concat(D.L.map(r => D.cols.map(c => { const v = c.k === "d" ? r.d : c.f ? plano(c.f(r)) : r[c.k]; return v == null ? "" : v; }))); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(aoa), (["Detalle", "Por unidad", "Cargas"][i] || "Hoja" + (i + 1)) + (ids.length > 1 ? "" : "")); });
   const buf = X.write(wb, { bookType: "xlsx", type: "array" });
   A.STU_PUENTE.op.descargar(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), nombre);
   toast("Excel del periodo " + calDmy(a) + " – " + calDmy(b));
@@ -1930,7 +2178,7 @@ document.addEventListener("click", async e => {
   if (d.a === "diag") { e.preventDefault(); const el = $("diag"); if (el) el.innerHTML = el.innerHTML ? "" : '<div class="c"><div class="st">Diagnóstico · últimas lecturas (más reciente arriba)</div><table><tr><th>Hora</th><th>Qué</th><th class="num">Tardó</th><th>Resultado</th></tr>' + DIAG.map(x => "<tr><td>" + x.t + "</td><td>" + esc(x.que) + '</td><td class="num">' + (x.ms / 1000).toFixed(1) + " s</td><td>" + (x.err ? '<b style="color:#C8343C">' + esc(x.err) + "</b>" : "✓") + "</td></tr>").join("") + "</table><p class=\"nota\">Nube conectada: " + (nube() ? "sí" : "no") + " · puesto: " + esc(area()) + " · usuario: " + esc(quien()) + "</p></div>"; return; }
   if (d.a === "zip") return respaldoMes().catch(er => { const z = $("zipTxt"); if (z) z.textContent = "No se pudo: " + er.message; });
 });
-document.addEventListener("dblclick", e => { const t = e.target.closest("[data-x]"); if (t && XA && !XG[XA].ed) xlEditar(); });
+document.addEventListener("dblclick", e => { const t = e.target.closest("[data-x]"); if (t && t.dataset.x.startsWith("pun|")) return; if (t && XA && !XG[XA].ed) xlEditar(); });
 document.addEventListener("change", e => {
   const t = e.target;
   if (t.id === "arch") { procesar(t.files); setTimeout(() => { t.value = ""; }, 0); return; }
@@ -1945,6 +2193,7 @@ document.addEventListener("keydown", e => {
   const m = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
   if (m) { e.preventDefault(); return xlMover(m[0], m[1]); }
   if (e.key === "Tab") { e.preventDefault(); return xlMover(0, e.shiftKey ? -1 : 1); }
+  if ((e.key === "Enter" || e.key === "F2") && XA === "pun") { e.preventDefault(); const r = XD.pun.L[g.f]; if (r && PJ.puede) pjAbrir(r); return; } // 5.36
   if (e.key === "Enter" || e.key === "F2") { e.preventDefault(); return xlEditar(); }
   if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && XD[XA].opt.puede && XD[XA].cols[g.c].ed && !XD[XA].cols[g.c].opts) { e.preventDefault(); xlEditar(e.key); }
 });
