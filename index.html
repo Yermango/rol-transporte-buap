@@ -9971,7 +9971,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "5.35 · Crear día: botones Todos / Ninguno en las corridas sin operador (recuerda tu elección) y apartados más visibles";
+const STU_VERSION = "5.36 · Justificar impuntuales: un clic abre un panel cómodo, motivos que agrega Desarrollo, varias juntas y emojis que brincan";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10396,7 +10396,7 @@ function renderFlota() {
     if (flotaTab === "turno") {
         const l = document.getElementById("list");
         if (l.querySelector("#flTurno")) return;
-        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=5.35&en=flota"></iframe></div>`;
+        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=5.36&en=flota"></iframe></div>`;
         try { stuTurnosSinVer().forEach(t => stuTurnoEnterado(t.id)); } catch (e) {}
         flTurnoAjustar(); setTimeout(flTurnoAjustar, 300);
         return;
@@ -18865,7 +18865,7 @@ function stuAbrirModulo(clave) {
     caja.className = "modulo-caja";
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.35"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.36"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -21805,7 +21805,7 @@ function punPintarTarde(c) {
         { k: "ru", t: "Ruta", cls: "txt" },
         { k: "op", t: "Operador", cls: "txt" },
         { k: "mot", t: "Motivo", cls: "edit", w: "210px", html: r => puede ? `<select class="pun-celda ${r.auto ? "auto" : ""}" onchange="punGuardarNota('${r.k}','m',this.value);punPintar()" aria-label="Motivo">
-              <option value="">—</option>${PUN_MOTIVOS.map(x => `<option value="${x.k}" ${(r.auto ? "sinpos" : (punNotas[r.k] || {}).m) === x.k ? "selected" : ""}>${x.t}</option>`).join("")}</select>` : escHtml(r.mot) },
+              <option value="">—</option>${(typeof s83Activos === "function" ? s83Activos(r.auto ? "sinpos" : (punNotas[r.k] || {}).m) : PUN_MOTIVOS).map(x => `<option value="${x.k}" ${(r.auto ? "sinpos" : (punNotas[r.k] || {}).m) === x.k ? "selected" : ""}>${x.t}</option>`).join("")}</select>` : escHtml(r.mot) },
         { k: "com", t: "Comentario", cls: "edit", w: "22%", html: r => puede ? `<input class="pun-celda" maxlength="160" placeholder="${r.auto ? "Kilometraje: la unidad no posicionó" : ""}" value="${escHtml(r.com)}" onchange="punGuardarNota('${r.k}','t',this.value.trim())" onkeydown="if(event.key==='Enter')this.blur()" aria-label="Comentario">` : escHtml(r.com) }
     ];
     c.innerHTML = `<div class="pun-herr">
@@ -27299,6 +27299,90 @@ body:not(.pc-view) .s81-camp { display: none; }`;
       .s82-bt button { min-height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid #1D3F94; background: #fff; color: #1D3F94; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
       .s82-bt button:hover { background: #1D3F94; color: #fff; }`;
     document.head.appendChild(css);
+})();
+// ===================== 5.36 · Capa s83 =====================
+// Justificación de impuntuales (nota del 9/dic): «que Desarrollo pueda agregar motivos para que Torre los elija;
+// sin doble clic; un lugar cómodo para escribir; y que salgan emojis para animar a justificar».
+// - Catálogo de motivos: los de siempre + los que agregue Desarrollo. Se guarda en la nube en config/punMotivos
+//   (la misma regla de «config» que ya existe: solo Supervisión, Jefatura y Desarrollo escriben; la pantalla solo deja a Desarrollo).
+//   Los motivos nunca se borran: se apagan (así las justificaciones viejas siguen mostrando su nombre).
+// - R58.pun.notas: guarda motivo + comentario de una o varias vueltas en una sola subida (para «Guardar» y «Justificar juntas»).
+(function () {
+    const BASE = PUN_MOTIVOS.map(m => Object.assign({}, m));
+    const DEF = {
+        gps1: ["#5B6B80", "📡", "La unidad no mandó su posición (GPS apagado o sin señal)"],
+        gps2: ["#2F80ED", "📍", "Sí pasó, pero la geocerca no lo marcó"],
+        tra: ["#1D3F94", "🚦", "Tráfico, accidente o cierre en el camino"],
+        mec: ["#7C3AED", "🔧", "La unidad falló en el camino"],
+        ope: ["#E8731A", "⏰", "El operador salió o llegó tarde"],
+        cam: ["#0E7490", "🔁", "Se cambió la unidad o el operador"],
+        otro: ["#C98A1B", "✏️", "Escribe en el comentario qué pasó"],
+        sinpos: ["#94A3B8", "🛰️", "Automático: Kilometraje dice que la unidad no posicionó"]
+    };
+    const conDef = m => { const d = DEF[m.k] || []; return Object.assign({ c: d[0] || "#64748B", e: d[1] || "•", d: d[2] || "", on: true }, m); };
+    let ult = undefined;
+    function aLista(v) { if (!v) return null; if (Array.isArray(v)) return v.filter(Boolean); if (typeof v === "object") return Object.keys(v).sort((a, b) => (+a) - (+b)).map(k => v[k]).filter(Boolean); return null; }
+    window.s83Sync = function () {
+        let cfg = null; try { cfg = store && store.config ? store.config.punMotivos : null; } catch (e) {}
+        if (cfg === ult && PUN_MOTIVOS.length && PUN_MOTIVOS[0].c) return PUN_MOTIVOS;
+        ult = cfg;
+        const L = aLista(cfg), out = [], vistos = {};
+        if (L) L.forEach(x => {
+            if (!x || !x.k || vistos[x.k]) return; vistos[x.k] = 1;
+            const b = BASE.find(m => m.k === x.k);
+            const o = conDef(b || { k: String(x.k) });
+            ["t", "c", "e", "d"].forEach(f => { if (x[f] != null && String(x[f]).trim() !== "") o[f] = String(x[f]).slice(0, f === "d" ? 140 : 60); });
+            o.on = x.on !== false; if (b) { o.gps = b.gps; o.auto = b.auto; }
+            out.push(o);
+        });
+        BASE.forEach(b => { if (!vistos[b.k]) out.push(conDef(Object.assign({}, b))); });
+        // el automático de Kilometraje siempre al final
+        out.sort((a, b) => (a.auto ? 1 : 0) - (b.auto ? 1 : 0));
+        PUN_MOTIVOS.length = 0; out.forEach(m => PUN_MOTIVOS.push(m));
+        return PUN_MOTIVOS;
+    };
+    // Los que se pueden elegir (encendidos y no automáticos). «actual» se deja aunque esté apagado, para no perderlo al editar.
+    window.s83Activos = function (actual) { s83Sync(); return PUN_MOTIVOS.filter(m => (m.on !== false && !m.auto) || m.k === actual || (m.auto && actual === m.k)); };
+    if (typeof punMotivo === "function") { const o = punMotivo; punMotivo = function (k) { try { s83Sync(); } catch (e) {} return o.apply(this, arguments); }; }
+    try { s83Sync(); } catch (e) {}
+
+    const R = window.R58; if (!R || !R.pun) return;
+    try { Object.defineProperty(R.pun, "motivos", { configurable: true, enumerable: true, get() { try { s83Sync(); } catch (e) {} return PUN_MOTIVOS; } }); } catch (e) {}
+    R.pun.puedeCatalogo = () => { try { return R.area() === "Desarrollo"; } catch (e) { return false; } };
+    R.pun.emoji = () => { try { return (typeof s62Emoji === "function" && s62Emoji()) || ""; } catch (e) { return ""; } };
+    // Guarda el catálogo (lista completa en orden). Solo Desarrollo.
+    R.pun.guardarMotivos = function (lista) {
+        if (!R.pun.puedeCatalogo()) throw new Error("Solo Desarrollo cambia los motivos");
+        const L = (lista || []).filter(x => x && x.k && !(BASE.find(b => b.k === x.k) || {}).auto).map(x => ({ k: String(x.k), t: String(x.t || "").trim().slice(0, 60) || "Motivo", c: /^#[0-9a-f]{6}$/i.test(x.c || "") ? x.c : "#64748B", e: String(x.e || "").trim().slice(0, 8), d: String(x.d || "").trim().slice(0, 140), on: x.on !== false }));
+        store.config = store.config || {}; store.config.punMotivos = L;
+        savePatch({ "config/punMotivos": L });
+        s83Sync(); return PUN_MOTIVOS;
+    };
+    // Motivo y/o comentario de una o varias vueltas del mismo día, en una sola subida a la nube.
+    // cambios: [{ clave, m?, t? }] → devuelve { clave: nota | null }
+    R.pun.notas = async function (fecha, cambios) {
+        if (!R.puedeJustificar()) throw new Error("Solo Torre de Control, Supervisión, Despacho y Desarrollo justifican");
+        cambios = (cambios || []).filter(c => c && c.clave); if (!cambios.length) return {};
+        const g = punCacheLeer(fecha) || {}, notas = Object.assign({}, g.notas || {});
+        const ref = R.nube() ? firebase.database().ref(PUN_RAIZ + "/" + fecha + "/puntualidadNotas") : null;
+        if (ref) { try { const v = (await ref.once("value")).val() || {}; cambios.forEach(c => { if (v[c.clave]) notas[c.clave] = v[c.clave]; else delete notas[c.clave]; }); } catch (e) {} }
+        const por = R.quien(), ts = Date.now(), emo = R.pun.emoji(), up = {};
+        cambios.forEach(c => {
+            const n = Object.assign({}, notas[c.clave] || {}, { por, ts, emo });
+            if ("m" in c) n.m = String(c.m || ""); if ("t" in c) n.t = String(c.t || "").slice(0, 1000);
+            if (!n.m && !n.t) { delete notas[c.clave]; up[c.clave] = null; } else { notas[c.clave] = n; up[c.clave] = n; }
+        });
+        if (g.filas) { g.notas = notas; punCacheGuardar(fecha, g); }
+        if (punDiaDatos && punDiaDatos.fecha === fecha) { punNotas = notas; punDiaDatos.notas = notas; }
+        if (ref) await ref.update(up);
+        const X = g.filas ? g : await R.pun.dia(fecha);
+        if (X && X.filas) {
+            const res = Object.assign(punResumen(X.filas, notas, X.lleg, punSP(fecha)), { ts: X.ts });
+            punIndice[fecha] = res; punIdxCacheGuardar();
+            if (R.nube()) firebase.database().ref(PUN_IDX + "/" + fecha + "/puntualidad").set(res).catch(() => {});
+        }
+        const o = {}; cambios.forEach(c => { o[c.clave] = notas[c.clave] || null; }); return o;
+    };
 })();
 </script>
 </body>

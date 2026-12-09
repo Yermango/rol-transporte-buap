@@ -453,3 +453,9 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
 ## 5.35 · Crear día (capa s82)
 - Corridas sin operador: botones «✓ Todos / ✕ Ninguno» (`s82Sug`) arriba de la lista; la elección se guarda en `localStorage.stu_cd_sug_def` y `cdSugerir` la aplica la próxima vez (por defecto «todos», como antes). Contador «Marcadas N de M».
 - Apartados (`.eq.cd .eq-sec`) con banda azul y borde rojo; subtítulos `.cdf-t` con fondo; encabezado de sugerencias en naranja claro.
+
+## 5.36 · Justificar impuntuales (capa s83 + Reportes `PJ`)
+- Catálogo de motivos: `PUN_MOTIVOS` se rellena (mismo arreglo, en su lugar) con `s83Sync()` desde `store.config.punMotivos` (lista {k,t,c,e,d,on}); los 8 de siempre conservan su clave. Nunca se borran: `on:false` los apaga (las notas viejas siguen con nombre). `s83Activos(actual)` = los que se pueden elegir. Solo Desarrollo los edita (`R58.pun.guardarMotivos`, `savePatch("config/punMotivos")`, regla `config` ya existente).
+- `R58.pun.notas(fecha, [{clave,m,t}])`: guarda motivo + comentario de una o varias vueltas en una subida (`update`) y recalcula el índice una vez. `R58.pun.nota` sigue igual (la usa la app).
+- Reportes › Puntualidad: la tabla `pun` ya no se edita en celda; un clic (o Enter) abre el panel `#pj` (motivos en botones con emoji, comentario grande, «Usar ↓» la nota de Activas, frases rápidas, «Guardar y siguiente», atajos 1–9). Casillas → barra «Justificar juntas». Emojis: `pjFlota`/`pjLluvia` (respetan «reducir movimiento»), racha del día en `localStorage.stu83_racha`. La casilla no sale en el Excel (`noXls`).
+
