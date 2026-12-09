@@ -449,3 +449,7 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
 - Esperado = km GPS ÷ ref + horas switch × L/h (3.5, Argonne ≈1 gal/h bus) + km en exceso ÷ ref × (km/h de más × 0.8 %, EPA/Cummins). Sin explicar = cargado − esperado. Valores editables en «Cómo se calcula» (localStorage `stu58_dfcfg`).
 - Solo se comparan unidades con cargas Y GPS en el periodo (las demás se nombran en la frase). Sin plan/Monitor: no se muestran km de más.
 - Modos Flota/Unidad/Operador (el diésel no se reparte por ruta). Respeta periodo, días de la semana (DSEM) y el filtro de operador/unidad.
+
+## 5.35 · Crear día (capa s82)
+- Corridas sin operador: botones «✓ Todos / ✕ Ninguno» (`s82Sug`) arriba de la lista; la elección se guarda en `localStorage.stu_cd_sug_def` y `cdSugerir` la aplica la próxima vez (por defecto «todos», como antes). Contador «Marcadas N de M».
+- Apartados (`.eq.cd .eq-sec`) con banda azul y borde rojo; subtítulos `.cdf-t` con fondo; encabezado de sugerencias en naranja claro.

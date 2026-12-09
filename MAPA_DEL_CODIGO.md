@@ -48,6 +48,7 @@ Autor: **Ing. Germán Pérez Hernández**. Lee esto antes de cambiar algo.
 | 5.32 | — (app58, css58, excesos.html) | Explorador en Cambios programados, Excesos, Eventos de manejo y Diésel |
 | 5.33 | s81 (+ app58, css58, entrega-turno, kilometraje, excesos) | Activas al regresar, menús rápidos, bitácora en grande, Reportes sin barra de cambios, menú por grupos, días de la semana |
 | 5.34 | — (app58, css58, kilometraje.html) | Reporte nuevo «Diésel a fondo» |
+| 5.35 | s82 | Crear día: Todos / Ninguno en corridas sin operador (recuerda la elección) y apartados más visibles |
 
 (Las capas anteriores a la s57 ya forman parte de la base.)
 

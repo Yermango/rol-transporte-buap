@@ -9971,7 +9971,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "5.34 · Reporte nuevo «Diésel a fondo»: cargas contra km planeados, km del GPS, excesos y switch encendido, con la calculadora para tabularlo";
+const STU_VERSION = "5.35 · Crear día: botones Todos / Ninguno en las corridas sin operador (recuerda tu elección) y apartados más visibles";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10396,7 +10396,7 @@ function renderFlota() {
     if (flotaTab === "turno") {
         const l = document.getElementById("list");
         if (l.querySelector("#flTurno")) return;
-        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=5.34&en=flota"></iframe></div>`;
+        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=5.35&en=flota"></iframe></div>`;
         try { stuTurnosSinVer().forEach(t => stuTurnoEnterado(t.id)); } catch (e) {}
         flTurnoAjustar(); setTimeout(flTurnoAjustar, 300);
         return;
@@ -18865,7 +18865,7 @@ function stuAbrirModulo(clave) {
     caja.className = "modulo-caja";
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.34"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.35"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -27245,6 +27245,60 @@ body:not(.pc-view) .s81-camp { display: none; }`;
         const c = stuCerrarModulo;
         stuCerrarModulo = function () { document.body.classList.remove("s81-sin-camp"); return c.apply(this, arguments); };
     }
+})();
+// ===================== 5.35 · Capa s82 =====================
+// Crear día (nota del 9/dic): «las corridas sin operador que el programa asigna (mal) traen todas marcadas;
+// es tedioso quitar 300». Ahora hay botones Todos / Ninguno y la app recuerda tu última elección
+// para la próxima vez (en este equipo). También se destacan más los apartados de la pantalla.
+(function () {
+    const CLAVE = "stu_cd_sug_def"; // "todos" | "ninguno"
+    const pref = () => { try { return localStorage.getItem(CLAVE) || "todos"; } catch (e) { return "todos"; } };
+    if (typeof cdSugerir === "function") {
+        const o = cdSugerir;
+        cdSugerir = function () {
+            const r = o.apply(this, arguments);
+            try { if (pref() === "ninguno" && Array.isArray(r)) r.forEach(s => { s.ok = false; }); } catch (e) {}
+            return r;
+        };
+    }
+    window.s82Sug = function (todos) {
+        try { localStorage.setItem(CLAVE, todos ? "todos" : "ninguno"); } catch (e) {}
+        if (typeof cd === "undefined" || !cd || !Array.isArray(cd.sugs)) return;
+        cd.sugs.forEach(s => { if (s.sug) s.ok = !!todos; });
+        const caja = document.querySelector(".cd-sugs"), top = caja ? caja.scrollTop : 0;
+        const hoja = caja && caja.closest(".sheet-body, .sheet, .eq"), ht = hoja ? hoja.scrollTop : 0;
+        cdPintar();
+        const c2 = document.querySelector(".cd-sugs"); if (c2) c2.scrollTop = top;
+        const h2 = c2 && c2.closest(".sheet-body, .sheet, .eq"); if (h2) h2.scrollTop = ht;
+    };
+    if (typeof cdPintar === "function") {
+        const p = cdPintar;
+        cdPintar = function () {
+            const r = p.apply(this, arguments);
+            try {
+                const h = document.querySelector(".cd-sug-h"), n = document.querySelector(".cd-sug-n");
+                if (h && typeof cd !== "undefined" && cd && Array.isArray(cd.sugs) && !document.querySelector(".s82-bt")) {
+                    const con = cd.sugs.filter(s => s.sug).length, mar = cd.sugs.filter(s => s.sug && s.ok).length;
+                    h.insertAdjacentHTML("afterend", `<div class="s82-bar"><span>Marcadas <b>${mar}</b> de ${con} sugerencias</span><span class="s82-bt"><button type="button" onclick="s82Sug(true)">✓ Todos</button><button type="button" onclick="s82Sug(false)">✕ Ninguno</button></span></div>`);
+                    if (n) n.textContent = `${con} con sugerencia del programa · solo las marcadas se asignan al crear · ${cd.sugs.length - con} quedan por asignar. Tu última elección (Todos o Ninguno) queda para la próxima vez.`;
+                }
+                document.querySelectorAll(".cd-sugs input[type=checkbox]").forEach(x => { if (!x.dataset.s82) { x.dataset.s82 = 1; x.addEventListener("change", () => { const b = document.querySelector(".s82-bar b"); if (b && typeof cd !== "undefined" && cd) b.textContent = cd.sugs.filter(s => s.sug && s.ok).length; }); } });
+            } catch (e) {}
+            return r;
+        };
+    }
+    const css = document.createElement("style");
+    css.textContent = `
+      /* apartados más visibles en Crear día */
+      .eq.cd .eq-sec { background: #1D3F94; color: #fff; font-size: 12.5px; letter-spacing: .6px; padding: 9px 12px; margin: 20px 0 10px; border-left: 6px solid #E31B23; border-radius: 8px; box-shadow: 0 2px 8px rgba(29,63,148,.18); }
+      .eq.cd .eq-sec:first-of-type { margin-top: 8px; }
+      .eq.cd .cdf-t { color: #1D3F94; font-size: 11.5px; background: #EEF2FA; padding: 7px 10px; border-radius: 6px; margin-top: 10px; }
+      .eq.cd .cd-sug-h { background: #FFF4E5; border: 1px solid #F3C58A; padding: 9px 12px; border-radius: 8px; margin-top: 14px; }
+      .s82-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; font-size: 13px; color: #0B1A30; }
+      .s82-bt { display: flex; gap: 6px; }
+      .s82-bt button { min-height: 34px; padding: 0 14px; border-radius: 8px; border: 1px solid #1D3F94; background: #fff; color: #1D3F94; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+      .s82-bt button:hover { background: #1D3F94; color: #fff; }`;
+    document.head.appendChild(css);
 })();
 </script>
 </body>
