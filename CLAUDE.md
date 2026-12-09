@@ -435,3 +435,17 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
 - Excesos (`expVE`) y Eventos (`expEV`): el explorador va arriba del módulo excesos.html (`#expMod`), leyendo lo que ese módulo ya calculó con `window.E58_DATOS()`. `mostrarModulo` llama `expModulo(t)`.
 - Diésel (`expDI`): Flota/Unidad; Rendimiento (km/l por día vs promedio de la flota; abajo = mal) o Litros (por día vs promedio). Carriles: cargas 10 % abajo del promedio y cargas sin medir.
 - Solo un `#expx` a la vez (pintar limpia el otro).
+
+## 5.33 · Notas del 8/dic (capa s81 + app58 + css58 + entrega-turno.html + kilometraje.html + excesos.html)
+- FALLA GRAVE arreglada: al volver a Activas desde Menú/Flota/Indicadores no se pintaba la lista (el ahorro de s70 en `s53PintarLista` comparaba solo el HTML). s81 guarda el primer/último elemento pintado y si ya no están en `#list` fuerza a pintar.
+- Rapidez: `#list .trip{content-visibility:auto}` → con 700 corridas Activas baja de ~250 ms a ~85 ms.
+- Bitácora de cambios: botón «⤢ Ver en grande» (Esc cierra): la tabla ocupa la pantalla; en Flota el marco se estira a lo alto de la ventana.
+- Reportes en computadora: al abrir Reportes se quita la barra de Cambios (`body.s81-sin-camp`, `--s76d:0`); botón «⇤ Ver cambios» en la barra de arriba del módulo. Al salir vuelve.
+- Menú de Reportes: `menuCompacto()` convierte cada grupo en un botón que abre su lista (mismos botones data-tab, mismo orden). Muestra «Reportes · Eventos».
+- Días de la semana (`DSEM`: todos/lv/sab/dom/fin, en sessionStorage `stu58_dsem`): `enRango` ya lo respeta; PU, CP filtran; Diésel mide el odómetro con todas las cargas y solo cuenta las de esos días; KM (`cfg.dsem` en kmRango) y Excesos/Eventos (`cfg.dsem` en excRango) filtran sus días. `llaveRango` incluye DSEM.
+
+## 5.34 · Reporte nuevo «Diésel a fondo» (pestaña DF en Reportes; app58 + css58 + kilometraje.html)
+- `datosDF()`: cargas del periodo + 8 semanas antes (referencia = MEDIANA del rendimiento por odómetro de la flota; NO la de cada unidad, porque el robo constante se escondería en su propio promedio); km por unidad y día con `K58_RESUMEN()` del módulo de Kilometraje (marco oculto `df=1`: kp, kq, kr, horas de switch ≈ duración de viajes sw − km/25); excesos de `E58_DATOS()` (marco oculto).
+- Esperado = km GPS ÷ ref + horas switch × L/h (3.5, Argonne ≈1 gal/h bus) + km en exceso ÷ ref × (km/h de más × 0.8 %, EPA/Cummins). Sin explicar = cargado − esperado. Valores editables en «Cómo se calcula» (localStorage `stu58_dfcfg`).
+- Solo se comparan unidades con cargas Y GPS en el periodo (las demás se nombran en la frase). Sin plan/Monitor: no se muestran km de más.
+- Modos Flota/Unidad/Operador (el diésel no se reparte por ruta). Respeta periodo, días de la semana (DSEM) y el filtro de operador/unidad.

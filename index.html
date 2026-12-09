@@ -9971,7 +9971,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "5.32 · Explorador en todos los reportes: Cambios programados, Excesos, Eventos de manejo y Diésel (además de Kilometraje y Puntualidad)";
+const STU_VERSION = "5.34 · Reporte nuevo «Diésel a fondo»: cargas contra km planeados, km del GPS, excesos y switch encendido, con la calculadora para tabularlo";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10396,7 +10396,7 @@ function renderFlota() {
     if (flotaTab === "turno") {
         const l = document.getElementById("list");
         if (l.querySelector("#flTurno")) return;
-        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=5.30&en=flota"></iframe></div>`;
+        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=5.34&en=flota"></iframe></div>`;
         try { stuTurnosSinVer().forEach(t => stuTurnoEnterado(t.id)); } catch (e) {}
         flTurnoAjustar(); setTimeout(flTurnoAjustar, 300);
         return;
@@ -18865,7 +18865,7 @@ function stuAbrirModulo(clave) {
     caja.className = "modulo-caja";
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.32"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=5.34"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -27184,6 +27184,67 @@ body.pc-view .s78-nav svg { width: 18px; height: 18px; flex: none; }
       .flag-torre:has(.s80-fl) { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; max-width: none !important; height: auto !important; line-height: 1.3; display: inline-block; }`;
     document.head.appendChild(css);
     try { render(); } catch (e) {}
+})();
+// ===================== 5.33 · Capa s81 =====================
+// Nota del modo editor (8/dic): «cuando se vuelve a Activas no se muestra; sale el Menú».
+// Causa: el ahorro de la 5.20 (s70) no volvía a pintar la lista si el HTML de Activas era igual al último,
+// aunque mientras tanto Menú, Flota o Indicadores hubieran usado la misma caja #list.
+// Ahora se guarda qué elementos quedaron pintados: si ya no están en la caja, se vuelve a pintar.
+(function () {
+    if (typeof s53PintarLista !== "function") return;
+    const base = s53PintarLista; // ya trae el ahorro de s70 encima
+    let primero = null, ultimo = null;
+    s53PintarLista = function (html) {
+        const list = document.getElementById("list");
+        const sigue = list && primero && ultimo && primero.parentNode === list && ultimo.parentNode === list && list.firstElementChild === primero;
+        if (!sigue && list) list.innerHTML = ""; // fuerza a pintar de nuevo (s70 ve la caja vacía)
+        const r = base.apply(this, arguments);
+        if (list) { primero = list.firstElementChild; ultimo = list.lastElementChild; }
+        return r;
+    };
+})();
+// Menús más rápidos: con 700 corridas, Activas tardaba ~250 ms en dibujarse. Ahora el navegador solo
+// acomoda las filas que se ven en pantalla (las demás cuando bajas). Medido: ~85 ms. No cambia nada de lo que se ve.
+(function () {
+    const css = document.createElement("style");
+    css.textContent = "#list .trip{content-visibility:auto;contain-intrinsic-size:auto 46px}";
+    document.head.appendChild(css);
+})();
+// Reportes (computadora): al entrar se quita sola la barra de Cambios de la derecha y Reportes usa todo el ancho.
+// Arriba a la derecha queda el botón «Cambios» para abrirla o cerrarla cuando quieras. Al salir de Reportes vuelve sola.
+(function () {
+    const css = document.createElement("style");
+    css.textContent = `
+body.pc-view.s81-sin-camp { --s76d: 0px !important; }
+body.pc-view.s81-sin-camp .panel-campana { display: none !important; }
+.s81-camp { margin-left: 10px; border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.12); color: #fff; font: 700 12.5px Inter, Arial, sans-serif; padding: 5px 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.s81-camp:hover { background: rgba(255,255,255,.22); }
+.s81-camp b { background: #E31B23; color: #fff; font-size: 10.5px; padding: 1px 6px; min-width: 18px; text-align: center; }
+body:not(.pc-view) .s81-camp { display: none; }`;
+    document.head.appendChild(css);
+    const num = () => { try { return campanaCambios().length; } catch (e) { return 0; } };
+    window.s81Camp = function () {
+        const sin = document.body.classList.toggle("s81-sin-camp");
+        const b = document.getElementById("s81Camp"); if (b) b.innerHTML = (sin ? "⇤ Ver cambios" : "⇥ Ocultar cambios") + (sin && num() ? " <b>" + num() + "</b>" : "");
+    };
+    if (typeof stuAbrirModulo === "function") {
+        const o = stuAbrirModulo;
+        stuAbrirModulo = function (clave) {
+            const r = o.apply(this, arguments);
+            try {
+                if (clave === "reportes" && document.body.classList.contains("pc-view")) {
+                    document.body.classList.add("s81-sin-camp");
+                    const barra = document.querySelector("#moduloCaja .modulo-barra");
+                    if (barra && !document.getElementById("s81Camp")) barra.insertAdjacentHTML("beforeend", '<button type="button" class="s81-camp" id="s81Camp" onclick="s81Camp()" title="Abrir o cerrar la barra de cambios">⇤ Ver cambios' + (num() ? " <b>" + num() + "</b>" : "") + "</button>");
+                } else document.body.classList.remove("s81-sin-camp");
+            } catch (e) {}
+            return r;
+        };
+    }
+    if (typeof stuCerrarModulo === "function") {
+        const c = stuCerrarModulo;
+        stuCerrarModulo = function () { document.body.classList.remove("s81-sin-camp"); return c.apply(this, arguments); };
+    }
 })();
 </script>
 </body>

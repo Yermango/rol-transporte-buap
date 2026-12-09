@@ -46,6 +46,8 @@ Autor: **Ing. Germán Pérez Hernández**. Lee esto antes de cambiar algo.
 | 5.30 | s80 (+ kilometraje.html, entrega-turno.html) | Explorador de kilometraje (Flota/Unidad/Ruta/Operador, por hora o por día), «Agregar cambio» arreglado, texto de incidencias visible en Activas |
 | 5.31 | — (app58, css58, kilometraje.html) | Explorador de puntualidad y encierros (Pedrera, Amozoc, CAPU Sur, Terminal STU) |
 | 5.32 | — (app58, css58, excesos.html) | Explorador en Cambios programados, Excesos, Eventos de manejo y Diésel |
+| 5.33 | s81 (+ app58, css58, entrega-turno, kilometraje, excesos) | Activas al regresar, menús rápidos, bitácora en grande, Reportes sin barra de cambios, menú por grupos, días de la semana |
+| 5.34 | — (app58, css58, kilometraje.html) | Reporte nuevo «Diésel a fondo» |
 
 (Las capas anteriores a la s57 ya forman parte de la base.)
 
