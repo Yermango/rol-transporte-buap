@@ -1141,6 +1141,7 @@ function renderCB(){
     <h2>Bitácora de cambios operativos</h2>
     <div class="toolbar">
       <input class="search" id="cbSearch" placeholder="🔎 Buscar unidad, operador, ruta…" value="${esc(UI.cbSearch)}">
+      <button class="btn" data-s533="grande" title="Ver la tabla en toda la pantalla">${document.documentElement.classList.contains('cb-grande')?'⤡ Cerrar pantalla completa':'⤢ Ver en grande'}</button>
       <button class="btn primary" data-act="cbAdd">➕ Agregar cambio</button>
     </div>
   </div>
@@ -2482,6 +2483,33 @@ function s56PintarBarra(){
   tur.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{ const sel=$('#fTurno'); D().turno=TURNOS[k]; if(sel) sel.value=TURNOS[k]; touch(); renderDayStrip(); });
   const P = window.STU_APP; document.getElementById('s56Quien').innerHTML = 'Entrega: <b>' + esc(d.responsable || (P && P.quien ? P.quien() : '')) + '</b>';
 }
+</script>
+<style>
+/* 5.33 · Bitácora de cambios en toda la pantalla (nota del 8/dic: «no se llegan a ver todos los cambios») */
+html.cb-grande #p-cb{position:fixed;inset:0;z-index:900;background:#fff;overflow:auto;padding:14px 18px;margin:0;border-radius:0}
+html.cb-grande #p-cb .tablewrap{max-height:calc(100vh - 230px)!important;min-height:0}
+html.cb-grande #p-cb .sec-h{position:sticky;top:-14px;background:#fff;z-index:5;padding:6px 0}
+html.cb-grande body{overflow:hidden}
+html.en-flota .tablewrap{max-height:max(420px,calc(100vh - 260px))}
+</style>
+<script>
+/* 5.33 · «⤢ Ver en grande»: la tabla de cambios ocupa toda la pantalla (también fuera del marco de Flota). Esc o el mismo botón la cierran. */
+(function(){
+  function marco(){ try{ return window.frameElement||null; }catch(e){ return null; } }
+  function poner(on){
+    document.documentElement.classList.toggle('cb-grande',on);
+    const pc=document.getElementById('p-cb'); if(pc) pc.scrollTop=0; if(on) window.scrollTo(0,0);
+    const f=marco();
+    // el marco se estira a lo alto de la ventana y se sube hasta arriba; al cerrar vuelve a su tamaño
+    if(f){ try{ const w=f.ownerDocument.defaultView;
+      if(on){ f.dataset.s533h=f.style.height||''; const tope=(()=>{ let m=0; f.ownerDocument.querySelectorAll('#appHead,.topbar').forEach(x=>{ const r=x.getBoundingClientRect(), cs=w.getComputedStyle(x); if((cs.position==='sticky'||cs.position==='fixed')&&r.top<=0+2&&r.height<200) m=Math.max(m,r.bottom); }); return m; })();
+        f.style.height=(w.innerHeight-tope)+'px'; f.scrollIntoView({block:'start'}); w.scrollBy(0,-tope); }
+      else { f.style.height=f.dataset.s533h||''; if(typeof w.flTurnoAjustar==='function') w.flTurnoAjustar(); } }catch(e){} }
+    document.querySelectorAll('[data-s533="grande"]').forEach(b=>b.textContent=on?'⤡ Cerrar pantalla completa':'⤢ Ver en grande');
+  }
+  document.addEventListener('click',e=>{ const b=e.target.closest('[data-s533="grande"]'); if(!b) return; e.preventDefault(); e.stopPropagation(); poner(!document.documentElement.classList.contains('cb-grande')); },true);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.documentElement.classList.contains('cb-grande')) poner(false); });
+})();
 </script>
 </body>
 </html>

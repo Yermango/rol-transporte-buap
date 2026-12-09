@@ -1599,6 +1599,9 @@ body.e58 #v-detalle { margin-top: 18px; }
     });
     if (cfg.smart && cfg.smart.aoa && cfg.smart.aoa.length > 1) RAW.smart = { name: cfg.smart.name || 'Monitor', sheets: { Monitor: fechasATexto(cfg.smart.aoa) } };
     rebuild();
+    // 5.33: solo ciertos días de la semana (lo pide Reportes)
+    if (cfg.dsem && cfg.dsem !== 'todos' && DATA) { const v = cfg.dsem, ok = d => { if (!d) return false; const w = new Date(d + 'T12:00:00').getDay(); return v === 'lv' ? w >= 1 && w <= 5 : v === 'sab' ? w === 6 : v === 'dom' ? w === 0 : w === 0 || w === 6; };
+      DATA.events = DATA.events.filter(e => ok(e.date)); DATA.conduccion = (DATA.conduccion || []).filter(e => ok(e.date)); }
     const sel = document.getElementById('fDate');
     const v = cfg.a === cfg.b ? cfg.a : '';
     if (![...sel.options].some(o => o.value === v)) sel.insertAdjacentHTML('afterbegin', `<option value="${v}">${v || 'Todas'}</option>`);

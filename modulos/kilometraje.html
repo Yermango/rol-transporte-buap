@@ -2671,7 +2671,18 @@ body.k58 label.toggle { pointer-events: none; opacity: .65; }
   renderDay = function () { const r = rdOrig.apply(this, arguments); try { decorar(); } catch (e) { console.error(e); } return r; };
 
   /* cfg = { a, b, W: { name, aoa } | null, S: { name, aoa } | null, mon: { 'AAAA-MM-DD': { nombre, hojas } }, inc: [...], publicar: bool } */
-  window.kmRango = async function (cfg) {
+  // 5.34 · Resumen por unidad y día para «Diésel a fondo» (Reportes): km planeados, corridas hechas, GPS y horas de switch
+window.K58_RESUMEN = function () {
+  const d = S.day; if (!d) return [];
+  const dias = d.rango ? (d.Ds || []).map(D => [D, d.porDiaObj[D]]).filter(x => x[1]) : [[d.D, d]];
+  const out = [];
+  dias.forEach(([D, dd]) => dd.units.forEach(U => {
+    const swT = (U.trips || []).filter(t => t.sw), swH = swT.reduce((s, t) => s + Math.max(0, (isFinite(t.dur) ? t.dur : 0) - (t.km || 0) / 25), 0);
+    out.push({ D, u: String(U.u), op: U.op || '', kp: U.kp || 0, kq: U.kq || 0, kr: U.kr, swH, swKm: swT.reduce((s, t) => s + (t.km || 0), 0) });
+  }));
+  return out;
+};
+window.kmRango = async function (cfg) {
     await puenteListo();
     S.sample = false; INC = cfg.inc || []; window.K58_INC = INC;   // 5.30: el explorador también muestra las incidencias de Activas
     for (const P of ['W', 'S']) {
@@ -2680,7 +2691,9 @@ body.k58 label.toggle { pointer-events: none; opacity: .65; }
       else S.files[P] = null;
     }
     const conGps = D => ['W', 'S'].some(k => S.files[k] && S.files[k].days && S.files[k].days[D]);
-    const L = listaDias(cfg.a, cfg.b).filter(conGps);
+    // 5.33: Reportes puede pedir solo ciertos días de la semana (lunes a viernes, sábados, domingos o fin de semana)
+    const dsOk = D => { const v = cfg.dsem || 'todos'; if (v === 'todos') return true; const w = new Date(D + 'T12:00:00').getDay(); return v === 'lv' ? w >= 1 && w <= 5 : v === 'sab' ? w === 6 : v === 'dom' ? w === 0 : w === 0 || w === 6; };
+    const L = listaDias(cfg.a, cfg.b).filter(conGps).filter(dsOk);
     if (!L.length) {
       S.day = null; show('dia');
       document.getElementById('kpis').innerHTML = '<div class="k58-vacio" style="grid-column:1/-1">No hay kilometraje subido entre el ' + dmy(cfg.a) + ' y el ' + dmy(cfg.b) + '. Súbelo en Reportes › Archivos.</div>';

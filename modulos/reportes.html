@@ -275,6 +275,58 @@ tr.s78ok td { background: #E1F5EE !important; transition: background .6s; }
 @media (max-width:820px){.exp-grid{grid-template-columns:1fr}.exp-side{border-left:0;padding-left:0;border-top:1px solid #E6EBF2;padding-top:10px}}
 @media (prefers-reduced-motion:reduce){.expc *{animation:none!important;transition:none!important}}
 
+/* 5.33 · Menú de Reportes compacto: un botón por grupo que abre su lista */
+#tabs.mc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+#tabs.mc .grupo:not(.s59f){position:relative;margin:0;padding:0;border:0!important;background:none}
+#tabs.mc .grupo:not(.s59f) > .t,#tabs.mc .grupo:not(.s59f) > .tabs{display:none}
+#tabs.mc .mc-h{display:inline-flex;align-items:center;gap:8px;border:1px solid #CCD6E6;background:#fff;padding:9px 14px;font:600 13.5px Inter,Arial,sans-serif;color:#1D3F94;cursor:pointer;transition:background .2s,border-color .2s}
+#tabs.mc .mc-h:hover{border-color:#1D3F94}
+#tabs.mc .grupo.mc-on .mc-h{background:#1D3F94;color:#fff;border-color:#1D3F94}
+#tabs.mc .mc-a{font-weight:500;opacity:.85}#tabs.mc .mc-a::before{content:"·";margin-right:6px}
+#tabs.mc .mc-f{font-size:11px;transition:transform .2s}
+#tabs.mc .grupo.abierto .mc-f{transform:rotate(180deg)}
+#tabs.mc .grupo.abierto > .t{display:block;position:absolute;top:calc(100% + 4px);left:0;z-index:61;background:#fff;border:1px solid #CCD6E6;border-bottom:0;padding:10px 14px 2px;min-width:280px;margin:0;white-space:nowrap}
+#tabs.mc .grupo.abierto > .tabs{display:flex;flex-direction:column;align-items:stretch;gap:2px;position:absolute;top:calc(100% + 30px);left:0;z-index:60;background:#fff;border:1px solid #CCD6E6;border-top:0;box-shadow:0 14px 30px rgba(15,30,74,.16);padding:4px 6px 8px;min-width:280px;animation:mcIn .18s ease both}
+#tabs.mc .grupo.abierto > .tabs button{justify-content:flex-start;width:100%;text-align:left}
+#tabs.mc .s59f{flex:1;min-width:300px;margin:0;padding:6px 10px}
+#tabs.mc .s59f > .t{display:none}
+@keyframes mcIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (max-width:700px){#tabs.mc .s59f{flex-basis:100%}}
+/* 5.33 · Días de la semana */
+select.dsem{font:600 13px Inter,Arial,sans-serif;border:1px solid #CCD6E6;background:#fff;color:#1D3F94;padding:9px 10px;height:40px;cursor:pointer}
+select.dsem.on{background:#1D3F94;color:#fff;border-color:#1D3F94}
+
+/* 5.34 · Diésel a fondo (mismo estilo que los exploradores) */
+.dfx{padding:14px 16px;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.df-r{color:#D2402A;font-weight:700}.df-g{color:#1F8A4C;font-weight:700}
+.df-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 12px}
+.df-alerta{border-color:#F1B5AA!important;background:#FFF7F5}
+.df-card{border:1px solid #E6EBF2;padding:12px 14px;margin-bottom:12px;background:#fff;animation:expIn .4s ease both}
+.df-card h4{margin:0 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#1D3F94}
+.df-card p.mut{margin:0 0 8px;font-size:12px}
+.df-card svg{display:block;width:100%;overflow:visible}
+.df-dos{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}.df-dos .df-card{margin-bottom:12px}
+.df-up{transform-box:fill-box;transform-origin:bottom;animation:dfUp .6s cubic-bezier(.3,1.2,.5,1) both}
+.df-pop{animation:expIn .45s ease both}
+.df-dib{stroke-dasharray:1;stroke-dashoffset:1;animation:dfDib 1s .4s forwards}
+@keyframes dfUp{from{transform:scaleY(0)}to{transform:none}}
+@keyframes dfDib{to{stroke-dashoffset:0}}
+.df-calc{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px}
+.df-calc label{display:block;font-size:11.5px;color:#5B6B80;margin:8px 0 3px;font-weight:600}
+.df-calc input{width:100%;font:700 15px Inter,Arial,sans-serif;color:#0E7490;border:1px solid #DCE3ED;padding:7px 9px}
+.df-calc small{display:block;font-size:11px;color:#5B6B80;margin-top:3px;line-height:1.4}
+.df-paso{display:grid;grid-template-columns:26px minmax(0,1fr) 120px;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid #EEF0F3;animation:expIn .35s ease both}
+.df-n{width:24px;height:24px;display:grid;place-items:center;background:#1D3F94;color:#fff;font-size:12px}
+.df-q{font-weight:600}.df-f{font-size:11.5px;color:#5B6B80;font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.df-v{text-align:right;font-size:15px;font-weight:700}.df-paso.tot{background:#F4F7FC}.df-paso.mal .df-v{color:#D2402A}
+.df-tw{max-height:420px;overflow:auto;border:1px solid #E6EBF2}
+.df-t{width:100%;border-collapse:collapse;font-size:12.5px}.df-t th{position:sticky;top:0;background:#1D3F94;color:#fff;font-size:11px;padding:7px 8px;text-align:right}
+.df-t th:first-child,.df-t td:first-child,.df-t .l{text-align:left}.df-t td{padding:6px 8px;border-bottom:1px solid #EEF0F3;text-align:right}.df-t td.c,.df-t th.c{text-align:center}
+.df-t tbody tr{animation:expIn .35s ease both;cursor:pointer}.df-t tbody tr:hover td{background:#F5F8FD}
+.df-sen{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;margin:1px;background:#FDE8E4;color:#9C2A17}
+@media (max-width:900px){.df-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.df-dos,.df-calc{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.dfx *{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -412,8 +464,13 @@ const S = (() => {
   let tab = "PU"; try { tab = sessionStorage.getItem("stu58_tab") || "PU"; } catch (e) {}
   return { tab, per: "dia", rangos: { r }, orden: {}, pf: "todas", pq: "", pm: "", of: "todas", selA: null, subidas: [], verResp: false };
 })();
-const enRango = d => !!d && d >= S.rangos.r[0] && d <= S.rangos.r[1];
-const llaveRango = () => S.rangos.r.join("|");
+/* 5.33 · Qué días de la semana cuentan en todos los reportes: todos, lunes a viernes, solo sábados, solo domingos o fin de semana */
+const DSEM_OP = [["todos", "Todos los días"], ["lv", "Lunes a viernes"], ["sab", "Solo sábados"], ["dom", "Solo domingos"], ["fin", "Sábado y domingo"]];
+let DSEM = (() => { try { const v = sessionStorage.getItem("stu58_dsem"); return DSEM_OP.some(x => x[0] === v) ? v : "todos"; } catch (e) { return "todos"; } })();
+const diaOk = d => { if (DSEM === "todos" || !d) return true; const w = new Date(String(d).slice(0, 10) + "T12:00:00").getDay(); return DSEM === "lv" ? w >= 1 && w <= 5 : DSEM === "sab" ? w === 6 : DSEM === "dom" ? w === 0 : w === 0 || w === 6; };
+const enRango0 = d => !!d && d >= S.rangos.r[0] && d <= S.rangos.r[1];
+const enRango = d => enRango0(d) && diaOk(d);
+const llaveRango = () => S.rangos.r.join("|") + "|" + DSEM;
 const diasRango = () => { const o = []; for (let d = S.rangos.r[0]; d <= S.rangos.r[1] && o.length < 400; d = calMas(d, 1)) o.push(d); return o; };
 const txtRango = () => S.rangos.r[0] === S.rangos.r[1] ? "del " + corto(S.rangos.r[0]) : "del " + corto(S.rangos.r[0]) + " al " + corto(S.rangos.r[1]);
 const PERS = { dia: "día", semana: "semana", mes: "mes" };
@@ -690,7 +747,7 @@ function marcoOculto(nombre, q, listo) {
     const k = nombre + q;
     if (MARCOS[k] && MARCOS[k]._w) return ok(MARCOS[k]._w);
     const fr = document.createElement("iframe");
-    fr.src = nombre + ".html?" + q + "&v=5.32"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
+    fr.src = nombre + ".html?" + q + "&v=5.34"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
     fr.style.cssText = "position:fixed;left:-10000px;top:0;width:1300px;height:900px;border:0;visibility:hidden";
     const t = setTimeout(() => mal(new Error("el módulo " + nombre + " no cargó")), 45000);
     fr.onload = async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !listo(w); i++) await espera(100); clearTimeout(t); if (!listo(w)) return mal(new Error("el módulo " + nombre + " no está listo")); fr._w = w; ok(w); };
@@ -813,13 +870,13 @@ async function cfgExcesos(a, b, publicar) {
   const dias = [...new Set([vw, vs, ew, es].filter(Boolean).flatMap(x => x.dias))].sort();
   const sm = smartUnido(await monitoresDe(dias));
   const t = x => x && { name: x.name, aoa: x.aoa, hoja: x.hoja };
-  return { a, b, titulo: a === b ? "" : "del " + corto(a) + " al " + corto(b), webfleet: t(vw), samsara: t(vs), conduccion: t(ew), conduccionSS: t(es), smart: sm, publicar };
+  return { a, b, titulo: (a === b ? "" : "del " + corto(a) + " al " + corto(b)) + (!publicar && DSEM !== "todos" ? " · " + (DSEM_OP.find(x => x[0] === DSEM) || ["", ""])[1].toLowerCase() : ""), webfleet: t(vw), samsara: t(vs), conduccion: t(ew), conduccionSS: t(es), smart: sm, publicar, dsem: publicar ? "todos" : DSEM };
 }
 async function cfgKm(a, b, publicar) {
   const [kw, ks] = await Promise.all([rangoDe("KW", a, b), rangoDe("KS", a, b)]);
   const dias = [...new Set([kw, ks].filter(Boolean).flatMap(x => x.dias))].sort();
   let inc = []; try { inc = R58.incidencias(a, b); } catch (e) {}
-  return { a, b, W: kw && { name: kw.name, aoa: kw.aoa }, S: ks && { name: ks.name, aoa: ks.aoa }, mon: await monitoresDe(dias), inc, publicar };
+  return { a, b, W: kw && { name: kw.name, aoa: kw.aoa }, S: ks && { name: ks.name, aoa: ks.aoa }, mon: await monitoresDe(dias), inc, publicar, dsem: publicar ? "todos" : DSEM, dsemTxt: (DSEM_OP.find(x => x[0] === DSEM) || ["", ""])[1] };
 }
 async function publicarExcesos(dias) {
   try { const w = await marcoOculto("excesos", "integrado=1&rango=1&carga=1", w => w.E58_LISTO && typeof w.excRango === "function"); await w.excRango(await cfgExcesos(dias[0], dias[dias.length - 1], true)); }
@@ -1149,6 +1206,7 @@ async function expModulo(t) {
 
 async function vistaPU() {
   let D = await datos("PU", datosPU); const idx = D.idx;
+  if (DSEM !== "todos") D = Object.assign({}, D, { dias: D.dias.filter(diaOk), filas: D.filas.filter(x => diaOk(x.d)) }); // 5.33
   try { EXP.cfg = expPU(D); } catch (e) { console.error(e); EXP.cfg = null; } // 5.31
   let tot = 0, ok = 0, g = 0, sr = 0; const rut = {}, op = {}, uni = {}, hr = {};
   D.dias.forEach(d => { const R = idx[d]; tot += R.tot; ok += R.ok; g += R.g || 0; sr += R.sinReg || 0;
@@ -1205,15 +1263,197 @@ function leerDiesel(aoa) {
     out.push({ d, h, u, l: +r[ci.l] || 0, km: +r[ci.km] || 0, imp: +r[ci.imp] || 0, pr: +r[ci.pre] || 0, tk: r[ci.tk] == null ? "" : String(r[ci.tk]).replace(/\.0$/, "") }); }
   return out;
 }
+/* =====================================================================
+   5.34 · DIÉSEL A FONDO — ¿dónde se va el diésel?
+   Junta por unidad y día: litros cargados (Diésel), km planeados y corridas hechas (Monitor/plan), km del GPS y
+   switch encendido (Kilometraje) y excesos (Excesos). Esperado = km GPS ÷ rendimiento de referencia
+   + horas de switch × L/h + km en exceso ÷ rendimiento × (km/h de más × %). Sin explicar = cargado − esperado.
+   Referencia = mediana del rendimiento de la flota en las 8 semanas anteriores (por odómetro). No cambia ningún otro reporte.
+   ===================================================================== */
+const DF = { modo: "flota", sel: {}, cfg: null, M: null };
+const DF_CFG0 = { rend: 0, ralenti: 3.5, pct: 0.8, umbral: 5 };
+function dfCfg() { if (!DF.cfg) { try { DF.cfg = Object.assign({}, DF_CFG0, JSON.parse(localStorage.getItem("stu58_dfcfg") || "{}")); } catch (e) { DF.cfg = Object.assign({}, DF_CFG0); } } return DF.cfg; }
+function dfGuardarCfg() { try { localStorage.setItem("stu58_dfcfg", JSON.stringify(DF.cfg)); } catch (e) {} }
+async function dfModulo(nombre, q, listo, correr) { const w = await marcoOculto(nombre, q, listo); await correr(w); return w; }
+async function datosDF() {
+  const [a, b] = S.rangos.r;
+  // 1) cargas del periodo y de las 8 semanas anteriores (para la referencia)
+  const a8 = calMas(a, -56), x8 = await rangoDe("DI", a8, b), L8 = x8 ? leerDiesel(x8.aoa) : [];
+  const porU = {}; L8.forEach(x => (porU[x.u] = porU[x.u] || []).push(x));
+  const rendU = {}, deltas = {}; Object.keys(porU).forEach(u => { const l = porU[u].sort((p, q) => (p.d + p.h).localeCompare(q.d + q.h)); let km = 0, lt = 0;
+    l.forEach((x, i) => { const dk = i ? x.km - l[i - 1].km : null; x._dk = dk; const ok = dk > 0 && dk <= 1500 && x.l > 0 && dk / x.l >= 1 && dk / x.l <= 8; if (ok && x.d < a) { km += dk; lt += x.l; } });
+    rendU[u] = lt > 50 ? km / lt : null; });
+  const rs = Object.values(rendU).filter(Boolean).sort((p, q) => p - q), med = rs.length ? rs[Math.floor(rs.length / 2)] : null;
+  const cargas = L8.filter(x => enRango(x.d));
+  // 2) km por unidad y día (módulo de Kilometraje) y 3) excesos (módulo de Excesos), calculados aparte sin tocar sus pestañas
+  let km = [], ev = [];
+  try { const w = await dfModulo("kilometraje", "integrado=1&rango=1&carga=1&df=1", w => w.K58_LISTO && typeof w.kmRango === "function", async w => w.kmRango(await cfgKm(a, b, false))); km = (w.K58_RESUMEN ? w.K58_RESUMEN() : []).filter(r => enRango(r.D)); } catch (e) { console.error(e); }
+  try { const w = await dfModulo("excesos", "integrado=1&rango=1&carga=1&df=1", w => w.E58_LISTO && typeof w.excRango === "function", async w => w.excRango(await cfgExcesos(a, b, false))); const D = w.E58_DATOS ? w.E58_DATOS() : null; ev = D ? (D.events || []).filter(e => e.esExceso && enRango(e.date)) : []; } catch (e) { console.error(e); }
+  return { cargas, km, ev, rendU, med };
+}
+async function vistaDF() {
+  const D = await datos("DF", datosDF), C = dfCfg();
+  if (!D.cargas.length && !D.km.length) return cab("DF") + filTxt() + '<div class="c vacio">Para este reporte se necesitan el diésel y el kilometraje del periodo ' + txtRango() + '. Súbelos en <b>Archivos</b>.</div>';
+  DF.D = D; DF.ref = C.rend > 0 ? C.rend : (D.med || 3.3);
+  // filas por unidad y día
+  const fila = {}, F = (d, u) => fila[d + "|" + u] || (fila[d + "|" + u] = { D: d, u: String(u), op: "", plan: 0, gps: 0, swH: 0, exc: 0, excKm: 0, sobreKm: 0, car: 0, cargas: 0, cs: [] });
+  D.km.forEach(r => { const x = F(r.D, r.u); x.op = r.op || x.op; x.plan += r.kq > 0 ? r.kq : r.kp; x.gps += r.kr || 0; x.swH += r.swH || 0; });
+  D.ev.forEach(e => { const x = F(e.date, e.unit); x.exc++; const dk = e.dist > 0 ? e.dist : .8; x.excKm += dk; x.sobreKm += Math.max(0, e.exceso || 0) * dk; if (!x.op && e.op && e.op !== "Sin operador") x.op = e.op; });
+  D.cargas.forEach(c => { const x = F(c.d, c.u); x.car += c.l; x.cargas++; x.cs.push(c); });
+  let rows = Object.values(fila);
+  // solo se comparan las unidades que tienen cargas Y km del GPS en el periodo (si no, el «sin explicar» sale falso)
+  const tot = {}; rows.forEach(r => { const t = tot[r.u] = tot[r.u] || { car: 0, gps: 0 }; t.car += r.car; t.gps += r.gps; });
+  DF.fuera = { sinCarga: Object.keys(tot).filter(u => tot[u].gps > 0 && !tot[u].car).sort(), sinGps: Object.keys(tot).filter(u => tot[u].car > 0 && !tot[u].gps).sort() };
+  rows = rows.filter(r => tot[r.u].car > 0 && tot[r.u].gps > 0);
+  if (filActivo()) rows = rows.filter(r => fOk([r.u], [r.op]));
+  DF.rows = rows; DF.dias = [...new Set(rows.map(r => r.D))].sort();
+  return cab("DF") + filTxt() + '<div class="c dfx" id="dfx"><div class="mut" style="padding:20px">Preparando…</div></div>';
+}
+/* ---- cuentas ---- */
+function dfSuma(L) {
+  const C = dfCfg(), R = DF.ref, t = { plan: 0, gps: 0, swH: 0, exc: 0, excKm: 0, sobreKm: 0, car: 0, cargas: 0 };
+  L.forEach(r => { t.plan += r.plan; t.gps += r.gps; t.swH += r.swH; t.exc += r.exc; t.excKm += r.excKm; t.sobreKm += r.sobreKm; t.car += r.car; t.cargas += r.cargas; });
+  t.sobre = t.excKm ? t.sobreKm / t.excKm : 0;
+  t.lPlan = t.plan / R; t.lGps = t.gps / R; t.lKm = (t.gps - t.plan) / R; t.lSw = t.swH * C.ralenti; t.lExc = t.excKm / R * Math.min(.5, t.sobre * C.pct / 100);
+  t.lEsp = t.lGps + t.lSw + t.lExc; t.sin = t.car - t.lEsp; t.rend = t.car ? t.gps / t.car : null; t.pc = t.car ? t.sin / t.car * 100 : 0; return t;
+}
+function dfFiltro() { const m = DF.modo, s = DF.sel[m]; return m === "unidad" ? DF.rows.filter(r => r.u === s) : m === "op" ? DF.rows.filter(r => r.op === s) : DF.rows; }
+function dfPorUnidad(L) { const m = {}; L.forEach(r => (m[r.u] = m[r.u] || []).push(r)); return Object.entries(m).map(([u, rs]) => Object.assign({ u, op: (rs.find(r => r.op) || {}).op || "", rs }, dfSuma(rs))).filter(x => x.car > 0 || x.gps > 0).sort((p, q) => q.sin - p.sin); }
+function dfSenales(x) {
+  const s = [], cs = DF.rows.filter(r => r.u === x.u).flatMap(r => r.cs).sort((p, q) => (p.d + p.h).localeCompare(q.d + q.h));
+  if (cs.some((c, i) => i && c.d === cs[i - 1].d)) s.push("2 cargas el mismo día");
+  if (cs.some(c => c._dk != null && c._dk >= 0 && c._dk < 10 && c.l > 15)) s.push("carga sin km desde la anterior");
+  const ru = DF.D.rendU[x.u]; if (ru && DF.ref && ru < DF.ref * .9) s.push("rinde " + Math.round((1 - ru / DF.ref) * 100) + " % menos que la flota");
+  if (x.pc > dfCfg().umbral && x.exc < 3 && x.swH < 1) s.push("sobra diésel sin excesos ni switch");
+  if (x.exc >= 10) s.push("muchos excesos");
+  if (x.swH >= 2) s.push("switch encendido");
+  return s;
+}
+/* ---- dibujo ---- */
+const DFC = { car: "#0E7490", gps: "#1D3F94", plan: "#5B6170", sin: "#D2402A", exc: "#E31B23", sw: "#7C5CD6" };
+function dfMontar() {
+  const el = $("dfx"); if (!el || !DF.rows) return;
+  const m = DF.modo, us = [...new Set(DF.rows.map(r => r.u))].sort(), ops = [...new Set(DF.rows.map(r => r.op).filter(Boolean))].sort();
+  if (m === "unidad" && !us.includes(DF.sel.unidad)) DF.sel.unidad = dfPorUnidad(DF.rows)[0] ? dfPorUnidad(DF.rows)[0].u : us[0];
+  if (m === "op" && !ops.includes(DF.sel.op)) DF.sel.op = ops[0];
+  const L = dfFiltro(), T = dfSuma(L), PU = dfPorUnidad(L), PUf = dfPorUnidad(DF.rows), C = dfCfg();
+  const quien = m === "flota" ? "La flota" : m === "unidad" ? "La " + DF.sel.unidad : DF.sel.op;
+  const top = PU.filter(x => x.sin > 0 && x.pc > C.umbral).slice(0, 3), sumTop = top.reduce((s, x) => s + x.sin, 0);
+  let fr = "<b>" + esc(quien) + "</b> cargó <b>" + n0(T.car) + " L</b> " + esc(txtRango()) + ". Por los km del GPS (sumando switch encendido y excesos) se esperaban <b>" + n0(T.lEsp) + " L</b>: " +
+    (T.pc > C.umbral ? '<span class="df-r">sobran ' + n0(T.sin) + " L (" + n1(T.pc) + " %) que nada explica</span>" : T.sin > 0 ? "sobran " + n0(T.sin) + " L (" + n1(T.pc) + ' %), <span class="df-g">dentro de lo normal</span>' : '<span class="df-g">cuadra</span>') + ".";
+  if (T.rend) fr += " Rindió <b>" + n1(T.rend) + " km/l</b> (referencia " + n1(DF.ref) + ").";
+  if (m === "flota" && top.length && T.sin > 0) fr += " " + (top.length > 1 ? "Las" : "La") + " <b>" + top.map(x => x.u).join(", ") + "</b> " + (top.length > 1 ? "explican" : "explica") + " " + n0(Math.min(100, sumTop / T.sin * 100)) + " % de lo que sobra.";
+  if (T.plan > 0 && T.gps - T.plan > 50) fr += " Se recorrieron " + n0(T.gps - T.plan) + " km de más que lo planeado (" + n0(T.lKm) + " L).";
+  if (!T.plan) fr += ' <span class="mut">No hay plan ni Monitor de estas fechas: no se pueden comparar los km planeados.</span>';
+  const fu = DF.fuera || { sinCarga: [], sinGps: [] };
+  if (fu.sinCarga.length || fu.sinGps.length) fr += '<br><span class="mut" style="font-size:12.5px">No se comparan (les falta un dato): ' + (fu.sinCarga.length ? fu.sinCarga.length + " con km pero sin cargas de diésel (" + fu.sinCarga.slice(0, 8).join(", ") + (fu.sinCarga.length > 8 ? "…" : "") + ")" : "") + (fu.sinCarga.length && fu.sinGps.length ? " · " : "") + (fu.sinGps.length ? fu.sinGps.length + " con cargas pero sin GPS (" + fu.sinGps.slice(0, 8).join(", ") + (fu.sinGps.length > 8 ? "…" : "") + ")" : "") + ".</span>";
+  const K = [["Litros cargados", DFC.car, n0(T.car), T.cargas + " cargas"], ["Esperado", DFC.gps, n0(T.lEsp), "km GPS + switch + excesos"], ["Sin explicar", DFC.sin, '<span class="' + (T.pc > C.umbral ? "df-r" : "") + '">' + (T.sin >= 0 ? "+" : "") + n0(T.sin) + "</span>", n1(T.pc) + " % de lo cargado", T.pc > C.umbral], ["Rendimiento", DFC.car, T.rend ? n1(T.rend) : "—", "km/l · referencia " + n1(DF.ref)],
+    ["Km planeados", DFC.plan, T.plan ? n0(T.plan) : "—", T.plan ? "corridas" : "falta el plan o Monitor"], ["Km GPS", DFC.gps, n0(T.gps), T.plan ? (T.gps - T.plan >= 0 ? "+" : "") + n0(T.gps - T.plan) + " km vs. plan" : "lo que marcó"], ["Excesos", DFC.exc, n0(T.exc), n1(T.excKm) + " km en exceso ≈ " + n1(T.lExc) + " L"], ["Switch encendido", DFC.sw, n1(T.swH) + " h", "≈ " + n0(T.lSw) + " L sin moverse"]];
+  const sel = m === "flota" ? '<span class="exp-pk"><span class="mut">Viendo</span> <b>Toda la flota</b></span>' : '<select class="exp-sel" id="dfSel">' + (m === "unidad" ? us : ops).map(v => '<option' + (v === DF.sel[m] ? " selected" : "") + ">" + esc(v) + "</option>").join("") + "</select>";
+  el.innerHTML = '<div class="exp-top"><b class="exp-tit">Diésel a fondo</b><div class="exp-seg">' + [["flota", "Flota"], ["unidad", "Unidad"], ["op", "Operador"]].map(([k, l]) => '<button type="button" data-dfm="' + k + '" class="' + (m === k ? "on" : "") + '">' + l + "</button>").join("") + "</div>" + sel + '<span class="exp-sp"></span><span class="mut" style="font-size:12px">El diésel no se puede repartir por ruta: se ve por unidad u operador.</span></div>' +
+    '<div class="exp-frase">' + fr + "</div>" +
+    '<div class="df-kpis">' + K.map(([l, c, v, s, a], i) => '<div class="exp-k' + (a ? " df-alerta" : "") + '" style="animation-delay:' + i * 40 + 'ms"><div class="exp-kl"><i style="background:' + c + '"></i>' + l + '</div><div class="exp-kv">' + v + '</div><div class="exp-ks">' + s + "</div></div>").join("") + "</div>" +
+    '<div class="df-card"><h4>Día por día: diésel cargado contra lo que se esperaba</h4><p class="mut">Barras = litros cargados. Línea = lo esperado por los km del GPS (más switch y excesos). Punteada = lo esperado por los km planeados. Círculos = excesos. Ojo: se carga un día y se gasta en varios, por eso mira la semana completa.</p><div style="position:relative"><svg id="dfG1"></svg><div class="exp-tt" id="dfT1"></div></div>' +
+    '<div class="exp-leg"><span><i style="background:' + DFC.car + '"></i>Litros cargados</span><span><i style="background:' + DFC.gps + ';height:2px"></i>Esperado por km GPS</span><span><i style="border-top:2px dashed ' + DFC.plan + ';height:0"></i>Esperado por km planeados</span><span><i style="background:#F9D9D2"></i>Sin explicar</span><span><i style="background:' + DFC.exc + ';width:9px;height:9px;border-radius:50%"></i>Excesos</span></div></div>' +
+    '<div class="df-dos"><div class="df-card"><h4>¿De dónde salen los litros de más?</h4><p class="mut">De lo planeado a lo cargado, paso por paso. Lo rojo es lo que nada explica.</p><svg id="dfG2"></svg></div>' +
+    '<div class="df-card"><h4>Unidades: ¿cuál revisar?</h4><p class="mut">Derecha = rinde menos. Arriba = más litros sin explicar. Tamaño = litros cargados. Toca una para verla sola.</p><div style="position:relative"><svg id="dfG3"></svg><div class="exp-tt" id="dfT3"></div></div></div></div>' +
+    '<div class="df-card"><h4>Cómo se calcula · tabúlalo tú</h4><p class="mut">Cambia los números y todo el reporte se vuelve a calcular (se guardan en este equipo).</p><div class="df-calc"><div>' +
+    '<label>Rendimiento de referencia (km por litro)</label><input id="dfcRend" type="number" step="0.05" value="' + (C.rend > 0 ? C.rend : "") + '" placeholder="' + (DF.D.med ? n1(DF.D.med) + " (automático)" : "3.3") + '"><small>Vacío = automático: la mediana de la flota en las 8 semanas anteriores' + (DF.D.med ? " (" + n1(DF.D.med) + " km/l)" : "") + ".</small>" +
+    '<label>Switch encendido sin moverse (litros por hora)</label><input id="dfcRal" type="number" step="0.1" value="' + C.ralenti + '"><small>Un autobús en ralentí gasta casi 1 galón (≈3.8 L) por hora (Argonne). Con aire, más.</small>' +
+    '<label>Extra por cada km/h arriba del límite (%)</label><input id="dfcPct" type="number" step="0.1" value="' + C.pct + '"><small>Regla de camiones: 1 milla/h de más ≈ 0.1 mpg menos (EPA, Cummins). Solo en los km del exceso.</small>' +
+    '<label>Avisar si sobra más de (%)</label><input id="dfcUmb" type="number" step="0.5" value="' + C.umbral + '"><small>Abajo de esto es error normal de tickets y GPS.</small></div><div id="dfPasos"></div></div></div>' +
+    '<div class="df-card"><h4>Litros sin explicar por unidad y día</h4><p class="mut">Rojo fuerte = mucho diésel sin explicar. Si se repite todos los días en la misma unidad, puede ser gota a gota.</p><div id="dfHeat" class="df-tw"></div></div>' +
+    '<div class="df-card"><h4>Ranking de unidades</h4><p class="mut">Toca una unidad para ver todo solo de ella. Las señales indican dónde mirar; no prueban robo.</p><div id="dfTabla" class="df-tw"></div></div>';
+  dfPasos(T); dfG1(L); dfG2(T); dfG3(PUf); dfHeat(PU.length ? PU : PUf); dfTabla(PU);
+}
+function dfPasos(T) {
+  const C = dfCfg(), q = (n, t, f, v, c) => '<div class="df-paso ' + (c || "") + '"><b class="df-n">' + n + '</b><div><div class="df-q">' + t + '</div><div class="df-f">' + f + '</div></div><div class="df-v">' + v + "</div></div>";
+  $("dfPasos").innerHTML = q(1, "Litros por los km del GPS", "km GPS ÷ rendimiento = " + n0(T.gps) + " ÷ " + n1(DF.ref), n0(T.lGps) + " L") +
+    q(2, "Litros por switch encendido", "horas sin moverse × L por hora = " + n1(T.swH) + " × " + n1(C.ralenti), "+" + n1(T.lSw) + " L") +
+    q(3, "Litros por excesos", "km en exceso ÷ rendimiento × (km/h de más × %) = " + n1(T.excKm) + " ÷ " + n1(DF.ref) + " × (" + n0(T.sobre) + " × " + C.pct + " %)", "+" + n1(T.lExc) + " L") +
+    q(4, "Lo que se esperaba gastar", "paso 1 + paso 2 + paso 3", n0(T.lEsp) + " L", "tot") + q(5, "Lo que se cargó", "suma de los tickets de diésel", n0(T.car) + " L") +
+    q(6, "Litros sin explicar", "paso 5 − paso 4", (T.sin >= 0 ? "+" : "") + n0(T.sin) + " L", T.pc > C.umbral ? "mal tot" : "tot") +
+    q(7, "¿Es mucho?", "paso 6 ÷ paso 5 = " + n1(T.pc) + " % (avisa arriba de " + C.umbral + " %)", T.pc > C.umbral ? "REVISAR" : "normal", T.pc > C.umbral ? "mal" : "");
+}
+function dfAncho(id) { const s = $(id); return Math.max(480, Math.min(1400, Math.round((s && s.parentNode.clientWidth) || 900))); }
+function dfG1(L) {
+  const sv = $("dfG1"), W = dfAncho("dfG1"), H = 220, L0 = 52, ds = DF.dias, n = ds.length || 1, bw = (W - L0 - 20) / n;
+  const dd = ds.map(d => dfSuma(L.filter(r => r.D === d))), mx = Math.max(1, ...dd.map(t => Math.max(t.car, t.lEsp, t.lPlan))) * 1.15, Y = v => 14 + H - Math.max(0, v) / mx * H, X = i => L0 + bw * i + bw / 2, mE = Math.max(3, ...dd.map(t => t.exc));
+  let s = '<g class="exp-ax">'; for (let k = 0; k <= 4; k++) { const v = mx / 1.15 * k / 4; s += '<line x1="' + L0 + '" x2="' + (W - 18) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (L0 - 6) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + n0(v) + "</text>"; } s += '<text x="' + L0 + '" y="6">litros</text></g>';
+  const every = Math.max(1, Math.ceil(n / 16));
+  dd.forEach((t, i) => { const w = Math.max(3, bw * .56), x = X(i) - w / 2; s += '<rect class="df-up" style="animation-delay:' + Math.min(i * 40, 700) + 'ms" x="' + x + '" y="' + Y(t.car) + '" width="' + w + '" height="' + (Y(0) - Y(t.car)) + '" fill="' + DFC.car + '" opacity=".85"/>';
+    if (t.car > t.lEsp) s += '<rect class="df-up" style="animation-delay:' + Math.min(i * 40 + 300, 1000) + 'ms" x="' + x + '" y="' + Y(t.car) + '" width="' + w + '" height="' + (Y(t.lEsp) - Y(t.car)) + '" fill="#F9D9D2" stroke="' + DFC.sin + '" stroke-dasharray="3 2"/>' + (n <= 12 ? '<text x="' + X(i) + '" y="' + (Y(t.car) - 6) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + DFC.sin + '">+' + n0(t.car - t.lEsp) + "</text>" : "");
+    if (t.exc) { const r = 4 + t.exc / mE * 8; s += '<circle class="df-pop" cx="' + (X(i) + bw * .34) + '" cy="' + (Y(0) - 12) + '" r="' + r + '" fill="' + DFC.exc + '"/>' + (r > 7 ? '<text x="' + (X(i) + bw * .34) + '" y="' + (Y(0) - 8.5) + '" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">' + t.exc + "</text>" : ""); }
+    if (i % every === 0) s += '<text x="' + X(i) + '" y="' + (H + 32) + '" text-anchor="middle" font-size="10.5" fill="#6B7280">' + ds[i].slice(8, 10) + "/" + ds[i].slice(5, 7) + "</text>"; });
+  const ln = k => dd.map((t, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(t[k]).toFixed(1)).join("");
+  s += '<path d="' + ln("lPlan") + '" fill="none" stroke="' + DFC.plan + '" stroke-width="1.6" stroke-dasharray="6 4"/><path class="df-dib" pathLength="1" d="' + ln("lEsp") + '" fill="none" stroke="' + DFC.gps + '" stroke-width="2.4"/>';
+  dd.forEach((t, i) => s += '<circle cx="' + X(i) + '" cy="' + Y(t.lEsp) + '" r="3.5" fill="' + DFC.gps + '" stroke="#fff" stroke-width="1.5"/><rect data-i="' + i + '" x="' + (X(i) - bw / 2) + '" y="0" width="' + bw + '" height="' + (H + 40) + '" fill="transparent"/>');
+  sv.setAttribute("viewBox", "0 0 " + W + " " + (H + 40)); sv.innerHTML = s;
+  sv.querySelectorAll("rect[data-i]").forEach(r => r.addEventListener("mouseenter", () => { const i = +r.dataset.i, t = dd[i], tt = $("dfT1"), b = sv.getBoundingClientRect();
+    tt.innerHTML = '<div class="exp-th"><span>' + corto(ds[i]) + '</span><span class="' + (t.car - t.lEsp > 3 ? "exp-r" : "exp-g") + '">' + (t.car - t.lEsp > 3 ? "sobra diésel" : "cuadra") + '</span></div><div class="exp-tr"><span>Cargado (' + t.cargas + ')</span><b>' + n0(t.car) + ' L</b></div><div class="exp-tr"><span>Por km planeados (' + n0(t.plan) + ' km)</span><b>' + n0(t.lPlan) + ' L</b></div><div class="exp-tr"><span>Por km GPS (' + n0(t.gps) + ' km)</span><b>' + n0(t.lGps) + ' L</b></div><div class="exp-tr"><span>Switch (' + n1(t.swH) + ' h)</span><b>+' + n1(t.lSw) + ' L</b></div><div class="exp-tr"><span>Excesos (' + t.exc + ')</span><b>+' + n1(t.lExc) + ' L</b></div><div class="exp-tr exp-td"><span>Sin explicar</span><b class="' + (t.car - t.lEsp > 3 ? "exp-r" : "") + '">' + (t.sin >= 0 ? "+" : "") + n0(t.sin) + " L</b></div>";
+    tt.style.left = Math.max(0, Math.min(b.width - 270, X(i) * b.width / W + 16)) + "px"; tt.style.top = "20px"; tt.style.opacity = 1; }));
+  sv.addEventListener("mouseleave", () => { $("dfT1").style.opacity = 0; });
+}
+function dfG2(T) {
+  const P = (T.plan > 0 ? [["Planeado", T.lPlan, DFC.plan, 1], ["Km de más", T.lKm, DFC.gps]] : [["Por km GPS", T.lGps, DFC.gps, 1]]).concat([["Switch encendido", T.lSw, DFC.sw], ["Excesos", T.lExc, DFC.exc], ["Sin explicar", T.sin, DFC.sin], ["Cargado", T.car, DFC.car, 1]]);
+  const sv = $("dfG2"), W = dfAncho("dfG2"), H = 230, L0 = 52, n = P.length, bw = (W - L0 - 10) / n;
+  const vals = []; let acc = 0; P.forEach(([, v, , b], i) => { if (b) { vals.push([0, v]); acc = i === 0 ? v : acc; } else { vals.push([acc, acc + v]); acc += v; } });
+  const lo = Math.min(...vals.map(v => Math.min(...v)).filter((x, i) => !P[i][3]), T.car, T.lPlan), mn = Math.max(0, Math.floor(lo * .9 / 50) * 50), mx = Math.max(...vals.map(v => Math.max(...v))) * 1.06 || 1, Y = v => 12 + H - (Math.max(v, mn) - mn) / (mx - mn || 1) * H;
+  let s = '<g class="exp-ax">'; for (let k = 0; k <= 4; k++) { const v = mn + (mx - mn) * k / 4; s += '<line x1="' + L0 + '" x2="' + W + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (L0 - 5) + '" y="' + (Y(v) + 3) + '" text-anchor="end">' + n0(v) + "</text>"; }
+  s += (mn > 0 ? '<text x="' + W + '" y="4" text-anchor="end" font-size="10">la escala empieza en ' + n0(mn) + " L para que se vean las diferencias</text>" : "") + "</g>";
+  P.forEach(([nm, v, c, b], i) => { const x = L0 + i * bw + bw * .14, w = bw * .72, [y0, y1] = vals[i], top = Y(Math.max(y0, y1)), h = Math.max(1.5, Math.abs(Y(b ? mn : y0) - Y(y1)));
+    s += '<rect class="df-up" style="animation-delay:' + i * 140 + 'ms" x="' + x + '" y="' + top + '" width="' + w + '" height="' + h + '" fill="' + c + '"' + (nm === "Sin explicar" ? ' stroke="#7A1D0E"' : "") + "/>";
+    s += '<text x="' + (x + w / 2) + '" y="' + (top - 6) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + (nm === "Sin explicar" ? DFC.sin : "#1F2430") + '">' + (b ? "" : v >= 0 ? "+" : "") + n0(v) + " L</text>";
+    if (i < n - 1 && !P[i + 1][3]) s += '<line x1="' + (x + w) + '" x2="' + (x + bw) + '" y1="' + Y(vals[i][1]) + '" y2="' + Y(vals[i][1]) + '" stroke="#9AA0AA" stroke-dasharray="2 2"/>';
+    s += '<text x="' + (x + w / 2) + '" y="' + (H + 30) + '" text-anchor="middle" font-size="11" fill="#4B5263" font-weight="600">' + nm + "</text>"; });
+  sv.setAttribute("viewBox", "0 0 " + W + " " + (H + 40)); sv.innerHTML = s;
+}
+function dfG3(PU) {
+  const sv = $("dfG3"), W = dfAncho("dfG3"), H = 230, L0 = 46, C = dfCfg(), P = PU.filter(x => x.rend && x.car > 20);
+  if (!P.length) { sv.setAttribute("viewBox", "0 0 " + W + " 60"); sv.innerHTML = '<text x="10" y="30" fill="#6B7280">Faltan cargas o km para comparar unidades.</text>'; return; }
+  const mnR = Math.min(...P.map(x => x.rend), DF.ref) - .15, mxR = Math.max(...P.map(x => x.rend), DF.ref) + .15, mxS = Math.max(20, ...P.map(x => x.sin)) * 1.15, mnS = Math.min(-10, ...P.map(x => x.sin));
+  const X = r => L0 + (mxR - r) / (mxR - mnR) * (W - L0 - 20), Y = v => 10 + H - (v - mnS) / (mxS - mnS) * H, mxC = Math.max(...P.map(x => x.car)), lim = Math.max(5, mxS * C.umbral / 100);
+  let s = '<rect x="' + X(DF.ref) + '" y="10" width="' + (W - 20 - X(DF.ref)) + '" height="' + Math.max(0, Y(lim) - 10) + '" fill="#FDF1EE"/><text x="' + (W - 24) + '" y="24" text-anchor="end" font-size="11" fill="' + DFC.sin + '" font-weight="700">Revisar: rinde menos y sobra diésel</text>';
+  s += '<line x1="' + X(DF.ref) + '" x2="' + X(DF.ref) + '" y1="10" y2="' + (H + 10) + '" stroke="#9AA0AA" stroke-dasharray="3 3"/><line x1="' + L0 + '" x2="' + (W - 20) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#9AA0AA"/>';
+  s += '<g class="exp-ax"><text x="' + L0 + '" y="' + (H + 28) + '">' + n1(mxR) + ' km/l</text><text x="' + (W - 20) + '" y="' + (H + 28) + '" text-anchor="end">' + n1(mnR) + ' km/l (rinde menos →)</text><text x="' + (L0 - 4) + '" y="' + (Y(0) + 3) + '" text-anchor="end">0 L</text><text x="' + (X(DF.ref) + 4) + '" y="' + (H + 8) + '">referencia ' + n1(DF.ref) + "</text></g>";
+  P.slice().sort((p, q) => q.car - p.car).forEach((x, i) => { const r = 6 + Math.sqrt(x.car / mxC) * 11, mal = x.pc > C.umbral && x.rend < DF.ref;
+    s += '<g data-dfu="' + esc(x.u) + '" class="df-pop" style="cursor:pointer;animation-delay:' + Math.min(i * 30, 600) + 'ms"><circle cx="' + X(x.rend) + '" cy="' + Y(x.sin) + '" r="' + r + '" fill="' + (mal ? DFC.sin : DFC.car) + '" opacity=".8" stroke="#fff" stroke-width="1.5"/><text x="' + X(x.rend) + '" y="' + (Y(x.sin) + 3.5) + '" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">' + esc(String(x.u).slice(-2)) + "</text></g>"; });
+  sv.setAttribute("viewBox", "0 0 " + W + " " + (H + 34)); sv.innerHTML = s;
+  sv.querySelectorAll("g[data-dfu]").forEach(g => { g.addEventListener("mouseenter", () => { const x = P.find(p => p.u === g.dataset.dfu), tt = $("dfT3"), b = sv.getBoundingClientRect(), c = g.querySelector("circle");
+      tt.innerHTML = '<div class="exp-th"><span>Unidad ' + esc(x.u) + '</span><span class="' + (x.pc > C.umbral ? "exp-r" : "exp-g") + '">' + (x.pc > C.umbral ? "revisar" : "bien") + '</span></div><div class="exp-tr"><span>' + esc(x.op || "") + '</span></div><div class="exp-tr"><span>Rinde</span><b>' + n1(x.rend) + ' km/l</b></div><div class="exp-tr"><span>Cargó</span><b>' + n0(x.car) + ' L</b></div><div class="exp-tr exp-td"><span>Sin explicar</span><b class="' + (x.pc > C.umbral ? "exp-r" : "") + '">' + (x.sin >= 0 ? "+" : "") + n0(x.sin) + " L (" + n1(x.pc) + " %)</b></div>";
+      tt.style.left = Math.max(0, Math.min(b.width - 270, +c.getAttribute("cx") * b.width / W + 14)) + "px"; tt.style.top = Math.max(0, +c.getAttribute("cy") * b.height / (H + 34) - 40) + "px"; tt.style.opacity = 1; });
+    g.addEventListener("mouseleave", () => { $("dfT3").style.opacity = 0; });
+    g.addEventListener("click", () => { DF.modo = "unidad"; DF.sel.unidad = g.dataset.dfu; dfMontar(); }); });
+}
+function dfHeat(PU) {
+  const ds = DF.dias.slice(-14), col = v => v > 15 ? "#B3261E" : v > 7 ? "#E0533D" : v > 3 ? "#F2A796" : v < -5 ? "#9CC3D5" : "#E9EBEF";
+  let h = '<table class="df-t"><thead><tr><th>Unidad</th>' + ds.map(d => '<th class="c">' + d.slice(8, 10) + "/" + d.slice(5, 7) + "</th>").join("") + "<th>Periodo</th></tr></thead><tbody>";
+  PU.slice(0, 15).forEach((x, i) => { h += '<tr data-dfu="' + esc(x.u) + '" style="animation-delay:' + i * 30 + 'ms"><td><b>' + esc(x.u) + '</b> <span class="mut">' + esc(x.op || "") + "</span></td>" + ds.map(d => { const r = x.rs.filter(q => q.D === d); if (!r.length) return "<td></td>"; const t = dfSuma(r); if (!t.car && !t.gps) return "<td></td>"; const v = t.sin; return '<td class="c" style="background:' + col(v) + ";color:" + (v > 7 ? "#fff" : "#1F2430") + '" title="Cargó ' + n0(t.car) + " L · esperado " + n0(t.lEsp) + ' L">' + (v >= 0 ? "+" : "−") + n0(Math.abs(v)) + "</td>"; }).join("") + '<td><b class="' + (x.pc > dfCfg().umbral ? "exp-r" : "") + '">' + (x.sin >= 0 ? "+" : "") + n0(x.sin) + " L</b></td></tr>"; });
+  $("dfHeat").innerHTML = h + "</tbody></table>" + (DF.dias.length > 14 ? '<p class="mut">Se ven los últimos 14 días del periodo.</p>' : "");
+}
+function dfTabla(PU) {
+  const C = dfCfg();
+  $("dfTabla").innerHTML = '<table class="df-t"><thead><tr><th>Unidad</th><th>Litros</th><th>Cargas</th><th>Km plan</th><th>Km GPS</th><th>km/l</th><th>Excesos</th><th>Switch h</th><th>Sin explicar</th><th class="l">Señales</th></tr></thead><tbody>' +
+    PU.map((x, i) => '<tr data-dfu="' + esc(x.u) + '" style="animation-delay:' + Math.min(i, 15) * 25 + 'ms"><td><b>' + esc(x.u) + '</b> <span class="mut">' + esc(x.op || "") + "</span></td><td>" + n0(x.car) + "</td><td>" + x.cargas + "</td><td>" + n0(x.plan) + "</td><td>" + n0(x.gps) + '</td><td class="' + (x.rend && x.rend < DF.ref * .95 ? "exp-r" : "") + '">' + (x.rend ? n1(x.rend) : "—") + "</td><td>" + x.exc + "</td><td>" + n1(x.swH) + '</td><td class="' + (x.pc > C.umbral ? "exp-r" : "") + '">' + (x.sin >= 0 ? "+" : "") + n0(x.sin) + ' L</td><td class="l">' + (dfSenales(x).map(t => '<span class="df-sen">' + esc(t) + "</span>").join("") || '<span class="mut">—</span>') + "</td></tr>").join("") + "</tbody></table>";
+}
+document.addEventListener("click", e => {
+  const m = e.target.closest && e.target.closest("[data-dfm]"); if (m) { DF.modo = m.dataset.dfm; dfMontar(); return; }
+  const r = e.target.closest && e.target.closest("tr[data-dfu]"); if (r && $("dfx")) { DF.modo = "unidad"; DF.sel.unidad = r.dataset.dfu; dfMontar(); $("dfx").scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
+document.addEventListener("change", e => { if (e.target && e.target.id === "dfSel") { DF.sel[DF.modo] = e.target.value; dfMontar(); } });
+document.addEventListener("input", e => { const k = { dfcRend: "rend", dfcRal: "ralenti", dfcPct: "pct", dfcUmb: "umbral" }[e.target && e.target.id]; if (!k) return; const v = parseFloat(e.target.value), C = dfCfg();
+  C[k] = k === "rend" ? (v > 0 ? v : 0) : (v >= 0 ? v : C[k]); dfGuardarCfg(); DF.ref = C.rend > 0 ? C.rend : (DF.D.med || 3.3);
+  clearTimeout(DF.t); DF.t = setTimeout(() => { const ae = document.activeElement && document.activeElement.id; dfMontar(); const n = ae && $(ae); if (n) { n.focus(); try { const L = n.value.length; n.setSelectionRange(L, L); } catch (x) {} } }, 350); });
+
 async function vistaDI() {
   const R = await datos("DI", async () => { const [a, b] = S.rangos.r; const x = await rangoDe("DI", a, b); return x ? leerDiesel(x.aoa) : []; });
-  const L = R.filter(x => enRango(x.d) && (!filActivo() || fOk([x.u], [x.op || ""])));
+  const L0 = R.filter(x => enRango0(x.d) && (!filActivo() || fOk([x.u], [x.op || ""]))), L = L0.filter(x => diaOk(x.d)); // 5.33
   if (!L.length) return cab("DI") + filTxt() + '<div class="c vacio">No hay consumos de diésel subidos ' + txtRango() + ". Súbelos en <b>Archivos</b>.</div>";
-  const porU = {}; L.forEach(x => (porU[x.u] = porU[x.u] || []).push(x));
+  const porU = {}; L0.forEach(x => (porU[x.u] = porU[x.u] || []).push(x));
   let kmT = 0, ltT = 0; const cargas = [];
-  const filas = Object.keys(porU).map(u => { const l = porU[u].slice().sort((a, b) => (a.d + a.h).localeCompare(b.d + b.h)); let km = 0, q = 0;
-    l.forEach((x, i) => { const dk = i ? x.km - l[i - 1].km : null, ok = dk > 0 && dk <= 1500 && x.l > 0 && dk / x.l >= 1 && dk / x.l <= 8; if (ok) { km += dk; q += x.l; } cargas.push(Object.assign({}, x, { rec: ok ? dk : "", r: ok ? Math.round(dk / x.l * 100) / 100 : "" })); });
-    kmT += km; ltT += q; return { u, cargas: l.length, l: Math.round(l.reduce((s, x) => s + x.l, 0) * 10) / 10, imp: Math.round(l.reduce((s, x) => s + x.imp, 0)), km, r: q ? Math.round(km / q * 100) / 100 : "" }; });
+  const filas = Object.keys(porU).map(u => { const l0 = porU[u].slice().sort((a, b) => (a.d + a.h).localeCompare(b.d + b.h)); let km = 0, q = 0; const l = l0.filter(x => diaOk(x.d));
+    l0.forEach((x, i) => { if (!diaOk(x.d)) return; const dk = i ? x.km - l0[i - 1].km : null, ok = dk > 0 && dk <= 1500 && x.l > 0 && dk / x.l >= 1 && dk / x.l <= 8; if (ok) { km += dk; q += x.l; } cargas.push(Object.assign({}, x, { rec: ok ? dk : "", r: ok ? Math.round(dk / x.l * 100) / 100 : "" })); });
+    kmT += km; ltT += q; return { u, cargas: l.length, l: Math.round(l.reduce((s, x) => s + x.l, 0) * 10) / 10, imp: Math.round(l.reduce((s, x) => s + x.imp, 0)), km, r: q ? Math.round(km / q * 100) / 100 : "" }; }).filter(x => x.cargas);
   const lt = L.reduce((s, x) => s + x.l, 0), imp = L.reduce((s, x) => s + x.imp, 0), prom = ltT ? kmT / ltT : 0;
   // 5.20 · lugar por rendimiento (🥇🥈🥉), colores tipo semáforo y gráficas
   const conR = filas.filter(x => x.r).sort((a, b) => b.r - a.r); conR.forEach((x, i) => { x.lugar = i + 1; });
@@ -1265,6 +1505,7 @@ function cpHonor(L) {
 // Cambios programados (bitácora de cada día)
 async function vistaCP() {
   let L = []; try { L = R58.cambios(S.rangos.r[0], S.rangos.r[1]); } catch (e) {}
+  L = L.filter(x => diaOk(x.d)); // 5.33
   try { EXP.cfg = expCP(L); } catch (e) { console.error(e); EXP.cfg = null; } // 5.32
   if (filActivo()) L = L.filter(x => fOk([x.u, x.u2], [x.opSal, x.opEnt]));
   const nU = L.filter(x => x.tipo === "Unidad").length, hechos = L.filter(x => x.est === "Realizado").length, mots = {}; L.forEach(x => sumar(mots, x.mot || "Sin motivo", 1));
@@ -1317,6 +1558,26 @@ Object.keys(OPS_T).forEach(k => { MOD[k] = { arch: "operadores", q: "tab=" + OPS
 function grupoOps(tab) { if (!OPS_AREAS.includes(areaYo())) return ""; return '<div class="grupo"><div class="t" style="color:#0F9488">OPERADORES · lo que mandan desde su app</div><div class="tabs">' + Object.keys(OPS_T).map(k => tab(k, OPS_T[k][1], "#0F9488", OPS_T[k][2])).join("") + tab("RI", "Rol en imagen", "#0F9488", "IM") + "</div></div>"; }
 const MAS_T = { MH: ["Historial de cambios", "#7C3AED", "HC", "verCambios", null], MR: ["Reporte de cambios", "#7C3AED", "RC", "s56AbrirReporte", ["Desarrollo"]], MG: ["Para el grupo", "#B45309", "GR", "mnParaElGrupo", ["Desarrollo"]] };
 function grupoMas(tab) { const a = areaYo(); const ks = Object.keys(MAS_T).filter(k => !MAS_T[k][4] || MAS_T[k][4].includes(a)); if (!ks.length) return ""; return '<div class="grupo"><div class="t">CAMBIOS Y GRUPO · se abren en la app</div><div class="tabs">' + ks.map(k => tab(k, MAS_T[k][0], MAS_T[k][1], MAS_T[k][2])).join("") + "</div></div>"; }
+/* 5.33 · Menú de Reportes más sencillo: cada grupo es un botón que abre su lista (en el mismo orden de antes).
+   Se ve qué está abierto («Reportes: Eventos»). Los botones de adentro son los mismos de siempre (data-tab). */
+function menuCompacto() {
+  const T = $("tabs"); if (!T) return; T.classList.add("mc");
+  const nom = t => /^GENERAL/i.test(t) ? "General" : /^REPORTES/i.test(t) ? "Reportes" : /^CAMBIOS/i.test(t) ? "Cambios y grupo" : /^OPERADORES/i.test(t) ? "Operadores" : t;
+  T.querySelectorAll(".grupo:not(.s59f)").forEach((g, i) => {
+    const t = g.querySelector(":scope > .t"); if (!t || g.querySelector(".mc-h")) return;
+    const on = g.querySelector("[data-tab].on"), txt = t.textContent.trim();
+    g.classList.toggle("mc-on", !!on);
+    t.insertAdjacentHTML("beforebegin", '<button type="button" class="mc-h" data-mc="' + i + '" title="' + esc(txt) + '" aria-expanded="false"><span class="mc-n">' + esc(nom(txt)) + "</span>" + (on ? '<span class="mc-a">' + esc(on.textContent.trim()) + "</span>" : "") + '<span class="mc-f" aria-hidden="true">▾</span></button>');
+    if (/^REPORTES/i.test(txt)) t.textContent = "Periodo " + txt.replace(/^REPORTES\s*·\s*periodo\s*/i, "");
+  });
+}
+document.addEventListener("click", e => {
+  const h = e.target.closest && e.target.closest(".mc-h");
+  document.querySelectorAll("#tabs.mc .grupo.abierto").forEach(g => { if (!h || g !== h.parentNode) { g.classList.remove("abierto"); const b = g.querySelector(".mc-h"); if (b) b.setAttribute("aria-expanded", "false"); } });
+  if (h) { const g = h.parentNode, ab = g.classList.toggle("abierto"); h.setAttribute("aria-expanded", ab ? "true" : "false"); }
+});
+document.addEventListener("change", e => { if (e.target && e.target.id === "dsemSel") { DSEM = e.target.value; try { sessionStorage.setItem("stu58_dsem", DSEM); } catch (x) {} EXP.cur = null; pintar(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll("#tabs.mc .grupo.abierto").forEach(g => g.classList.remove("abierto")); });
 function abrirMas(k) { const f = MAS_T[k][3]; try { A.stuCerrarModulo(); } catch (e) {} try { A.setTimeout(() => { try { A[f](); } catch (e) {} }, 350); } catch (e) { toast("No se pudo abrir " + MAS_T[k][0]); } }
 /* 5.20 · Kilometraje: qué unidad cuenta cada GPS, desde qué día (se guarda en la nube: config/kmProv) */
 function kmProvLista() { try { return Object.entries((A.store.config || {}).kmProv || {}).map(([id, x]) => Object.assign({ id }, x)).sort((a, b) => (+a.u - +b.u) || String(a.desde).localeCompare(String(b.desde))); } catch (e) { return []; } }
@@ -1399,7 +1660,7 @@ const MV = {}; // marcos visibles: { fr, w, rango }
 function marcoVisible(t) {
   const M = MOD[t]; let x = MV[t];
   if (!x) {
-    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.32";
+    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.34";
     x = MV[t] = { fr, w: null, rango: "", listo: null };
     x.listo = new Promise(ok => fr.addEventListener("load", async () => { const w = fr.contentWindow;
       try { const lk = w.document.createElement("link"); lk.rel = "stylesheet"; lk.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"; w.document.head.appendChild(lk); const st = w.document.createElement("style"); st.textContent = "body *:not(.dot):not(.sw8):not([class*='punto']):not(.ig-velo):not(.giro):not(.vz-card):not(.vz-card *):not(.vz-dic){border-radius:2px!important} body,button,input,select,textarea{font-family:Inter,system-ui,'Segoe UI',Roboto,sans-serif!important}"; w.document.head.appendChild(st); } catch (e) {} /* 5.26: esquinas casi rectas también en los módulos */
@@ -1424,7 +1685,7 @@ async function mostrarModulo(t) {
 /* =====================================================================
    ARCHIVOS · subir, ver por día, versiones y respaldo del mes
    ===================================================================== */
-const TIPOS = { CP: ["Cambios programados", "#7C3AED"], PU: ["Puntualidad", "#0F1E4A"], KM: ["Kilometraje", "#0052CC"], VE: ["Excesos", "#E31B23"], EV: ["Eventos", "#C2410C"], DI: ["Diésel", "#0E7490"], OP: ["Operadores", "#1F8A4C"] };
+const TIPOS = { CP: ["Cambios programados", "#7C3AED"], PU: ["Puntualidad", "#0F1E4A"], KM: ["Kilometraje", "#0052CC"], VE: ["Excesos", "#E31B23"], EV: ["Eventos", "#C2410C"], DI: ["Diésel", "#0E7490"], DF: ["Diésel a fondo", "#0B5563"], OP: ["Operadores", "#1F8A4C"] };
 const MAT = ["PU", "KM", "VE", "EV", "DI", "MO"];
 const NOM_MAT = { PU: "Puntualidad", KM: "Kilometraje", VE: "Excesos", EV: "Eventos", DI: "Diésel", MO: "Monitor (lo real)" };
 const COL_MAT = { PU: "#0F1E4A", KM: "#0052CC", VE: "#E31B23", EV: "#C2410C", DI: "#0E7490", MO: "#C2610F" };
@@ -1557,20 +1818,21 @@ async function respaldoMes() {
    ===================================================================== */
 function cab(t) {
   if (OPS_T[t]) return '<div class="cab" style="--c:#0F9488"><span class="bd" style="background:#0F9488;height:34px;min-width:34px;border-radius:9px">' + OPS_T[t][2] + '</span><div><h2>' + OPS_T[t][1] + '</h2><span class="mut">Lo que mandan los operadores desde su app · en vivo (se actualiza solo)</span></div></div>';
-  const T = TIPOS[t], sub = { CP: "Cada cambio de unidad u operador que se hace en la app · se registra solo", PU: "IDA y VUELTA · punto inicial (geocercas) · meta 98 %", KM: "Webfleet (8002–8104) + Samsara (8105–8127) · se calcula solo con el periodo", VE: "Webfleet + Samsara · Periférico Ecológico a 90 km/h", EV: "Frenados, aceleraciones y giros bruscos del GPS", DI: "Consumos de la bomba · rendimiento por km del odómetro", OP: "Lo que registran los operadores en su app: vueltas extra y tickets de diésel" }[t];
-  return '<div class="cab" style="--c:' + T[1] + '"><span class="bd" style="background:' + T[1] + ';height:34px;min-width:34px;border-radius:9px">' + t + '</span><div><h2>' + T[0] + '</h2><span class="mut">' + sub + '</span></div><div class="der"><div style="width:250px" title="El periodo es el mismo para todos los reportes">' + campoRango("r") + '</div><div class="seg">' + [["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"]].map(([k, x]) => '<button data-per="' + k + '" class="' + (S.per === k ? "on" : "") + '">' + x + "</button>").join("") + '</div>' + (t === "KM" ? '<button class="btn sec" data-a="kmprov" title="Qué unidades cuenta Webfleet y cuáles Samsara, desde qué día">⚙️ Unidades por GPS</button>' : "") + '<button class="btn sec" data-a="copiar">Copiar</button><button class="btn" data-a="excel">Descargar Excel</button></div></div>';
+  const T = TIPOS[t], sub = { DF: "¿Dónde se va el diésel? Cargas contra km planeados, km del GPS, excesos y switch encendido", CP: "Cada cambio de unidad u operador que se hace en la app · se registra solo", PU: "IDA y VUELTA · punto inicial (geocercas) · meta 98 %", KM: "Webfleet (8002–8104) + Samsara (8105–8127) · se calcula solo con el periodo", VE: "Webfleet + Samsara · Periférico Ecológico a 90 km/h", EV: "Frenados, aceleraciones y giros bruscos del GPS", DI: "Consumos de la bomba · rendimiento por km del odómetro", OP: "Lo que registran los operadores en su app: vueltas extra y tickets de diésel" }[t];
+  return '<div class="cab" style="--c:' + T[1] + '"><span class="bd" style="background:' + T[1] + ';height:34px;min-width:34px;border-radius:9px">' + t + '</span><div><h2>' + T[0] + '</h2><span class="mut">' + sub + '</span></div><div class="der"><div style="width:250px" title="El periodo es el mismo para todos los reportes">' + campoRango("r") + '</div><div class="seg">' + [["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"]].map(([k, x]) => '<button data-per="' + k + '" class="' + (S.per === k ? "on" : "") + '">' + x + "</button>").join("") + '</div><select class="dsem' + (DSEM !== "todos" ? " on" : "") + '" id="dsemSel" title="Qué días de la semana cuentan en todos los reportes">' + DSEM_OP.map(([k, x]) => '<option value="' + k + '"' + (DSEM === k ? " selected" : "") + ">" + x + "</option>").join("") + "</select>" + (t === "KM" ? '<button class="btn sec" data-a="kmprov" title="Qué unidades cuenta Webfleet y cuáles Samsara, desde qué día">⚙️ Unidades por GPS</button>' : "") + '<button class="btn sec" data-a="copiar">Copiar</button><button class="btn" data-a="excel">Descargar Excel</button></div></div>';
 }
-const VISTAS = { ARCH: vistaARCH, CP: vistaCP, PU: vistaPU, DI: vistaDI, OP: vistaOP, RI: async () => '<div id="r-img"></div>' };
+const VISTAS = { ARCH: vistaARCH, CP: vistaCP, PU: vistaPU, DI: vistaDI, DF: vistaDF, OP: vistaOP, RI: async () => '<div id="r-img"></div>' };
 let turno = 0;
 async function pintar() {
   if (!R58) { $("app").innerHTML = '<div class="c vacio">Abre Reportes desde la app Rol Operativo.</div>'; return; }
   if (!R58.puedeVer()) { $("app").innerHTML = '<div class="c vacio">Reportes es para Supervisión, Torre de Control, Despacho, Jefatura y Desarrollo.</div>'; return; }
   try { sessionStorage.setItem("stu58_tab", S.tab); } catch (e) {}
-  const EMO = { ARCH: "📤", RI: "🖼️", DESC: "⬇️", CP: "🔁", PU: "⏱️", KM: "🛣️", VE: "🚨", EV: "⚠️", DI: "⛽", OP: "🧾", MH: "📜", MR: "📝", MG: "💬", OA: "🙋", OE: "🆘", OV: "🚦" };
+  const EMO = { ARCH: "📤", RI: "🖼️", DESC: "⬇️", CP: "🔁", PU: "⏱️", KM: "🛣️", VE: "🚨", EV: "⚠️", DI: "⛽", DF: "🔬", OP: "🧾", MH: "📜", MR: "📝", MG: "💬", OA: "🙋", OE: "🆘", OV: "🚦" };
   const tab = (k, t, c, ic) => '<button data-tab="' + k + '" class="' + (S.tab === k ? "on" : "") + '">' + (EMO[k] ? '<span class="em" aria-hidden="true">' + EMO[k] + "</span>" : '<span class="bd" style="background:' + c + '">' + (ic || k) + "</span>") + t + "</button>";
   $("tabs").innerHTML = '<div class="grupo"><div class="t">GENERAL</div><div class="tabs">' + tab("ARCH", "Archivos", "#1D3F94", "⇪") + (A && A.s60PuedeUsar && A.s60PuedeUsar("Descargas") ? tab("DESC", "Descargas", "#B45309", "⬇") : "") + "</div></div>" +
     '<div class="grupo"><div class="t">REPORTES · periodo ' + esc(txtRango()) + '</div><div class="tabs">' + Object.keys(TIPOS).map(k => tab(k, TIPOS[k][0], TIPOS[k][1])).join("") + "</div></div>" + grupoMas(tab) + grupoOps(tab);
   $("tabs").insertAdjacentHTML("beforeend", '<div class="grupo s59f"><div class="t">FILTRAR LOS REPORTES</div><div class="s59fila"><input id="fOp" class="bus" placeholder="👤 Operador (nombre o clave)" value="' + esc(FIL.op) + '"><input id="fU" class="bus" placeholder="🚌 Unidad (ej. 8010)" value="' + esc(FIL.u) + '"><button class="btn sec" data-a="limpiaf"' + (FIL.op || FIL.u ? "" : " hidden") + '>✕ Quitar filtro</button><span class="mut" id="fInfo"></span></div></div>');
+  try { menuCompacto(); } catch (e) { console.error(e); } // 5.33
   setTimeout(filtrarTodo, 400);
   const esMod = !!MOD[S.tab];
   $("cuerpo").hidden = esMod; $("modulo").hidden = !esMod;
@@ -1587,6 +1849,7 @@ async function pintar() {
   const av = AVISOS.size ? '<div class="c" style="border-left:4px solid #C98A1B;background:#FFF8EC;margin-bottom:10px"><b>Parte del periodo no se pudo leer:</b><ul style="margin:4px 0 0 18px">' + [...AVISOS].slice(0, 4).map(x => "<li>" + esc(x) + "</li>").join("") + '</ul><button class="btn sec mini" data-a="reintentar" style="margin-top:6px">Volver a intentar</button></div>' : "";
   $("cuerpo").innerHTML = av + html + '<p class="nota" style="text-align:right"><a href="#" data-a="diag">Diagnóstico de carga</a></p><div id="diag"></div>'; scrollTo(0, y);
   if (S.tab === "RI") pintarImg();
+  if ($("dfx")) { try { dfMontar(); } catch (e) { console.error(e); $("dfx").innerHTML = '<p class="mut">No se pudo dibujar: ' + esc(e.message || e) + "</p>"; } } // 5.34
   if ($("expx")) { try { expMontar(); } catch (e) { console.error(e); $("expx").innerHTML = '<p class="mut">No se pudo dibujar el explorador.</p>'; } } // 5.31
 }
 window.CAL_CHICO = () => innerWidth < 760;
