@@ -9971,7 +9971,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "6.0.1 · Sin parpadeo + Taller en Reportes";
+const STU_VERSION = "6.0.2 · Activas sin parpadeo (con ocultas) + camión del tamaño del renglón";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -28635,23 +28635,26 @@ body.v6.pc-view #pdPanel .pdp-caja{border-radius:0;box-shadow:none;max-width:non
 <path d="M75 24 L75 36" stroke="#1E3A6E" stroke-width="1" opacity=".5"/><rect x="108" y="29" width="5" height="3.2" rx="1.2" fill="#FFE08A"/><rect x="6.5" y="27" width="2.6" height="5" rx="1" fill="#C8343C"/>
 </g><g><circle cx="28" cy="45" r="7.5" fill="#1B232B"/><circle cx="28" cy="45" r="3" fill="#C9D0D6"/><circle cx="94" cy="45" r="7.5" fill="#1B232B"/><circle cx="94" cy="45" r="3" fill="#C9D0D6"/></g></svg>`;
     try { if (window.__kromaFijar) ["#FFFFFF", "#1E3A6E", "#2E8B57", "#2456C4", "#A9CBE3", "#2B3E5C", "#C8343C", "#FFE08A", "#1B232B", "#C9D0D6"].forEach(c => window.__kromaFijar(c)); } catch (e) {}
+    // 6.0.2: el camión cabe justo en el renglón (mismo alto, centrado) y no se sale de la fila
     function camion(fila) {
         const r = fila.getBoundingClientRect(); if (!r.width) return;
         const capa = document.createElement("div"); capa.className = "s90-capa";
         capa.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+        const alto = Math.max(14, r.height - 4), ancho = Math.round(alto * 120 / 54);
         const bus = document.createElement("div"); bus.className = "s90-bus"; bus.innerHTML = BUS;
+        bus.style.cssText = `height:${alto}px;width:${ancho}px;top:${(r.height - alto) / 2}px`;
         capa.appendChild(bus); document.body.appendChild(capa);
         fila.classList.remove("s90-flash"); void fila.offsetWidth; fila.classList.add("s90-flash");
-        const w = r.width, dur = 1600;
-        const an = bus.animate([{ transform: "translateX(-110px)" }, { transform: `translateX(${w * .2}px)`, offset: .3 }, { transform: `translateX(${w * .72}px)`, offset: .78 }, { transform: `translateX(${w + 20}px)` }], { duration: dur, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
+        const w = r.width, dur = 1700;
+        const an = bus.animate([{ transform: `translateX(${-ancho}px)` }, { transform: `translateX(${w * .25}px)`, offset: .3 }, { transform: `translateX(${w * .7}px)`, offset: .75 }, { transform: `translateX(${w}px)` }], { duration: dur, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" });
         const t0 = performance.now(); let ult = 0;
         (function humo() {
             const el = performance.now() - t0; if (el > dur || !capa.isConnected) return;
-            if (el - ult > 80) {
+            if (el - ult > 90) {
                 ult = el; const b = bus.getBoundingClientRect(), q = capa.getBoundingClientRect();
                 const h = document.createElement("i"); h.className = "s90-humo";
-                h.style.left = (b.left - q.left) + "px"; h.style.top = (b.top - q.top + b.height * .55) + "px"; capa.appendChild(h);
-                h.animate([{ transform: "scale(.4)", opacity: .5 }, { transform: `translate(${-16 - Math.random() * 12}px,${-6 - Math.random() * 8}px) scale(${1.6 + Math.random()})`, opacity: 0 }], { duration: 650, easing: "ease-out", fill: "forwards" }).onfinish = () => h.remove();
+                h.style.left = (b.left - q.left) + "px"; h.style.top = (b.top - q.top + b.height * .6) + "px"; capa.appendChild(h);
+                h.animate([{ transform: "scale(.5)", opacity: .6 }, { transform: `translate(-12px,-3px) scale(1.6)`, opacity: 0 }], { duration: 600, easing: "ease-out", fill: "forwards" }).onfinish = () => h.remove();
             }
             requestAnimationFrame(humo);
         })();
@@ -28690,6 +28693,7 @@ body.v6.pc-view #pdPanel .pdp-caja{border-radius:0;box-shadow:none;max-width:non
     if (typeof toggleStatus === "function") {
         const o = toggleStatus;
         toggleStatus = function (id, status) {
+            try { window.s93Quieto && window.s93Quieto(); } catch (e) {}
             if (status !== "en_terminal" && status !== "formado") return o.apply(this, arguments);
             // la nube a veces regresa la bitácora como objeto {0:…,1:…}: se vuelve lista para que no truene
             try { const t = getDayState().trips[id]; if (t && t.log && !Array.isArray(t.log)) t.log = Object.keys(t.log).sort((a, b) => a - b).map(k => t.log[k]); } catch (e) {}
@@ -28810,12 +28814,12 @@ body.v6.pc-view #pdPanel .pdp-caja{border-radius:0;box-shadow:none;max-width:non
 
     const st = document.createElement("style"); st.id = "s90css";
     st.textContent = `
-.s90-capa{position:fixed;pointer-events:none;z-index:9998;overflow:visible;clip-path:inset(-14px 0 -6px 0)}
-.s90-bus{position:absolute;left:0;top:50%;width:92px;height:42px;margin-top:-23px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
+.s90-capa{position:fixed;pointer-events:none;z-index:9998;overflow:hidden}
+.s90-bus{position:absolute;left:0}
 .s90-bus svg{width:100%;height:100%;display:block}
 .s90-carro{animation:s90bote .22s ease-in-out infinite alternate}
 @keyframes s90bote{to{transform:translateY(-1px)}}
-.s90-humo{position:absolute;width:9px;height:9px;border-radius:50%;background:rgba(150,160,168,.55)}
+.s90-humo{position:absolute;width:6px;height:6px;border-radius:50%;background:rgba(150,160,168,.55)}
 .trip.xl-fila.s90-flash{animation:s90flash 1.4s ease}
 @keyframes s90flash{0%{box-shadow:inset 0 0 0 999px rgba(176,138,58,.0)}25%{box-shadow:inset 0 0 0 999px rgba(176,138,58,.16)}100%{box-shadow:inset 0 0 0 999px rgba(176,138,58,0)}}
 .s90-emo{position:fixed;left:0;top:0;font-size:24px;z-index:99999;pointer-events:none;will-change:transform}
@@ -29254,7 +29258,8 @@ body.pdp-abierto #s90Panel,body.s81-sin-camp #s90Panel{display:none}
             franja(cab, k);
             if (txt !== ultimo) {
                 const primera = !ultimo; ultimo = txt;
-                if (!primera && w.innerWidth > 700 && !(w.matchMedia && w.matchMedia("(prefers-reduced-motion: reduce)").matches)) animar(cab, k);
+                // 6.0.2: también la primera vez (al abrir Reportes desde la barra)
+                if (w.innerWidth > 700 && !(w.matchMedia && w.matchMedia("(prefers-reduced-motion: reduce)").matches)) setTimeout(() => animar(cab, k), primera ? 250 : 0);
             }
             pintarColores(d, k);
         }
@@ -29470,6 +29475,10 @@ body.pdp-abierto #s90Panel,body.s81-sin-camp #s90Panel{display:none}
         }
         adornar();
     }
+    // Mientras se marca, nada de la lista «aparece» con animación (aunque la app la llegue a redibujar)
+    let tq = null;
+    function quieto() { document.body.classList.add("s93-quieto"); clearTimeout(tq); tq = setTimeout(() => document.body.classList.remove("s93-quieto"), 2500); }
+    window.s93Quieto = quieto;
     // ¿cuál es la fila de abajo (visible) de esta?
     function siguiente(f) {
         const F = Array.from(document.querySelectorAll("#list .xl-fila")).filter(visible);
@@ -29485,6 +29494,7 @@ body.pdp-abierto #s90Panel,body.s81-sin-camp #s90Panel{display:none}
         const col = celdas(f).indexOf(s);
         const marca = s.classList.contains("xv") && ((ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key !== " ") || ev.key === "Enter");
         if (marca) {
+            quieto();
             const sig = siguiente(f);
             if (sig) pend = { id: sig, col, hasta: Date.now() + 1800 };
             mem = { id: f.dataset.id, col, sig };
@@ -29508,10 +29518,10 @@ body.pdp-abierto #s90Panel,body.s81-sin-camp #s90Panel{display:none}
         const base = s53PintarLista;
         s53PintarLista = function () {
             const l = document.getElementById("list");
-            const aparte = l ? Array.from(l.children).filter(x => !x.classList.contains("hour-section")) : [];
-            const antes = aparte.map(x => ({ x, sig: x.nextSibling }));
+            // 6.0.2: también la barra «N ocultas» y las «próximas salidas» (la app las vuelve a poner sola al terminar)
+            const aparte = l ? Array.from(l.children).filter(x => x.id === "s56Cab" || x.classList.contains("s52-ocu-barra") || x.classList.contains("s52-prox")) : [];
             const arriba = aparte.filter(x => x.id === "s56Cab");
-            aparte.forEach(x => { if (x.id === "s56Cab") x.remove(); });
+            aparte.forEach(x => x.remove());
             const r = base.apply(this, arguments);
             try { if (l) arriba.forEach(x => { if (!x.isConnected) l.insertBefore(x, l.firstChild); }); } catch (e) {}
             return r;
@@ -29525,7 +29535,8 @@ body.pc-view .xl-fila .xc.xl-sel::after{background:#4A5560!important;width:7px!i
 body.pc-view .xl-fila.s93-fila>.xc{box-shadow:inset 0 0 0 999px rgba(74,85,96,.05)}
 body.pc-view #s56Cab>span.s93-col{background:#4A5560!important;color:#fff!important;transition:background .15s}
 body.pc-view .xl-fila .xc.xl-pre{outline-color:#B08A3A!important}
-#list > #s56Cab{animation:none!important}
+#list > #s56Cab,#list > .s52-ocu-barra,#list > .s52-prox{animation:none!important}
+body.s93-quieto #list.entra-vista > *{animation:none!important}
 `;
     (document.head || document.documentElement).appendChild(st);
 })();
