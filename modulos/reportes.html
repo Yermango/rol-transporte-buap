@@ -856,7 +856,7 @@ function marcoOculto(nombre, q, listo) {
     const k = nombre + q;
     if (MARCOS[k] && MARCOS[k]._w) return ok(MARCOS[k]._w);
     const fr = document.createElement("iframe");
-    fr.src = nombre + ".html?" + q + "&v=6.0"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
+    fr.src = nombre + ".html?" + q + "&v=6.0.1"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
     fr.style.cssText = "position:fixed;left:-10000px;top:0;width:1300px;height:900px;border:0;visibility:hidden";
     const t = setTimeout(() => mal(new Error("el módulo " + nombre + " no cargó")), 45000);
     fr.onload = async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !listo(w); i++) await espera(100); clearTimeout(t); if (!listo(w)) return mal(new Error("el módulo " + nombre + " no está listo")); fr._w = w; ok(w); };
@@ -2067,7 +2067,7 @@ const MV = {}; // marcos visibles: { fr, w, rango }
 function marcoVisible(t) {
   const M = MOD[t]; let x = MV[t];
   if (!x) {
-    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=6.0";
+    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=6.0.1";
     x = MV[t] = { fr, w: null, rango: "", listo: null };
     x.listo = new Promise(ok => fr.addEventListener("load", async () => { const w = fr.contentWindow;
       try { const lk = w.document.createElement("link"); lk.rel = "stylesheet"; lk.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"; w.document.head.appendChild(lk); const st = w.document.createElement("style"); st.textContent = "body *:not(.dot):not(.sw8):not([class*='punto']):not(.ig-velo):not(.giro):not(.vz-card):not(.vz-card *):not(.vz-dic){border-radius:2px!important} body,button,input,select,textarea{font-family:Inter,system-ui,'Segoe UI',Roboto,sans-serif!important}"; w.document.head.appendChild(st); } catch (e) {} /* 5.26: esquinas casi rectas también en los módulos */
@@ -2092,7 +2092,7 @@ async function mostrarModulo(t) {
 /* =====================================================================
    ARCHIVOS · subir, ver por día, versiones y respaldo del mes
    ===================================================================== */
-const TIPOS = { CP: ["Cambios programados", "#7C3AED"], PU: ["Puntualidad", "#0F1E4A"], KM: ["Kilometraje", "#0052CC"], VE: ["Excesos", "#E31B23"], EV: ["Eventos", "#C2410C"], DI: ["Diésel", "#0E7490"], DF: ["Diésel a fondo", "#0B5563"], OP: ["Operadores", "#1F8A4C"] };
+const TIPOS = { CP: ["Cambios programados", "#7C3AED"], PU: ["Puntualidad", "#0F1E4A"], KM: ["Kilometraje", "#0052CC"], VE: ["Excesos", "#E31B23"], EV: ["Eventos", "#C2410C"], DI: ["Diésel", "#0E7490"], DF: ["Diésel a fondo", "#0B5563"], TA: ["Taller", "#56636F"], OP: ["Operadores", "#1F8A4C"] };
 const MAT = ["PU", "KM", "VE", "EV", "DI", "MO"];
 const NOM_MAT = { PU: "Puntualidad", KM: "Kilometraje", VE: "Excesos", EV: "Eventos", DI: "Diésel", MO: "Monitor (lo real)" };
 const COL_MAT = { PU: "#0F1E4A", KM: "#0052CC", VE: "#E31B23", EV: "#C2410C", DI: "#0E7490", MO: "#C2610F" };
@@ -2225,16 +2225,33 @@ async function respaldoMes() {
    ===================================================================== */
 function cab(t) {
   if (OPS_T[t]) return '<div class="cab" style="--c:#0F9488"><span class="bd" style="background:#0F9488;height:34px;min-width:34px;border-radius:9px">' + OPS_T[t][2] + '</span><div><h2>' + OPS_T[t][1] + '</h2><span class="mut">Lo que mandan los operadores desde su app · en vivo (se actualiza solo)</span></div></div>';
-  const T = TIPOS[t], sub = { DF: "¿Dónde se va el diésel? Cargas contra km planeados, km del GPS, excesos y switch encendido", CP: "Cada cambio de unidad u operador que se hace en la app · se registra solo", PU: "IDA y VUELTA · punto inicial (geocercas) · meta 98 %", KM: "Webfleet (8002–8104) + Samsara (8105–8127) · se calcula solo con el periodo", VE: "Webfleet + Samsara · Periférico Ecológico a 90 km/h", EV: "Frenados, aceleraciones y giros bruscos del GPS", DI: "Consumos de la bomba · rendimiento por km del odómetro", OP: "Lo que registran los operadores en su app: vueltas extra y tickets de diésel" }[t];
+  const T = TIPOS[t], sub = { TA: "Unidades en taller hoy: motivo, falla, días adentro y dónde están (de la lista de taller que se carga al crear el día)", DF: "¿Dónde se va el diésel? Cargas contra km planeados, km del GPS, excesos y switch encendido", CP: "Cada cambio de unidad u operador que se hace en la app · se registra solo", PU: "IDA y VUELTA · punto inicial (geocercas) · meta 98 %", KM: "Webfleet (8002–8104) + Samsara (8105–8127) · se calcula solo con el periodo", VE: "Webfleet + Samsara · Periférico Ecológico a 90 km/h", EV: "Frenados, aceleraciones y giros bruscos del GPS", DI: "Consumos de la bomba · rendimiento por km del odómetro", OP: "Lo que registran los operadores en su app: vueltas extra y tickets de diésel" }[t];
   return '<div class="cab" style="--c:' + T[1] + '"><span class="bd" style="background:' + T[1] + ';height:34px;min-width:34px;border-radius:9px">' + t + '</span><div><h2>' + T[0] + '</h2><span class="mut">' + sub + '</span></div><div class="der"><div style="width:250px" title="El periodo es el mismo para todos los reportes">' + campoRango("r") + '</div><div class="seg">' + [["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"]].map(([k, x]) => '<button data-per="' + k + '" class="' + (S.per === k ? "on" : "") + '">' + x + "</button>").join("") + '</div><select class="dsem' + (DSEM !== "todos" ? " on" : "") + '" id="dsemSel" title="Qué días de la semana cuentan en todos los reportes">' + DSEM_OP.map(([k, x]) => '<option value="' + k + '"' + (DSEM === k ? " selected" : "") + ">" + x + "</option>").join("") + "</select>" + (t === "KM" ? '<button class="btn sec" data-a="kmprov" title="Qué unidades cuenta Webfleet y cuáles Samsara, desde qué día">⚙️ Unidades por GPS</button>' : "") + '<button class="btn sec" data-a="pres" title="Junta lo que ves en diapositivas a pantalla completa">🎞️ Presentación</button><button class="btn sec" data-a="copiar">Copiar</button><button class="btn" data-a="excel">Descargar Excel</button></div></div>';
 }
-const VISTAS = { ARCH: vistaARCH, CP: vistaCP, PU: vistaPU, DI: vistaDI, DF: vistaDF, OP: vistaOP, RI: async () => '<div id="r-img"></div>' };
+/* =====================================================================
+   6.0 · TALLER (antes vivía en Flota) · lo que dice la lista de taller del día
+   ===================================================================== */
+async function vistaTA() {
+  const T = (R58.taller && R58.taller()) || { lista: [], fecha: "" };
+  const L = T.lista || [];
+  if (!L.length) return cab("TA") + '<div class="c vacio">Hoy no hay unidades en taller' + (T.fecha ? " (lista del " + esc(T.fecha) + ")" : "") + ". La lista sale de la plantilla de taller al crear el día.</div>";
+  const dias = L.map(x => x.dias).filter(d => d != null), prom = dias.length ? dias.reduce((a, b) => a + b, 0) / dias.length : 0;
+  const largos = L.filter(x => x.dias != null && x.dias >= 7).length, sinFalla = L.filter(x => !x.falla && !x.motivo).length;
+  const top = L.filter(x => x.dias != null).sort((a, b) => b.dias - a.dias).slice(0, 14), mx = Math.max(1, ...top.map(x => x.dias));
+  const graf = top.length ? '<div class="c" style="margin:12px 0"><div class="st">🔧 Días en taller por unidad (las que más llevan)</div><svg viewBox="0 0 640 ' + (top.length * 26 + 10) + '" width="100%" style="max-width:720px;display:block">' +
+    top.map((x, i) => '<text x="70" y="' + (i * 26 + 22) + '" text-anchor="end" font-size="13" font-weight="700" fill="#27313A">U ' + esc(x.u) + '</text><rect x="80" y="' + (i * 26 + 8) + '" width="' + Math.max(4, Math.round(x.dias / mx * 500)) + '" height="18" rx="5" fill="' + (x.dias >= 7 ? "#D64545" : "#56636F") + '"/><text x="' + (88 + Math.round(x.dias / mx * 500)) + '" y="' + (i * 26 + 22) + '" font-size="12" fill="#27313A">' + x.dias + " d</text>").join("") + "</svg></div>" : "";
+  const filas = L.slice().sort((a, b) => (b.dias || 0) - (a.dias || 0)).map(x => "<tr><td><b>U " + esc(x.u) + "</b></td><td>" + esc(x.motivo || "—") + "</td><td>" + esc(x.estatus || "—") + "</td><td>" + esc(x.falla || "—") + "</td><td>" + esc(x.ubicacion || "—") + "</td><td>" + esc(x.desde || x.ingreso || "—") + '</td><td style="text-align:right">' + (x.dias == null ? "—" : '<b style="color:' + (x.dias >= 7 ? "#D64545" : "inherit") + '">' + x.dias + "</b>") + "</td><td>" + esc(x.comentario || "") + "</td></tr>").join("");
+  return cab("TA") + '<div class="kpis">' + kpi("En taller", n0(L.length), "lista del " + esc(T.fecha || "día")) + kpi("Días promedio", dias.length ? n1(prom) : "—", "desde que entraron") + kpi("Una semana o más", n0(largos), "revisar fecha promesa") + kpi("Sin motivo o falla", n0(sinFalla), "pedir el dato a taller") + "</div>" + graf +
+    '<div class="c"><div class="st">Unidades en taller</div><div class="scroll"><table><tr><th>Unidad</th><th>Motivo</th><th>Estatus</th><th>Falla</th><th>Ubicación</th><th>Desde</th><th>Días</th><th>Comentario</th></tr>' + filas + "</table></div></div>";
+}
+
+const VISTAS = { ARCH: vistaARCH, CP: vistaCP, PU: vistaPU, DI: vistaDI, DF: vistaDF, TA: vistaTA, OP: vistaOP, RI: async () => '<div id="r-img"></div>' };
 let turno = 0;
 async function pintar() {
   if (!R58) { $("app").innerHTML = '<div class="c vacio">Abre Reportes desde la app Rol Operativo.</div>'; return; }
   if (!R58.puedeVer()) { $("app").innerHTML = '<div class="c vacio">Reportes es para Supervisión, Torre de Control, Despacho, Jefatura y Desarrollo.</div>'; return; }
   try { sessionStorage.setItem("stu58_tab", S.tab); } catch (e) {}
-  const EMO = { ARCH: "📤", RI: "🖼️", DESC: "⬇️", CP: "🔁", PU: "⏱️", KM: "🛣️", VE: "🚨", EV: "⚠️", DI: "⛽", DF: "🔬", OP: "🧾", MH: "📜", MR: "📝", MG: "💬", OA: "🙋", OE: "🆘", OV: "🚦" };
+  const EMO = { ARCH: "📤", RI: "🖼️", DESC: "⬇️", CP: "🔁", PU: "⏱️", KM: "🛣️", VE: "🚨", EV: "⚠️", DI: "⛽", DF: "🔬", TA: "🔧", OP: "🧾", MH: "📜", MR: "📝", MG: "💬", OA: "🙋", OE: "🆘", OV: "🚦" };
   const tab = (k, t, c, ic) => '<button data-tab="' + k + '" class="' + (S.tab === k ? "on" : "") + '">' + (EMO[k] ? '<span class="em" aria-hidden="true">' + EMO[k] + "</span>" : '<span class="bd" style="background:' + c + '">' + (ic || k) + "</span>") + t + "</button>";
   $("tabs").innerHTML = '<div class="grupo"><div class="t">GENERAL</div><div class="tabs">' + tab("ARCH", "Archivos", "#1D3F94", "⇪") + (A && A.s60PuedeUsar && A.s60PuedeUsar("Descargas") ? tab("DESC", "Descargas", "#B45309", "⬇") : "") + "</div></div>" +
     '<div class="grupo"><div class="t">REPORTES · periodo ' + esc(txtRango()) + '</div><div class="tabs">' + Object.keys(TIPOS).map(k => tab(k, TIPOS[k][0], TIPOS[k][1])).join("") + "</div></div>" + grupoMas(tab) + grupoOps(tab);

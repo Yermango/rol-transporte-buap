@@ -9971,7 +9971,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "6.0 · Kroma Ops";
+const STU_VERSION = "6.0.1 · Sin parpadeo + Taller en Reportes";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10396,7 +10396,7 @@ function renderFlota() {
     if (flotaTab === "turno") {
         const l = document.getElementById("list");
         if (l.querySelector("#flTurno")) return;
-        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.0&en=flota"></iframe></div>`;
+        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.0.1&en=flota"></iframe></div>`;
         try { stuTurnosSinVer().forEach(t => stuTurnoEnterado(t.id)); } catch (e) {}
         flTurnoAjustar(); setTimeout(flTurnoAjustar, 300);
         return;
@@ -18865,7 +18865,7 @@ function stuAbrirModulo(clave) {
     caja.className = "modulo-caja";
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.0"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.0.1"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -27643,20 +27643,19 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
             ["Flota del día", "v6Flota('flota')", "f:flota"], ["Headcount", "v6Flota('headcount')", "f:headcount"],
             ["Entrega de turno", "v6Flota('turno')", "f:turno"], ["Rutas", "v6Flota('rutas')", "f:rutas"],
             ["Unidades", "v6Flota('unidades')", "f:unidades"]] }, // 6.0: sin Estados del personal; el calendario vive en «Pendientes y permisos»; Taller pasó a Reportes › Unidades
-        { g: "rep", t: "Reportes", hijos: [["Todos los reportes", "v6Pagina('reportes')", "p:reportes"], ["Taller", "v6Flota('taller')", "f:taller"]] },
+        { g: "rep", t: "Reportes", hijos: [["Todos los reportes", "v6Pagina('reportes')", "p:reportes"], ["Operación"], ["Puntualidad", "v6Rep('PU')", "r:PU"], ["Cambios programados", "v6Rep('CP')", "r:CP"], ["Historial de cambios", "v6Rep('MH')", "r:MH"], ["Archivos del día", "v6Rep('ARCH')", "r:ARCH"], ["Unidades"], ["Kilometraje", "v6Rep('KM')", "r:KM"], ["Excesos de velocidad", "v6Rep('VE')", "r:VE"], ["Eventos de manejo", "v6Rep('EV')", "r:EV"], ["Diésel", "v6Rep('DI')", "r:DI"], ["Diésel a fondo", "v6Rep('DF')", "r:DF"], ["Taller", "v6Rep('TA')", "r:TA"], ["Operadores"], ["Vueltas extra y tickets", "v6Rep('OP')", "r:OP"], ["Asistencia", "v6Rep('OA')", "r:OA"], ["Emergencias", "v6Rep('OE')", "r:OE"], ["Avisos de tráfico", "v6Rep('OV')", "r:OV"]] },
         { g: "ope", t: "App de operadores", pag: "operadores" },
         { g: "arc", t: "Archivos y días", pag: "archivos" },
         { sep: 1 },
         { g: "aju", t: "Ajustes", pag: "ajustes" },
         { g: "cam", t: "Cambios al sistema", pag: "cambios", dev: 1 },
-        { g: "mapa", t: "¿Dónde quedó?", pag: "mapa" },
-        { g: "menu", t: "Menú de siempre", fn: "cambiarVista('menu')", v: "v:menu" }
+        // 6.0.1: «¿Dónde quedó?» y «Menú de siempre» salen de la barra (el menú de siempre queda en Ajustes)
     ];
     function navHtml() {
         return NAV.map(n => {
             if (n.sep) return '<div class="v6-sep"></div>';
             if (n.dev && !(typeof s72Puede === "function" && s72Puede())) return "";
-            const hijos = n.hijos ? `<div class="v6-sub" data-sub="${n.g}">${n.hijos.map(h => `<button type="button" class="v6-rp" data-k="${h[2] || ""}" onclick="${h[1]}"><i></i>${esc(h[0])}</button>`).join("")}</div>` : "";
+            const hijos = n.hijos ? `<div class="v6-sub" data-sub="${n.g}">${n.hijos.map(h => h.length === 1 ? `<div class="v6-rh">${esc(h[0])}</div>` : `<button type="button" class="v6-rp" data-k="${h[2] || ""}" onclick="${h[1]}"><i></i>${esc(h[0])}</button>`).join("")}</div>` : "";
             const acc = n.hijos ? `v6Grupo('${n.g}')` : n.pag ? `v6Pagina('${n.pag}')` : n.fn;
             return `<button type="button" class="v6-n1" data-g="${n.g}" ${n.v ? `data-k="${n.v}"` : ""} onclick="${acc}">${svg(n.g)}<span>${esc(n.t)}</span>${n.g === "hoy" ? '<b class="v6-b" id="v6BadgeHoy" hidden></b>' : n.g === "cam" ? '<b class="v6-b" id="v6BadgeCam" hidden></b>' : ""}${n.hijos ? '<em class="v6-fl">›</em>' : ""}</button>${hijos}`;
         }).join("");
@@ -27697,6 +27696,7 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         if (b) b.click(); else showAggressiveToast("No encontré «" + texto + "» en este equipo.");
     };
     function actual() {
+        if (V6.pag === "reportes" && document.getElementById("moduloCaja")) { let t = ""; try { t = sessionStorage.getItem("stu58_tab") || ""; } catch (e) {} if (t) return "r:" + t; }
         if (V6.pag) return "p:" + V6.pag;
         if (activeView === "flota") return "f:" + (window.flotaTab || "flota");
         return "v:" + activeView;
@@ -27705,7 +27705,7 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         const a = document.getElementById("v6Side"); if (!a) return;
         const k = actual(); try { moverEditor(); } catch (e) {}
         const g = V6.pag ? ({ reportes: "rep", operadores: "ope", archivos: "arc", ajustes: "aju", mapa: "mapa", cambios: "cam" }[V6.pag])
-            : k === "f:taller" ? "rep" : /^f:/.test(k) ? "flota" : k === "v:menu" ? "menu" : /^v:(activas|tablero|avisos|ocultas)$/.test(k) ? "hoy" : "";
+            : /^r:/.test(k) || k === "f:taller" ? "rep" : /^f:/.test(k) ? "flota" : k === "v:menu" ? "menu" : /^v:(activas|tablero|avisos|ocultas)$/.test(k) ? "hoy" : "";
         if (g !== V6.ultG) { V6.ultG = g; V6.grupoAbierto = (g === "hoy" || g === "flota" || g === "rep") ? g : ""; }
         a.querySelectorAll(".v6-n1").forEach(n => n.classList.toggle("on", n.dataset.g === g));
         a.querySelectorAll(".v6-sub").forEach(s => s.classList.toggle("ab", s.dataset.sub === V6.grupoAbierto));
@@ -27804,6 +27804,11 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
     }
     const sec = (t, html, nota) => `<h3 class="v6-h3">${esc(t)}${nota ? `<span>${esc(nota)}</span>` : ""}</h3>${html}`;
     const de = (rx, ic) => cosechar().filter(i => rx.test(i.on)).map(i => Object.assign({}, i, { ic }));
+    window.v6Frases = function () {
+        let on = true; try { on = s52Ajuste("frase"); s52PonerAjuste("frase", !on); } catch (e) {}
+        try { showAggressiveToast(on ? "Listo: ya no saldrá la frase del día. Puedes prenderla aquí mismo." : "Listo: la frase del día vuelve a salir una vez al día."); } catch (e) {}
+        v6Pagina("ajustes");
+    };
     window.v6Rep = function (tab) { // abre Reportes directo en su pestaña (la misma de siempre)
         try { sessionStorage.setItem("stu58_tab", tab); } catch (e) {}
         if (V6.pag !== "reportes" && V6.pag !== "archivos") v6Pagina("reportes"); // al cerrar Reportes regresas a su página
@@ -27823,7 +27828,7 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         return `<div class="v6-tit"><h1>Reportes</h1><span class="v6-sp"></span><button type="button" class="v6-btn" onclick="v6Rep('DESC')">⬇ Descargas</button><button type="button" class="v6-btn pr" onclick="v6Rep('PU')">Abrir Reportes</button></div>
         <div class="v6-frase">Son <b>los mismos reportes</b> de siempre, agrupados. Cada tarjeta abre Reportes directo en su pestaña; adentro sigue el botón <b>🎞️ Presentación</b>.</div>
         ${sec("Operación", tarjetas([r("Puntualidad", "Vueltas en tiempo y justificar impuntuales", "PU", "reloj"), r("Cambios programados", "Cada cambio de unidad u operador del día", "CP", "doc"), r("Historial de cambios", "Quién cambió qué y cuándo", "MH", "doc"), r("Archivos del día", "Subir los archivos y ver qué falta", "ARCH", "up")].concat(extra)))}
-        ${sec("Unidades", tarjetas([r("Kilometraje", "Webfleet + Samsara por unidad y ruta", "KM", "bus"), r("Excesos de velocidad", "Por unidad, operador y zona", "VE", "al"), r("Eventos de manejo", "Frenados, aceleraciones y giros", "EV", "al"), r("Diésel", "Consumos de la bomba y km/l", "DI", "gas"), r("Diésel a fondo", "¿Dónde se va el diésel?", "DF", "gas"), { t: "Taller", d: "Unidades en taller y fechas promesa (antes en Flota)", on: "v6Flota('taller')", ic: "bus" }]))}
+        ${sec("Unidades", tarjetas([r("Kilometraje", "Webfleet + Samsara por unidad y ruta", "KM", "bus"), r("Excesos de velocidad", "Por unidad, operador y zona", "VE", "al"), r("Eventos de manejo", "Frenados, aceleraciones y giros", "EV", "al"), r("Diésel", "Consumos de la bomba y km/l", "DI", "gas"), r("Diésel a fondo", "¿Dónde se va el diésel?", "DF", "gas"), r("Taller", "Unidades en taller, días adentro y falla", "TA", "bus")]))}
         ${sec("Operadores", tarjetas([r("Vueltas extra y tickets", "Lo que registran en su app", "OP", "per"), r("Asistencia", "Ya llegué / Ya salí", "OA", "chk"), r("Emergencias", "Botón de emergencia", "OE", "al"), r("Avisos de tráfico", "Lo que avisaron los operadores", "OV", "al")]))}
         ${Object.keys(V6_MAQ).length ? sec("Vista previa · reportes nuevos", tarjetas(Object.keys(V6_MAQ).map(k => ({ t: V6_MAQ[k][0], d: V6_MAQ[k][1], on: `v6Maqueta('${k}')`, ic: V6_MAQ[k][2], nuevo: 1 }))), "maquetas con datos de ejemplo · todavía no usan la nube") : ""}`;
     }
@@ -27850,6 +27855,9 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         const C = cosechar().filter(i => !/mn-rap|mn-hoy|mn-quien/.test(i.cl));
         const grupos = { "Mi cuenta": [], "Este equipo": [], "Administrar": [], "Otras opciones": [] };
         C.forEach(i => { const d = destinoDe(i.on); if (d && d[0] === "Ajustes" && grupos[d[1]]) grupos[d[1]].push(Object.assign({}, i, { ic: /Salir/.test(i.t) ? "al" : /Usuarios|Permisos/.test(i.t) ? "per" : /Colores|Consumo/.test(i.t) ? "rep" : /Teléfono|Escritorio/.test(i.t) ? "bus" : "aju" })); });
+        let frOn = true; try { frOn = s52Ajuste("frase"); } catch (e) {}
+        grupos["Este equipo"].push({ t: "Frases diarias", d: frOn ? "Prendidas · toca para apagarlas" : "Apagadas · toca para prenderlas", on: "v6Frases()", ic: "aju" });
+        grupos["Otras opciones"].push({ t: "Menú de siempre", d: "El menú de antes de la 6.0, por si buscas algo", on: "cambiarVista('menu')", ic: "aju" });
         return `<div class="v6-tit"><h1>Ajustes</h1></div>` + Object.keys(grupos).filter(g => grupos[g].length).map(g => sec(g, tarjetas(grupos[g]), g === "Otras opciones" ? "no tienen lugar nuevo todavía: siguen funcionando igual" : "")).join("");
     }
     function pagMapa() {
@@ -28066,7 +28074,7 @@ body.v6{--v6n:#032E7C;--v6a:#005CB9;--v6r:#EA0A2A;--v6li:#E6E8EC;--v6mu:#6B7280;
 .v6-n1.on{background:var(--v6a);color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(0,92,185,.35)}
 .v6-n1 span{flex:1}.v6-fl{font-style:normal;opacity:.6;transition:transform .2s}.v6-n1.on .v6-fl{transform:rotate(90deg)}
 .v6-b{background:var(--v6r);color:#fff;font-size:10.5px;font-weight:700;padding:0 6px;border-radius:99px}
-.v6-sub{margin:2px 0 6px 8px;padding-left:12px;border-left:1px solid rgba(255,255,255,.12);max-height:0;overflow:hidden;transition:max-height .3s}.v6-sub.ab{max-height:420px}
+.v6-sub{margin:2px 0 6px 8px;padding-left:12px;border-left:1px solid rgba(255,255,255,.12);max-height:0;overflow:hidden;transition:max-height .3s}.v6-sub.ab{max-height:900px}.v6-rh{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8494A3;font-weight:700;padding:8px 8px 2px}
 .v6-rp{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;color:#B9C8EA;font:inherit;font-weight:500;text-align:left;padding:6px 8px;cursor:pointer;border-radius:6px}.v6-rp:hover{color:#fff}
 .v6-rp i{width:6px;height:6px;border-radius:50%;background:#5C79B8;flex:none}.v6-rp.on{color:#fff;font-weight:600;background:rgba(255,255,255,.09)}.v6-rp.on i{background:var(--v6r)}
 .v6-sep{height:1px;background:rgba(255,255,255,.1);margin:10px 6px}
@@ -29492,6 +29500,23 @@ body.pdp-abierto #s90Panel,body.s81-sin-camp #s90Panel{display:none}
         new MutationObserver(() => { clearTimeout(t); t = setTimeout(revisar, 15); }).observe(l, { childList: true, subtree: true });
     })();
 
+    // 4. Sin parpadeo al marcar: antes, el encabezado fijo (#s56Cab) y las barras de «ocultas» quedaban
+    //    como primer elemento de la lista; eso hacía creer a la app que la lista era otra y la volvía a
+    //    dibujar COMPLETA (todas las horas se desvanecían y aparecían otra vez). Ahora se apartan un
+    //    instante mientras se pinta solo lo que cambió, y se regresan a su lugar.
+    if (typeof s53PintarLista === "function") {
+        const base = s53PintarLista;
+        s53PintarLista = function () {
+            const l = document.getElementById("list");
+            const aparte = l ? Array.from(l.children).filter(x => !x.classList.contains("hour-section")) : [];
+            const antes = aparte.map(x => ({ x, sig: x.nextSibling }));
+            const arriba = aparte.filter(x => x.id === "s56Cab");
+            aparte.forEach(x => { if (x.id === "s56Cab") x.remove(); });
+            const r = base.apply(this, arguments);
+            try { if (l) arriba.forEach(x => { if (!x.isConnected) l.insertBefore(x, l.firstChild); }); } catch (e) {}
+            return r;
+        };
+    }
     try { if (window.__kromaFijar) ["#4A5560", "rgba(74, 85, 96, 0.1)", "rgba(74, 85, 96, 0.05)"].forEach(c => window.__kromaFijar(c)); } catch (e) {}
     const st = document.createElement("style"); st.id = "s93css";
     st.textContent = `
@@ -29500,8 +29525,32 @@ body.pc-view .xl-fila .xc.xl-sel::after{background:#4A5560!important;width:7px!i
 body.pc-view .xl-fila.s93-fila>.xc{box-shadow:inset 0 0 0 999px rgba(74,85,96,.05)}
 body.pc-view #s56Cab>span.s93-col{background:#4A5560!important;color:#fff!important;transition:background .15s}
 body.pc-view .xl-fila .xc.xl-pre{outline-color:#B08A3A!important}
+#list > #s56Cab{animation:none!important}
 `;
     (document.head || document.documentElement).appendChild(st);
+})();
+// =========================================================================
+// 6.0.1 · s94 · TALLER COMO REPORTE
+//   Reportes › Unidades › Taller ya tiene su propia pantalla (con su transición y sus colores).
+//   Aquí se le pasa a Reportes la lista de taller del día: unidad, motivo, estatus, falla, ubicación,
+//   desde cuándo está y cuántos días lleva. Solo se lee: no cambia nada de la lista.
+// =========================================================================
+(function () {
+    if (window.__s94) return; window.__s94 = true;
+    if (!window.R58) return;
+    R58.taller = function () {
+        const db = store.tallerDB || {}, info = store.tallerInfo || {}, desde = store.tallerDesde || {};
+        let hoy = ""; try { hoy = s52HoyIso(); } catch (e) {}
+        const corto = d => { try { return stuDiaCorto(d) || String(d || ""); } catch (e) { return String(d || ""); } };
+        const lista = Object.keys(db).map(u => {
+            const i = info[u] || {}, d = desde[u];
+            let dias = null;
+            try { const iso = d ? stuIsoDia(d) : ""; if (iso && hoy) dias = Math.max(0, Math.round((new Date(hoy + "T12:00") - new Date(iso + "T12:00")) / 864e5)); } catch (e) {}
+            const m = db[u];
+            return { u: String(u).replace(/^U-/, ""), motivo: m === true ? "" : String(m || ""), estatus: String(i.estatus || ""), falla: String(i.falla || ""), ubicacion: String(i.ubicacion || ""), ingreso: i.ingreso == null ? "" : String(i.ingreso), comentario: String(i.comentario || ""), desde: d ? corto(d) : "", dias };
+        });
+        return { fecha: store.tallerFecha ? corto(store.tallerFecha) : "", lista };
+    };
 })();
 </script>
 </body>
