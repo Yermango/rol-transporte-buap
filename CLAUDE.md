@@ -47,6 +47,7 @@ Supervisión, Despacho, Torre de Control, Jefatura, Desarrollo, Consulta.
   folios, turnos, vueltas extra, roles, cierres). En computadora: `pdVistaCronoPC` (tabla + línea de tiempo) y `pdVistaCalPC`
   (barras de varios días). Los permisos se editan ahí mismo y se guardan en `estadosRango/{op}/{id}` (campos estado, desde, hasta, nota, papel).
 - Estilo GER: capa CSS "5.0 · ESTILO GER" al final del `<style>`; colores azul rey #1D3F94 y rojo #E31B23. Tablero en celular compacto.
+- 6.0 · Kroma Ops (dic 2026): el nombre de la app es Kroma Ops; paleta olivo + pizarra (piel en tiempo real, capa s87, que recolorea CSS, SVG y canvas: los colores que NO se deben tocar se registran con `window.__kromaFijar(color)`). Las capas 6.0 viven en `build/capas/capa_s84…s93.js` y se pegan juntas con `python3 build/armar_60.py` (reemplaza el bloque, no lo duplica). Cada reporte tiene su escena y su color (`KROMA_ESCENAS` en s91). Sin logos de Estrella Roja hasta tener permiso.
 - Aviso "Sin internet" (`stuMarcarRed`). Kilometraje: números como 17.973,40 (`fNum`).
 
 ## Cómo probar antes de entregar
@@ -458,4 +459,18 @@ y CSS «===== 5.2 =====» al final del `<style>`. Ajustes de cada equipo en `loc
 - Catálogo de motivos: `PUN_MOTIVOS` se rellena (mismo arreglo, en su lugar) con `s83Sync()` desde `store.config.punMotivos` (lista {k,t,c,e,d,on}); los 8 de siempre conservan su clave. Nunca se borran: `on:false` los apaga (las notas viejas siguen con nombre). `s83Activos(actual)` = los que se pueden elegir. Solo Desarrollo los edita (`R58.pun.guardarMotivos`, `savePatch("config/punMotivos")`, regla `config` ya existente).
 - `R58.pun.notas(fecha, [{clave,m,t}])`: guarda motivo + comentario de una o varias vueltas en una subida (`update`) y recalcula el índice una vez. `R58.pun.nota` sigue igual (la usa la app).
 - Reportes › Puntualidad: la tabla `pun` ya no se edita en celda; un clic (o Enter) abre el panel `#pj` (motivos en botones con emoji, comentario grande, «Usar ↓» la nota de Activas, frases rápidas, «Guardar y siguiente», atajos 1–9). Casillas → barra «Justificar juntas». Emojis: `pjFlota`/`pjLluvia` (respetan «reducir movimiento»), racha del día en `localStorage.stu83_racha`. La casilla no sale en el Excel (`noXls`).
+
+## 5.37 · Modo Presentación en Reportes (`PRS` en app58)
+- Botón «🎞️ Presentación» en `cab()` de todos los reportes. `prJuntar()` lee lo que está a la vista (en Reportes y, si es módulo, dentro de su iframe): frase (`.exp-frase/.df-frase/.frase`), números (`.exp-k`/`.kpi`, máx. 8), gráficas SVG grandes (máx. 6, copiadas con estilos calculados por `prSvg`) y la primera tabla (11 filas, 7 columnas).
+- Cada diapositiva se describe una vez en pulgadas (`prPiezas`, 13.33×7.5) y la dibujan igual la pantalla (`prHtml`, 120 px/in) y el PowerPoint (`presPptx`, PptxGenJS 3.12 que se baja de jsDelivr solo al presionar el botón).
+- Pantalla completa: `frameElement.requestFullscreen()`; al salir de pantalla completa se cierra. Teclas ← → Espacio, Esc.
+- Fondos de la plantilla de la empresa: solo en el equipo (localStorage `stu83_pres_fondos`, 3 JPG 1600×900). Nunca subirlos al repositorio (es público).
+- Regla de diseño acordada (dic 2026): primero la respuesta (frase + 4–6 números), detalle abajo; estilo minimalista de líneas finas, gris para lo normal y color solo para lo importante; sin adornos «infantiles».
+
+## 5.38 · Modo editor mejorado (capa s85)
+- `S72.modo` = "anotar" | "usar" (localStorage `s85_modo`). `anotaEste(ev)`: en «usar» solo anota con Alt + clic o dedo presionado 0.6 s; en «anotar» Alt + clic deja usar la app.
+- `s72Enganchar` reemplazado: escucha en la VENTANA de cada documento (captura), antes que los atajos de la propia pantalla (p. ej. el panel de justificar de Reportes). Marca `w._s85`.
+- Barra `#s85Bar` arriba al centro mientras el editor está prendido (Anotar/Usar, Toda la pantalla, Notas, ✕).
+- `s72Anotar(el, {toda})` reemplazado: 🎤 dictado con `webkitSpeechRecognition` (es-MX, continuo; decir «guardar nota» guarda); opción «dictar al abrir» (`s85_dictar_auto`). Ctrl+Enter guarda.
+- `s72Pantalla` envuelto: agrega hoja/ventana abierta, pestaña del módulo y la sección (título más cercano) del elemento.
 

@@ -403,6 +403,39 @@ select.dsem.on{background:#1D3F94;color:#fff;border-color:#1D3F94}
 @media (prefers-reduced-motion: reduce) { .pj, .pj-chip.pop .pj-e, .pj-bar { transition: none; animation: none; } }
 @media (min-width: 1000px) { body.pj-abierto .xl[data-g="pun"] { max-width: calc(100vw - 480px); } }
 
+/* 5.37 · Modo Presentación */
+#prs { position: fixed; inset: 0; z-index: 3000; background: #0A1433; outline: none; overflow: hidden; font-family: 'Open Sans', Inter, system-ui, sans-serif; }
+body.prs-on { overflow: hidden; }
+.prs-st { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: center; }
+.prs-sl { position: absolute; inset: 0; overflow: hidden; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+.prs-in { animation: prsIn .45s cubic-bezier(.3,1,.4,1) both; }
+@keyframes prsIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+.prs-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.prs-p { position: absolute; }
+.prs-t { line-height: 1.25; white-space: normal; overflow: hidden; }
+.prs-g img { width: 100%; height: 100%; display: block; }
+.prs-tb { width: 100%; border-collapse: collapse; font-size: 20px; }
+.prs-tb th { background: #0B2C8C; color: #fff; text-align: left; padding: 9px 12px; }
+.prs-tb td { padding: 8px 12px; border-bottom: 1px solid #E3E8F0; color: #1A1A1A; background: #fff; }
+.prs-tb tr:nth-child(odd) td { background: #F1F3F8; }
+.prs-bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; background: rgba(10,20,51,.82); padding: 6px 8px; border-radius: 99px; opacity: .25; transition: opacity .3s; }
+#prs:hover .prs-bar, .prs-bar:focus-within { opacity: 1; }
+.prs-bar button { border: 0; background: transparent; color: #fff; font: 600 13px Inter, system-ui, sans-serif; padding: 6px 10px; border-radius: 99px; cursor: pointer; }
+.prs-bar button:hover { background: rgba(255,255,255,.15); }
+.prs-bar [data-prs="-1"], .prs-bar [data-prs="1"] { font-size: 20px; line-height: 1; }
+.prs-n { color: #fff; font: 600 12px Inter, system-ui, sans-serif; min-width: 44px; text-align: center; }
+.prs-sep { width: 1px; height: 18px; background: rgba(255,255,255,.3); margin: 0 4px; }
+.prs-ayuda { position: absolute; top: 12px; right: 16px; color: rgba(255,255,255,.55); font: 12px Inter, system-ui, sans-serif; animation: prsFuera 1s ease 3s forwards; }
+@keyframes prsFuera { to { opacity: 0; } }
+.prs-modal { position: fixed; inset: 0; z-index: 3100; background: rgba(5,10,30,.6); display: flex; align-items: center; justify-content: center; }
+.prs-mb { background: #fff; width: min(620px, 94vw); padding: 18px 20px; border-radius: 12px; font: 14px Inter, system-ui, sans-serif; color: #1f2430; }
+.prs-mb h3 { margin: 0 0 6px; } .prs-mb p { color: #4b5263; margin: 0 0 10px; line-height: 1.45; }
+.prs-f { display: grid; grid-template-columns: 150px 120px 1fr; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #eef0f3; font-weight: 600; }
+.prs-f img { width: 120px; height: 68px; object-fit: cover; border: 1px solid #e3e8f0; } .prs-f i { font-style: normal; color: #9096a2; font-weight: 400; font-size: 12px; }
+.prs-ma { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.prs-ma button { font: 600 13px Inter, system-ui, sans-serif; border: 1px solid #1f2430; background: #fff; padding: 8px 14px; border-radius: 8px; cursor: pointer; } .prs-ma .pr { background: #0B2C8C; border-color: #0B2C8C; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .prs-in { animation: none; } }
+
 </style>
 </head>
 <body>
@@ -823,7 +856,7 @@ function marcoOculto(nombre, q, listo) {
     const k = nombre + q;
     if (MARCOS[k] && MARCOS[k]._w) return ok(MARCOS[k]._w);
     const fr = document.createElement("iframe");
-    fr.src = nombre + ".html?" + q + "&v=5.36"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
+    fr.src = nombre + ".html?" + q + "&v=6.0"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
     fr.style.cssText = "position:fixed;left:-10000px;top:0;width:1300px;height:900px;border:0;visibility:hidden";
     const t = setTimeout(() => mal(new Error("el módulo " + nombre + " no cargó")), 45000);
     fr.onload = async () => { const w = fr.contentWindow; for (let i = 0; i < 300 && !listo(w); i++) await espera(100); clearTimeout(t); if (!listo(w)) return mal(new Error("el módulo " + nombre + " no está listo")); fr._w = w; ok(w); };
@@ -1500,6 +1533,132 @@ document.addEventListener("keydown", e => {
   if (!enTx && /^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { const c = p.querySelectorAll(".pj-chip")[+e.key - 1]; if (c) { e.preventDefault(); c.click(); } }
 }, true);
 
+/* =====================================================================
+   5.37 · MODO PRESENTACIÓN — junta lo que estás viendo del reporte (frase, números, gráficas y tabla)
+   en diapositivas a pantalla completa, y lo descarga como PowerPoint.
+   Los fondos de la plantilla de la empresa se cargan una vez y se guardan SOLO en este equipo
+   (localStorage «stu83_pres_fondos»): no van al repositorio público.
+   Las medidas se piensan en pulgadas (13.33 × 7.5, como PowerPoint panorámico) y la pantalla usa 120 px por pulgada.
+   ===================================================================== */
+const PRS = { L: [], i: 0, fs: false };
+const PR_FONDOS_LS = "stu83_pres_fondos";
+const PR_C = { navy: "0B2C8C", red: "E41E2B", blue: "6E9BD6", ink: "1A1A1A", gray: "5B6170", light: "F6F7FA", white: "FFFFFF" };
+const PR_X = 1.9, PR_W = 8.9, PR_TY = 0.32; // zona segura (deja libre el logo de la izquierda y el adorno de la derecha de la plantilla)
+function prFondos() { try { return JSON.parse(localStorage.getItem(PR_FONDOS_LS) || "{}") || {}; } catch (e) { return {}; } }
+function prVisible(e) { if (!e || !e.getClientRects().length) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
+function prDocs() { const ds = [document]; const m = MOD[S.tab] && MV[S.tab]; if (m && m.fr) { try { if (m.fr.contentDocument) ds.push(m.fr.contentDocument); } catch (e) {} } return ds; }
+function prRaiz(d) { return d === document ? (MOD[S.tab] ? $("modulo") : $("cuerpo")) : d.body; }
+const prTxt = e => { if (!e) return ""; const c = e.cloneNode(true); c.querySelectorAll("br").forEach(b => b.replaceWith(" ")); c.querySelectorAll("div,p,li").forEach(b => b.append(" ")); return (c.textContent || "").replace(/\s+/g, " ").trim(); };
+function prTitulo(svg) { // el texto de título más cercano arriba de la gráfica
+  let x = svg; for (let k = 0; k < 6 && x; k++) { let s = x.previousElementSibling; for (let j = 0; j < 4 && s; j++, s = s.previousElementSibling) { const t = prTxt(s); if (t.length >= 3 && t.length <= 90 && (/^H[1-5]$/.test(s.tagName) || /(^|[\s-])(st|t|tit|h3|exp-t|df-t|sec)(\s|$)/.test(s.className || "") || s.children.length <= 2)) return t; } x = x.parentElement; }
+  return "";
+}
+function prSvg(svg) { // copia la gráfica con sus estilos ya calculados (sirve aunque venga de otra página)
+  const c = svg.cloneNode(true), win = svg.ownerDocument.defaultView, src = [svg, ...svg.querySelectorAll("*")], dst = [c, ...c.querySelectorAll("*")];
+  const P = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "opacity", "fill-opacity", "stroke-opacity", "font-size", "font-weight", "font-family", "text-anchor", "dominant-baseline", "visibility", "display"];
+  src.forEach((e, i) => { const d = dst[i]; if (!d || !d.style) return; const cs = win.getComputedStyle(e); P.forEach(p => { const v = cs.getPropertyValue(p); if (v) d.style.setProperty(p, v); }); d.style.animation = "none"; d.style.transition = "none"; if (e !== svg) d.style.transform = cs.transform === "none" ? "" : cs.transform; d.removeAttribute("class"); });
+  const r = svg.getBoundingClientRect(); if (!c.getAttribute("viewBox")) c.setAttribute("viewBox", "0 0 " + Math.round(r.width) + " " + Math.round(r.height));
+  c.setAttribute("width", Math.round(r.width)); c.setAttribute("height", Math.round(r.height)); c.setAttribute("xmlns", "http://www.w3.org/2000/svg"); c.style.overflow = "visible";
+  return { svg: new XMLSerializer().serializeToString(c), w: r.width, h: r.height };
+}
+function prJuntar() {
+  const T = TIPOS[S.tab] || [S.tab, "#1D3F94"], per = txtRango(), D = prDocs(), kp = [], gr = [], vistos = new Set(); let frase = "", tabla = null;
+  D.forEach(d => { const R = prRaiz(d); if (!R) return;
+    if (!frase) { const f = [...R.querySelectorAll(".exp-frase,.df-frase,.frase,.s58frase")].find(prVisible); if (f) frase = prTxt(f); }
+    R.querySelectorAll(".exp-k,.kpi").forEach(k => { if (!prVisible(k) || kp.length >= 8) return; const l = prTxt(k.querySelector(".exp-kl,.t")), v = prTxt(k.querySelector(".exp-kv,b")), s = prTxt(k.querySelector(".exp-ks,small")); if (l && v && !vistos.has(l + v)) { vistos.add(l + v); kp.push([l, v, s]); } });
+    R.querySelectorAll("svg").forEach(s => { if (gr.length >= 6 || !prVisible(s) || s.closest("#pj,.pj-modal,#prs") || (s.parentElement && s.parentElement.closest("svg"))) return; const r = s.getBoundingClientRect(); if (r.width < 340 || r.height < 110) return; try { gr.push(Object.assign({ t: prTitulo(s) }, prSvg(s))); } catch (e) { console.error(e); } });
+    if (!tabla) { const tb = [...R.querySelectorAll(".xl table, table")].find(t => prVisible(t) && t.rows.length > 2); if (tb) { const filas = [...tb.rows].map(r => [...r.cells].map(c => prTxt(c))).filter(r => r.some(Boolean)); const nc = Math.min(7, Math.max(...filas.map(r => r.length))); const okc = [...Array(filas[0].length).keys()].filter(j => filas[0][j] !== "" || filas.slice(1, 6).some(r => r[j])).slice(0, nc); tabla = filas.slice(0, 11).map(r => okc.map(j => (r[j] || "").slice(0, 60))); } }
+  });
+  const L = [{ k: "portada", t: T[0], sub: "STU BUAP · " + per }, { k: "seccion", t: "Informe de Actividades", sub: T[0] + "\n" + per }];
+  for (let i = 0; i < kp.length; i += 4) L.push({ k: "kpis", t: i ? T[0] + " · más números" : "Resumen · " + per, kp: kp.slice(i, i + 4), frase: i ? "" : frase });
+  if (!kp.length && frase) L.push({ k: "kpis", t: "Resumen · " + per, kp: [], frase });
+  gr.forEach(g => L.push({ k: "graf", t: g.t || T[0], g }));
+  if (tabla) L.push({ k: "tabla", t: T[0] + " · detalle (primeros " + (tabla.length - 1) + ")", tabla });
+  return L;
+}
+/* Cada diapositiva se describe una sola vez como piezas en pulgadas; la pantalla y el PowerPoint dibujan las mismas piezas. */
+function prPiezas(s) {
+  const P = [], C = PR_C, F = prFondos(), conF = k => !!F[k];
+  const tx = (x, y, w, h, t, pt, color, extra) => P.push(Object.assign({ tipo: "txt", x, y, w, h, t, pt, color }, extra || {}));
+  if (s.k === "portada") { P.push({ tipo: "fondo", k: "portada", color: C.white }); if (!conF("portada")) { P.push({ tipo: "rect", x: 0, y: 0, w: 13.333, h: 7.5, color: C.navy }); P.push({ tipo: "rect", x: 0, y: 6.9, w: 13.333, h: 0.6, color: C.red }); tx(1.2, 2.5, 10.9, 1.2, s.t, 44, C.white, { bold: true }); tx(1.2, 3.7, 10.9, 0.8, s.sub, 22, "C9D4F2"); } else tx(1.2, 6.1, 7.6, 0.6, s.t + " · " + s.sub, 16, C.gray); }
+  else if (s.k === "seccion") { P.push({ tipo: "fondo", k: "seccion", color: C.navy }); tx(2.3, 2.3, 10.4, 0.95, s.t, 40, C.white, { bold: true, al: "center" }); tx(2.3, 3.5, 10.4, 1.5, s.sub, 24, C.white, { al: "center" }); }
+  else {
+    P.push({ tipo: "fondo", k: "contenido", color: C.light }); if (!conF("contenido")) { P.push({ tipo: "rect", x: 0, y: 0, w: 0.18, h: 7.5, color: C.red }); P.push({ tipo: "rect", x: 0, y: 7.1, w: 13.333, h: 0.4, color: C.navy }); tx(0.5, 7.12, 8, 0.36, "Rol Operativo · STU BUAP", 11, C.white); }
+    tx(PR_X, PR_TY, PR_W, 0.7, s.t, 26, C.ink, { bold: true, al: "center" });
+    if (s.k === "kpis") { const n = Math.max(1, s.kp.length), g = 0.22, w = (PR_W - g * (n - 1)) / n, cols = [C.red, C.blue, C.navy, C.red];
+      s.kp.forEach((k, i) => { const x = PR_X + i * (w + g); P.push({ tipo: "rect", x, y: 1.3, w, h: 1.95, color: cols[i % 4], r: 0.15 }); tx(x + 0.1, 1.4, w - 0.2, 0.7, k[1], n > 3 ? 30 : 36, C.white, { bold: true, al: "center" }); tx(x + 0.1, 2.1, w - 0.2, 0.52, k[0], 13, C.white, { al: "center", bold: true }); if (k[2]) tx(x + 0.1, 2.68, w - 0.2, 0.52, k[2], 10.5, "EAF0FF", { al: "center" }); });
+      if (s.frase) { P.push({ tipo: "rect", x: PR_X, y: 3.55, w: PR_W, h: 0.06, color: C.navy }); tx(PR_X, 3.8, PR_W, 2.8, s.frase, 20, C.ink); } }
+    if (s.k === "graf") { const bw = PR_W, bh = 5.6, rr = Math.min(bw / s.g.w, bh / s.g.h), w = s.g.w * rr, h = s.g.h * rr; P.push({ tipo: "svg", x: PR_X + (bw - w) / 2, y: 1.15 + (bh - h) / 2, w, h, g: s.g }); }
+    if (s.k === "tabla") P.push({ tipo: "tabla", x: PR_X, y: 1.2, w: PR_W, filas: s.tabla });
+  }
+  return P;
+}
+const PR_PX = 120, prPt = pt => pt * PR_PX / 72;
+function prHtml(s) {
+  const F = prFondos();
+  return prPiezas(s).map(p => {
+    const box = "left:" + p.x * PR_PX + "px;top:" + p.y * PR_PX + "px;width:" + p.w * PR_PX + "px;";
+    if (p.tipo === "fondo") return F[p.k] ? '<img class="prs-bg" src="' + F[p.k] + '" alt="">' : '<div class="prs-bg" style="background:#' + p.color + '"></div>';
+    if (p.tipo === "rect") return '<div class="prs-p" style="' + box + "height:" + p.h * PR_PX + "px;background:#" + p.color + ";border-radius:" + (p.r || 0) * PR_PX + 'px"></div>';
+    if (p.tipo === "txt") return '<div class="prs-p prs-t" style="' + box + "height:" + p.h * PR_PX + "px;font-size:" + prPt(p.pt) + "px;color:#" + p.color + ";font-weight:" + (p.bold ? 700 : 400) + ";text-align:" + (p.al || "left") + '">' + esc(p.t).replace(/\n/g, "<br>") + "</div>";
+    if (p.tipo === "svg") return '<div class="prs-p prs-g" style="' + box + "height:" + p.h * PR_PX + 'px"><img alt="Gráfica" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(p.g.svg) + '"></div>';
+    if (p.tipo === "tabla") return '<div class="prs-p" style="' + box + '"><table class="prs-tb">' + p.filas.map((r, i) => "<tr>" + r.map(c => (i ? "<td>" : "<th>") + esc(c) + (i ? "</td>" : "</th>")).join("") + "</tr>").join("") + "</table></div>";
+    return "";
+  }).join("");
+}
+function prPinta() {
+  const o = $("prs"); if (!o) return; const s = PRS.L[PRS.i];
+  o.querySelector(".prs-st").innerHTML = '<div class="prs-sl prs-in">' + prHtml(s) + "</div>";
+  o.querySelector(".prs-n").textContent = (PRS.i + 1) + " / " + PRS.L.length; prEscala();
+}
+function prEscala() { const o = $("prs"); if (!o) return; const st = o.querySelector(".prs-st"), k = Math.min(innerWidth / 1600, innerHeight / 900); st.style.transform = "translate(-50%,-50%) scale(" + k + ")"; }
+function prIr(d) { if (!PRS.L.length) return; PRS.i = Math.max(0, Math.min(PRS.L.length - 1, PRS.i + d)); prPinta(); }
+async function presAbrir() {
+  let L; try { L = prJuntar(); } catch (e) { console.error(e); return toast("No se pudo armar la presentación: " + (e.message || e)); }
+  if (L.length < 3) toast("Este reporte casi no tiene números ni gráficas a la vista: la presentación sale corta.");
+  PRS.L = L; PRS.i = 0;
+  let o = $("prs"); if (!o) { o = document.createElement("div"); o.id = "prs"; o.tabIndex = -1; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Presentación del reporte"); document.body.appendChild(o); }
+  o.innerHTML = '<div class="prs-st"></div><div class="prs-bar"><button data-prs="-1" aria-label="Anterior">‹</button><span class="prs-n"></span><button data-prs="1" aria-label="Siguiente">›</button><span class="prs-sep"></span><button data-prs="ppt">⬇ PowerPoint</button><button data-prs="fondos">🎨 Fondos de la plantilla</button><button data-prs="x" aria-label="Salir">✕ Salir</button></div><div class="prs-ayuda">← → para avanzar · Esc para salir</div>';
+  document.body.classList.add("prs-on"); prPinta(); o.focus();
+  PRS.fs = false; const el = window.frameElement || document.documentElement;
+  try { if (el && el.requestFullscreen) { await el.requestFullscreen(); PRS.fs = true; } } catch (e) {} // si el navegador no deja, se ve igual en toda la ventana
+  setTimeout(prEscala, 250);
+}
+function presCerrar() { const o = $("prs"); if (o) o.remove(); document.body.classList.remove("prs-on"); const d = (window.frameElement && window.frameElement.ownerDocument) || document; try { if (PRS.fs && d.fullscreenElement) d.exitFullscreen(); } catch (e) {} PRS.fs = false; }
+function prCargarJs(url, prueba) { return new Promise((ok, mal) => { if (prueba()) return ok(); const s = document.createElement("script"); s.src = url; s.onload = () => prueba() ? ok() : mal(new Error("no cargó")); s.onerror = () => mal(new Error("sin internet para bajar el generador de PowerPoint")); document.head.appendChild(s); }); }
+function prPng(g, k) { return new Promise((ok, mal) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = Math.round(g.w * k); c.height = Math.round(g.h * k); const x = c.getContext("2d"); x.drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/png")); }; im.onerror = () => mal(new Error("no se pudo convertir una gráfica")); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(g.svg); }); }
+async function presPptx() {
+  toast("Armando el PowerPoint…");
+  await prCargarJs("https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js", () => typeof window.PptxGenJS === "function");
+  const P = new window.PptxGenJS(); P.layout = "LAYOUT_WIDE"; P.author = quien(); P.title = (TIPOS[S.tab] || [S.tab])[0] + " · " + txtRango();
+  const F = prFondos();
+  for (const s of PRS.L) { const sl = P.addSlide();
+    for (const p of prPiezas(s)) {
+      if (p.tipo === "fondo") sl.background = F[p.k] ? { data: F[p.k] } : { color: p.color };
+      else if (p.tipo === "rect") sl.addShape(p.r ? P.ShapeType.roundRect : P.ShapeType.rect, { x: p.x, y: p.y, w: p.w, h: p.h, fill: { color: p.color }, line: { color: p.color }, rectRadius: p.r ? 0.12 : undefined });
+      else if (p.tipo === "txt") sl.addText(p.t, { x: p.x, y: p.y, w: p.w, h: p.h, fontSize: p.pt, color: p.color, bold: !!p.bold, align: p.al || "left", valign: "top", fontFace: "Open Sans", margin: 0, fit: "shrink" });
+      else if (p.tipo === "svg") sl.addImage({ data: await prPng(p.g, 2), x: p.x, y: p.y, w: p.w, h: p.h });
+      else if (p.tipo === "tabla") sl.addTable(p.filas.map((r, i) => r.map(c => ({ text: c, options: i ? { fontSize: 11, color: PR_C.ink, fill: { color: i % 2 ? "FFFFFF" : "F1F3F8" } } : { bold: true, fontSize: 11, color: "FFFFFF", fill: { color: PR_C.navy } } }))), { x: p.x, y: p.y, w: p.w, fontFace: "Open Sans", border: { type: "solid", color: "E3E8F0", pt: 0.5 }, autoPage: false });
+    } }
+  const [a, b] = S.rangos.r; await P.writeFile({ fileName: "Presentacion_" + (TIPOS[S.tab] || [S.tab])[0].replace(/\s+/g, "_") + "_" + a + (b !== a ? "_a_" + b : "") + ".pptx" });
+  toast("✓ PowerPoint descargado");
+}
+function presFondos() {
+  const F = prFondos(), N = [["portada", "Portada"], ["seccion", "Separador (azul)"], ["contenido", "Hoja de contenido"]];
+  const m = document.createElement("div"); m.className = "prs-modal"; m.innerHTML = '<div class="prs-mb"><h3>Fondos de la plantilla</h3><p>Sube las 3 imágenes de la plantilla de la empresa. Se guardan <b>solo en este equipo</b> (no se suben al repositorio). Sin fondos, la presentación sale con un diseño sencillo en azul y rojo.</p>' +
+    N.map(([k, t]) => '<label class="prs-f"><span>' + t + "</span>" + (F[k] ? '<img src="' + F[k] + '" alt="">' : '<i>sin imagen</i>') + '<input type="file" accept="image/*" data-f="' + k + '"></label>').join("") +
+    '<div class="prs-ma"><button data-m="quitar">Quitar fondos</button><button data-m="ok" class="pr">Listo</button></div></div>';
+  ($("prs") || document.body).appendChild(m);
+  m.addEventListener("change", e => { const inp = e.target.closest("[data-f]"); if (!inp || !inp.files[0]) return; const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = 1600; c.height = 900; c.getContext("2d").drawImage(im, 0, 0, 1600, 900); const F2 = prFondos(); F2[inp.dataset.f] = c.toDataURL("image/jpeg", 0.8); try { localStorage.setItem(PR_FONDOS_LS, JSON.stringify(F2)); inp.parentElement.querySelector("img,i").outerHTML = '<img src="' + F2[inp.dataset.f] + '" alt="">'; } catch (er) { toast("No cupo en este equipo: usa imágenes más chicas."); } }; im.src = fr.result; }; fr.readAsDataURL(inp.files[0]); });
+  m.addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; if (b.dataset.m === "quitar") { try { localStorage.removeItem(PR_FONDOS_LS); } catch (er) {} } m.remove(); prPinta(); });
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-prs]"); if (!b) return; const v = b.dataset.prs;
+  if (v === "x") return presCerrar(); if (v === "ppt") return presPptx().catch(er => toast("No se pudo: " + (er.message || er))); if (v === "fondos") return presFondos(); prIr(+v); });
+document.addEventListener("keydown", e => { if (!$("prs") || document.querySelector(".prs-modal")) return;
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); prIr(1); } else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); prIr(-1); } else if (e.key === "Escape") presCerrar(); }, true);
+addEventListener("resize", prEscala);
+try { const pd = window.frameElement && window.frameElement.ownerDocument; (pd || document).addEventListener("fullscreenchange", () => { const d = pd || document; if (PRS.fs && !d.fullscreenElement) { PRS.fs = false; presCerrar(); } }); } catch (e) {}
+
 // Diésel (de la bomba)
 function leerDiesel(aoa) {
   const hi = filaEncabezado(aoa, e => e.includes("cantidad")), e = hdrNorm(aoa[hi]), c = n => e.findIndex(x => x === n || x.startsWith(n));
@@ -1908,7 +2067,7 @@ const MV = {}; // marcos visibles: { fr, w, rango }
 function marcoVisible(t) {
   const M = MOD[t]; let x = MV[t];
   if (!x) {
-    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=5.36";
+    const fr = document.createElement("iframe"); fr.className = "marco"; fr.title = (TIPOS[t] || OPS_T[t])[OPS_T[t] ? 1 : 0]; fr.src = M.arch + ".html?" + M.q + "&v=6.0";
     x = MV[t] = { fr, w: null, rango: "", listo: null };
     x.listo = new Promise(ok => fr.addEventListener("load", async () => { const w = fr.contentWindow;
       try { const lk = w.document.createElement("link"); lk.rel = "stylesheet"; lk.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"; w.document.head.appendChild(lk); const st = w.document.createElement("style"); st.textContent = "body *:not(.dot):not(.sw8):not([class*='punto']):not(.ig-velo):not(.giro):not(.vz-card):not(.vz-card *):not(.vz-dic){border-radius:2px!important} body,button,input,select,textarea{font-family:Inter,system-ui,'Segoe UI',Roboto,sans-serif!important}"; w.document.head.appendChild(st); } catch (e) {} /* 5.26: esquinas casi rectas también en los módulos */
@@ -2067,7 +2226,7 @@ async function respaldoMes() {
 function cab(t) {
   if (OPS_T[t]) return '<div class="cab" style="--c:#0F9488"><span class="bd" style="background:#0F9488;height:34px;min-width:34px;border-radius:9px">' + OPS_T[t][2] + '</span><div><h2>' + OPS_T[t][1] + '</h2><span class="mut">Lo que mandan los operadores desde su app · en vivo (se actualiza solo)</span></div></div>';
   const T = TIPOS[t], sub = { DF: "¿Dónde se va el diésel? Cargas contra km planeados, km del GPS, excesos y switch encendido", CP: "Cada cambio de unidad u operador que se hace en la app · se registra solo", PU: "IDA y VUELTA · punto inicial (geocercas) · meta 98 %", KM: "Webfleet (8002–8104) + Samsara (8105–8127) · se calcula solo con el periodo", VE: "Webfleet + Samsara · Periférico Ecológico a 90 km/h", EV: "Frenados, aceleraciones y giros bruscos del GPS", DI: "Consumos de la bomba · rendimiento por km del odómetro", OP: "Lo que registran los operadores en su app: vueltas extra y tickets de diésel" }[t];
-  return '<div class="cab" style="--c:' + T[1] + '"><span class="bd" style="background:' + T[1] + ';height:34px;min-width:34px;border-radius:9px">' + t + '</span><div><h2>' + T[0] + '</h2><span class="mut">' + sub + '</span></div><div class="der"><div style="width:250px" title="El periodo es el mismo para todos los reportes">' + campoRango("r") + '</div><div class="seg">' + [["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"]].map(([k, x]) => '<button data-per="' + k + '" class="' + (S.per === k ? "on" : "") + '">' + x + "</button>").join("") + '</div><select class="dsem' + (DSEM !== "todos" ? " on" : "") + '" id="dsemSel" title="Qué días de la semana cuentan en todos los reportes">' + DSEM_OP.map(([k, x]) => '<option value="' + k + '"' + (DSEM === k ? " selected" : "") + ">" + x + "</option>").join("") + "</select>" + (t === "KM" ? '<button class="btn sec" data-a="kmprov" title="Qué unidades cuenta Webfleet y cuáles Samsara, desde qué día">⚙️ Unidades por GPS</button>' : "") + '<button class="btn sec" data-a="copiar">Copiar</button><button class="btn" data-a="excel">Descargar Excel</button></div></div>';
+  return '<div class="cab" style="--c:' + T[1] + '"><span class="bd" style="background:' + T[1] + ';height:34px;min-width:34px;border-radius:9px">' + t + '</span><div><h2>' + T[0] + '</h2><span class="mut">' + sub + '</span></div><div class="der"><div style="width:250px" title="El periodo es el mismo para todos los reportes">' + campoRango("r") + '</div><div class="seg">' + [["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"]].map(([k, x]) => '<button data-per="' + k + '" class="' + (S.per === k ? "on" : "") + '">' + x + "</button>").join("") + '</div><select class="dsem' + (DSEM !== "todos" ? " on" : "") + '" id="dsemSel" title="Qué días de la semana cuentan en todos los reportes">' + DSEM_OP.map(([k, x]) => '<option value="' + k + '"' + (DSEM === k ? " selected" : "") + ">" + x + "</option>").join("") + "</select>" + (t === "KM" ? '<button class="btn sec" data-a="kmprov" title="Qué unidades cuenta Webfleet y cuáles Samsara, desde qué día">⚙️ Unidades por GPS</button>' : "") + '<button class="btn sec" data-a="pres" title="Junta lo que ves en diapositivas a pantalla completa">🎞️ Presentación</button><button class="btn sec" data-a="copiar">Copiar</button><button class="btn" data-a="excel">Descargar Excel</button></div></div>';
 }
 const VISTAS = { ARCH: vistaARCH, CP: vistaCP, PU: vistaPU, DI: vistaDI, DF: vistaDF, OP: vistaOP, RI: async () => '<div id="r-img"></div>' };
 let turno = 0;
@@ -2171,6 +2330,7 @@ document.addEventListener("click", async e => {
   if (d.a === "kmprov") return kmProvAbrir();
   if (d.a === "limpiaf") { FIL.op = ""; FIL.u = ""; try { sessionStorage.removeItem("stu59_fil"); } catch (er) {} $("fOp").value = ""; $("fU").value = ""; filtrarTodo(); d.hidden = true; return; }
   if (d.a === "excel") return descargarExcel().catch(er => toast("No se pudo: " + er.message));
+  if (d.a === "pres") return presAbrir(); // 5.37
   if (d.a === "copiar") return copiar();
   if (d.a === "respaldo") { S.verResp = !S.verResp; return pintar(); }
   if (d.a === "cancelar") { e.preventDefault(); turno++; const cj = e.target.closest(".cargando"), enMarco = cj && cj.closest("#estadoMarco"); if (enMarco) { Object.values(MV).forEach(m => m.rango = "x"); $("estadoMarco").innerHTML = cancelado; } else if (cj) cj.outerHTML = cancelado; return; }

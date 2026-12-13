@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Rol Operativo",
-  "short_name": "Rol Operativo",
+  "name": "Kroma Ops",
+  "short_name": "Kroma Ops",
   "description": "Rol de rutas, unidades y operadores del servicio STU BUAP en tiempo real.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FFFFFF",
-  "theme_color": "#1D3F94",
+  "theme_color": "#26323C",
   "lang": "es-MX",
   "icons": [
     {
