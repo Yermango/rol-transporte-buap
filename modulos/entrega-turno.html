@@ -882,7 +882,7 @@ function buildFromSeed(){
   };
 }
 // 5.30: un día que viene de la nube puede llegar sin listas (Firebase no guarda listas vacías) → «Agregar cambio» no hacía nada
-function s530Dia(d){ if(!d) return d; ['headcount','cambios','incidencias'].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=d[k]&&typeof d[k]==='object'?Object.values(d[k]):[]; });
+function s530Dia(d){ if(!d) return d; ['headcount','cambios','incidencias'].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=d[k]&&typeof d[k]==='object'?Object.values(d[k]):[]; if(d[k].some(x=>!x||typeof x!=='object')) d[k]=d[k].filter(x=>x&&typeof x==='object'); }); // 6.0.6: sin huecos nulos
   d.cambios.forEach(r=>{ if(!r.id) r.id=uid(); if(!Array.isArray(r.rutas)) r.rutas=r.rutas&&typeof r.rutas==='object'?Object.values(r.rutas):[]; while(r.rutas.length<5) r.rutas.push({ruta:'',hora:''}); });
   d.headcount.forEach(r=>{ if(!r.id) r.id=uid(); }); d.incidencias.forEach(r=>{ if(!r.id) r.id=uid(); if(!r.estado) r.estado='Abierta'; }); return d; }
 const D = () => s530Dia(DB.days[DB.currentDayId]);
@@ -990,7 +990,7 @@ function updateBadges(){
   const d=D();
   $('#bHC').textContent=d.headcount.length;
   const pend=d.cambios.filter(isPendCambio).length;
-  const b=$('#bCB'); b.textContent=d.cambios.filter(r=>!isEmptyCambio(r)).length + (pend?` · ${pend} pend.`:''); b.className='badge'+(pend?' amber':'');
+  const b=$('#bCB'); b.textContent=d.cambios.filter(r=>!isEmptyCambio(r)&&!s606Oculto(r)).length + (pend?` · ${pend} pend.`:''); b.className='badge'+(pend?' amber':'');
   const open=d.incidencias.filter(isOpenInc).length; const bi=$('#bIN'); bi.textContent=open; bi.className='badge'+(open?' red':'');
   updateStatusBar();
 }
@@ -1123,16 +1123,30 @@ function cambioFrase(r){
 function cambioFraseTxt(r){ const d=document.createElement('div'); d.innerHTML=cambioFrase(r); return d.textContent; }
 function cbCardClass(r){ const k=nkey(r.comentario); return k.includes('realizado')?'ok':k.includes('pendiente')||norm(r.opEnt)==='pendiente'?'pend':k==='entrada'?'in':k==='salida'?'out':''; }
 const isPrestCambio = r => norm(r.motivo).includes('prestamo')||norm(r.comentario).includes('prestamo');
+// 6.0.6: en Flota solo se apartan los préstamos A TURISMO (viven en Headcount). «Operador › Préstamo a otro servicio» es un cambio normal y SÍ se ve.
+const isPrestTurismo = r => isPrestCambio(r) && (norm(r.motivo).includes('turismo') || norm(r.comentario).includes('turismo'));
+const s606Oculto = r => (typeof EN_FLOTA!=='undefined' && EN_FLOTA && !UI.s606VerTur && isPrestTurismo(r));
 const isAvisado = r => r.avisos && Object.keys(r.avisos).length>0;
-function cbCounts(d){ const all=d.cambios.filter(r=>!isEmptyCambio(r)); return {todos:all.length, pend:all.filter(isPendCambio).length, real:all.filter(isRealCambio).length, prest:all.filter(isPrestCambio).length, sinaviso:all.filter(r=>!isAvisado(r)).length}; }
+function cbCounts(d){ const all=d.cambios.filter(r=>!isEmptyCambio(r)&&!s606Oculto(r)); // 6.0.6: el número cuenta lo mismo que se ve
+  return {todos:all.length, pend:all.filter(isPendCambio).length, real:all.filter(isRealCambio).length, prest:all.filter(isPrestCambio).length, sinaviso:all.filter(r=>!isAvisado(r)).length}; }
+// 6.0.6: si un renglón llega de la nube con las rutas en otro formato (objeto, vacío, nulo), se acomoda antes de dibujar
+function s606Norm(r){
+  if(!r||typeof r!=='object') return;
+  if(!Array.isArray(r.rutas)) r.rutas = r.rutas && typeof r.rutas==='object' ? Object.keys(r.rutas).sort((a,b)=>(+a)-(+b)).map(k=>r.rutas[k]) : [];
+  r.rutas = r.rutas.map(x=>({ruta:str(x&&x.ruta), hora:str(x&&x.hora)}));
+  while(r.rutas.length<5) r.rutas.push({ruta:'',hora:''});
+  ['unidad','opSal','clave','motivo','cambioUnidad','opEnt','clave2','comentario'].forEach(k=>{ if(r[k]!=null && typeof r[k]!=='string') r[k]=String(r[k]); });
+}
 function renderCB(){
-  const d=D(); const c=cbCounts(d);
+  const d=D(); if(!Array.isArray(d.cambios)) d.cambios = d.cambios && typeof d.cambios==='object' ? Object.values(d.cambios) : [];
+  d.cambios = d.cambios.filter(r=>r && typeof r==='object'); d.cambios.forEach(s606Norm);
+  const c=cbCounts(d);
   const q=norm(UI.cbSearch);
   const rows=d.cambios.filter(r=>{
     if(UI.cbFilter==='pend' && !isPendCambio(r)) return false;
     if(UI.cbFilter==='real' && !isRealCambio(r)) return false;
     if(UI.cbFilter==='prest' && !isPrestCambio(r)) return false;
-    if(typeof EN_FLOTA!=='undefined' && EN_FLOTA && isPrestCambio(r)) return false; // 5.1: préstamos a turismo → Headcount
+    if(s606Oculto(r)) return false; // 5.1 → 6.0.6: solo préstamos a turismo, y con aviso abajo para mostrarlos
     if(UI.cbFilter==='sinaviso' && (isAvisado(r)||isEmptyCambio(r))) return false;
     if(q){ const t=norm([r.unidad,r.opSal,r.clave,r.motivo,r.cambioUnidad,r.opEnt,r.clave2,r.comentario,...r.rutas.map(x=>x.ruta+' '+x.hora)].join(' ')); if(!q.split(' ').every(w=>t.includes(w))) return false; }
     return true;
@@ -1161,9 +1175,10 @@ function renderCB(){
       <tr class="grp"><th class="g-grp"></th><th class="g-sale" colspan="3">⬅️ Sale / original</th><th class="g-arrow"></th><th class="g-entra" colspan="3">➡️ Entra / cubre</th><th class="g-why" colspan="2">❓ Por qué y estado</th><th class="g-info" colspan="2">📝 Resumen</th><th class="g-act"></th></tr>
       <tr class="cols"><th class="c-grp" title="Palomea los cambios que van en la imagen para el grupo de operadores">¿Al grupo?</th><th class="c-xs">Unidad</th><th class="c-xs">Clave</th><th class="c-l">Operador</th><th class="c-arrow">➜</th><th class="c-xs">Unidad</th><th class="c-xs">Clave</th><th class="c-l">Operador</th><th class="c-m">Motivo</th><th class="c-s">Estado</th><th class="c-xl">Qué cambia</th><th class="c-m">Rutas y horarios</th><th>Acciones</th></tr>
     </thead>
-    <tbody>${rows.map(r=>cbRowHTML(r)).join('')}</tbody>
+    <tbody>${rows.map(r=>{ try{ return cbRowHTML(r); }catch(e){ console.error('6.0.6 renglón con dato raro', r, e); return `<tr class="cbr" data-t="cambios" data-id="${esc(r&&r.id)}"><td colspan="13" style="background:#FFF4E5;color:#7A4A00">⚠️ Este renglón tiene un dato raro y no se pudo dibujar completo: unidad ${esc(r&&r.unidad)} → ${esc(r&&(r.cambioUnidad||r.opEnt))}. Avísale a Claude. <button class="btn sm" data-act="del" title="Borrar este renglón">🗑️ Borrar</button></td></tr>`; } }).join('')}</tbody>
   </table></div>
-  ${rows.length?'':'<div class="empty">Sin cambios para mostrar.</div>'}`;
+  ${rows.length?'':'<div class="empty">Sin cambios para mostrar.</div>'}
+  ${(()=>{ const oc=d.cambios.filter(r=>!isEmptyCambio(r)&&typeof EN_FLOTA!=='undefined'&&EN_FLOTA&&isPrestTurismo(r)).length; return oc?`<div class="howto" style="margin-top:8px"><span>🤝 ${UI.s606VerTur?'Se están mostrando':'Hay'} <b>${oc}</b> préstamo(s) a turismo ${UI.s606VerTur?'':'que no salen en la tabla (viven en Headcount)'}.</span> <button class="btn sm" data-s606tur="1">${UI.s606VerTur?'Ocultarlos':'Mostrarlos aquí'}</button></div>`:''; })()}`;
 }
 function routeChipsHTML(r){
   const used=r.rutas.filter(x=>str(x.ruta)||str(x.hora));
@@ -2417,7 +2432,7 @@ function enFlotaDia(editar){
 }
 function avisoCopiar(prevId){
   const prev = DB.days[prevId]; if (!prev) return;
-  const pend = prev.cambios.filter(r=>isPendCambio(r)&&!isPrestCambio(r)); // 5.1: los préstamos a turismo ya viven en Headcount
+  const pend = prev.cambios.filter(r=>isPendCambio(r)&&!isPrestTurismo(r)); // 5.1 → 6.0.6: solo turismo vive en Headcount
   let box = document.getElementById('cpPasado');
   if (!box) { box = document.createElement('div'); box.id='cpPasado'; box.className='cp-pasado'; const m=document.querySelector('main'); m.parentNode.insertBefore(box, m); }
   box.innerHTML = `<span>📅 <b>Día nuevo de rol.</b> ¿Copio lo del día pasado (${esc(fmtShort(prev.fecha))} · ${esc(prev.turno)})? Son ${pend.length} cambio(s) pendientes, más el seguimiento abierto.</span>
@@ -2440,7 +2455,7 @@ function s52BotonAyer(editar){
   const acc = document.querySelector('.actions'); if (!acc || !prev) return;
   let b = document.getElementById('btnAyer52');
   if (!b) { b = document.createElement('button'); b.id = 'btnAyer52'; b.className = 'btn traer'; acc.appendChild(b); }
-  const pend = prev.cambios.filter(r=>isPendCambio(r)&&!isPrestCambio(r));
+  const pend = prev.cambios.filter(r=>isPendCambio(r)&&!isPrestTurismo(r));
   const inc = prev.incidencias.filter(r=>isOpenInc(r)||r.carry);
   if (d.copiadoDe52 === prev.id) { b.textContent = '✓ Ya se trajo lo del ' + fmtShort(prev.fecha); b.disabled = true; return; }
   b.disabled = false;
@@ -2772,7 +2787,7 @@ html.en-flota .tablewrap{max-height:max(420px,calc(100vh - 260px))}
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function cut(g, t, w) { if (g.measureText(t).width <= w) return t; while (t.length && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; }
   function bus(g, x, y, s, col) { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = col; rr(g, 0, 0, 60, 40, 8); g.fill(); g.fillStyle = 'rgba(255,255,255,.85)'; [6, 22, 38].forEach(v => { rr(g, v, 6, 14, 12, 3); g.fill(); }); g.fillStyle = '#1D262E'; g.beginPath(); g.arc(14, 42, 6, 0, 7); g.arc(46, 42, 6, 0, 7); g.fill(); g.restore(); }
-  function candidatos(d) { return d.cambios.filter(r => !isEmptyCambio(r) && !isPrestCambio(r) && !/deshech/i.test(str(r.comentario)) && (str(r.unidad) || str(r.cambioUnidad))); }
+  function candidatos(d) { return d.cambios.filter(r => !isEmptyCambio(r) && !isPrestTurismo(r) && !/deshech/i.test(str(r.comentario)) && (str(r.unidad) || str(r.cambioUnidad))); }
   function tarjeta(r) {
     const u = limpiaU(r.unidad), cu = limpiaU(r.cambioUnidad), entra = cu || u;
     const ent = str(r.opEnt);
@@ -2853,6 +2868,7 @@ html.en-flota .tablewrap{max-height:max(420px,calc(100vh - 260px))}
   }
   window.s605Grupo = abrirGrupo;
 
+  document.addEventListener('click', e => { const b = e.target.closest('[data-s606tur]'); if (!b) return; e.preventDefault(); UI.s606VerTur = !UI.s606VerTur; renderCB(); updateBadges(); });
   /* ---------- 4) Pestaña «Cambios de Activas» ---------- */
   function enBitacora(g, d) {
     const ids = new Set(g.ids.map(String));
