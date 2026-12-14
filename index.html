@@ -6531,6 +6531,20 @@ function separarOrigenDestinoTexto(descRuta, fallbackCode) {
     return { o: clean, d: "CU" };
 }
 
+// 6.0.3: ayudas para leer roles con huecos (ver INTENTO B del lector del rol)
+function s603EsTitulo(fila, c) {
+    if (!fila) return false;
+    for (let j = Math.max(0, c - 3); j < c + 7; j++) {
+        const v = fila[j];
+        if (typeof v === "string" && v.includes("/") && /\bRUTA\b/i.test(v)) return true;
+    }
+    return false;
+}
+function s603HoraLimpia(v) {
+    if (typeof v === "number") return v > 0 && v < 1;            // en Excel una hora sola es una fracción del día
+    if (typeof v === "string") return /^\s*\d{1,2}:\d{2}/.test(v);
+    return false;
+}
 function parseExcelTime(hrVal) {
     if (hrVal === null || hrVal === undefined || hrVal === "") return null;
     if (typeof hrVal === "number" && hrVal >= 0) {
@@ -6874,12 +6888,18 @@ function parseWorkbook(arrayBuffer) {
             let od = label ? label.split("/") : ["Bloque " + c, ""];
             // 5.3: tablas de arriba = entradas, de abajo = salidas. Título repetido abajo («CAMINO REAL/ CU» dos veces) = CU → lugar
             if (label) { const kl = smartNorm(label), vt = (window._s56Titulos = window._s56Titulos || {}); if (vt[name + "|" + kl] !== undefined && vt[name + "|" + kl] < r && /^CU2?$/.test(smartNorm(od[1] || ""))) od = [od[1], od[0]]; else if (vt[name + "|" + kl] === undefined) vt[name + "|" + kl] = r; }
-            let rr = r + 1;
+            let rr = r + 1, hueco = false;
             while (rr < grid.length) {
                 const hrVal = grid[rr] ? grid[rr][c] : null;
                 const busVal = grid[rr] ? grid[rr][c + 1] : null;
                 const claveVal = grid[rr] ? grid[rr][c + 2] : null;
-                if (hrVal == null && busVal == null) break;
+                // 6.0.3: un renglón vacío ya NO corta la tabla (en vacaciones el rol trae huecos y se perdían
+                // más de la mitad de los horarios). Se sigue hasta el siguiente encabezado «HR» o el título de otra ruta.
+                if (typeof hrVal === "string" && hrVal.trim().toUpperCase() === "HR") break;
+                if (rr > r + 1 && s603EsTitulo(grid[rr], c)) break;
+                if (hrVal == null && busVal == null) { hueco = true; rr++; continue; }
+                // después de un hueco solo cuentan horas de verdad (no kilómetros, totales ni fechas)
+                if (hueco && !s603HoraLimpia(hrVal)) { rr++; continue; }
 
                 const hStr = parseExcelTime(hrVal);
                 if (hStr != null) {
@@ -9971,7 +9991,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "6.0.2 · Activas sin parpadeo (con ocultas) + camión del tamaño del renglón";
+const STU_VERSION = "6.0.3 · El rol con huecos se lee completo";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
