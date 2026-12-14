@@ -635,6 +635,7 @@ html.en-flota #btnMore { min-width:42px; font-weight:800; font-size:18px; }
     <button class="tab" data-tab="in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> INCIDENCIAS <span class="badge" id="bIN"></span></button>
     <button class="tab" data-tab="bm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg> BASE MAESTRA</button>
     <button class="tab" data-tab="rt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg> RUTAS</button>
+    <button class="tab" data-tab="ac" title="Lo que se cambió en Activas (Hacer un cambio): pásalo a la bitácora con un clic"><span aria-hidden="true">🔁</span> CAMBIOS DE ACTIVAS <span class="badge" id="bAC"></span></button>
     <button class="tab" data-tab="sg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg> SEGUIMIENTO</button>
   </nav></div>
   <div class="meta">
@@ -677,6 +678,7 @@ html.en-flota #btnMore { min-width:42px; font-weight:800; font-size:18px; }
   <section class="panel" id="p-in" hidden></section>
   <section class="panel" id="p-bm" hidden></section>
   <section class="panel" id="p-rt" hidden></section>
+  <section class="panel" id="p-ac" hidden></section>
   <section class="panel" id="p-sg" hidden></section>
   <div class="footer-note" id="notaGuardado">Se guarda en la nube al momento. «Entregar turno» además avisa a todos.</div>
 </main>
@@ -980,7 +982,7 @@ function renderTab(){
   if (EN_FLOTA && (TAB==='hc' || TAB==='in')) TAB='cb'; // 5.1: en Flota quedan Cambios del día y Seguimiento
   $$('.tab').forEach(t=>t.classList.toggle('on', t.dataset.tab===TAB));
   $$('main > section.panel').forEach(p=>p.hidden = p.id!=='p-'+TAB);
-  ({hc:renderHC, cb:renderCB, in:renderIN, bm:renderBM, rt:renderRT, sg:renderSG})[TAB]();
+  ({hc:renderHC, cb:renderCB, in:renderIN, bm:renderBM, rt:renderRT, sg:renderSG, ac:(window.s605RenderAC||renderCB)})[TAB]();
   updateBadges();
   const ap=$('#p-'+TAB); if(ap) ap.scrollTop=0;
 }
@@ -1142,6 +1144,7 @@ function renderCB(){
     <div class="toolbar">
       <input class="search" id="cbSearch" placeholder="🔎 Buscar unidad, operador, ruta…" value="${esc(UI.cbSearch)}">
       <button class="btn" data-s533="grande" title="Ver la tabla en toda la pantalla">${document.documentElement.classList.contains('cb-grande')?'⤡ Cerrar pantalla completa':'⤢ Ver en grande'}</button>
+      <button class="btn green" data-s605="grupo" title="Arma una sola imagen con los cambios palomeados para el grupo de operadores">📲 Mandar al grupo</button>
       <button class="btn primary" data-act="cbAdd">➕ Agregar cambio</button>
     </div>
   </div>
@@ -1155,8 +1158,8 @@ function renderCB(){
   </div>
   <div class="tablewrap"><table class="grid" id="tCB">
     <thead>
-      <tr class="grp"><th class="g-sale" colspan="3">⬅️ Sale / original</th><th class="g-arrow"></th><th class="g-entra" colspan="3">➡️ Entra / cubre</th><th class="g-why" colspan="2">❓ Por qué y estado</th><th class="g-info" colspan="2">📝 Resumen</th><th class="g-act"></th></tr>
-      <tr class="cols"><th class="c-xs">Unidad</th><th class="c-xs">Clave</th><th class="c-l">Operador</th><th class="c-arrow">➜</th><th class="c-xs">Unidad</th><th class="c-xs">Clave</th><th class="c-l">Operador</th><th class="c-m">Motivo</th><th class="c-s">Estado</th><th class="c-xl">Qué cambia</th><th class="c-m">Rutas y horarios</th><th>Acciones</th></tr>
+      <tr class="grp"><th class="g-grp"></th><th class="g-sale" colspan="3">⬅️ Sale / original</th><th class="g-arrow"></th><th class="g-entra" colspan="3">➡️ Entra / cubre</th><th class="g-why" colspan="2">❓ Por qué y estado</th><th class="g-info" colspan="2">📝 Resumen</th><th class="g-act"></th></tr>
+      <tr class="cols"><th class="c-grp" title="Palomea los cambios que van en la imagen para el grupo de operadores">¿Al grupo?</th><th class="c-xs">Unidad</th><th class="c-xs">Clave</th><th class="c-l">Operador</th><th class="c-arrow">➜</th><th class="c-xs">Unidad</th><th class="c-xs">Clave</th><th class="c-l">Operador</th><th class="c-m">Motivo</th><th class="c-s">Estado</th><th class="c-xl">Qué cambia</th><th class="c-m">Rutas y horarios</th><th>Acciones</th></tr>
     </thead>
     <tbody>${rows.map(r=>cbRowHTML(r)).join('')}</tbody>
   </table></div>
@@ -1171,6 +1174,7 @@ function cbRowHTML(r){
   const used=r.rutas.filter(x=>str(x.ruta)||str(x.hora)).length;
   const open=UI.open.has(r.id);
   let h=`<tr class="cbr ${cbCardClass(r)}" data-t="cambios" data-id="${r.id}">
+    <td class="cg" data-label="¿Va al grupo?"><input type="checkbox" class="s605-g" data-s605g="1" ${r.grupo===false?'':'checked'} aria-label="Va en la imagen para el grupo"></td>
     <td class="cs" data-label="Unidad (sale)"><input data-f="unidad" list="dlUnidades" inputmode="numeric" value="${esc(r.unidad)}"></td>
     <td class="cs" data-label="Clave (sale)"><input class="auto" data-f="clave" inputmode="numeric" value="${esc(r.clave)}"></td>
     <td class="cs wide" data-label="Operador que sale"><input data-f="opSal" list="dlOps" value="${esc(r.opSal)}" autocomplete="off" placeholder="Se llena con la unidad"></td>
@@ -1181,14 +1185,17 @@ function cbRowHTML(r){
     <td class="cw wide" data-label="Motivo"><input data-f="motivo" list="dlMotivos" value="${esc(r.motivo)}" placeholder="Elegir o escribir…"></td>
     <td class="cw" data-label="Estado"><input class="st ${stClass(r.comentario)}" data-f="comentario" list="dlComent" value="${esc(r.comentario)}" placeholder="Realizado / Pendiente"></td>
     <td class="ro wide ci" data-label="Qué cambia"><div class="cc-frase">${cambioFrase(r)}</div></td>
-    <td class="ro wide" data-label="Rutas y horarios"><div class="routechips">${routeChipsHTML(r)}</div></td>
-    <td class="act" data-label="">${avisoChip(r)}<button class="btn sm green" data-act="avisar" title="Avisar al operador por WhatsApp">💬 Avisar</button><button class="icon-btn" title="Rutas y horarios (5 ranuras)" data-act="toggleSlots">${open?'🔼':'🛣️'}<sup>${used||''}</sup></button><button class="icon-btn" title="Duplicar" data-act="dup">⧉</button><button class="icon-btn" title="Eliminar" data-act="del">🗑️</button></td>
+    <td class="ro wide" data-label="Rutas y horarios"><div class="routechips">${routeChipsHTML(r)}</div>${r.autoDe?`<div class="s605-de">🔗 De «Cambios»${r.autoDe.hora?' · hecho a las '+esc(r.autoDe.hora):''}${r.autoDe.cuando?' '+esc(r.autoDe.cuando):''}</div>`:''}</td>
+    <td class="act" data-label="">${r.grupoTs?`<span class="chip s605-env" title="Ya fue en una imagen al grupo">📲 En grupo ${esc(new Date(r.grupoTs).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}))}</span>`:''}${avisoChip(r)}<button class="btn sm green" data-act="avisar" title="Avisar al operador por WhatsApp">💬 Avisar</button><button class="icon-btn" title="Rutas y horarios (5 ranuras)" data-act="toggleSlots">${open?'🔼':'🛣️'}<sup>${used||''}</sup></button><button class="icon-btn" title="Duplicar" data-act="dup">⧉</button><button class="icon-btn" title="Eliminar" data-act="del">🗑️</button></td>
   </tr>`;
   if(open){
-    h+=`<tr class="sub" data-t="cambios" data-id="${r.id}" data-sub="1"><td colspan="12"><div class="slots">${r.rutas.map((x,i)=>`
+    // 6.0.5: ya no salen las 5 ranuras vacías: solo las que tienen algo + una vacía (y «＋ Otra ruta» para más)
+    let ult=-1; r.rutas.forEach((x,i)=>{ if(str(x.ruta)||str(x.hora)) ult=i; });
+    const ver=Math.min(r.rutas.length, Math.max(ult+2, (UI.s605Slots&&UI.s605Slots[r.id])||0, 1));
+    h+=`<tr class="sub" data-t="cambios" data-id="${r.id}" data-sub="1"><td colspan="13"><div class="slots">${r.rutas.slice(0,ver).map((x,i)=>`
       <div class="slot"><div class="n">Ruta ${i+1} + Hora ${i+1}</div>
         <input data-f="rutas.${i}.ruta" list="dlRutas" value="${esc(x.ruta)}" placeholder="Ruta del catálogo">
-        <input data-f="rutas.${i}.hora" list="dlHoras" value="${esc(x.hora)}" placeholder="06:05 / Rol Completo"></div>`).join('')}
+        <input data-f="rutas.${i}.hora" list="dlHoras" value="${esc(x.hora)}" placeholder="06:05 / Rol Completo"></div>`).join('')}${ver<r.rutas.length?`<button type="button" class="btn sm s605-mas" data-s605mas="${r.id}">＋ Otra ruta</button>`:''}
     </div></td></tr>`;
   }
   return h;
@@ -1507,7 +1514,7 @@ function rerenderRow(t,id){
   const trs=$$(`[data-t="${t}"][data-id="${id}"]`); if(!trs.length) return;
   const act=document.activeElement; const af=act&&act.dataset?act.dataset.f:null; const host=act&&act.closest?act.closest('[data-t][data-id]'):null; const sameRow=host&&host.dataset.id===id;
   const tmp=document.createElement('template'); tmp.innerHTML=ROW_HTML[t](row);
-  const first=trs[0]; [...tmp.content.children].forEach(n=>first.parentNode.insertBefore(n,first)); trs.forEach(n=>n.remove());
+  const first=trs[0]; if(!first.parentNode) return; [...tmp.content.children].forEach(n=>first.parentNode.insertBefore(n,first)); trs.forEach(n=>{ try{ if(n.parentNode) n.remove(); }catch(e){} }); // 6.0.5: sin error si el blur ya la redibujó
   if(sameRow && af){ const el=$(`[data-t="${t}"][data-id="${id}"] [data-f="${af}"]`); if(el && el!==act){ el.focus(); try{ const L=el.value.length; el.setSelectionRange&&el.setSelectionRange(L,L);}catch(e){} } }
 }
 function refreshCounters(){
@@ -2227,7 +2234,10 @@ html.en-flota body{overflow-x:hidden}
       if (!d || !d.id) return;
       const local = DB.days[d.id];
       // En lectura manda la nube; quien edita conserva su versión si es más nueva que lo entregado
-      if (soloLectura || !local || (Number(local.updated || 0) <= Number(d.entregadoTs || d.updated || 0))) { DB.days[d.id] = s530Dia(d); n++; }
+      // 6.0.4: quien edita ya NO pierde renglones: si la nube trae una versión más nueva, se JUNTA con la de este equipo
+      //        (antes la reemplazaba entera y otro equipo con la entrega abierta podía borrar tus cambios)
+      if (soloLectura || !local) { DB.days[d.id] = s530Dia(d); n++; }
+      else if (Number(local.updated || 0) <= Number(d.entregadoTs || d.updated || 0)) { DB.days[d.id] = window.s604Juntar ? window.s604Juntar(local, s530Dia(d)) : s530Dia(d); n++; }
       else if (local) local.entregado = local.entregado || { por: d.entregadoPor, ts: d.entregadoTs };
     });
     if (soloLectura) {
@@ -2511,5 +2521,381 @@ html.en-flota .tablewrap{max-height:max(420px,calc(100vh - 260px))}
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.documentElement.classList.contains('cb-grande')) poner(false); });
 })();
 </script>
+
+<script>
+/* =====================================================================
+   6.0.4 · CUIDAR LA BITÁCORA (que no se pierdan los cambios)
+   1. Si la nube y este equipo tienen versiones distintas del mismo turno, se juntan: ningún renglón
+      se va a menos que alguien lo haya borrado a propósito (se anota en «borrados»).
+   2. Respaldos automáticos en este equipo (los últimos 40): cada pocos minutos y SIEMPRE antes de que
+      la lista de cambios se haga más chica. Botón «🛟 Recuperar» para regresar a uno.
+   ===================================================================== */
+(function () {
+  const LLAVES = ['headcount', 'cambios', 'incidencias'];
+  const firma = d => { try { return JSON.stringify([d.cambios, d.incidencias, d.headcount, d.turno, d.notas]); } catch (e) { return ''; } };
+  const cuenta = d => (d && d.cambios ? d.cambios.length : 0) + (d && d.incidencias ? d.incidencias.length : 0) + (d && d.headcount ? d.headcount.length : 0);
+
+  // ---------- 1. Juntar ----------
+  window.s604Juntar = function (local, nube) {
+    try {
+      const out = JSON.parse(JSON.stringify(nube));
+      const borr = Object.assign({}, local.borrados || {}, nube.borrados || {});
+      out.borrados = borr;
+      LLAVES.forEach(k => {
+        const L = Array.isArray(local[k]) ? local[k] : [], N = Array.isArray(out[k]) ? out[k] : (out[k] = []);
+        const ya = new Set(N.map(r => r && r.id));
+        L.forEach((r, i) => {
+          if (!r || !r.id || ya.has(r.id) || borr[r.id]) return;
+          // se pone cerca de donde estaba
+          const prev = i > 0 ? L[i - 1] : null, j = prev ? N.findIndex(x => x && x.id === prev.id) : -1;
+          N.splice(j >= 0 ? j + 1 : N.length, 0, JSON.parse(JSON.stringify(r)));
+        });
+        out[k] = N.filter(r => !(r && r.id && borr[r.id]));
+      });
+      out.updated = Math.max(Number(local.updated || 0), Number(nube.updated || 0));
+      if (local.notas && !out.notas) out.notas = local.notas;
+      return out;
+    } catch (e) { console.warn('Juntar entrega', e); return nube; }
+  };
+
+  // borrado a propósito: se anota (y si se deshace, se quita al guardar)
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-act="del"]'); if (!b) return;
+    const tr = b.closest('[data-t][data-id]'); if (!tr) return;
+    try { const d = D(); d.borrados = d.borrados || {}; d.borrados[tr.dataset.id] = Date.now(); } catch (x) {}
+  }, true);
+
+  // ---------- 2. Respaldos ----------
+  const MAX = 40, CADA = 3 * 60 * 1000;
+  let respaldos = [], ultimo = {}, cargado = false;
+  function leer() { return new Promise(res => { try { if (!idb) return res(null); const rq = idb.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get('respaldos'); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); } catch (e) { res(null); } }); }
+  function escribir() { try { if (!idb) return; const tx = idb.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).put(JSON.stringify(respaldos), 'respaldos'); } catch (e) {} try { localStorage.setItem('stu_entrega_respaldos', JSON.stringify(respaldos.slice(-12))); } catch (e) {} }
+  function guardarRespaldo(dia, porque) {
+    if (!dia || !cuenta(dia)) return;
+    const f = firma(dia);
+    if (respaldos.length && respaldos[respaldos.length - 1].dayId === dia.id && respaldos[respaldos.length - 1].firma === f) return;
+    respaldos.push({ ts: Date.now(), dayId: dia.id, fecha: dia.fecha, turno: dia.turno, nc: (dia.cambios || []).length, ni: (dia.incidencias || []).length, nh: (dia.headcount || []).length, porque, firma: f, data: JSON.stringify(dia) });
+    if (respaldos.length > MAX) respaldos = respaldos.slice(-MAX);
+    escribir();
+  }
+  async function arrancar() {
+    if (typeof DB === 'undefined' || !DB || !DB.days || typeof idb === 'undefined') return setTimeout(arrancar, 300);
+    let r = null;
+    try { r = await leer(); } catch (e) {}
+    if (!r) { try { r = localStorage.getItem('stu_entrega_respaldos'); } catch (e) {} }
+    try { respaldos = r ? JSON.parse(r) : []; } catch (e) { respaldos = []; }
+    cargado = true;
+    Object.values(DB.days).forEach(d => { ultimo[d.id] = { f: firma(d), n: (d.cambios || []).length, json: JSON.stringify(d), ts: Date.now() }; });
+    boton();
+  }
+  // cada vez que se guarda: ¿bajó la lista? → respaldo de cómo estaba ANTES; si no, uno cada 3 min
+  const _save = saveNow;
+  saveNow = async function () {
+    try {
+      if (cargado) {
+        Object.values(DB.days).forEach(d => {
+          // limpiar borrados que se deshicieron
+          if (d.borrados) LLAVES.forEach(k => (d[k] || []).forEach(x => { if (x && d.borrados[x.id]) delete d.borrados[x.id]; }));
+          const f = firma(d), u = ultimo[d.id];
+          if (u && u.f === f) return;
+          const n = (d.cambios || []).length;
+          if (u && n < u.n - 1) { try { guardarRespaldo(JSON.parse(u.json), `Antes de que bajaran los cambios (${u.n} → ${n})`); } catch (e) {} }
+          else if (!u || Date.now() - (u.ts || 0) > CADA) guardarRespaldo(d, 'Automático');
+          ultimo[d.id] = { f, n, json: JSON.stringify(d), ts: (!u || Date.now() - (u.ts || 0) > CADA) ? Date.now() : u.ts };
+        });
+      }
+    } catch (e) { console.warn('Respaldo', e); }
+    return _save.apply(this, arguments);
+  };
+  function boton() {
+    const sb = document.querySelector('.statusbar'); if (!sb || document.getElementById('s604Rec')) return;
+    const b = document.createElement('button'); b.id = 's604Rec'; b.type = 'button'; b.className = 'btn'; b.textContent = '🛟 Recuperar';
+    b.title = 'Regresar la bitácora a como estaba hace un rato (respaldos de este equipo)';
+    b.style.cssText = 'margin-left:10px;padding:3px 10px;font-size:12px';
+    b.onclick = abrir; sb.insertBefore(b, sb.children[1] || null);
+  }
+  const hora = ts => { const d = new Date(ts); return d.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }); };
+  function abrir() {
+    try { guardarRespaldo(D(), 'Al abrir Recuperar'); } catch (e) {}
+    const L = respaldos.slice().reverse();
+    openModal({ title: '🛟 Recuperar la bitácora', wide: true, body: L.length ? `<p style="margin:0 0 10px;color:#5E6872">Respaldos guardados en <b>este equipo</b> (los últimos ${MAX}). Al restaurar, lo que tienes ahora también se respalda, así que no pierdes nada.</p>
+      <div style="max-height:60vh;overflow:auto">${L.map((r, i) => `<div style="display:flex;gap:12px;align-items:center;padding:9px 10px;border:1px solid #E3E1DA;border-radius:10px;margin-bottom:6px;background:${r.porque.startsWith('Antes') ? '#FFF7E6' : '#fff'}">
+        <div style="flex:1;min-width:0"><b>${esc(hora(r.ts))}</b> · turno ${esc(r.fecha || '')} ${esc(r.turno || '')}<br><small style="color:#5E6872">${r.nc} cambio(s) · ${r.ni} incidencia(s) · ${r.nh} de personal · ${esc(r.porque)}</small></div>
+        <button type="button" class="btn primary" data-s604="${respaldos.length - 1 - i}">Restaurar</button></div>`).join('')}</div>` : '<p>Todavía no hay respaldos en este equipo. Se guardan solos mientras trabajas.</p>' });
+    const m = document.getElementById('modalRoot');
+    if (m) m.onclick = async e => {
+      const b = e.target.closest && e.target.closest('[data-s604]'); if (!b) return;
+      const r = respaldos[+b.dataset.s604]; if (!r) return;
+      if (!await askConfirm(`¿Regresar la entrega del ${r.fecha || ''} ${r.turno || ''} a como estaba el ${hora(r.ts)}?\n\nTendrá ${r.nc} cambio(s). Lo que hay ahora queda respaldado.`, { ok: 'Sí, restaurar' })) return;
+      try {
+        const dia = JSON.parse(r.data);
+        if (DB.days[dia.id]) guardarRespaldo(DB.days[dia.id], 'Antes de restaurar');
+        dia.updated = Date.now(); dia.borrados = {};
+        DB.days[dia.id] = s530Dia(dia); DB.currentDayId = dia.id;
+        closeModal(); touch(); renderAll(); toast(`🛟 Listo: se recuperaron ${r.nc} cambio(s).`, 3500);
+      } catch (x) { toast('No se pudo restaurar ese respaldo.'); }
+    };
+  }
+  window.s604Respaldos = () => respaldos;
+  arrancar();
+})();
+</script>
+<style>
+/* ===== 6.0.5 · Bitácora: ¿Al grupo?, rutas compactas, Motivo/Estado legibles ===== */
+#tCB th.g-grp{background:#25A35A}
+#tCB th.c-grp{background:#25A35A;color:#fff;font-size:11px;line-height:1.15;text-align:center;width:62px;white-space:normal}
+#tCB td.cg{text-align:center;width:62px;vertical-align:middle}
+#tCB td.cg input{width:22px;height:22px;accent-color:#25A35A;cursor:pointer;margin:0}
+#tCB td.cw input{font-weight:700;color:#1D262E;font-size:13.5px;border-radius:999px;padding-left:11px}
+#tCB td.cw input::placeholder{color:#7A848D;font-weight:500}
+#tCB input[data-f="motivo"]{background:#F6F0E1;border:1px solid #E3D6B5;color:#5C4510}
+#tCB .st.s-realizado{background:#DDEDD8!important;color:#2F5F28!important;border:1px solid #B9D9AF!important;font-weight:700}
+#tCB .st.s-pendiente{background:#FFF1CC!important;color:#7A5A00!important;border:1px solid #F1D88A!important;font-weight:700}
+#tCB .routechips .chip{font-size:12.5px;font-weight:600}
+.s605-de{margin-top:4px;font-size:11.5px;font-weight:600;color:#1F4E79}
+.s605-env{background:#DCEBF7;color:#1F4E79}
+.s605-mas{align-self:center}
+.s605-ov{position:fixed;inset:0;z-index:2000;background:rgba(20,26,31,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
+.s605-box{background:#fff;color:#27313A;border-radius:16px;max-width:1040px;width:100%;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.s605-box h3{margin:0 0 4px;font-size:20px}.s605-box .sub{color:#5E6872;font-size:13.5px;margin:0 0 12px}
+.s605-g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:18px;align-items:start}
+@media(max-width:860px){.s605-g2{grid-template-columns:minmax(0,1fr)}}
+.s605-lst{max-height:52vh;overflow:auto;border:1px solid #E3E1DA;border-radius:12px}
+.s605-lst label{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-bottom:1px solid #EEECE6;font-size:13.5px;cursor:pointer}
+.s605-lst label:last-child{border-bottom:0}.s605-lst input{width:20px;height:20px;accent-color:#25A35A;flex:none;margin-top:1px}
+.s605-lst small{display:block;color:#6B7680}
+.s605-cv{width:100%;max-width:420px;height:auto;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.15);display:block;margin:0 auto}
+.s605-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.s605-bt button{border:1px solid #D9DEE2;background:#fff;border-radius:11px;padding:9px 14px;font-weight:700;cursor:pointer}
+.s605-bt .ok{background:#25A35A;border-color:#25A35A;color:#fff}
+.s605-pg{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.s605-pg button{border:1px solid #D9DEE2;background:#fff;border-radius:9px;padding:4px 10px;font-weight:600;cursor:pointer}.s605-pg button.on{background:#26323C;color:#fff}
+.s605-ac .it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--border,#E3E1DA);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.s605-ac .it.ya{opacity:.62}
+.s605-ac .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;background:#3F5A6E}
+.s605-ac .it.ya .ic{background:#3D7A34}
+.s605-ac .t b{font-size:14.5px}.s605-ac .t small{display:block;color:#6B7680;font-size:12.5px}
+.s605-ac .vj{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.s605-ac .vj span{background:#EEF2F5;border:1px solid #D6DEE5;border-radius:7px;padding:1px 7px;font-size:12px}
+.s605-ac h4{margin:14px 0 6px;font-size:13px;color:#5E6872;text-transform:uppercase;letter-spacing:.04em}
+</style>
+<script>
+/* =====================================================================
+   6.0.5 · BITÁCORA MÁS SENCILLA (sin quitar nada de la bitácora completa)
+   - Columna «¿Al grupo?» y botón «📲 Mandar al grupo»: una sola IMAGEN sin nombres ni claves
+     («en lugar de la unidad…» + horas), para el grupo general de operadores.
+   - Horas automáticas: al escribir las unidades, busca en lo que se hizo con «Hacer un cambio»
+     (ese día, el anterior y el siguiente) y llena rutas y horas si coincide.
+   - Pestaña «Cambios de Activas»: lo que se cambió en Activas, para pasarlo a la bitácora con un clic.
+   La bitácora completa (claves, operadores, motivo, estado, avisos) sigue igual.
+   ===================================================================== */
+(function () {
+  const APP = () => { try { const P = window.STU_APP || (window.parent && window.parent !== window && window.parent.STU_PUENTE); return P && typeof P.cambiosHechos === 'function' ? P : null; } catch (e) { return null; } };
+  const hhmm = ts => { try { return ts ? new Date(ts).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) : ''; } catch (e) { return ''; } };
+  const limpiaU = u => String(u || '').replace(/^U-?/i, '').trim();
+  const nk = x => norm(String(x || ''));
+  const horaMin = h => { const m = String(h || '').match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : 9999; };
+  let cache = { t: 0, k: '', v: [] };
+  function hechos(dias) {
+    const P = APP(); if (!P) return [];
+    const k = dias.join(',');
+    if (cache.k === k && Date.now() - cache.t < 4000) return cache.v;
+    let v = []; try { v = (P.cambiosHechos(dias) || []).filter(h => h && !h.deshecho); } catch (e) { v = []; }
+    cache = { t: Date.now(), k, v }; return v;
+  }
+  function diasDe(d) { const f = d && d.fecha; if (!f) return [todayISO()]; return [f, addDays(f, -1), addDays(f, 1)]; }
+  function cuandoDe(dia, d) { if (!d || dia === d.fecha) return ''; if (dia === addDays(d.fecha, -1)) return '(del día anterior)'; if (dia === addDays(d.fecha, 1)) return '(del día siguiente)'; return '(' + dia + ')'; }
+  // Junta las vueltas de un mismo cambio (el historial guarda una por vuelta)
+  function grupos(lista) {
+    const G = {};
+    lista.forEach(h => {
+      const k = [h.dia, h.oldU, h.newU, nk(h.newOp), nk(h.oldOp)].join('|');
+      const g = G[k] || (G[k] = { k, dia: h.dia, oldU: h.oldU, newU: h.newU, oldOp: h.oldOp, newOp: h.newOp, motivo: h.motivo, por: h.por, ts: h.ts, ids: [], viajes: [] });
+      g.ids.push(h.id); if (h.ts > g.ts) g.ts = h.ts; if (!g.motivo && h.motivo) g.motivo = h.motivo;
+      h.viajes.forEach(v => { if (!g.viajes.some(x => x.hora === v.hora && nk(x.ruta) === nk(v.ruta))) g.viajes.push(v); });
+    });
+    return Object.values(G).map(g => { g.viajes.sort((a, b) => horaMin(a.hora) - horaMin(b.hora)); return g; });
+  }
+  const tieneRutas = r => (r.rutas || []).some(x => str(x.ruta) || str(x.hora));
+
+  /* ---------- 1) Horas automáticas desde «Cambios» ---------- */
+  function buscar(row, d) {
+    const u = limpiaU(row.unidad), cu = limpiaU(row.cambioUnidad), ent = nk(row.opEnt), sal = nk(row.opSal);
+    if (!u && !cu) return null;
+    const G = grupos(hechos(diasDe(d)));
+    const pesa = g => (g.dia === d.fecha ? 2 : 0);
+    let c = G.filter(g => u && g.oldU === u && (cu ? g.newU === cu : (!ent || ent === 'pendiente' || nk(g.newOp) === ent || g.newU === u)));
+    if (!c.length && cu) c = G.filter(g => g.newU === cu && (!u || g.oldU === u || nk(g.oldOp) === sal));
+    if (!c.length) return null;
+    c.sort((a, b) => pesa(b) - pesa(a) || b.ts - a.ts);
+    return c[0];
+  }
+  function detectar(row) {
+    const d = D(); if (!d || !row || (row.appId && String(row.appId).startsWith('cmb|'))) return false;
+    const llave = limpiaU(row.unidad) + '>' + limpiaU(row.cambioUnidad);
+    if (row.autoDe) {
+      if (row.autoDe.k === llave) return false;
+      // cambiaron las unidades: se quitan las horas que había puesto la app (las escritas a mano no se tocan)
+      const puestas = JSON.stringify(row.autoDe.rutas || []), ahora = JSON.stringify((row.rutas || []).filter(x => str(x.ruta) || str(x.hora)).map(x => [str(x.hora), str(x.ruta)]));
+      if (puestas === ahora) row.rutas = Array.from({ length: 5 }, () => ({ ruta: '', hora: '' }));
+      delete row.autoDe;
+    }
+    if (tieneRutas(row)) return false;
+    const g = buscar(row, d); if (!g || !g.viajes.length) return false;
+    const v = g.viajes.slice(0, 5);
+    row.rutas = Array.from({ length: Math.max(5, (row.rutas || []).length) }, (_, i) => v[i] ? { ruta: v[i].ruta, hora: v[i].hora } : { ruta: '', hora: '' });
+    row.autoDe = { k: llave, ids: g.ids, hora: hhmm(g.ts), cuando: cuandoDe(g.dia, d), rutas: v.map(x => [x.hora, x.ruta]) };
+    if (!str(row.opSal) && g.oldOp) { try { const o = findOp(g.oldOp); row.opSal = o ? opName(o) : g.oldOp; if (o && !str(row.clave)) row.clave = opClave(o); } catch (e) { row.opSal = g.oldOp; } }
+    if (!str(row.opEnt) && g.newOp) { row.opEnt = g.newOp; try { syncClave2(row); } catch (e) {} }
+    return true;
+  }
+  const autoOrig = AUTOFILL.cambios;
+  AUTOFILL.cambios = function (row, f) {
+    const r = autoOrig.call(this, row, f);
+    if (['unidad', 'cambioUnidad', 'clave', 'opSal', 'clave2', 'opEnt'].includes(f)) { try { if (detectar(row)) { setTimeout(() => toast('🔗 Horas tomadas de «Cambios»'), 30); return true; } } catch (e) { console.error('6.0.5 detectar', e); } }
+    return r;
+  };
+
+  /* ---------- 2) ¿Al grupo? y «＋ Otra ruta» ---------- */
+  document.addEventListener('change', e => {
+    const el = e.target; if (!el.matches || !el.matches('input[data-s605g]')) return;
+    const tr = el.closest('[data-t][data-id]'); if (!tr) return;
+    const row = getRow('cambios', tr.dataset.id); if (!row) return;
+    row.grupo = el.checked; touch();
+  }, true);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-s605mas]'); if (b) { e.preventDefault(); UI.s605Slots = UI.s605Slots || {}; const id = b.dataset.s605mas; const row = getRow('cambios', id); let ult = -1; (row.rutas || []).forEach((x, i) => { if (str(x.ruta) || str(x.hora)) ult = i; }); UI.s605Slots[id] = Math.max(UI.s605Slots[id] || 0, ult + 2) + 1; rerenderRow('cambios', id); return; }
+    const g = e.target.closest('[data-s605="grupo"]'); if (g) { e.preventDefault(); abrirGrupo(); }
+  });
+
+  /* ---------- 3) Imagen para el grupo de operadores ---------- */
+  const F = '"IBM Plex Sans","Segoe UI",system-ui,sans-serif', POR = 6;
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function cut(g, t, w) { if (g.measureText(t).width <= w) return t; while (t.length && g.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; }
+  function bus(g, x, y, s, col) { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = col; rr(g, 0, 0, 60, 40, 8); g.fill(); g.fillStyle = 'rgba(255,255,255,.85)'; [6, 22, 38].forEach(v => { rr(g, v, 6, 14, 12, 3); g.fill(); }); g.fillStyle = '#1D262E'; g.beginPath(); g.arc(14, 42, 6, 0, 7); g.arc(46, 42, 6, 0, 7); g.fill(); g.restore(); }
+  function candidatos(d) { return d.cambios.filter(r => !isEmptyCambio(r) && !isPrestCambio(r) && !/deshech/i.test(str(r.comentario)) && (str(r.unidad) || str(r.cambioUnidad))); }
+  function tarjeta(r) {
+    const u = limpiaU(r.unidad), cu = limpiaU(r.cambioUnidad), entra = cu || u;
+    const ent = str(r.opEnt);
+    const lin = cu && cu !== u ? (u ? 'en lugar de la unidad ' + u : 'unidad de cambio') : nk(ent) === 'pendiente' ? 'operador por confirmar' : (ent && nk(ent) !== nk(r.opSal)) ? 'cambio de operador' : 'cambio en su servicio';
+    const rutas = (r.rutas || []).filter(x => str(x.ruta) || str(x.hora)).map(x => [str(x.hora), str(x.ruta)]).sort((a, b) => horaMin(a[0]) - horaMin(b[0]));
+    return { entra, lin, rutas, op: nk(ent) === 'pendiente' ? '' : ent, primera: rutas.length ? horaMin(rutas[0][0]) : 9998 };
+  }
+  function dibujar(cv, T, pag, pags, nom, fecha) {
+    const g = cv.getContext('2d'), W = 1080;
+    const alto = t => Math.max(262, 150 + (nom && t.op ? 44 : 0) + Math.max(1, t.rutas.length) * 76);
+    const H = 320 + T.reduce((a, t) => a + alto(t) + 24, 0) + 120; cv.width = W; cv.height = H;
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#1D262E'); gr.addColorStop(1, '#2E3C48'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#B08A3A'; g.fillRect(0, 0, W, 16);
+    g.fillStyle = '#E0C27A'; g.font = `700 34px ${F}`; g.fillText('STU BUAP · TORRE DE CONTROL', 60, 90);
+    g.fillStyle = '#fff'; g.font = `700 76px ${F}`; g.fillText('CAMBIOS DE UNIDAD', 60, 178);
+    g.fillStyle = '#C9D2D9'; g.font = `600 38px ${F}`; g.fillText(fecha + (pags > 1 ? `  ·  ${pag + 1} de ${pags}` : ''), 60, 236);
+    let y = 290;
+    T.forEach(t => {
+      const CH = alto(t);
+      g.fillStyle = '#fff'; rr(g, 40, y, W - 80, CH, 30); g.fill();
+      g.fillStyle = '#3F5A6E'; rr(g, 40, y, 250, CH, 30); g.fill(); g.fillRect(250, y, 40, CH);
+      const m = y + CH / 2; bus(g, 115, m - 96, 1.65, '#E0C27A');
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `800 ${t.entra.length > 5 ? 56 : 72}px ${F}`; g.fillText(t.entra, 165, m + 58); g.font = `600 26px ${F}`; g.fillStyle = '#C9D2D9'; g.fillText('UNIDAD', 165, m + 98); g.textAlign = 'left';
+      g.fillStyle = '#1D262E'; g.font = `700 44px ${F}`; g.fillText(cut(g, t.lin, 700), 320, y + 76);
+      let yy = y + 150;
+      if (nom && t.op) { g.fillStyle = '#6B7680'; g.font = `500 30px ${F}`; g.fillText(cut(g, '👤 ' + t.op, 700), 320, y + 122); yy = y + 194; }
+      const R = t.rutas.length ? t.rutas : [['', 'horas por confirmar']];
+      R.forEach(r => { g.font = `700 38px ${F}`; const tx = (r[0] ? '🕒 ' + r[0] + '   ' : '🕒 ') + r[1]; const w = Math.min(g.measureText(tx).width + 40, W - 80 - 320 - 24); g.fillStyle = '#F3EEE2'; rr(g, 320, yy - 48, w, 64, 16); g.fill(); g.fillStyle = '#5C4510'; g.fillText(cut(g, tx, w - 40), 340, yy); yy += 76; });
+      y += CH + 24;
+    });
+    g.fillStyle = '#E0C27A'; g.font = `700 34px ${F}`; g.fillText('¿Dudas? Llama a Torre de Control 📞', 60, H - 62);
+  }
+  function abrirGrupo() {
+    const d = D(); if (!d) return;
+    const L = candidatos(d);
+    if (!L.length) { toast('No hay cambios para mandar.'); return; }
+    let fecha = d.fecha; try { const f = isoToDate(d.fecha); fecha = f.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }); fecha = fecha.charAt(0).toUpperCase() + fecha.slice(1); } catch (e) {}
+    let pag = 0, nom = false;
+    const ov = document.createElement('div'); ov.className = 's605-ov';
+    ov.innerHTML = `<div class="s605-box" role="dialog" aria-modal="true" aria-labelledby="s605t"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><h3 id="s605t">📲 Mandar al grupo de operadores</h3><p class="sub">Una sola imagen, sin nombres ni claves: la unidad, «en lugar de la unidad…» y las horas. El motivo nunca sale.</p></div><button type="button" class="btn" data-x>✕ Cerrar</button></div>
+      <div class="s605-g2"><div><div class="s605-lst" id="s605L"></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px"><input type="checkbox" id="s605N" style="width:20px;height:20px"> Poner también el nombre del operador</label>
+      <div class="s605-bt"><button type="button" class="ok" data-a="share">📲 Compartir imagen</button><button type="button" data-a="copy">Copiar imagen</button><button type="button" data-a="down">Descargar</button></div>
+      <p class="sub" style="margin-top:8px">En el celular, «Compartir» abre WhatsApp para escoger el grupo. En la compu usa «Copiar imagen» y pégala en WhatsApp Web, o descárgala.</p></div>
+      <div><div class="s605-pg" id="s605P"></div><canvas class="s605-cv" id="s605C"></canvas></div></div></div>`;
+    document.body.appendChild(ov);
+    const lst = ov.querySelector('#s605L');
+    lst.innerHTML = L.map(r => { const t = tarjeta(r); return `<label><input type="checkbox" data-id="${esc(r.id)}" ${r.grupo === false ? '' : 'checked'}><span><b>U ${esc(t.entra)}</b> · ${esc(t.lin)}<small>${t.rutas.length ? esc(t.rutas.map(x => (x[0] ? x[0] + ' ' : '') + x[1]).join(' · ')) : '⚠️ Sin horas: escríbelas en la bitácora'}${r.grupoTs ? ' · ya fue al grupo ' + esc(hhmm(r.grupoTs)) : ''}</small></span></label>`; }).join('');
+    const sel = () => L.filter(r => r.grupo !== false).map(r => [r, tarjeta(r)]).sort((a, b) => a[1].primera - b[1].primera);
+    const cv = ov.querySelector('#s605C');
+    function pintar() {
+      const S = sel(), pags = Math.max(1, Math.ceil(S.length / POR)); if (pag >= pags) pag = 0;
+      ov.querySelector('#s605P').innerHTML = pags > 1 ? Array.from({ length: pags }, (_, i) => `<button type="button" data-p="${i}" class="${i === pag ? 'on' : ''}">Imagen ${i + 1} de ${pags}</button>`).join('') : '';
+      dibujar(cv, S.slice(pag * POR, pag * POR + POR).map(x => x[1]), pag, pags, nom, fecha);
+    }
+    const cerrar = () => { ov.remove(); document.removeEventListener('keydown', esc1); try { renderCB(); } catch (e) {} };
+    const esc1 = e => { if (e.key === 'Escape') cerrar(); };
+    document.addEventListener('keydown', esc1);
+    function marcar() { const S = sel().slice(pag * POR, pag * POR + POR); const ts = Date.now(); S.forEach(([r]) => { r.grupoTs = ts; }); touch(); }
+    const blob = () => new Promise(res => cv.toBlob(res, 'image/png'));
+    lst.addEventListener('change', e => { const i = e.target.closest('input[data-id]'); if (!i) return; const r = L.find(x => x.id === i.dataset.id); if (r) { r.grupo = i.checked; touch(); pintar(); } });
+    ov.querySelector('#s605N').addEventListener('change', e => { nom = e.target.checked; pintar(); });
+    ov.addEventListener('click', async e => {
+      if (e.target === ov || e.target.closest('[data-x]')) { cerrar(); return; }
+      const p = e.target.closest('[data-p]'); if (p) { pag = +p.dataset.p; pintar(); return; }
+      const a = e.target.closest('[data-a]'); if (!a) return;
+      if (!sel().length) { toast('Palomea al menos un cambio.'); return; }
+      const nombre = 'cambios_' + (d.fecha || 'dia') + (sel().length > POR ? '_' + (pag + 1) : '') + '.png';
+      if (a.dataset.a === 'share') {
+        const b = await blob(); const f = new File([b], nombre, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); marcar(); toast('📲 Listo. Quedaron marcados como «En grupo».'); } catch (er) {} }
+        else toast('Aquí no se puede compartir directo: usa «Copiar imagen» o «Descargar».', 4200);
+      }
+      if (a.dataset.a === 'copy') { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': await blob() })]); marcar(); toast('Imagen copiada: pégala en el grupo de WhatsApp.'); } catch (er) { toast('Tu navegador no dejó copiar: usa «Descargar».', 4200); } }
+      if (a.dataset.a === 'down') { const u = cv.toDataURL('image/png'); const l = document.createElement('a'); l.download = nombre; l.href = u; document.body.appendChild(l); l.click(); l.remove(); marcar(); toast('Imagen descargada.'); }
+    });
+    pintar(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(pintar);
+  }
+  window.s605Grupo = abrirGrupo;
+
+  /* ---------- 4) Pestaña «Cambios de Activas» ---------- */
+  function enBitacora(g, d) {
+    const ids = new Set(g.ids.map(String));
+    return d.cambios.some(r => (r.appId && ids.has(String(r.appId).replace(/^cmb\|/, ''))) || (r.autoDe && (r.autoDe.ids || []).some(i => ids.has(String(i)))) || (limpiaU(r.unidad) === g.oldU && (limpiaU(r.cambioUnidad) || limpiaU(r.unidad)) === (g.newU || g.oldU) && (!g.newOp || !str(r.opEnt) || nk(r.opEnt) === nk(g.newOp))));
+  }
+  function listaAC(d) { const hoy = todayISO(); const dias = [...new Set([d.fecha || hoy, hoy])]; return grupos(hechos(dias)).sort((a, b) => b.ts - a.ts); }
+  function pasar(g, d) {
+    const v = g.viajes.slice(0, 5);
+    const r = { id: uid(), unidad: g.oldU, opSal: g.oldOp, clave: '', motivo: g.motivo || '', cambioUnidad: g.newU && g.newU !== g.oldU ? g.newU : '', opEnt: g.newOp || '', clave2: '', comentario: 'Realizado', rutas: Array.from({ length: 5 }, (_, i) => v[i] ? { ruta: v[i].ruta, hora: v[i].hora } : { ruta: '', hora: '' }), appId: 'cmb|' + g.ids[0], autoDe: { k: g.oldU + '>' + (g.newU && g.newU !== g.oldU ? g.newU : ''), ids: g.ids, hora: hhmm(g.ts), cuando: cuandoDe(g.dia, d), rutas: v.map(x => [x.hora, x.ruta]) } };
+    try { const o = findOp(r.opSal); if (o) { r.opSal = opName(o); r.clave = opClave(o); } } catch (e) {}
+    try { syncClave2(r); } catch (e) {}
+    d.cambios.unshift(r);
+  }
+  window.s605RenderAC = function () {
+    const d = D(), box = $('#p-ac'); if (!box) return;
+    const P = APP();
+    if (!P) { box.innerHTML = '<div class="sec-h"><h2>Cambios de Activas</h2></div><div class="empty">Esta pestaña lee los cambios de la app. Ábrela desde Kroma Ops (Flota › Entrega de turno) con la app actualizada.</div>'; return; }
+    const L = listaAC(d), falt = L.filter(g => !enBitacora(g, d));
+    const it = g => { const ya = enBitacora(g, d); return `<div class="it ${ya ? 'ya' : ''}"><div class="ic">${ya ? '✓' : '⇄'}</div><div class="t"><b>U ${esc(g.oldU || '—')}${g.newU && g.newU !== g.oldU ? ' → U ' + esc(g.newU) : ''} · ${esc(g.oldOp || '—')}${g.newOp && nk(g.newOp) !== nk(g.oldOp) ? ' → ' + esc(g.newOp) : ''}</b><small>Hecho a las ${esc(hhmm(g.ts))}${g.por ? ' por ' + esc(g.por) : ''}${g.motivo ? ' · ' + esc(g.motivo) : ''}</small><div class="vj">${g.viajes.map(v => `<span>${esc(v.hora)} ${esc(v.ruta)}</span>`).join('')}</div></div><div>${ya ? '<span class="chip green">Ya está en la bitácora</span>' : `<button type="button" class="btn primary" data-s605p="${esc(g.k)}">➕ Pasar a la bitácora</button>`}</div></div>`; };
+    const porDia = {}; L.forEach(g => { (porDia[g.dia] = porDia[g.dia] || []).push(g); });
+    const titDia = dia => dia === todayISO() ? 'Hechos para hoy' : dia === addDays(todayISO(), 1) ? 'Hechos para mañana' : 'Para el ' + dia;
+    box.innerHTML = `<div class="sec-h"><h2>Cambios de Activas</h2><div class="toolbar">${falt.length ? `<button class="btn primary" data-s605todos="1">${falt.length === 1 ? '➕ Pasar el que falta' : '➕ Pasar los ' + falt.length + ' que faltan'}</button>` : ''}<button class="btn" data-s605ref="1">🔄 Actualizar</button></div></div>
+      <div class="howto"><span>Aquí sale lo que se cambió con <b>«Hacer un cambio»</b> en Activas (es el mismo Historial de cambios del día). Con un clic lo pasas a la <b>Bitácora de cambios</b> con sus horas, claves y operadores.</span></div>
+      <div class="s605-ac">${L.length ? Object.keys(porDia).map(dia => `<h4>${esc(titDia(dia))} · ${porDia[dia].length}</h4>` + porDia[dia].map(it).join('')).join('') : '<div class="empty">Todavía no hay cambios hechos en Activas para este día.</div>'}</div>`;
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-s605p],[data-s605todos],[data-s605ref]'); if (!b || !$('#p-ac') || !$('#p-ac').contains(b)) return;
+    const d = D(); cache.t = 0;
+    if (b.dataset.s605ref) { window.s605RenderAC(); updateBadges(); return; }
+    const L = listaAC(d);
+    const sel = b.dataset.s605todos ? L.filter(g => !enBitacora(g, d)) : L.filter(g => g.k === b.dataset.s605p && !enBitacora(g, d));
+    if (!sel.length) return;
+    sel.slice().reverse().forEach(g => pasar(g, d));
+    touch(); window.s605RenderAC(); updateBadges();
+    toast(sel.length === 1 ? '➕ Pasado a la Bitácora de cambios' : `➕ ${sel.length} cambios pasados a la bitácora`);
+  });
+  const ubOrig = updateBadges;
+  updateBadges = function () {
+    ubOrig.apply(this, arguments);
+    try { const el = document.getElementById('bAC'); if (!el) return; const d = D(); const n = APP() && d ? listaAC(d).filter(g => !enBitacora(g, d)).length : 0; el.textContent = n || ''; el.hidden = !n; el.style.display = n ? '' : 'none'; } catch (e) {}
+  };
+})();
+</script>
+
 </body>
 </html>
