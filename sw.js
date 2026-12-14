@@ -32,7 +32,7 @@
    ========================================================================== */
 
 const PREFIJO_CACHE = "stu-buap-pwa-";
-const CACHE_NAME = PREFIJO_CACHE + "v71"; // 6.0.6 · 6.0 Kroma Ops
+const CACHE_NAME = PREFIJO_CACHE + "v72"; // 6.0.7 · 6.0 Kroma Ops
 const ASSETS = [
   "./",
   "./index.html",

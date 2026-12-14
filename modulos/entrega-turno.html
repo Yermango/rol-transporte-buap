@@ -1137,6 +1137,11 @@ function s606Norm(r){
   while(r.rutas.length<5) r.rutas.push({ruta:'',hora:''});
   ['unidad','opSal','clave','motivo','cambioUnidad','opEnt','clave2','comentario'].forEach(k=>{ if(r[k]!=null && typeof r[k]!=='string') r[k]=String(r[k]); });
 }
+// 6.0.7: ordenar la bitácora como en Excel (toca el encabezado: ▲ / ▼ / sin orden). Solo cambia cómo se ve; no mueve lo guardado.
+function s607Hora(r){ const L=(r.rutas||[]).map(x=>str(x.hora)).filter(Boolean).map(h=>{ const m=h.match(/^(\d{1,2}):(\d{2})/); return m?String(+m[1]).padStart(2,'0')+':'+m[2]:'99:99 '+h; }).sort(); return L[0]||''; }
+function s607Orden(rows){
+  return applySort('tCB', rows, (r,k)=> k==='hora' ? s607Hora(r) : k==='que' ? str(r.opEnt)+' '+str(r.opSal) : str(r[k]));
+}
 function renderCB(){
   const d=D(); if(!Array.isArray(d.cambios)) d.cambios = d.cambios && typeof d.cambios==='object' ? Object.values(d.cambios) : [];
   d.cambios = d.cambios.filter(r=>r && typeof r==='object'); d.cambios.forEach(s606Norm);
@@ -1158,6 +1163,7 @@ function renderCB(){
     <div class="toolbar">
       <input class="search" id="cbSearch" placeholder="🔎 Buscar unidad, operador, ruta…" value="${esc(UI.cbSearch)}">
       <button class="btn" data-s533="grande" title="Ver la tabla en toda la pantalla">${document.documentElement.classList.contains('cb-grande')?'⤡ Cerrar pantalla completa':'⤢ Ver en grande'}</button>
+      ${UI.sort.tCB?'<button class="btn sm" data-act="sortClear" data-t="tCB" title="Regresar al orden en que se capturaron">✖ Quitar orden</button>':''}
       <button class="btn green" data-s605="grupo" title="Arma una sola imagen con los cambios palomeados para el grupo de operadores">📲 Mandar al grupo</button>
       <button class="btn primary" data-act="cbAdd">➕ Agregar cambio</button>
     </div>
@@ -1173,16 +1179,16 @@ function renderCB(){
   <div class="tablewrap"><table class="grid" id="tCB">
     <thead>
       <tr class="grp"><th class="g-grp"></th><th class="g-sale" colspan="3">⬅️ Sale / original</th><th class="g-arrow"></th><th class="g-entra" colspan="3">➡️ Entra / cubre</th><th class="g-why" colspan="2">❓ Por qué y estado</th><th class="g-info" colspan="2">📝 Resumen</th><th class="g-act"></th></tr>
-      <tr class="cols"><th class="c-grp" title="Palomea los cambios que van en la imagen para el grupo de operadores">¿Al grupo?</th><th class="c-xs">Unidad</th><th class="c-xs">Clave</th><th class="c-l">Operador</th><th class="c-arrow">➜</th><th class="c-xs">Unidad</th><th class="c-xs">Clave</th><th class="c-l">Operador</th><th class="c-m">Motivo</th><th class="c-s">Estado</th><th class="c-xl">Qué cambia</th><th class="c-m">Rutas y horarios</th><th>Acciones</th></tr>
+      <tr class="cols"><th class="c-grp" title="Palomea los cambios que van en la imagen para el grupo de operadores">¿Al grupo?</th>${sth('tCB','unidad','Unidad','c-xs')}${sth('tCB','clave','Clave','c-xs')}${sth('tCB','opSal','Operador','c-l')}<th class="c-arrow">➜</th>${sth('tCB','cambioUnidad','Unidad','c-xs')}${sth('tCB','clave2','Clave','c-xs')}${sth('tCB','opEnt','Operador','c-l')}${sth('tCB','motivo','Motivo','c-m')}${sth('tCB','comentario','Estado','c-s')}${sth('tCB','que','Qué cambia','c-xl')}${sth('tCB','hora','Rutas y horarios','c-m')}<th>Acciones</th></tr>
     </thead>
-    <tbody>${rows.map(r=>{ try{ return cbRowHTML(r); }catch(e){ console.error('6.0.6 renglón con dato raro', r, e); return `<tr class="cbr" data-t="cambios" data-id="${esc(r&&r.id)}"><td colspan="13" style="background:#FFF4E5;color:#7A4A00">⚠️ Este renglón tiene un dato raro y no se pudo dibujar completo: unidad ${esc(r&&r.unidad)} → ${esc(r&&(r.cambioUnidad||r.opEnt))}. Avísale a Claude. <button class="btn sm" data-act="del" title="Borrar este renglón">🗑️ Borrar</button></td></tr>`; } }).join('')}</tbody>
+    <tbody>${s607Orden(rows).map(r=>{ try{ return cbRowHTML(r); }catch(e){ console.error('6.0.6 renglón con dato raro', r, e); return `<tr class="cbr" data-t="cambios" data-id="${esc(r&&r.id)}"><td colspan="13" style="background:#FFF4E5;color:#7A4A00">⚠️ Este renglón tiene un dato raro y no se pudo dibujar completo: unidad ${esc(r&&r.unidad)} → ${esc(r&&(r.cambioUnidad||r.opEnt))}. Avísale a Claude. <button class="btn sm" data-act="del" title="Borrar este renglón">🗑️ Borrar</button></td></tr>`; } }).join('')}</tbody>
   </table></div>
   ${rows.length?'':'<div class="empty">Sin cambios para mostrar.</div>'}
   ${(()=>{ const oc=d.cambios.filter(r=>!isEmptyCambio(r)&&typeof EN_FLOTA!=='undefined'&&EN_FLOTA&&isPrestTurismo(r)).length; return oc?`<div class="howto" style="margin-top:8px"><span>🤝 ${UI.s606VerTur?'Se están mostrando':'Hay'} <b>${oc}</b> préstamo(s) a turismo ${UI.s606VerTur?'':'que no salen en la tabla (viven en Headcount)'}.</span> <button class="btn sm" data-s606tur="1">${UI.s606VerTur?'Ocultarlos':'Mostrarlos aquí'}</button></div>`:''; })()}`;
 }
 function routeChipsHTML(r){
   const used=r.rutas.filter(x=>str(x.ruta)||str(x.hora));
-  return used.map(x=>`<span class="chip blue">🛣️ ${esc(x.ruta||'—')}${x.hora?' · '+esc(x.hora):''}</span>`).join('') || '<span class="note">Sin rutas capturadas</span>';
+  return used.map(x=>`<span class="chip blue">${x.ruta?'🛣️ '+esc(x.ruta)+(x.hora?' · '+esc(x.hora):''):'🕒 '+esc(x.hora)}</span>`).join('') || '<span class="note">Sin horarios</span>';
 }
 function avisoChip(r){ if(!isAvisado(r)) return ''; const e=Object.entries(r.avisos); return `<span class="chip green" title="${esc(e.map(([n,t])=>n+' · '+t).join('\n'))}">✅ Avisado (${e.length})</span>`; }
 function cbRowHTML(r){
@@ -1200,7 +1206,7 @@ function cbRowHTML(r){
     <td class="cw wide" data-label="Motivo"><input data-f="motivo" list="dlMotivos" value="${esc(r.motivo)}" placeholder="Elegir o escribir…"></td>
     <td class="cw" data-label="Estado"><input class="st ${stClass(r.comentario)}" data-f="comentario" list="dlComent" value="${esc(r.comentario)}" placeholder="Realizado / Pendiente"></td>
     <td class="ro wide ci" data-label="Qué cambia"><div class="cc-frase">${cambioFrase(r)}</div></td>
-    <td class="ro wide" data-label="Rutas y horarios"><div class="routechips">${routeChipsHTML(r)}</div>${r.autoDe?`<div class="s605-de">🔗 De «Cambios»${r.autoDe.hora?' · hecho a las '+esc(r.autoDe.hora):''}${r.autoDe.cuando?' '+esc(r.autoDe.cuando):''}</div>`:''}</td>
+    <td class="ro wide" data-label="Rutas y horarios"><div class="routechips s607-rc" data-act="toggleSlots" title="Toca para agregar o cambiar horarios">${routeChipsHTML(r)}<button type="button" class="btn sm s607-mas">${UI.open.has(r.id)?'✓ Listo':'＋ Horario'}</button></div>${r.autoDe?`<div class="s605-de">🔗 De «Cambios»${r.autoDe.hora?' · hecho a las '+esc(r.autoDe.hora):''}${r.autoDe.cuando?' '+esc(r.autoDe.cuando):''}</div>`:''}</td>
     <td class="act" data-label="">${r.grupoTs?`<span class="chip s605-env" title="Ya fue en una imagen al grupo">📲 En grupo ${esc(new Date(r.grupoTs).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}))}</span>`:''}${avisoChip(r)}<button class="btn sm green" data-act="avisar" title="Avisar al operador por WhatsApp">💬 Avisar</button><button class="icon-btn" title="Rutas y horarios (5 ranuras)" data-act="toggleSlots">${open?'🔼':'🛣️'}<sup>${used||''}</sup></button><button class="icon-btn" title="Duplicar" data-act="dup">⧉</button><button class="icon-btn" title="Eliminar" data-act="del">🗑️</button></td>
   </tr>`;
   if(open){
@@ -1209,8 +1215,8 @@ function cbRowHTML(r){
     const ver=Math.min(r.rutas.length, Math.max(ult+2, (UI.s605Slots&&UI.s605Slots[r.id])||0, 1));
     h+=`<tr class="sub" data-t="cambios" data-id="${r.id}" data-sub="1"><td colspan="13"><div class="slots">${r.rutas.slice(0,ver).map((x,i)=>`
       <div class="slot"><div class="n">Ruta ${i+1} + Hora ${i+1}</div>
-        <input data-f="rutas.${i}.ruta" list="dlRutas" value="${esc(x.ruta)}" placeholder="Ruta del catálogo">
-        <input data-f="rutas.${i}.hora" list="dlHoras" value="${esc(x.hora)}" placeholder="06:05 / Rol Completo"></div>`).join('')}${ver<r.rutas.length?`<button type="button" class="btn sm s605-mas" data-s605mas="${r.id}">＋ Otra ruta</button>`:''}
+        <input data-f="rutas.${i}.ruta" list="dlRutas" value="${esc(x.ruta)}" placeholder="Ruta (escribe la que quieras)">
+        <input data-f="rutas.${i}.hora" list="dlHoras" value="${esc(x.hora)}" placeholder="Hora: 16:10 / Rol Completo"></div>`).join('')}${ver<r.rutas.length?`<button type="button" class="btn sm s605-mas" data-s605mas="${r.id}">＋ Otra ruta</button>`:''}
     </div></td></tr>`;
   }
   return h;
@@ -1520,7 +1526,7 @@ const AUTOFILL={
 /* Actualiza solo una parte de la fila (sin redibujarla) */
 function patchRow(t,id,f,row){
   const tr=$(`[data-t="${t}"][data-id="${id}"]:not([data-sub])`); if(!tr) return;
-  if(t==='cambios'){ tr.classList.remove('ok','pend','in','out'); const k=cbCardClass(row); if(k) tr.classList.add(k); const c=tr.querySelector('.routechips'); if(c) c.innerHTML=routeChipsHTML(row); const fr=tr.querySelector('.cc-frase'); if(fr) fr.innerHTML=cambioFrase(row); }
+  if(t==='cambios'){ tr.classList.remove('ok','pend','in','out'); const k=cbCardClass(row); if(k) tr.classList.add(k); const c=tr.querySelector('.routechips'); if(c) c.innerHTML=routeChipsHTML(row)+(c.classList.contains('s607-rc')?`<button type="button" class="btn sm s607-mas">${UI.open.has(row.id)?'✓ Listo':'＋ Horario'}</button>`:''); const fr=tr.querySelector('.cc-frase'); if(fr) fr.innerHTML=cambioFrase(row); }
   if(t==='headcount' && f==='contacto'){ const c=tr.querySelector('.contact'); if(c){ c.querySelectorAll('a').forEach(a=>a.remove()); c.insertAdjacentHTML('beforeend',callBtns(row.contacto)); } }
 }
 const ROW_HTML={headcount:hcRowHTML, cambios:cbRowHTML, incidencias:inRowHTML};
@@ -1595,8 +1601,8 @@ document.addEventListener('click', e=>{
     case 'sortClear': { delete UI.sort[b.dataset.t]; renderTab(); return; }
     case 'hcSort': { delete UI.sort.tHC; d.headcount.sort((a,b)=>tipoOrd(a.tipo)-tipoOrd(b.tipo) || str(a.nombre).localeCompare(str(b.nombre),'es')); touch(); renderHC(); return; }
     case 'verGuardia': { const k=kpis(); openModal({title:`Operadores en guardia (${k.guardia.length})`, body: opListTable(k.guardia), footer:'<button class="btn primary" data-close>Cerrar</button>', wide:true}); return; }
-    case 'cbAdd': { const r={id:uid(),unidad:'',opSal:'',clave:'',motivo:'',cambioUnidad:'',opEnt:'',clave2:'',comentario:'',rutas:Array.from({length:5},()=>({ruta:'',hora:''}))}; d.cambios.unshift(r); UI.cbFilter='todos'; UI.cbSearch=''; touch(); renderCB(); updateBadges(); focusRow('cambios',r.id,'unidad'); return; }
-    case 'toggleSlots': { const id=tr.dataset.id; UI.open.has(id)?UI.open.delete(id):UI.open.add(id); rerenderRow('cambios',id); return; }
+    case 'cbAdd': { delete UI.sort.tCB; const r={id:uid(),unidad:'',opSal:'',clave:'',motivo:'',cambioUnidad:'',opEnt:'',clave2:'',comentario:'',rutas:Array.from({length:5},()=>({ruta:'',hora:''}))}; d.cambios.unshift(r); UI.cbFilter='todos'; UI.cbSearch=''; touch(); renderCB(); updateBadges(); focusRow('cambios',r.id,'unidad'); return; }
+    case 'toggleSlots': { const id=tr.dataset.id; const abre=!UI.open.has(id); abre?UI.open.add(id):UI.open.delete(id); rerenderRow('cambios',id); if(abre){ setTimeout(()=>{ const sub=document.querySelector(`tr[data-sub][data-id="${CSS.escape(id)}"]`); if(!sub) return; const ins=[...sub.querySelectorAll('input[data-f]')]; const vac=ins.find((x,i)=>i%2===1&&!x.value&&!ins[i-1].value); (vac?ins[ins.indexOf(vac)-1]:ins[0])&&(vac?ins[ins.indexOf(vac)-1]:ins[0]).focus(); },30); } return; }
     case 'dup': { const r=getRow('cambios',tr.dataset.id); const c=clone(r); c.id=uid(); const i=d.cambios.indexOf(r); d.cambios.splice(i+1,0,c); touch(); renderCB(); updateBadges(); toast('⧉ Cambio duplicado'); return; }
     case 'inAdd': { const r={id:uid(),unidad:'',motivo:'',ruta:'',operador:'',claveOp:'',seguimiento:'',obs:'',estado:'Abierta'}; d.incidencias.unshift(r); delete UI.sort.tIN; UI.inEstado=''; UI.inSearch=''; touch(); renderIN(); updateBadges(); focusRow('incidencias',r.id,'unidad'); return; }
     case 'toCambio': { const r=getRow('incidencias',tr.dataset.id); const o=findOp(r.operador);
@@ -2656,6 +2662,13 @@ html.en-flota .tablewrap{max-height:max(420px,calc(100vh - 260px))}
 })();
 </script>
 <style>
+/* ===== 6.0.7 · ordenar como Excel + horarios libres ===== */
+#tCB th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+#tCB th.sortable .si{opacity:.55;margin-left:4px;font-size:10px}
+#tCB th.sortable.sorted{background:#3F5A6E}#tCB th.sortable.sorted .si{opacity:1;color:#E0C27A}
+#tCB .s607-rc{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+#tCB .s607-rc:hover .chip{filter:brightness(.96)}
+#tCB .s607-mas{padding:2px 8px;font-size:11.5px;border:1px dashed #9FB3C2;background:#fff;color:#3F5A6E}
 /* ===== 6.0.5 · Bitácora: ¿Al grupo?, rutas compactas, Motivo/Estado legibles ===== */
 #tCB th.g-grp{background:#25A35A}
 #tCB th.c-grp{background:#25A35A;color:#fff;font-size:11px;line-height:1.15;text-align:center;width:62px;white-space:normal}
