@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planificación de operadores · Kroma Ops</title>
+<!-- 6.1 · Planificación de operadores: separar operadores en grupos y darles tareas que cuentan como pendientes.
+     Lee la base y el rol del día con STU_PUENTE (solo lectura). Guarda en este equipo y en la nube
+     (operaciones_v6_planificacion): tareas, a quién se asignó (por clave), notas y columnas propias.
+     NO guarda teléfonos ni domicilios. -->
+<style>
+:root{--sl:#26323C;--sl2:#1D262E;--oro:#B08A3A;--oro2:#E0C27A;--bg:#F4F3EF;--card:#fff;--ink:#27313A;--soft:#5E6872;--line:#E3E1DA}
+*{box-sizing:border-box;min-width:0}body{margin:0;font:14.5px/1.45 "IBM Plex Sans","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+main{padding:14px 16px 70px;max-width:1700px;margin:0 auto}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.top h1{margin:0;font-size:22px}.top p{margin:2px 0 0;color:var(--soft);font-size:13.5px}.sp{flex:1}
+.b{border:1px solid #D9DEE2;background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;min-height:36px}.b:disabled{opacity:.55;cursor:default}
+.b.pri{background:var(--sl);border-color:var(--sl);color:#fff}.b.oro{background:var(--oro);border-color:var(--oro);color:#fff}.b.ver{background:#2F7D4A;border-color:#2F7D4A;color:#fff}
+.pasos{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.paso{display:flex;gap:9px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 11px;flex:1;min-width:200px;transition:.3s}
+.paso b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#EEF2F5;color:var(--sl);flex:none}
+.paso.on{border-color:var(--oro);box-shadow:0 0 0 3px rgba(176,138,58,.18)}.paso.on b{background:var(--oro);color:#fff}.paso small{display:block;color:var(--soft);font-size:12px}
+.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:12px;align-items:start}@media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.card h2{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:8px}
+.act{border:1px solid var(--line);border-radius:12px;padding:9px;margin-bottom:8px;cursor:pointer;border-left:6px solid var(--c);position:relative}
+.act:hover{background:#FAF9F6}.act.on{background:#FBF6EA;box-shadow:0 0 0 2px var(--c) inset}
+.act .t{font-weight:700;display:flex;gap:6px;align-items:center;padding-right:44px}.act small{color:var(--soft);display:block;font-size:12px}
+.act .n{margin-left:auto;font-size:12px;font-weight:700;background:#EEF2F5;border-radius:8px;padding:0 7px}
+.act .ed{position:absolute;top:6px;right:6px;display:flex;gap:2px}.act .ed button{border:0;background:none;font-size:13px;padding:2px 4px;border-radius:6px}.act .ed button:hover{background:#EEF2F5}
+.bar{height:7px;background:#EEF2F5;border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--c);transition:width .5s}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button{border:1px solid #D9DEE2;background:#fff;border-radius:10px;padding:7px 12px;font-weight:700}.tabs button.on{background:var(--sl);color:#fff;border-color:var(--sl)}
+.ch{border:1px solid #D9DEE2;background:#fff;border-radius:999px;padding:4px 10px;font-weight:600;font-size:13px}
+.ch b{margin-left:5px;background:#EEF2F5;border-radius:8px;padding:0 6px;font-size:12px}.ch.on{background:var(--ink);color:#fff;border-color:var(--ink)}.ch.on b{background:rgba(255,255,255,.2)}
+.fbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fbar .res{font-size:13px;color:var(--soft);margin:0 4px}
+.fpanel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}
+.fg{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:4px 0;border-bottom:1px dashed #EEECE6}.fg:last-of-type{border-bottom:0}.ft{font-size:12.5px;font-weight:700;color:var(--soft);width:96px;flex:none}
+.buscar{border:1px solid #D9DEE2;border-radius:10px;padding:6px 10px;min-width:200px}
+.tw{overflow:auto;max-height:calc(100vh - 330px);min-height:240px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:8px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
+th{position:sticky;top:0;background:var(--sl);color:#fff;text-align:left;padding:8px;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;z-index:1}
+th .si{opacity:.5;font-size:10px;margin-left:3px}th.sorted{background:#3F5A6E}th.sorted .si{opacity:1;color:var(--oro2)}
+th.extra{background:#3F5A6E}th.add{background:#7C9A4E}
+td{padding:6px 8px;border-bottom:1px solid #EEECE6;white-space:nowrap}
+tr.sel td{background:#FFF7E3}tbody tr:hover td{background:#FAF9F6}tr.sel:hover td{background:#FFF1CC}
+tr.flash td{animation:fl 1.2s}@keyframes fl{0%{background:#E7F3DF}100%{background:transparent}}
+td input.cx,th input.cx{width:18px;height:18px;accent-color:var(--oro)}
+td.ed{cursor:text;min-width:90px}td.ed[contenteditable=true]{outline:2px solid var(--oro2);background:#fff;white-space:normal}
+.rol0{color:#A83A3A;font-weight:700}.est{background:#FFF1CC;color:#7A5A00;border-radius:7px;padding:1px 7px;font-size:12px;font-weight:700}
+.pill{display:inline-flex;gap:4px;align-items:center;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;color:#fff;margin-right:3px;background:var(--c)}.pill.ok{opacity:.55;text-decoration:line-through}
+.selbar{position:sticky;bottom:8px;margin-top:10px;background:var(--sl2);color:#fff;border-radius:14px;padding:9px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 24px rgba(0,0,0,.25);transform:translateY(20px);opacity:0;pointer-events:none;transition:.25s;z-index:3}
+.selbar.v{transform:none;opacity:1;pointer-events:auto}.selbar .b{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}.selbar .b.oro{background:var(--oro);border-color:var(--oro)}
+.tip{font-size:12.5px;color:var(--soft);margin-top:6px}
+.tab2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.col{background:#fff;border:1px solid var(--line);border-top:6px solid var(--c);border-radius:14px;padding:10px}.col h3{margin:0 0 2px;font-size:15px}.col small{color:var(--soft);font-size:12px}
+.op{display:flex;gap:8px;align-items:center;border:1px solid #EEECE6;border-radius:10px;padding:6px 8px;margin-top:6px;font-size:13px;cursor:pointer}.op input{width:18px;height:18px;accent-color:#2F7D4A}.op.ok span{text-decoration:line-through;color:#8A939B}
+.calh{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.calh small{color:var(--soft)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cd{font-size:12px;font-weight:700;color:var(--soft);text-align:center}
+.cc{background:#fff;border:1px solid var(--line);border-radius:10px;min-height:92px;padding:4px;display:flex;flex-direction:column;gap:3px}.cc.vacio{background:transparent;border:0}.cc.hoy{border:2px solid var(--oro)}.cc .n{font-size:12px;font-weight:700;color:var(--soft)}
+.tk{border:0;border-radius:6px;background:var(--c);color:#fff;font-size:11px;font-weight:700;text-align:left;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tk b{background:rgba(0,0,0,.2);border-radius:5px;padding:0 4px}
+.cro{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;overflow:auto}
+.crh,.crr{display:grid;grid-template-columns:220px repeat(var(--n),minmax(30px,1fr));align-items:center;min-width:780px}
+.crh>div{text-align:center;font-size:12px;font-weight:700}.crh small{display:block;color:var(--soft);font-weight:500}.crh .hoy{color:#fff;background:var(--oro);border-radius:8px}
+.crr{border-top:1px solid #EEECE6;padding:6px 0}.crn{border:0;background:none;text-align:left;font-weight:700;font-size:13px;padding:0 6px}.crn small{display:block;color:var(--soft);font-weight:500}
+.crb{position:relative;height:28px;border-radius:8px;background:color-mix(in srgb,var(--c) 30%,#fff);border:1px solid var(--c);cursor:pointer}.crb i{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:7px}.crb span{position:relative;font-size:11.5px;font-weight:700;padding:0 6px;line-height:26px;white-space:nowrap;color:#1D262E}
+.age{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}.agd{width:74px;flex:none;text-align:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px}.agd b{display:block;font-size:24px}.agd small{color:var(--soft)}.agd em{display:block;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--oro);border-radius:6px;margin-top:4px}.agd em.venc{background:#A83A3A}
+.agi{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:10px;margin-bottom:6px}.agi small{display:block;color:var(--soft)}
+.agn{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.agn span{background:#EEF2F5;border-radius:7px;padding:1px 7px;font-size:11.5px}.agn span.ok{text-decoration:line-through;opacity:.6}
+.ov{position:fixed;inset:0;background:rgba(20,26,31,.5);display:none;place-items:center;z-index:20;padding:16px}.ov.v{display:grid}
+.mod{background:#fff;border-radius:16px;max-width:540px;width:100%;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3);max-height:92vh;overflow:auto}
+.mod h3{margin:0 0 10px;font-size:19px}.mod label{display:block;font-size:12.5px;font-weight:600;color:var(--soft);margin:10px 0 4px}
+.mod input,.mod select,.mod textarea{width:100%;border:1px solid #D9DEE2;border-radius:10px;padding:8px 10px}
+.tipos{display:flex;gap:6px;flex-wrap:wrap}.tipos button{border:1px solid #D9DEE2;background:#fff;border-radius:10px;padding:5px 10px;font-weight:600}.tipos button.on{background:var(--oro);color:#fff;border-color:var(--oro)}
+.lista{max-height:300px;overflow:auto}
+.opc{display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:9px 10px;margin-bottom:6px;font-weight:600;cursor:pointer}.opc input{width:19px;height:19px;accent-color:var(--oro)}.opc:hover{background:#FBF6EA}
+.estado{font-size:12px;color:var(--soft)}
+.vacio2{border:1px dashed var(--line);border-radius:12px;padding:20px;text-align:center;color:var(--soft);background:#fff}
+.narr{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--oro);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;font-size:15px;box-shadow:0 12px 30px rgba(0,0,0,.3);z-index:30;display:none;max-width:92vw;text-align:center}
+.narr.v{display:block}.mano{position:fixed;font-size:30px;z-index:31;pointer-events:none;transition:all .6s cubic-bezier(.3,.8,.3,1);display:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.foco{outline:3px solid var(--oro)!important;outline-offset:3px;border-radius:10px}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--sl);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600;opacity:0;transition:.25s;z-index:25;pointer-events:none}.toast.v{opacity:1}
+@media(max-width:700px){main{padding:10px}.ft{width:100%}.tw{max-height:none}}
+</style></head><body>
+<main>
+ <div class="top"><div><h1>📋 Planificación de operadores</h1><p>Separa a tus operadores en grupos y dale a cada grupo una o varias tareas. Cada tarea cuenta como un pendiente.</p></div><span class="sp"></span>
+  <span class="estado" id="estado">Cargando…</span>
+  <button class="b ver" id="guia" type="button">▶ ¿Cómo se usa?</button><button class="b" id="imp" type="button">📥 Pegar de Excel</button><button class="b oro" id="exp" type="button">📤 Exportar a Excel</button></div>
+ <div class="pasos"><div class="paso" data-p="1"><b>1</b><div>Elige operadores<small>Combina filtros (sin rol, cierra en…, estatus) y palomea; con Shift palomeas varios</small></div></div><div class="paso" data-p="2"><b>2</b><div>Mándalos a una o varias tareas<small>Aprender ruta, uniformes, presentarse en un lugar…</small></div></div><div class="paso" data-p="3"><b>3</b><div>Dale seguimiento<small>Palomea lo hecho; míralo en calendario, cronograma o agenda</small></div></div></div>
+ <div class="grid">
+  <section class="card" id="cardAct"><h2>🗂️ Tareas <span class="sp"></span><button class="b" id="nueva" type="button" style="min-height:32px;padding:4px 10px">＋ Nueva</button></h2>
+   <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--soft);margin:-2px 0 8px">Ordenar: <select id="ordAct" style="border:1px solid #D9DEE2;border-radius:8px;padding:3px 6px;font-size:12.5px"><option value="fecha">por fecha (la más próxima arriba)</option><option value="nombre">por nombre</option><option value="avance">por avance (menos avance arriba)</option></select></label>
+   <div id="acts"></div>
+   <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--soft);margin-top:6px"><input type="checkbox" id="verTerm"> Ver también las terminadas</label>
+   <div class="tip">Toca una tarea para ver solo a sus operadores. Las que «cuentan como pendiente» salen en Pendientes y permisos (calendario y cronograma) con su fecha límite.</div></section>
+  <section>
+   <div class="tabs" id="tabs"><button class="on" data-v="tabla" type="button">📊 Tabla (como Excel)</button><button data-v="tablero" type="button">🧩 Por tarea</button><button data-v="cal" type="button">📅 Calendario</button><button data-v="cro" type="button">📈 Cronograma</button><button data-v="age" type="button">🗒️ Agenda</button></div>
+   <div id="vTabla">
+    <div id="fil"></div>
+    <div class="tw"><table id="tb"></table></div>
+    <div class="tip">Toca un encabezado para ordenar (▲ / ▼ / sin orden). Doble clic en «Nota» o en una columna tuya para escribir. «＋ Columna» agrega una columna (talla de uniforme, licencia…).</div>
+    <div class="selbar" id="selbar"><b id="nsel">0 seleccionados</b><span class="sp"></span><button class="b oro" id="asig" type="button">➡️ Mandar a tareas</button><button class="b" id="quitar" type="button">Quitar de la tarea</button><button class="b" id="limpiar" type="button">✕ Deseleccionar</button></div>
+   </div>
+   <div id="vTablero" hidden><div class="tab2" id="tab2"></div></div>
+   <div id="vCal" hidden></div><div id="vCro" hidden></div><div id="vAge" hidden></div>
+  </section>
+ </div>
+</main>
+<div class="ov" id="ovNueva"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="nTit"><h3 id="nTit">＋ Nueva tarea</h3>
+ <label>¿Qué tipo?</label><div class="tipos" id="tipos"></div>
+ <label for="nNom">Nombre</label><input id="nNom" placeholder="Ej. Aprender ruta Capu">
+ <label for="nLug">Lugar (opcional)</label><input id="nLug" placeholder="Ej. Pedrera, Taller, Oficina">
+ <div style="display:flex;gap:10px"><div style="flex:1"><label for="nIni">Desde</label><input id="nIni" type="date"></div><div style="flex:1"><label for="nFec">Fecha límite</label><input id="nFec" type="date"></div></div>
+ <label for="nResp">Responsable</label><select id="nResp"></select>
+ <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:500"><input type="checkbox" id="nPend" checked style="width:18px"> Que cuente como pendiente (sale en el calendario de Pendientes)</label>
+ <div class="tip" id="nErr" style="color:#A83A3A"></div>
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="b pri" id="nOk" type="button" style="flex:1">Crear tarea</button><button class="b" type="button" data-cerrar>Cancelar</button></div></div></div>
+<div class="ov" id="ovAsig"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="aTit"><h3 id="aTit">Mandar a tareas</h3><p class="tip" style="margin-top:-4px">Palomea una o varias tareas.</p><div class="lista" id="aLista"></div><button class="b" id="aNueva" type="button" style="width:100%;margin-top:4px">＋ Crear una tarea nueva</button><div style="display:flex;gap:8px;margin-top:10px"><button class="b oro" id="aOk" type="button" style="flex:1">Palomea una o varias tareas</button><button class="b" type="button" data-cerrar>Cancelar</button></div></div></div>
+<div class="ov" id="ovImp"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="iTit"><h3 id="iTit">📥 Pegar de Excel</h3><p class="tip" style="margin-top:0">Copia en tu Excel las columnas <b>Clave · Nombre · Unidad · Rol</b> (en ese orden) y pégalas aquí. Los operadores que ya están en la base no se repiten.</p><textarea id="impTxt" rows="8" placeholder="300101	JUAN PÉREZ	8001	Capu"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="b pri" id="impOk" type="button" style="flex:1">Agregar</button><button class="b" type="button" data-cerrar>Cancelar</button></div></div></div>
+<div class="ov" id="ovCol"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="cTit"><h3 id="cTit">＋ Columna nueva</h3><label for="cNom">Nombre de la columna</label><input id="cNom" placeholder="Ej. Talla de uniforme"><div style="display:flex;gap:8px;margin-top:12px"><button class="b pri" id="cOk" type="button" style="flex:1">Agregar</button><button class="b" type="button" data-cerrar>Cancelar</button></div></div></div>
+<div class="narr" id="narr"></div><div class="mano" id="mano">👆</div><div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let P=null; try{ P=window.STU_APP||(window.parent&&window.parent!==window&&window.parent.STU_PUENTE)||null; if(P&&typeof P.planOperadores!=='function') P=null; }catch(e){ P=null; }
+const CACHE='stu_plan_cache';
+const COL=['#3F5A6E','#B5674A','#7C9A4E','#A07818','#8A4F9E','#2F7D8A','#C0504D','#5B6F2E','#4D6A8A','#9A6A3A'];
+const TIPOS=[['📚','Aprender ruta'],['👕','Uniformes'],['📍','Presentarse en lugar'],['🎓','Capacitación'],['📄','Documentos'],['🩺','Examen médico'],['✳️','Otra']];
+// D = lo que se guarda: {tareas:{id:{...}}, asig:{clave:{tid:{h,ts}}}, notas:{clave:{n,x:{colId:v}}}, cols:{id:{n,o}}, extra:{clave:{nombre,unidad,rol}}}
+let D={tareas:{},asig:{},notas:{},cols:{},extra:{}};
+try{ const c=JSON.parse(localStorage.getItem(CACHE)||'null'); if(c&&typeof c==='object') D=Object.assign(D,c); }catch(e){}
+let OPS=[];
+const S={F:{rol:new Set(),cierre:new Set(),estatus:new Set(),turno:new Set(),tarea:new Set()},abiertoF:false,ordenAct:'fecha',verTerm:false,act:null,q:'',sel:new Set(),last:null,sort:null,vista:'tabla',tipo:0,editar:null,mes:null};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('v');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('v'),2400)};
+const hoyIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const masD=(f,n)=>{const d=new Date(f+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=f=>{try{return new Date(f+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})}catch(e){return f}};
+const uid=p=>(p||'t')+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const objV=o=>Object.values(o||{});
+// ---------- nube ----------
+let REF=null;
+function guardarLocal(){try{localStorage.setItem(CACHE,JSON.stringify(D))}catch(e){}}
+function poner(ruta,valor){ // escribe solo esa parte (no pisa lo que otro equipo cambió en otra parte)
+  const k=ruta.split('/');let o=D;for(let i=0;i<k.length-1;i++){o[k[i]]=o[k[i]]&&typeof o[k[i]]==='object'?o[k[i]]:{};o=o[k[i]]}
+  if(valor===null)delete o[k[k.length-1]];else o[k[k.length-1]]=valor;
+  guardarLocal();
+  try{ if(REF) REF.child(ruta).set(valor===null?null:JSON.parse(JSON.stringify(valor))).then(()=>marcaEstado(true)).catch(()=>marcaEstado(false)); }catch(e){}
+}
+function marcaEstado(ok){$('estado').textContent=!P?'Abre esto desde Kroma Ops':ok===false?'⚠️ Sin nube: se guardó en este equipo':REF?'✅ Guardado en la nube':'💾 Guardado en este equipo'}
+function conectarNube(){try{REF=P&&P.planNube?P.planNube():null}catch(e){REF=null}
+  if(!REF){marcaEstado();return}
+  REF.on('value',snap=>{const v=snap.val()||{};D={tareas:v.tareas||{},asig:v.asig||{},notas:v.notas||{},cols:v.cols||{},extra:v.extra||{}};guardarLocal();cargarOps(false);todo();marcaEstado(true)},()=>marcaEstado(false));
+}
+// ---------- operadores ----------
+function cargarOps(avisar){
+  let base=[];try{base=P?P.planOperadores()||[]:[]}catch(e){base=[]}
+  const vistos=new Set(base.map(o=>String(o.clave)));
+  Object.entries(D.extra||{}).forEach(([k,e])=>{if(!vistos.has(k)&&e)base.push({clave:k,nombre:e.nombre||'',unidad:e.unidad||'',rol:e.rol||'',cierre:'',turno:'',estatus:'Activo',vueltas:0,pegado:true})});
+  OPS=base.map(o=>Object.assign({},o,{id:String(o.clave)})).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es'));
+  if(avisar&&!OPS.length)toast('No encontré operadores: sube la base (DATOS OP) o pega de Excel.');
+}
+const tareas=()=>Object.entries(D.tareas||{}).map(([id,t])=>Object.assign({id},t)).filter(t=>t&&!t.borrada);
+const act=id=>{const t=(D.tareas||{})[id];return t&&!t.borrada?Object.assign({id},t):null};
+const tDe=o=>{const a=(D.asig||{})[o.id]||{};const r={};Object.keys(a).forEach(t=>{if(act(t))r[t]=!!(a[t]&&a[t].h)});return r};
+const ops=tid=>OPS.filter(o=>tid in tDe(o));
+const avance=t=>{const L=ops(t.id);return{n:L.length,h:L.filter(o=>tDe(o)[t.id]).length}};
+const terminada=t=>{const a=avance(t);return a.n>0&&a.h>=a.n};
+function sincPend(tid){try{const t=(D.tareas||{})[tid];if(!t||!P||!P.planPendiente)return;const a=act(tid)?avance(act(tid)):{n:0,h:0};P.planPendiente(Object.assign({id:tid},t),a.n,a.h)}catch(e){console.error('plan pendiente',e)}}
+function pasos(n){document.querySelectorAll('.paso').forEach(p=>p.classList.toggle('on',+p.dataset.p===n))}
+// ---------- filtros ----------
+const VAL={rol:o=>o.rol?'con':'sin',cierre:o=>o.cierre||'(sin dato)',estatus:o=>o.estatus||'Activo',turno:o=>o.turno||'(sin turno)'};
+function opciones(g){if(g==='rol')return[['sin','🚫 Sin rol'],['con','Con rol']];
+  if(g==='tarea')return[['libre','Sin tarea'],...tareas().map(t=>[t.id,t.em+' '+t.nom])];
+  const c={};OPS.forEach(o=>{const v=VAL[g](o);c[v]=(c[v]||0)+1});
+  const orden=g==='turno'?['Mañana','Tarde','Nocturno','(sin turno)']:null;
+  return Object.keys(c).sort((a,b)=>orden?orden.indexOf(a)-orden.indexOf(b):(c[b]-c[a])||a.localeCompare(b,'es')).map(v=>[v,v])}
+function pasa(o,sin){for(const g in S.F){if(g===sin)continue;const V=S.F[g];if(!V.size)continue;
+  if(g==='tarea'){const k=Object.keys(tDe(o));if(![...V].some(v=>v==='libre'?!k.length:k.includes(v)))return false}else if(!V.has(VAL[g](o)))return false}return true}
+function nota(o){return((D.notas||{})[o.id]||{}).n||''}
+function xval(o,c){return(((D.notas||{})[o.id]||{}).x||{})[c]||''}
+const colsL=()=>Object.entries(D.cols||{}).map(([id,c])=>({id,n:c&&c.n||'',o:c&&c.o||0})).filter(c=>c.n).sort((a,b)=>a.o-b.o);
+function visibles(){let L=OPS.filter(o=>{if(S.act&&!(S.act in tDe(o)))return false;if(!pasa(o))return false;
+  if(S.q){const q=S.q.toLowerCase();if(!(o.nombre+' '+o.clave+' '+o.unidad+' '+o.rol+' '+o.cierre+' '+nota(o)).toLowerCase().includes(q))return false}return true});
+ if(S.sort){const{k,d}=S.sort;const g=o=>k==='tareas'?Object.keys(tDe(o)).length:k==='nota'?nota(o):k.startsWith('x:')?xval(o,k.slice(2)):(o[k]||'');
+  L=[...L].sort((a,b)=>{const A=g(a),B=g(b);const r=typeof A==='number'?A-B:String(A).localeCompare(String(B),'es',{numeric:true});return d==='a'?r:-r})}
+ return L}
+const GRUPOS=[['rol','📋 Rol de hoy'],['cierre','🏁 Cierra en'],['estatus','👤 Estatus'],['turno','🕒 Turno'],['tarea','🗂️ Tarea']];
+function pintarFil(){const n=visibles().length,act0=Object.values(S.F).reduce((a,v)=>a+v.size,0);
+ const cnt=(g,v)=>OPS.filter(o=>pasa(o,g)&&(g==='tarea'?(v==='libre'?!Object.keys(tDe(o)).length:v in tDe(o)):VAL[g](o)===v)).length;
+ const elegidos=[];GRUPOS.forEach(([g])=>opciones(g).forEach(([v,l])=>{if(S.F[g].has(v))elegidos.push(`<button type="button" class="ch on" data-fg="${g}" data-fv="${esc(v)}">${esc(l)} ✕</button>`)}));
+ const a=S.act&&act(S.act);
+ $('fil').innerHTML=`<div class="fbar"><button type="button" class="b ${act0?'oro':''}" id="tgF">🔎 Filtros${act0?' · '+act0:''} ${S.abiertoF?'▴':'▾'}</button><b class="res">${n} de ${OPS.length} operadores</b>${elegidos.join('')}${act0?'<button type="button" class="ch" id="limpF">Quitar filtros</button>':''}${a?`<button type="button" class="ch on" data-quitaract="1" style="background:${a.c};border-color:${a.c}">${a.em} ${esc(a.nom)} ✕</button>`:''}<span class="sp"></span><input class="buscar" id="q" placeholder="🔎 Buscar nombre, clave, unidad…" value="${esc(S.q)}" aria-label="Buscar"></div>`+
+ (S.abiertoF?`<div class="fpanel">${GRUPOS.map(([g,t])=>`<div class="fg"><span class="ft">${t}</span>${opciones(g).map(([v,l])=>`<button type="button" class="ch ${S.F[g].has(v)?'on':''}" data-fg="${g}" data-fv="${esc(v)}">${esc(l)}<b>${cnt(g,v)}</b></button>`).join('')||'<span class="tip" style="margin:0">—</span>'}</div>`).join('')}<div class="tip" style="margin:2px 0 0">Puedes marcar varios: en el mismo renglón suma opciones (Capu <b>o</b> CU); entre renglones las combina (Sin rol <b>y</b> cierra en Capu <b>y</b> turno Mañana).</div></div>`:'')}
+function th(k,t,cl){const on=S.sort&&S.sort.k===k;return`<th class="${cl||''} ${on?'sorted':''}" data-s="${esc(k)}">${esc(t)}<span class="si">${on?(S.sort.d==='a'?'▲':'▼'):'⇅'}</span></th>`}
+function pintarTabla(){const L=visibles(),C=colsL();
+ if(!OPS.length){$('tb').innerHTML=`<tbody><tr><td><div class="vacio2">${P?'No hay operadores en la base todavía. Sube DATOS OP en Archivos y días, o usa «📥 Pegar de Excel».':'Abre Planificación desde Kroma Ops (Pendientes y permisos › Planificación).'}</div></td></tr></tbody>`;$('selbar').classList.remove('v');return}
+ $('tb').innerHTML=`<thead><tr><th style="width:34px"><input type="checkbox" class="cx" id="todos" aria-label="Seleccionar todos los que se ven" ${L.length&&L.every(o=>S.sel.has(o.id))?'checked':''}></th>${th('clave','Clave')}${th('nombre','Operador')}${th('unidad','Unidad')}${th('rol','Rol de hoy')}${th('cierre','Cierra en')}${th('turno','Turno')}${th('estatus','Estatus')}${th('tareas','Tareas')}${th('nota','Nota')}${C.map(c=>th('x:'+c.id,c.n,'extra')).join('')}<th class="add" id="addCol">＋ Columna</th></tr></thead><tbody>`+
+ L.map(o=>{const T=tDe(o);return`<tr data-id="${esc(o.id)}" class="${S.sel.has(o.id)?'sel':''}"><td><input type="checkbox" class="cx" aria-label="Seleccionar" ${S.sel.has(o.id)?'checked':''}></td><td>${esc(o.clave)}</td><td><b>${esc(o.nombre)}</b>${o.pegado?' <small title="Agregado con Pegar de Excel" style="color:#8A939B">📥</small>':''}</td><td>${esc(o.unidad)||'—'}</td><td>${o.rol?esc(o.rol)+(o.vueltas>1?` <small style="color:#8A939B">(${o.vueltas})</small>`:''):'<span class="rol0">Sin rol</span>'}</td><td>${esc(o.cierre)||'—'}</td><td>${esc(o.turno)||'—'}</td><td>${(o.estatus||'Activo')==='Activo'?'Activo':`<span class="est">${esc(o.estatus)}</span>`}</td><td>${Object.entries(T).map(([a,h])=>{const t=act(a);return`<span class="pill ${h?'ok':''}" style="--c:${t.c}" title="${esc(t.nom)}${h?' · hecho':''}">${t.em} ${esc(t.nom.split(' ').slice(0,2).join(' '))}</span>`}).join('')||'<span style="color:#9AA3AB">—</span>'}</td><td class="ed" data-ed="nota" tabindex="0">${esc(nota(o))}</td>${C.map(c=>`<td class="ed" data-ed="x:${esc(c.id)}" tabindex="0">${esc(xval(o,c.id))}</td>`).join('')}<td></td></tr>`}).join('')+`</tbody>`;
+ const n=S.sel.size;$('nsel').textContent=n+(n===1?' seleccionado':' seleccionados');$('selbar').classList.toggle('v',n>0)}
+const pct=t=>{const a=avance(t);return a.n?a.h/a.n:0};
+function actsOrden(todas){return tareas().filter(t=>todas||S.verTerm||!terminada(t)).sort((x,y)=>S.ordenAct==='nombre'?x.nom.localeCompare(y.nom,'es'):S.ordenAct==='avance'?pct(x)-pct(y):String(x.fec).localeCompare(String(y.fec)))}
+function pintarActs(){const L=actsOrden();const term=tareas().filter(terminada).length;
+ $('acts').innerHTML=L.map(t=>{const a=avance(t);return`<div class="act ${S.act===t.id?'on':''}" style="--c:${t.c}" data-a="${esc(t.id)}"><div class="ed"><button type="button" data-edt="${esc(t.id)}" title="Editar tarea" aria-label="Editar tarea">✏️</button><button type="button" data-brt="${esc(t.id)}" title="Borrar tarea" aria-label="Borrar tarea">🗑️</button></div><div class="t">${t.em} ${esc(t.nom)}<span class="n">${a.n}</span></div><small>${t.lug?'📍 '+esc(t.lug)+' · ':''}📅 ${t.ini&&t.ini!==t.fec?fmt(t.ini)+' → ':''}${fmt(t.fec)}${t.pend?' · cuenta como pendiente':''}${t.resp?' · '+esc(t.resp):''}</small><div class="bar"><i style="width:${a.n?Math.round(a.h/a.n*100):0}%"></i></div><small>${a.h} de ${a.n} hechos${terminada(t)?' · ✅ terminada':''}</small></div>`}).join('')||`<div class="tip">${term?'Todas las tareas están terminadas. Palomea «Ver también las terminadas».':'Aún no hay tareas. Toca «＋ Nueva».'}</div>`}
+function pintarTablero(){const L=actsOrden();$('tab2').innerHTML=L.map(t=>{const O=ops(t.id),a=avance(t);return`<div class="col" style="--c:${t.c}"><h3>${t.em} ${esc(t.nom)}</h3><small>${t.lug?'📍 '+esc(t.lug)+' · ':''}📅 ${fmt(t.fec)} · ${a.h}/${a.n} hechos</small><div class="bar"><i style="width:${a.n?Math.round(a.h/a.n*100):0}%"></i></div>${O.map(o=>`<label class="op ${tDe(o)[t.id]?'ok':''}"><input type="checkbox" data-h="${esc(t.id)}|${esc(o.id)}" ${tDe(o)[t.id]?'checked':''}><span><b>${esc(o.nombre)}</b><br><small>${esc(o.clave)}${o.rol?' · '+esc(o.rol):' · sin rol'}</small></span></label>`).join('')||'<div class="tip">Sin operadores todavía.</div>'}</div>`}).join('')||'<div class="vacio2">Aún no hay tareas.</div>'}
+const HOY=()=>hoyIso();
+const enDia=(t,f)=>f>=(t.ini||t.fec)&&f<=t.fec;
+const chip=(t,f)=>`<button type="button" class="tk" style="--c:${t.c}" data-va="${esc(t.id)}" title="${esc(t.nom)} · ${avance(t).n} operadores">${f===t.fec?'⏰ ':''}${t.em} ${esc(t.nom)} <b>${avance(t).n}</b></button>`;
+function pintarCal(){const base=S.mes||HOY().slice(0,7);const[y,m]=base.split('-').map(Number);const pri=new Date(y,m-1,1),off=(pri.getDay()+6)%7,dias=new Date(y,m,0).getDate();const L=actsOrden();
+ let h=`<div class="calh"><button type="button" class="b" data-mes="-1" aria-label="Mes anterior">‹</button><b>${pri.toLocaleDateString('es-MX',{month:'long',year:'numeric'})}</b><button type="button" class="b" data-mes="1" aria-label="Mes siguiente">›</button><button type="button" class="b" data-mes="0">Hoy</button><small>⏰ = fecha límite · toca una tarea para ver a sus operadores</small></div><div class="cal">`+['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<div class="cd">${d}</div>`).join('');
+ for(let i=0;i<off;i++)h+='<div class="cc vacio"></div>';
+ for(let d=1;d<=dias;d++){const f=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;h+=`<div class="cc ${f===HOY()?'hoy':''}"><span class="n">${d}</span>${L.filter(t=>enDia(t,f)).map(t=>chip(t,f)).join('')}</div>`}
+ $('vCal').innerHTML=h+'</div>'}
+function pintarCro(){const L=actsOrden();const D0=masD(HOY(),-1),N=21,dias=Array.from({length:N},(_,i)=>masD(D0,i));
+ $('vCro').innerHTML=L.length?`<div class="cro" style="--n:${N}"><div class="crh"><div></div>${dias.map(f=>`<div class="${f===HOY()?'hoy':''}">${+f.slice(8)}<small>${['D','L','M','M','J','V','S'][new Date(f+'T12:00:00').getDay()]}</small></div>`).join('')}</div>`+
+ L.map(t=>{const ini=t.ini||t.fec;let i0=dias.indexOf(ini<D0?D0:ini),i1=dias.indexOf(t.fec>dias[N-1]?dias[N-1]:t.fec);if(t.fec<D0||ini>dias[N-1])return`<div class="crr"><button type="button" class="crn" data-va="${esc(t.id)}">${t.em} ${esc(t.nom)}<small>${fmt(ini)} → ${fmt(t.fec)} · fuera de estas 3 semanas</small></button></div>`;i0=Math.max(0,i0);i1=Math.max(i0,i1);const p=Math.round(pct(t)*100);
+  return`<div class="crr"><button type="button" class="crn" data-va="${esc(t.id)}">${t.em} ${esc(t.nom)}<small>${avance(t).n} operadores · ${p}%</small></button><div class="crb" style="--c:${t.c};grid-column:${i0+2}/${i1+3}" data-va="${esc(t.id)}" title="${esc(t.nom)}: ${fmt(ini)} → ${fmt(t.fec)}"><i style="width:${p}%"></i><span>${t.ini&&t.ini!==t.fec?fmt(t.ini)+' → ':''}${fmt(t.fec)}</span></div></div>`}).join('')+`</div>`:'<div class="vacio2">Aún no hay tareas.</div>'}
+function pintarAge(){const G={};actsOrden().forEach(t=>{(G[t.fec]=G[t.fec]||[]).push(t)});const h=HOY();
+ const et=f=>f===h?'Hoy':f===masD(h,1)?'Mañana':f<h?'Vencida':'';
+ $('vAge').innerHTML=Object.keys(G).sort().map(f=>`<div class="age"><div class="agd"><b>${+f.slice(8)}</b><small>${new Date(f+'T12:00:00').toLocaleDateString('es-MX',{weekday:'short',month:'short'})}</small>${et(f)?`<em class="${f<h?'venc':''}">${et(f)}</em>`:''}</div><div style="flex:1">${G[f].map(t=>{const O=ops(t.id),a=avance(t);return`<button type="button" class="agi" style="--c:${t.c}" data-va="${esc(t.id)}"><b>${t.em} ${esc(t.nom)}</b><small>${t.lug?'📍 '+esc(t.lug)+' · ':''}${a.h} de ${a.n} hechos · vence ${fmt(t.fec)}${t.resp?' · '+esc(t.resp):''}</small><div class="bar"><i style="width:${a.n?Math.round(a.h/a.n*100):0}%"></i></div><div class="agn">${O.slice(0,10).map(o=>`<span class="${tDe(o)[t.id]?'ok':''}">${esc(o.nombre.split(' ').slice(0,2).join(' '))}</span>`).join('')}${O.length>10?`<span>+${O.length-10}</span>`:''}</div></button>`}).join('')}</div></div>`).join('')||'<div class="vacio2">Aún no hay tareas.</div>'}
+function todo(){pintarFil();pintarTabla();pintarActs();if(S.vista==='tablero')pintarTablero();if(S.vista==='cal')pintarCal();if(S.vista==='cro')pintarCro();if(S.vista==='age')pintarAge()}
+function verVista(v){S.vista=v;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));['tabla','tablero','cal','cro','age'].forEach(k=>{$('v'+{tabla:'Tabla',tablero:'Tablero',cal:'Cal',cro:'Cro',age:'Age'}[k]).hidden=k!==v});if(v!=='tabla')pasos(3);todo()}
+// ---------- eventos ----------
+$('fil').addEventListener('click',e=>{const b=e.target.closest('[data-fg]');if(b){const V=S.F[b.dataset.fg],v=b.dataset.fv;V.has(v)?V.delete(v):V.add(v);pasos(1);todo();return}
+ if(e.target.closest('#tgF')){S.abiertoF=!S.abiertoF;pintarFil();return}if(e.target.closest('#limpF')){Object.values(S.F).forEach(v=>v.clear());todo();return}if(e.target.closest('[data-quitaract]')){S.act=null;todo()}});
+$('fil').addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;pintarTabla();const r=document.querySelector('.res');if(r)r.textContent=visibles().length+' de '+OPS.length+' operadores'}});
+$('tb').addEventListener('click',e=>{
+ const h=e.target.closest('th[data-s]');if(h){const k=h.dataset.s;S.sort=!S.sort||S.sort.k!==k?{k,d:'a'}:S.sort.d==='a'?{k,d:'d'}:null;pintarTabla();return}
+ if(e.target.closest('#addCol')){$('cNom').value='';abrir('ovCol');setTimeout(()=>$('cNom').focus(),50);return}
+ if(e.target.id==='todos'){const L=visibles();const on=e.target.checked;L.forEach(o=>on?S.sel.add(o.id):S.sel.delete(o.id));pasos(1);pintarTabla();return}
+ const tr=e.target.closest('tr[data-id]');if(!tr||e.target.closest('.ed'))return;
+ const L=visibles().map(o=>o.id),id=tr.dataset.id;
+ if(e.shiftKey&&S.last){const a=L.indexOf(S.last),b=L.indexOf(id);if(a>=0&&b>=0)L.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>S.sel.add(x))}
+ else S.sel.has(id)?S.sel.delete(id):S.sel.add(id);
+ S.last=id;pasos(1);pintarTabla()});
+$('tb').addEventListener('dblclick',e=>{const td=e.target.closest('.ed');if(!td)return;td.contentEditable='true';td.focus();try{const r=document.createRange();r.selectNodeContents(td);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(x){}});
+$('tb').addEventListener('keydown',e=>{const td=e.target.closest('.ed');if(!td)return;if(e.key==='Enter'){e.preventDefault();if(td.contentEditable==='true')td.blur();else td.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))}if(e.key==='Escape'&&td.contentEditable==='true'){td.dataset.cancel='1';td.blur()}});
+$('tb').addEventListener('focusout',e=>{const td=e.target.closest('.ed');if(!td||td.contentEditable!=='true')return;td.contentEditable='false';if(td.dataset.cancel){delete td.dataset.cancel;pintarTabla();return}
+ const id=td.closest('tr').dataset.id,k=td.dataset.ed,v=td.textContent.trim().slice(0,300);
+ if(k==='nota'){if(v!==nota({id}))poner('notas/'+id+'/n',v||null)}else{const c=k.slice(2);if(v!==xval({id},c))poner('notas/'+id+'/x/'+c,v||null)}});
+$('acts').addEventListener('click',e=>{
+ const ed=e.target.closest('[data-edt]');if(ed){abrirNueva(ed.dataset.edt);return}
+ const br=e.target.closest('[data-brt]');if(br){const t=act(br.dataset.brt);if(!t)return;if(br.dataset.seguro!=='1'){br.dataset.seguro='1';br.textContent='¿Seguro?';setTimeout(()=>{br.dataset.seguro='';br.textContent='🗑️'},3000);return}
+  poner('tareas/'+t.id+'/borrada',true);poner('tareas/'+t.id+'/borradaTs',Date.now());sincPend(t.id);if(S.act===t.id)S.act=null;S.F.tarea.delete(t.id);todo();toast('Tarea borrada: '+t.nom);return}
+ const a=e.target.closest('[data-a]');if(!a)return;S.act=S.act===a.dataset.a?null:a.dataset.a;S.sel.clear();if(S.vista!=='tabla')verVista('tabla');pasos(3);todo()});
+$('ordAct').onchange=e=>{S.ordenAct=e.target.value;todo()};
+$('verTerm').onchange=e=>{S.verTerm=e.target.checked;todo()};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)verVista(b.dataset.v)});
+['vCal','vCro','vAge'].forEach(id=>$(id).addEventListener('click',e=>{const m=e.target.closest('[data-mes]');if(m){const d=+m.dataset.mes;if(!d)S.mes=null;else{const[y,mm]=(S.mes||HOY().slice(0,7)).split('-').map(Number);const n=new Date(y,mm-1+d,1);S.mes=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')}pintarCal();return}
+ const b=e.target.closest('[data-va]');if(!b)return;S.act=b.dataset.va;S.sel.clear();verVista('tabla');toast('Mostrando a los operadores de «'+(act(S.act)||{}).nom+'»')}));
+$('tab2').addEventListener('change',e=>{const c=e.target.closest('[data-h]');if(!c)return;const[t,id]=c.dataset.h.split('|');poner('asig/'+id+'/'+t,{h:c.checked,ts:Date.now()});sincPend(t);todo();if(c.checked)toast('✔ Hecho')});
+$('limpiar').onclick=()=>{S.sel.clear();pintarTabla()};
+$('quitar').onclick=()=>{if(!S.act){toast('Primero toca una tarea a la izquierda: se quitan de esa tarea.');return}let n=0;S.sel.forEach(id=>{if(S.act in tDe({id})){poner('asig/'+id+'/'+S.act,null);n++}});sincPend(S.act);S.sel.clear();todo();toast(n+' quitado(s) de la tarea')};
+const abrir=id=>{$(id).classList.add('v')},cerrar=()=>document.querySelectorAll('.ov').forEach(o=>o.classList.remove('v'));
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-cerrar]'))cerrar()}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrar()});
+const MARC=new Set();
+function listaAsig(){$('aTit').textContent=`Mandar ${S.sel.size} operador${S.sel.size===1?'':'es'} a…`;pintarAsig()}
+function pintarAsig(){const L=actsOrden(true);$('aLista').innerHTML=L.map(t=>`<label class="opc" style="--c:${t.c}"><input type="checkbox" data-asig="${esc(t.id)}" ${MARC.has(t.id)?'checked':''}><span>${t.em} ${esc(t.nom)}</span><span class="sp"></span><small style="color:#6B7680">📅 ${fmt(t.fec)}</small></label>`).join('')||'<div class="tip">No hay tareas: crea una.</div>';$('aOk').textContent=MARC.size?`➡️ Mandar a ${MARC.size} tarea${MARC.size>1?'s':''}`:'Palomea una o varias tareas';$('aOk').disabled=!MARC.size}
+function asignar(ids){const L=[...S.sel];ids.forEach(t=>L.forEach(id=>{if(!(t in tDe({id})))poner('asig/'+id+'/'+t,{h:false,ts:Date.now()})}));ids.forEach(sincPend);S.sel.clear();cerrar();pasos(2);todo();
+ L.forEach(id=>{const tr=document.querySelector(`tr[data-id="${CSS.escape(id)}"]`);if(tr)tr.classList.add('flash')});toast(`➡️ ${L.length} operador${L.length===1?'':'es'} en ${ids.length>1?ids.length+' tareas':'«'+act(ids[0]).nom+'»'}`)}
+$('asig').onclick=()=>{MARC.clear();listaAsig();abrir('ovAsig')};
+$('aLista').addEventListener('change',e=>{const b=e.target.closest('[data-asig]');if(!b)return;b.checked?MARC.add(b.dataset.asig):MARC.delete(b.dataset.asig);$('aOk').textContent=MARC.size?`➡️ Mandar a ${MARC.size} tarea${MARC.size>1?'s':''}`:'Palomea una o varias tareas';$('aOk').disabled=!MARC.size});
+$('aOk').onclick=()=>{if(MARC.size)asignar([...MARC])};
+let trasCrear=false;
+$('aNueva').onclick=()=>{trasCrear=true;cerrar();abrirNueva()};
+function abrirNueva(idEditar){S.editar=idEditar||null;const t=idEditar?act(idEditar):null;
+ $('nTit').textContent=t?'✏️ Editar tarea':'＋ Nueva tarea';$('nOk').textContent=t?'Guardar cambios':'Crear tarea';$('nErr').textContent='';
+ if(t){const i=TIPOS.findIndex(x=>x[0]===t.em);S.tipo=i<0?TIPOS.length-1:i}
+ $('tipos').innerHTML=TIPOS.map((x,i)=>`<button type="button" data-t="${i}" class="${S.tipo===i?'on':''}">${x[0]} ${x[1]}</button>`).join('');
+ $('nNom').value=t?t.nom:'';$('nLug').value=t?t.lug||'':'';$('nIni').value=t?t.ini||t.fec:hoyIso();$('nFec').value=t?t.fec:masD(hoyIso(),3);$('nPend').checked=t?!!t.pend:true;
+ let R=[];try{R=P&&P.planResponsables?P.planResponsables():[]}catch(e){}if(!R.length)R=['Supervisión','Torre de Control','Despacho','Jefatura'];
+ const yo=t?t.resp:'';$('nResp').innerHTML=R.map(r=>`<option${r===yo?' selected':''}>${esc(r)}</option>`).join('');
+ abrir('ovNueva');setTimeout(()=>$('nNom').focus(),50)}
+$('nueva').onclick=()=>{trasCrear=false;abrirNueva()};
+$('tipos').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.tipo=+b.dataset.t;[...$('tipos').children].forEach(x=>x.classList.toggle('on',x===b));if(!$('nNom').value)$('nNom').value=TIPOS[S.tipo][1]+' '});
+$('nOk').onclick=()=>{const nom=$('nNom').value.trim().slice(0,80),fec=$('nFec').value;let ini=$('nIni').value||fec;
+ if(!nom){$('nErr').textContent='Ponle nombre a la tarea.';$('nNom').focus();return}if(!fec){$('nErr').textContent='Ponle fecha límite.';$('nFec').focus();return}if(ini>fec)ini=fec;
+ const datos={em:TIPOS[S.tipo][0],nom,lug:$('nLug').value.trim().slice(0,60),ini,fec,pend:$('nPend').checked,resp:$('nResp').value};
+ if(S.editar){const t=D.tareas[S.editar];poner('tareas/'+S.editar,Object.assign({},t,datos,{editadoTs:Date.now()}));sincPend(S.editar);cerrar();todo();toast('Tarea actualizada');return}
+ const id=uid('t');poner('tareas/'+id,Object.assign(datos,{c:COL[Object.keys(D.tareas||{}).length%COL.length],ts:Date.now(),por:(P&&P.quien?P.quien():'')}));sincPend(id);cerrar();todo();toast('Tarea creada: '+nom);
+ if(trasCrear&&S.sel.size){MARC.clear();MARC.add(id);listaAsig();abrir('ovAsig')}};
+$('cOk').onclick=()=>{const n=$('cNom').value.trim().slice(0,40);if(!n)return;if(colsL().some(c=>c.n.toLowerCase()===n.toLowerCase())){toast('Esa columna ya existe');return}poner('cols/'+uid('c'),{n,o:Date.now()});cerrar();pintarTabla();toast('Columna agregada: doble clic en la celda para escribir')};
+$('imp').onclick=()=>{$('impTxt').value='';abrir('ovImp');setTimeout(()=>$('impTxt').focus(),50)};
+$('impOk').onclick=()=>{const ya=new Set(OPS.map(o=>o.clave));let n=0,rep=0;
+ $('impTxt').value.split(/\r?\n/).map(l=>l.split('\t').map(x=>x.trim())).filter(c=>c[0]&&c[1]).forEach(c=>{const k=String(c[0]).replace(/[.#$\[\]\/]/g,'').slice(0,20);if(!k)return;if(ya.has(k)){rep++;return}ya.add(k);poner('extra/'+k,{nombre:c[1].toUpperCase().slice(0,80),unidad:(c[2]||'').slice(0,10),rol:(c[3]||'').slice(0,60)});n++});
+ cerrar();cargarOps();todo();toast(n+' agregado(s)'+(rep?' · '+rep+' ya estaban':''))};
+// ---------- Excel ----------
+function conXLSX(cb){if(window.XLSX)return cb(window.XLSX);try{if(window.parent&&window.parent.XLSX)return cb(window.parent.XLSX)}catch(e){}
+ const urls=['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'];
+ (function go(i){if(i>=urls.length)return cb(null);const s=document.createElement('script');s.src=urls[i];s.onload=()=>cb(window.XLSX||null);s.onerror=()=>go(i+1);document.head.appendChild(s)})(0)}
+$('exp').onclick=()=>{toast('Preparando Excel…');const C=colsL();
+ const fila=o=>{const r={Clave:o.clave,Operador:o.nombre,Unidad:o.unidad,'Rol de hoy':o.rol||'Sin rol','Cierra en':o.cierre,Turno:o.turno,Estatus:o.estatus,Tareas:Object.entries(tDe(o)).map(([a,h])=>act(a).nom+(h?' (hecho)':'')).join(', '),Nota:nota(o)};C.forEach(c=>r[c.n]=xval(o,c.id));return r};
+ const hojaT=t=>ops(t.id).map(o=>({Clave:o.clave,Operador:o.nombre,Unidad:o.unidad,'Rol de hoy':o.rol||'Sin rol',Lugar:t.lug||'',Desde:t.ini||t.fec,'Fecha límite':t.fec,Hecho:tDe(o)[t.id]?'Sí':'No',Nota:nota(o)}));
+ conXLSX(X=>{const nombre='Planificacion_operadores_'+hoyIso();
+  if(X){const wb=X.utils.book_new();const usados=new Set();const nom=n=>{let b=String(n).replace(/[\\\/?*\[\]:]/g,'').slice(0,28)||'Hoja',k=b,i=2;while(usados.has(k))k=b.slice(0,25)+' '+(i++);usados.add(k);return k};
+   X.utils.book_append_sheet(wb,X.utils.json_to_sheet(visibles().map(fila)),nom('Vista actual'));
+   X.utils.book_append_sheet(wb,X.utils.json_to_sheet(actsOrden(true).map(t=>{const a=avance(t);return{Tarea:t.em+' '+t.nom,Lugar:t.lug||'',Desde:t.ini||t.fec,'Fecha límite':t.fec,Responsable:t.resp||'',Operadores:a.n,Hechos:a.h,'Cuenta como pendiente':t.pend?'Sí':'No'}})),nom('Tareas'));
+   actsOrden(true).forEach(t=>{const L=hojaT(t);X.utils.book_append_sheet(wb,X.utils.json_to_sheet(L.length?L:[{Clave:'',Operador:'(sin operadores)'}]),nom(t.nom))});
+   X.writeFile(wb,nombre+'.xlsx');toast('📤 Excel descargado: una hoja por tarea')}
+  else{const R=visibles().map(fila),k=Object.keys(R[0]||{Clave:''});const csv=[k.join(','),...R.map(r=>k.map(x=>'"'+String(r[x]==null?'':r[x]).replace(/"/g,'""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=nombre+'.csv';document.body.appendChild(a);a.click();a.remove();toast('📤 Sin internet para Excel: se bajó como CSV (se abre en Excel)')}})};
+// ---------- guía (solo señala, no cambia nada) ----------
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+async function senala(el,txt){const n=$('narr');n.textContent=txt;n.classList.add('v');if(!el){await espera(2600);return}el.scrollIntoView({behavior:'smooth',block:'center'});await espera(400);el.classList.add('foco');const r=el.getBoundingClientRect(),m=$('mano');m.style.display='block';m.style.left=(r.left+Math.min(r.width/2,60))+'px';m.style.top=(r.top+r.height/2)+'px';await espera(2800);el.classList.remove('foco')}
+let guiando=false;
+$('guia').onclick=async()=>{if(guiando)return;guiando=true;if(S.vista!=='tabla')verVista('tabla');if(!S.abiertoF){S.abiertoF=true;pintarFil()}
+ try{await senala(document.querySelector('.fpanel')||$('fil'),'1️⃣ Aquí combinas filtros: por ejemplo «Sin rol» y «Cierra en Capu». Puedes marcar varios.');
+  await senala(document.querySelector('#tb tbody tr'),'Palomea a un operador. Con Shift palomeas todos los de en medio, como en Excel.');
+  await senala(document.querySelector('#tb thead'),'Toca un encabezado para ordenar. «＋ Columna» agrega una columna tuya.');
+  await senala($('nueva'),'2️⃣ Crea tus tareas: aprender ruta, uniformes, presentarse en Pedrera… con fecha y responsable.');
+  await senala($('selbar').classList.contains('v')?$('asig'):$('cardAct'),'Con operadores palomeados sale «Mandar a tareas»: escoges una o varias tareas a la vez.');
+  await senala($('tabs'),'3️⃣ En «Por tarea» palomeas a quien ya cumplió. En Calendario, Cronograma y Agenda ves todo por fecha.');
+  await senala($('exp'),'Y con «Exportar a Excel» sale un archivo con una hoja por tarea. ✅');
+ }finally{$('narr').classList.remove('v');$('mano').style.display='none';guiando=false;pasos(0)}};
+// ---------- arranque ----------
+cargarOps(true);todo();marcaEstado();conectarNube();
+// al regresar a la ventana: solo redibuja si la base o el rol cambiaron (y después del clic, para no «comerse» el clic)
+const firma=()=>OPS.map(o=>o.id+o.rol+o.estatus+o.cierre).join('|');
+window.addEventListener('focus',()=>{clearTimeout(window.__s61f);window.__s61f=setTimeout(()=>{const a=firma();cargarOps(false);if(firma()!==a)todo()},600)});
+window.s61Plan={estado:()=>({ops:OPS.length,tareas:tareas().length,D})}; // para pruebas
+})();
+</script></body></html>

@@ -9991,7 +9991,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "6.0.7 · Bitácora: ordenar columnas como Excel y horarios libres";
+const STU_VERSION = "6.1.0 · Planificación de operadores (grupos y tareas como pendientes)";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10416,7 +10416,7 @@ function renderFlota() {
     if (flotaTab === "turno") {
         const l = document.getElementById("list");
         if (l.querySelector("#flTurno")) return;
-        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.0.7&en=flota"></iframe></div>`;
+        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.1.0&en=flota"></iframe></div>`;
         try { stuTurnosSinVer().forEach(t => stuTurnoEnterado(t.id)); } catch (e) {}
         flTurnoAjustar(); setTimeout(flTurnoAjustar, 300);
         return;
@@ -18841,6 +18841,60 @@ window.STU_PUENTE.cambiosHechos = function (diasIso) {
     return out.sort((a, b) => a.ts - b.ts);
 };
 
+// 6.1: PLANIFICACIÓN de operadores (módulo modulos/planificacion.html). Solo LEE la base y el rol del día.
+// No manda teléfonos ni domicilios: clave, nombre, unidad, rol del día, dónde cierra, turno y estatus.
+window.STU_PUENTE.planOperadores = function () {
+    const out = [], vistos = new Set();
+    try {
+        const ds = getDayState();
+        const base = {}; (store.globalFleet || []).forEach(g => { if (g && g.u && g.n) base[String(g.u)] = g.n; });
+        const porOp = {};
+        (store.days?.[store.currentDay]?.trips || []).slice().sort((a, b) => String(a.h).localeCompare(String(b.h))).forEach(t => {
+            const a = resolveTripAssignment(t, ds, base);
+            if (!a || !a.op) return;
+            (porOp[a.op] = porOp[a.op] || []).push({ h: String(t.h || ""), ruta: formatRouteName(t.o, t.d), cierre: tituloBonito(normLoc(t.d || t.o)), u: a.unit || t.u || "" });
+        });
+        const porNombre = {}; (store.globalFleet || []).forEach(g => { if (g && g.n) porNombre[g.n] = g; });
+        const turnoDe = h => { const m = String(h || "").match(/^(\d{1,2})/); if (!m) return ""; const x = +m[1]; return x < 12 ? "Mañana" : x < 18 ? "Tarde" : "Nocturno"; };
+        Object.keys(store.operadoresDB || {}).forEach(clave => {
+            const nombre = store.operadoresDB[clave];
+            if (!nombre || vistos.has(nombre)) return;
+            vistos.add(nombre);
+            const m = getOpMetaCompleto(nombre, clave) || {};
+            if (m.esBaja) return;
+            const v = porOp[nombre] || [], g = porNombre[nombre] || {};
+            let est = "Activo";
+            try { const r = stuRangoActivo(nombre) || stuRangoActivo(clave); if (r && r.estado) est = String(r.estado); } catch (e) {}
+            if (est === "Activo" && m.esTurismo) est = "Préstamo turismo";
+            out.push({ clave: String(clave), nombre, unidad: String((v[0] && v[0].u) || g.u || ""), rol: v.length ? v[0].ruta : "", vueltas: v.length,
+                cierre: v.length ? v[v.length - 1].cierre : "", turno: v.length ? turnoDe(v[0].h) : "", estatus: est });
+        });
+    } catch (e) { console.error("6.1 planOperadores", e); }
+    return out;
+};
+// Cada tarea de Planificación que «cuenta como pendiente» se vuelve un pendiente normal (sale en calendario y cronograma)
+window.STU_PUENTE.planPendiente = function (t, total, hechos) {
+    try {
+        if (!t || !t.id) return;
+        const id = "plan_" + fbKey(t.id).slice(0, 50);
+        const ya = pdDatos[id];
+        if (!t.pend || t.borrada) {
+            if (ya && ya.estado === "abierto") pdGuardar(Object.assign({}, ya, { estado: "anulado", motivoAnula: "Se quitó en Planificación", cierreTs: Date.now() }));
+            return;
+        }
+        const texto = (t.em || "🗂️") + " " + t.nom + " · " + total + " operador" + (total === 1 ? "" : "es") + (t.lug ? " · 📍 " + t.lug : "") + (total ? " · " + hechos + "/" + total + " hechos" : "");
+        const listo = total > 0 && hechos >= total;
+        const p = Object.assign({ id, origen: "plan", por: stuQuienSoy(), porEquipo: stuDeviceId(), ts: Date.now(), prioridad: "normal", hora: "", unidad: "", operador: "" }, ya || {}, {
+            texto, fecha: t.fec || pdHoy(), resp: t.resp || stuAreaVerificada() || "Supervisión", estado: listo ? "hecho" : "abierto" });
+        if (listo && !(ya && ya.estado === "hecho")) p.cierreTs = Date.now();
+        if (!listo) delete p.cierreTs;
+        if (ya && ya.texto === p.texto && ya.fecha === p.fecha && ya.estado === p.estado && ya.resp === p.resp) return; // sin cambios: no escribe
+        pdGuardar(p);
+    } catch (e) { console.error("6.1 planPendiente", e); }
+};
+window.STU_PUENTE.planResponsables = function () { try { return pdResponsables(); } catch (e) { return ["Supervisión", "Torre de Control", "Despacho", "Jefatura"]; } };
+window.STU_PUENTE.planNube = function () { try { return stuNubeLista() ? firebase.database().ref("operaciones_v6_planificacion") : null; } catch (e) { return null; } };
+
 // Aviso a todos: franja morada "TURNO ENTREGADO" hasta dar Enterado
 function stuTurnosVistos() {
     try { return new Set(JSON.parse(localStorage.getItem(TURNO_VISTOS_KEY) || "[]")); } catch (e) { return new Set(); }
@@ -18894,7 +18948,7 @@ function stuEscucharTurnos() {
 }
 
 // Abre un módulo en pantalla completa dentro de la app
-const STU_MODULOS = { turno: { titulo: "Entrega de turno", archivo: "modulos/entrega-turno.html" } };
+const STU_MODULOS = { turno: { titulo: "Entrega de turno", archivo: "modulos/entrega-turno.html" }, plan: { titulo: "Planificación de operadores", archivo: "modulos/planificacion.html" } }; // 6.1: Planificación
 function stuAbrirModulo(clave) {
     const m = STU_MODULOS[clave];
     if (!m) return;
@@ -18905,9 +18959,10 @@ function stuAbrirModulo(clave) {
     caja = document.createElement("div");
     caja.id = "moduloCaja";
     caja.className = "modulo-caja";
+    caja.dataset.mod = clave; // 6.1
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.0.7"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.1.0"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -27680,7 +27735,7 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         { g: "hoy", t: "Hoy", hijos: [
             ["Activas", "cambiarVista('activas')", "v:activas"], ["Tablero", "cambiarVista('tablero')", "v:tablero"],
             ["Avisos y folios", "cambiarVista('avisos')", "v:avisos"], ["Ocultas", "cambiarVista('ocultas')", "v:ocultas"]] }, // 6.0 (notas del editor): se quitaron Agenda e Historial de cambios; Pendientes pasa a menú principal
-        { g: "pen", t: "Pendientes y permisos", fn: "pdAbrir('mios')" },
+        { g: "pen", t: "Pendientes y permisos", hijos: [["Calendario y pendientes", "v6Pend()", "m:pen"], ["Planificación", "v6Plan()", "m:plan"]] }, // 6.1: Planificación de operadores
         { g: "flota", t: "Flota", hijos: [
             ["Flota del día", "v6Flota('flota')", "f:flota"], ["Headcount", "v6Flota('headcount')", "f:headcount"],
             ["Entrega de turno", "v6Flota('turno')", "f:turno"], ["Rutas", "v6Flota('rutas')", "f:rutas"],
@@ -27723,6 +27778,7 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         V6.grupoAbierto = V6.grupoAbierto === g ? "" : g;
         if (V6.grupoAbierto === "hoy" && !/^v:(activas|tablero|avisos|ocultas)$/.test(actual())) cambiarVista("activas");
         else if (V6.grupoAbierto === "flota" && activeView !== "flota") v6Flota((window.flotaTab) || "flota");
+        else if (V6.grupoAbierto === "pen" && !/^m:/.test(actual())) v6Pend(); // 6.1
         marcar();
     };
     window.v6Flota = function (t) {
@@ -27738,6 +27794,7 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         if (b) b.click(); else showAggressiveToast("No encontré «" + texto + "» en este equipo.");
     };
     function actual() {
+        try { const mc = document.getElementById("moduloCaja"); if (mc && mc.dataset.mod === "plan") return "m:plan"; const pp = document.getElementById("pdPanel"); if (pp && !pp.hidden) return "m:pen"; } catch (e) {} // 6.1
         if (V6.pag === "reportes" && document.getElementById("moduloCaja")) { let t = ""; try { t = sessionStorage.getItem("stu58_tab") || ""; } catch (e) {} if (t) return "r:" + t; }
         if (V6.pag) return "p:" + V6.pag;
         if (activeView === "flota") return "f:" + (window.flotaTab || "flota");
@@ -27747,8 +27804,8 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         const a = document.getElementById("v6Side"); if (!a) return;
         const k = actual(); try { moverEditor(); } catch (e) {}
         const g = V6.pag ? ({ reportes: "rep", operadores: "ope", archivos: "arc", ajustes: "aju", mapa: "mapa", cambios: "cam" }[V6.pag])
-            : /^r:/.test(k) || k === "f:taller" ? "rep" : /^f:/.test(k) ? "flota" : k === "v:menu" ? "menu" : /^v:(activas|tablero|avisos|ocultas)$/.test(k) ? "hoy" : "";
-        if (g !== V6.ultG) { V6.ultG = g; V6.grupoAbierto = (g === "hoy" || g === "flota" || g === "rep") ? g : ""; }
+            : /^m:/.test(k) ? "pen" : /^r:/.test(k) || k === "f:taller" ? "rep" : /^f:/.test(k) ? "flota" : k === "v:menu" ? "menu" : /^v:(activas|tablero|avisos|ocultas)$/.test(k) ? "hoy" : "";
+        if (g !== V6.ultG) { V6.ultG = g; V6.grupoAbierto = (g === "hoy" || g === "flota" || g === "rep" || g === "pen") ? g : ""; }
         a.querySelectorAll(".v6-n1").forEach(n => n.classList.toggle("on", n.dataset.g === g));
         a.querySelectorAll(".v6-sub").forEach(s => s.classList.toggle("ab", s.dataset.sub === V6.grupoAbierto));
         a.querySelectorAll(".v6-rp").forEach(r => r.classList.toggle("on", !!r.dataset.k && r.dataset.k === k));
@@ -27829,6 +27886,18 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
 
     // ---------- páginas nuevas (Reportes, App de operadores, Archivos, Ajustes, ¿Dónde quedó?) ----------
     const TITULO = { reportes: "Reportes", operadores: "App de operadores", archivos: "Archivos y días", ajustes: "Ajustes", mapa: "¿Dónde quedó cada cosa?", cambios: "Cambios al sistema" };
+    // 6.1: Pendientes y permisos ahora tiene dos hijos: el calendario de siempre y Planificación (módulo)
+    window.v6Pend = function () {
+        try { if (V6.pag) cerrarPagina(); } catch (e) {}
+        try { if (document.getElementById("moduloCaja")) stuCerrarModulo(); } catch (e) {}
+        pdAbrir("mios"); setTimeout(marcar, 60);
+    };
+    window.v6Plan = function () {
+        try { if (V6.pag) cerrarPagina(); } catch (e) {}
+        try { const pp = document.getElementById("pdPanel"); if (pp && !pp.hidden) pdCerrarPanel(); } catch (e) {}
+        try { stuAbrirModulo("plan"); } catch (e) { showAggressiveToast("No se pudo abrir Planificación."); }
+        V6.grupoAbierto = "pen"; setTimeout(marcar, 60);
+    };
     window.v6Pagina = function (p) {
         try { if (document.getElementById("moduloCaja")) stuCerrarModulo(); } catch (e) {} try { const pp = document.getElementById("pdPanel"); if (pp && !pp.hidden) pdCerrarPanel(); } catch (e) {}
         V6.pag = p;
