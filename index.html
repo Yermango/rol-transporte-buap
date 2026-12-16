@@ -3572,6 +3572,27 @@ tr.row-conflicto td:first-child{box-shadow:inset 4px 0 0 #E31B23}
 .hc-g button{display:block;width:100%;text-align:left;border:0;background:var(--bg);color:#0B1A30;border-radius:8px;padding:5px 8px;margin-top:4px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hc-g button small{display:block;font-weight:500;color:#5B6B80;font-size:10.5px}
 .hc-g .vac{font-size:11.5px;color:#94A3B8;padding:4px 0}
+.hc-g .hc-tt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hc-g .hc-tj.abierta{box-shadow:0 8px 24px rgba(15,23,42,.12)}
+.hc-g .hc-acc{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid #F1F5F9}
+.hc-g .hc-acc button{flex:1 1 74px;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:24px;margin:0;padding:0 4px;border:1px solid #E2E8F0;background:#fff;color:#475569;border-radius:7px;font:600 11px Inter,sans-serif;cursor:pointer}
+.hc-g .hc-acc em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc-g .hc-acc span{font-weight:800;font-size:13px}
+.hc-g .hc-acc svg{width:12px;height:12px;flex:none}
+.hc-g .hc-acc button:hover,.hc-g .hc-acc .hc-cop.on{background:#27313A;color:#fff;border-color:#27313A}
+.hc-g .hc-mas{display:flex;align-items:center;justify-content:center;margin-top:6px;border:1px dashed #CBD5E1;background:#F8FAFC;color:#334155;font-weight:700;text-align:center}
+.hc-g .hc-mas:hover{background:#27313A;color:#fff;border-style:solid;border-color:#27313A}
+.hc-menu{position:fixed;z-index:100000;background:#fff;border:1px solid #DAD8D0;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.18);padding:6px;width:260px}
+.hc-menu button{display:flex;gap:9px;align-items:flex-start;width:100%;border:0;background:none;text-align:left;padding:8px;border-radius:8px;cursor:pointer;font:600 13px Inter,sans-serif;color:#0B1A30}
+.hc-menu button small{display:block;font-weight:500;color:#5B6B80;font-size:11.5px;margin-top:1px}
+.hc-menu button:hover{background:#F1F5F9}
+.hc-menu i{font-style:normal;font-size:17px}
+.hca-lista{max-height:46vh;overflow:auto;border:1px solid #E2E8F0;border-radius:10px;margin-top:8px}
+.hca-lista label{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid #F1F5F9;cursor:pointer}
+.hca-lista label:hover{background:#F8FAFC}
+.hca-lista input{width:18px;height:18px;flex:none}
+.hca-lista small{display:block;color:#5B6B80;font-size:11.5px}
+.hca-est{display:flex;gap:14px;margin-bottom:8px;font-weight:600}
 .hc-filtros{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .hc-filtros button{border:1.5px solid #E2E8F0;background:#fff;border-radius:999px;padding:5px 12px;font:700 12px Inter,system-ui,sans-serif;color:#5B6B80;cursor:pointer}
 .hc-filtros button.on{background:#0B1A30;border-color:#0B1A30;color:#fff}
@@ -9996,7 +10017,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "6.1.7 · Activas: filtro tipo Excel en el encabezado (quitar Estrella Roja)";
+const STU_VERSION = "6.1.8 · Headcount: ver lista completa, copiar (WhatsApp/Excel) y agregar de la plantilla";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10421,7 +10442,7 @@ function renderFlota() {
     if (flotaTab === "turno") {
         const l = document.getElementById("list");
         if (l.querySelector("#flTurno")) return;
-        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.1.7&en=flota"></iframe></div>`;
+        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.1.8&en=flota"></iframe></div>`;
         try { stuTurnosSinVer().forEach(t => stuTurnoEnterado(t.id)); } catch (e) {}
         flTurnoAjustar(); setTimeout(flTurnoAjustar, 300);
         return;
@@ -10707,6 +10728,80 @@ function flotaTabsHtml() {
     </div>`;
 }
 function hcElegirFiltro(f) { hcFiltro = f; renderFlota(); }
+
+// ----- 6.1.8 · Headcount: tarjetas completas, copiar y agregar -----
+function hcAbiertas() { try { return JSON.parse(localStorage.getItem("stu_hc_abiertas") || "[]"); } catch (e) { return []; } }
+function hcAbrirTarjeta(tit) {
+    const a = hcAbiertas(), i = a.indexOf(tit);
+    if (i >= 0) a.splice(i, 1); else a.push(tit);
+    try { localStorage.setItem("stu_hc_abiertas", JSON.stringify(a)); } catch (e) {}
+    renderFlota();
+}
+function hcCerrarMenu() { document.querySelectorAll(".hc-menu").forEach(m => m.remove()); document.querySelectorAll(".hc-cop.on").forEach(b => b.classList.remove("on")); }
+document.addEventListener("pointerdown", e => { if (e.target.closest && !e.target.closest(".hc-menu") && !e.target.closest(".hc-cop")) hcCerrarMenu(); });
+function hcMenuCopiar(gi, b) {
+    hcCerrarMenu();
+    const g = (window._hcListas || [])[gi]; if (!g) return;
+    b.classList.add("on");
+    const m = document.createElement("div"); m.className = "hc-menu";
+    m.innerHTML = `<button type="button" data-m="wa"><i>💬</i><span>Para WhatsApp<small>${escHtml(g.t)} (${g.l.length}) con viñetas</small></span></button>
+      <button type="button" data-m="xl"><i>📊</i><span>Para Excel<small>Clave · Nombre · Hasta · Motivo en columnas</small></span></button>`;
+    document.body.appendChild(m);
+    const r = b.getBoundingClientRect();
+    m.style.left = Math.max(8, Math.min(innerWidth - 270, r.right - 260)) + "px"; m.style.top = (r.bottom + 6) + "px";
+    m.querySelectorAll("button").forEach(x => x.onclick = () => { hcCerrarMenu(); hcCopiarLista(gi, x.dataset.m); });
+}
+function hcCopiarLista(gi, modo) {
+    const g = (window._hcListas || [])[gi]; if (!g) return;
+    const K = {}; try { stuPlantilla().forEach(o => { K[o.nombre] = o.clave || ""; }); } catch (e) {}
+    const clave = n => { if (K[n]) return K[n]; try { return getOpMeta(n).clave || ""; } catch (e) { return ""; } };
+    let t;
+    if (modo === "wa") t = [`*${g.t} (${g.l.length})*`].concat(g.l.map(n => { const s = String(g.sub(n) || ""); return "• " + nombreBonito(n) + (s ? " (" + s + ")" : ""); })).join("\n");
+    else t = ["Clave\tNombre\tHasta\tMotivo"].concat(g.l.map(n => { const r = stuRangoActivo(n); const est = getReasonForEntity(n) || g.t; return [clave(n), nombreBonito(n), r ? stuIsoCorta(r.hasta || r.desde) : (g.t === "Sin rol" ? "" : "hoy"), (r && r.nota) ? est + " · " + r.nota : est].map(x => String(x).replace(/[\t\n]/g, " ")).join("\t"); })).join("\n");
+    const ok = () => showAggressiveToast(`Copiado: ${g.l.length} de ${g.t} · ${modo === "wa" ? "pégalo en WhatsApp" : "pégalo en Excel"}`);
+    const viejo = () => { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); ok(); } catch (e) { showAggressiveToast("No se pudo copiar."); } a.remove(); };
+    try { navigator.clipboard.writeText(t).then(ok, viejo); } catch (e) { viejo(); }
+}
+function hcAgregarA(gi) {
+    if (!stuPuede("headcount") || !stuPuede("estadoOp")) return showAggressiveToast("El headcount solo lo edita Supervisión.");
+    const g = (window._hcListas || [])[gi]; if (!g) return;
+    const ya = new Set(g.l);
+    const ops = stuPlantilla().filter(o => !ya.has(o.nombre)).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+    window._hcAgr = { gi, ops };
+    const est = g.estados;
+    openSheet(`<h2>Agregar a ${escHtml(g.t)}</h2>
+      <div style="font-size:13px;color:var(--ink-soft);margin-bottom:8px">Marca a los operadores de la plantilla que quieres agregar. Si ya tienen otro estado, se les cambia.</div>
+      ${est.length > 1 ? `<div class="hca-est">${est.map((e, i) => `<label><input type="radio" name="hcaEst" value="${escHtml(e)}" ${i ? "" : "checked"}> ${escHtml(e)}</label>`).join("")}</div>` : `<input type="hidden" name="hcaEst" value="${escHtml(est[0])}">`}
+      ${est[0] === "Retardo" ? "" : `<div class="est-fechas"><label>Desde<input type="date" id="hcaDesde" class="vx-in" value="${stuIsoDia()}"></label><label>Hasta<input type="date" id="hcaHasta" class="vx-in" value="${stuIsoDia()}"></label></div>`}
+      <input id="hcaNota" class="vx-in" maxlength="120" placeholder="Comentario (opcional): a dónde va el préstamo, motivo…">
+      <input id="hcaBuscar" class="vx-in" placeholder="Buscar por nombre, clave o unidad" autocomplete="off" oninput="hcAgregarFiltrar(this.value)" style="margin-top:8px">
+      <div class="hca-lista" id="hcaLista">${ops.map((o, i) => { const r = getReasonForEntity(o.nombre) || ""; return `<label data-q="${escHtml((o.nombre + " " + o.clave).toLowerCase())}"><input type="checkbox" value="${i}" onchange="hcAgregarContar()"><span><b>${escHtml(nombreBonito(o.nombre))}</b><small>${escHtml(o.clave || "")}${r ? " · ahora: " + escHtml(r) : ""}</small></span></label>`; }).join("") || `<div class="vac">Toda la plantilla ya está en esta lista.</div>`}</div>
+      <button type="button" class="btn-primary" id="hcaOk" style="margin-top:10px;width:100%" onclick="hcAgregarGuardar()" disabled>Agregar</button>
+      <button type="button" class="btn-outline" onclick="closeSheet()">Cancelar</button>`);
+    setTimeout(() => { const i = document.getElementById("hcaBuscar"); if (i) i.focus(); }, 60);
+}
+function hcAgregarFiltrar(q) { q = String(q || "").toLowerCase().trim(); document.querySelectorAll("#hcaLista label").forEach(l => { l.style.display = !q || l.dataset.q.includes(q) ? "" : "none"; }); }
+function hcAgregarContar() { const n = document.querySelectorAll("#hcaLista input:checked").length, b = document.getElementById("hcaOk"); if (b) { b.disabled = !n; b.textContent = n ? `Agregar ${n} operador${n === 1 ? "" : "es"}` : "Agregar"; } }
+function hcAgregarGuardar() {
+    const A = window._hcAgr; if (!A) return;
+    const nombres = Array.from(document.querySelectorAll("#hcaLista input:checked")).map(c => (A.ops[+c.value] || {}).nombre).filter(Boolean);
+    if (!nombres.length) return;
+    const e = document.querySelector('input[name="hcaEst"]:checked') || document.querySelector('input[name="hcaEst"]');
+    const estado = e ? e.value : "";
+    const d = (document.getElementById("hcaDesde") || {}).value || stuIsoDia(), h = (document.getElementById("hcaHasta") || {}).value || d;
+    if (h < d) return showAggressiveToast("La fecha «Hasta» no puede ser antes de «Desde».");
+    const nota = (document.getElementById("hcaNota") || {}).value || "";
+    closeSheet();
+    // stuGuardarEstadoOp lee desde, hasta y comentario de estos campos (los mismos que usa «Cambiar»)
+    const caja = document.createElement("div"); caja.style.display = "none";
+    caja.innerHTML = `<input id="estDesde"><input id="estHasta"><input id="estNota">`;
+    document.body.appendChild(caja);
+    caja.querySelector("#estDesde").value = d; caja.querySelector("#estHasta").value = h; caja.querySelector("#estNota").value = nota;
+    let ok = 0;
+    try { nombres.forEach(n => { try { stuGuardarEstadoOp(n, estado); ok++; } catch (x) { console.warn(x); } }); }
+    finally { caja.remove(); }
+    showAggressiveToast(`${ok} agregado${ok === 1 ? "" : "s"} a ${estado}.`);
+}
 function hcCambiar(nombre) {
     if (!stuPuede("headcount")) return showAggressiveToast("El headcount solo lo edita Supervisión.");
     stuCambiarEstadoOp(nombre);
@@ -10774,8 +10869,17 @@ function renderHeadcount() {
     const nom = n => escHtml(nombreBonito ? nombreBonito(n) : n);
     const per = x => x.r ? `${stuIsoCorta(x.r.desde)}${(x.r.hasta || x.r.desde) !== x.r.desde ? " al " + stuIsoCorta(x.r.hasta) : ""}` : x.est ? "Solo hoy" : "";
     const corte = stuFechaDeDia(store.currentDay);
-    const tarjeta = (tit, color, bg, lista, sub) => `<div style="--c:${color};--bg:${bg}"><h4>${escHtml(tit)}<b>${lista.length}</b></h4>
-        ${lista.length ? lista.slice(0, 8).map(n => `<button type="button" onclick="hcCambiar(decodeURIComponent('${encodeURIComponent(n)}'))" title="${escHtml(n)}">${nom(n)}<small>${sub(n)}</small></button>`).join("") + (lista.length > 8 ? `<div class="vac">y ${lista.length - 8} más</div>` : "") : `<div class="vac">Nadie</div>`}</div>`;
+    // 6.1.8: la tarjeta se abre completa («Ver los N», se recuerda), se copia (WhatsApp / Excel) y tiene «＋ Agregar» de la plantilla
+    window._hcListas = [];
+    const tarjeta = (tit, color, bg, lista, sub, estados) => {
+        const gi = window._hcListas.push({ t: tit, l: lista.slice(), sub, estados: estados || [] }) - 1;
+        const ab = hcAbiertas().includes(tit);
+        const ver = ab ? lista : lista.slice(0, 8);
+        const add = edita && estados && estados.length ? `<button type="button" class="hc-add1" title="Agregar operadores de la plantilla a esta lista" onclick="hcAgregarA(${gi})"><span>＋</span><em>Agregar</em></button>` : "";
+        const cop = lista.length ? `<button type="button" class="hc-cop" title="Copiar esta lista" onclick="hcMenuCopiar(${gi}, this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><em>Copiar</em></button>` : "";
+        return `<div class="hc-tj${ab ? " abierta" : ""}" style="--c:${color};--bg:${bg}"><h4><span class="hc-tt">${escHtml(tit)}</span><b>${lista.length}</b></h4>
+        ${lista.length ? ver.map(n => `<button type="button" onclick="hcCambiar(decodeURIComponent('${encodeURIComponent(n)}'))" title="${escHtml(n)}">${nom(n)}<small>${sub(n)}</small></button>`).join("") + (lista.length > 8 ? `<button type="button" class="hc-mas" onclick="hcAbrirTarjeta(decodeURIComponent('${encodeURIComponent(tit)}'))">${ab ? "▴ Ver menos" : "▾ Ver los " + lista.length}</button>` : "") : `<div class="vac">Nadie</div>`}${add || cop ? `<div class="hc-acc">${add}${cop}</div>` : ""}</div>`;
+    };
     const hasta = n => { const r = stuRangoActivo(n); return r ? "hasta " + stuIsoCorta(r.hasta || r.desde) : "hoy"; };
     return `<div class="hc">
       <div class="hc-banda"><div><small>HEADCOUNT · ${escHtml(stuFechaLarga(corte).toUpperCase())}</small><b>Plantilla y asistencia del día</b>
@@ -10788,8 +10892,8 @@ function renderHeadcount() {
         <div style="--c:#D52B2B"><small>Ausentismo</small><b>${p.grupos[0].nombres.length}</b><span>faltas y suspensiones</span></div>
         <div style="--c:#0E7490"><small>Sin rol hoy</small><b>${hayRol ? sinRol.length : "—"}</b><span>${hayRol ? "según el rol planeado" : "todavía no hay rol del día"}</span></div>
       </div>
-      <div class="hc-g">${p.grupos.map(g => tarjeta(g.titulo, g.color, g.bg, g.nombres, hasta)).join("")}
-        ${tarjeta("Retardos", "#9A3412", "#FFEDD5", retardos.map(x => x.n), () => "hoy · sí cuenta como asistencia")}
+      <div class="hc-g">${p.grupos.map(g => tarjeta(g.titulo, g.color, g.bg, g.nombres, hasta, g.estados)).join("")}
+        ${tarjeta("Retardos", "#9A3412", "#FFEDD5", retardos.map(x => x.n), () => "hoy · sí cuenta como asistencia", ["Retardo"])}
         ${tarjeta("Sin rol", "#0E7490", "#E0F2F7", sinRol.map(x => x.n), n => { const x = sinRol.find(y => y.n === n); return x && x.u ? "unidad " + x.u + " · en guardia" : "en guardia"; })}</div>
       <div class="hc-filtros">${[["todo", "Novedades y sin rol"], ["reg", "Faltas, retardos y suspensiones"], ["sinrol", "Sin rol"]].map(([k, t]) => `<button type="button" class="${hcFiltro === k ? "on" : ""}" onclick="hcElegirFiltro('${k}')">${t}</button>`).join("")}${edita ? `<button type="button" class="hc-add" onclick="hcAgregar()">➕ Registrar falta, retardo…</button>` : ""}<button type="button" class="hc-wa" onclick="hcCopiarWhatsApp()">Copia para WhatsApp</button><span>${filas.length} operadores · los disponibles con rol no se listan</span></div>
       <div class="hc-tw"><table class="hc-t"><thead><tr><th>Clave</th><th>Operador</th><th class="m">Unidad</th><th class="m">Rol planeado</th><th>Estado hoy</th><th class="m">Periodo</th><th class="m">Observaciones</th><th class="m">Contacto</th>${edita ? "<th></th>" : ""}</tr></thead><tbody>
@@ -18993,7 +19097,7 @@ function stuAbrirModulo(clave) {
     caja.dataset.mod = clave; // 6.1
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.1.7"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.1.8"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
