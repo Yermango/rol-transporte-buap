@@ -9996,7 +9996,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "6.1.6 · Planificación: cada tarea con su propio «Hecho» y ordenar por palomitas";
+const STU_VERSION = "6.1.7 · Activas: filtro tipo Excel en el encabezado (quitar Estrella Roja)";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10421,7 +10421,7 @@ function renderFlota() {
     if (flotaTab === "turno") {
         const l = document.getElementById("list");
         if (l.querySelector("#flTurno")) return;
-        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.1.6&en=flota"></iframe></div>`;
+        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.1.7&en=flota"></iframe></div>`;
         try { stuTurnosSinVer().forEach(t => stuTurnoEnterado(t.id)); } catch (e) {}
         flTurnoAjustar(); setTimeout(flTurnoAjustar, 300);
         return;
@@ -18993,7 +18993,7 @@ function stuAbrirModulo(clave) {
     caja.dataset.mod = clave; // 6.1
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.1.6"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.1.7"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -28865,33 +28865,54 @@ body.v6.pc-view #pdPanel .pdp-caja{border-radius:0;box-shadow:none;max-width:non
     }
 
     // ---------- 2. Filtro por columna en el encabezado fijo ----------
-    const F = {}; // columna → Set de valores que SÍ se ven
+    // 6.1.7: F guarda lo que se OCULTA (así un operador nuevo de otro día sí aparece),
+    // el valor ignora los avisos rojos («Falta unidad»…) y el filtro se recuerda al recargar.
+    const F = {}; // columna → Set de valores que NO se ven
+    const LS = "s90_filtros_v2";
+    try { const g = JSON.parse(localStorage.getItem(LS) || "{}"); Object.keys(g).forEach(k => { if (Array.isArray(g[k]) && g[k].length) F[k] = new Set(g[k]); }); } catch (e) {}
+    const guardar = () => { try { const o = {}; Object.keys(F).forEach(k => { if (F[k] && F[k].size) o[k] = Array.from(F[k]); }); localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {} };
     const filas = () => Array.from(document.querySelectorAll("#list .trip.xl-fila"));
-    const celda = (f, i) => { const c = f.children[i]; if (!c) return ""; return (c.innerText || c.textContent || "").replace(/\s+/g, " ").trim() || "(vacío)"; };
+    const celda = (f, i) => {
+        const c = f.children[i]; if (!c) return "";
+        let t;
+        if (c.querySelector(".xl-av")) { const k = c.cloneNode(true); k.querySelectorAll(".xl-av").forEach(x => x.remove()); t = k.textContent; }
+        else t = c.innerText || c.textContent;
+        return String(t || "").replace(/\s+/g, " ").trim() || "(vacío)";
+    };
     function aplicar() {
-        const cols = Object.keys(F).filter(k => F[k]);
+        const cols = Object.keys(F).filter(k => F[k] && F[k].size);
         filas().forEach(f => {
-            const ve = cols.every(i => F[i].has(celda(f, +i)));
+            const ve = cols.every(i => !F[i].has(celda(f, +i)));
             f.classList.toggle("s90-fx", !ve);
         });
         document.querySelectorAll("#list .hour-section").forEach(s => {
-            const hay = s.querySelector(".trip.xl-fila:not(.s90-fx)");
+            const hay = s.querySelectorAll(".trip.xl-fila:not(.s90-fx)").length;
             s.classList.toggle("s90-vacio", !!cols.length && !hay);
+            const c = s.querySelector(".hour-head .c");
+            if (c) {
+                if (c.dataset.s90 === undefined) c.dataset.s90 = c.textContent;
+                const txt = cols.length ? hay + " de " + c.dataset.s90 : c.dataset.s90;
+                if (c.textContent !== txt) c.textContent = txt;
+            }
         });
         const c = document.getElementById("s56Cab");
-        if (c) c.querySelectorAll(".s90-f").forEach(b => b.classList.toggle("on", !!F[b.dataset.i]));
+        if (c) c.querySelectorAll(".s90-f").forEach(b => { const on = !!(F[b.dataset.i] && F[b.dataset.i].size); b.classList.toggle("on", on); b.parentNode.classList.toggle("s90-con", on); });
         let bq = document.getElementById("s90Quitar");
         if (cols.length) {
-            if (!bq) { bq = document.createElement("button"); bq.id = "s90Quitar"; bq.type = "button"; bq.onclick = () => { Object.keys(F).forEach(k => delete F[k]); aplicar(); }; document.body.appendChild(bq); }
-            bq.textContent = `✕ Quitar filtros (${cols.length})`;
+            const n = cols.reduce((a, k) => a + F[k].size, 0);
+            if (!bq) { bq = document.createElement("button"); bq.id = "s90Quitar"; bq.type = "button"; bq.onclick = () => { Object.keys(F).forEach(k => delete F[k]); guardar(); aplicar(); }; document.body.appendChild(bq); }
+            const ocultas = filas().filter(f => f.classList.contains("s90-fx")).length;
+            bq.textContent = `✕ Quitar filtros · ${ocultas} fila${ocultas === 1 ? "" : "s"} escondida${ocultas === 1 ? "" : "s"}`;
+            bq.title = n + " valor(es) filtrados";
         } else if (bq) bq.remove();
     }
     window.s90Aplicar = aplicar;
+    const ICO_F = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>';
     function botones() {
         const c = document.getElementById("s56Cab"); if (!c) return;
         c.querySelectorAll(":scope > span").forEach((s, i) => {
             if (s.querySelector(".s90-f")) return;
-            const b = document.createElement("button"); b.type = "button"; b.className = "s90-f" + (F[i] ? " on" : ""); b.dataset.i = i; b.title = "Filtrar esta columna"; b.textContent = "▾";
+            const b = document.createElement("button"); b.type = "button"; b.className = "s90-f" + (F[i] && F[i].size ? " on" : ""); b.dataset.i = i; b.title = "Filtrar esta columna (como en Excel)"; b.innerHTML = ICO_F;
             b.addEventListener("click", ev => { ev.stopPropagation(); abrir(i, b); });
             s.appendChild(b);
         });
@@ -28901,7 +28922,8 @@ body.v6.pc-view #pdPanel .pdp-caja{border-radius:0;box-shadow:none;max-width:non
         const vals = new Map();
         filas().forEach(f => { const v = celda(f, i); vals.set(v, (vals.get(v) || 0) + 1); });
         const lista = Array.from(vals.entries()).sort((a, z) => a[0].localeCompare(z[0], "es", { numeric: true }));
-        const sel = F[i] ? new Set(F[i]) : new Set(lista.map(x => x[0]));
+        const oc = F[i] || new Set();
+        const sel = new Set(lista.map(x => x[0]).filter(v => !oc.has(v)));
         const tit = (b.parentNode.firstChild && b.parentNode.firstChild.textContent || "").trim();
         const m = document.createElement("div"); m.id = "s90Menu"; m.className = "s90-menu";
         m.innerHTML = `<div class="s90-mt">${esc(tit)}</div>
@@ -28915,16 +28937,20 @@ body.v6.pc-view #pdPanel .pdp-caja{border-radius:0;box-shadow:none;max-width:non
         const chks = () => Array.from(m.querySelectorAll(".s90-ml input"));
         m.querySelector(".s90-todos input").addEventListener("change", e => chks().forEach(c => { if (c.closest("label").style.display !== "none") c.checked = e.target.checked; }));
         m.querySelector(".s90-mb").addEventListener("input", e => { const q = e.target.value.toLowerCase(); m.querySelectorAll(".s90-ml label").forEach(l => { l.style.display = l.textContent.toLowerCase().includes(q) ? "" : "none"; }); });
-        m.querySelector(".s90-limpia").onclick = () => { delete F[i]; cerrar(); aplicar(); };
+        m.querySelector(".s90-limpia").onclick = () => { delete F[i]; guardar(); cerrar(); aplicar(); };
         m.querySelector(".s90-ok").onclick = () => {
-            const s = new Set(chks().filter(c => c.checked).map(c => c.value));
-            if (s.size === lista.length || !s.size) delete F[i]; else F[i] = s;
-            cerrar(); aplicar();
+            const no = chks().filter(c => !c.checked).map(c => c.value);
+            if (no.length === lista.length) { toastS90("Deja al menos una opción marcada."); return; }
+            // lo que estaba oculto y hoy no aparece en la lista se sigue ocultando
+            const s = new Set(Array.from(oc).filter(v => !vals.has(v)).concat(no));
+            if (!s.size) delete F[i]; else F[i] = s;
+            guardar(); cerrar(); aplicar();
         };
         setTimeout(() => m.querySelector(".s90-mb").focus(), 30);
     }
+    function toastS90(t) { try { showAggressiveToast(t); } catch (e) { alert(t); } }
     function cerrar() { const m = document.getElementById("s90Menu"); if (m) m.remove(); }
-    document.addEventListener("pointerdown", e => { const m = document.getElementById("s90Menu"); if (m && !m.contains(e.target) && !(e.target.classList && e.target.classList.contains("s90-f"))) cerrar(); });
+    document.addEventListener("pointerdown", e => { const m = document.getElementById("s90Menu"); if (m && !m.contains(e.target) && !(e.target.closest && e.target.closest(".s90-f"))) cerrar(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
     if (typeof s56Cabecera === "function") {
         const o = s56Cabecera;
@@ -28972,12 +28998,16 @@ body.v6.pc-view #pdPanel .pdp-caja{border-radius:0;box-shadow:none;max-width:non
 .s90-emo{position:fixed;left:0;top:0;font-size:24px;z-index:99999;pointer-events:none;will-change:transform}
 .s90-confe{position:fixed;left:0;top:0;width:6px;height:11px;border-radius:2px;z-index:99999;pointer-events:none;will-change:transform}
 .s90-listo{position:fixed;z-index:99999;pointer-events:none;background:#3F5A6E;color:#fff;font:700 13px var(--kroma-letra,Inter),sans-serif;padding:5px 12px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
-.trip.xl-fila.s90-fx{display:none!important}
-#list .hour-section.s90-vacio{display:none}
+body #list .trip.xl-fila.s90-fx,body.pc-view #list .trip.xl-fila.s90-fx{display:none!important}
+body #list .hour-section.s90-vacio{display:none!important}
 #s56Cab > span{position:relative}
-.s90-f{position:absolute;right:3px;bottom:2px;border:0;background:rgba(255,255,255,.14);color:inherit;border-radius:4px;font-size:10px;line-height:1;width:16px;height:15px;padding:0;cursor:pointer;opacity:.55}
-#s56Cab > span:hover .s90-f,.s90-f.on{opacity:1}
-.s90-f.on{background:#B08A3A;color:#fff}
+#s56Cab .s90-f{position:absolute;right:2px;bottom:2px;border:0!important;background:transparent!important;color:#94A3B8!important;border-radius:4px;line-height:0;width:16px;height:15px;padding:0;cursor:pointer;opacity:.8;display:inline-flex;align-items:center;justify-content:center}
+#s56Cab .s90-f svg{width:11px;height:11px}
+#s56Cab > span:hover .s90-f,#s56Cab .s90-f.on{opacity:1}
+#s56Cab .s90-f:hover{background:#E2E8F0!important;color:#27313A!important}
+#s56Cab .s90-f.on{background:#B08A3A!important;color:#fff!important}
+#s56Cab > span.s90-con{box-shadow:inset 0 -3px 0 #B08A3A}
+#s56Cab .s90-f.on svg{fill:currentColor}
 .s90-menu{position:fixed;z-index:100000;width:250px;background:#fff;border:1px solid #DAD8D0;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.18);padding:10px;font:13px var(--kroma-letra,Inter),sans-serif;color:#27313A;animation:s90m .16s ease}
 @keyframes s90m{from{opacity:0;transform:translateY(-4px)}}
 .s90-mt{font-weight:700;margin:0 0 6px}
