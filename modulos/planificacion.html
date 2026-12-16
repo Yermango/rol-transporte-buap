@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planificación de operadores · Kroma Ops</title>
-<!-- 6.1.3: transición al entrar (escena PLAN, lente como Reportes) y franja de encabezado.
+<!-- 6.1.4: Pegar o subir de Excel selecciona a los que ya están (pueden tener varias tareas) y agrega los nuevos; usa todo el ancho.
+     6.1.3: transición al entrar (escena PLAN, lente como Reportes) y franja de encabezado.
      6.1.3: «📆 Lo que pasó»: junta lo capturado en la semana (incapacidad, faltas, siniestros…) para filtrar y hacer tareas.
      6.1.2: juntar nube+equipo sin perder nada, respaldos, «Estado del guardado», calendario con día elegido y «Hoy».
      6.1 · Planificación de operadores: separar operadores en grupos y darles tareas que cuentan como pendientes.
@@ -12,7 +13,7 @@
 :root{--sl:#26323C;--sl2:#1D262E;--oro:#B08A3A;--oro2:#E0C27A;--bg:#F4F3EF;--card:#fff;--ink:#27313A;--soft:#5E6872;--line:#E3E1DA}
 *{box-sizing:border-box;min-width:0}body{margin:0;font:14.5px/1.45 "IBM Plex Sans","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
-main{padding:12px 16px 10px;max-width:1900px;margin:0 auto}@media(max-width:780px){main{padding-bottom:70px}}
+main{padding:12px 16px 10px;max-width:none;margin:0}@media(max-width:780px){main{padding-bottom:70px}}
 .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.top h1{margin:0;font-size:22px}.top p{margin:2px 0 0;color:var(--soft);font-size:13.5px}.sp{flex:1}
 .b{border:1px solid #D9DEE2;background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;min-height:36px}.b:disabled{opacity:.55;cursor:default}
 .b.pri{background:var(--sl);border-color:var(--sl);color:#fff}.b.oro{background:var(--oro);border-color:var(--oro);color:#fff}.b.ver{background:#2F7D4A;border-color:#2F7D4A;color:#fff}
@@ -20,7 +21,7 @@ main{padding:12px 16px 10px;max-width:1900px;margin:0 auto}@media(max-width:780p
 .paso{display:flex;gap:9px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 11px;flex:1;min-width:200px;transition:.3s}
 .paso b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#EEF2F5;color:var(--sl);flex:none}
 .paso.on{border-color:var(--oro);box-shadow:0 0 0 3px rgba(176,138,58,.18)}.paso.on b{background:var(--oro);color:#fff}.paso small{display:block;color:var(--soft);font-size:12px}
-.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:12px;align-items:start}@media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;grid-template-columns:clamp(240px,17vw,320px) minmax(0,1fr);gap:12px;align-items:start}@media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
 .card h2{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:8px}
 .act{border:1px solid var(--line);border-radius:12px;padding:9px;margin-bottom:8px;cursor:pointer;border-left:6px solid var(--c);position:relative}
@@ -60,6 +61,8 @@ body.conFranja .top h1,body.conFranja .top>div:first-child>p{display:none}main>.
 }
 .pasos.chico{margin:0 0 8px}.pasos.chico .paso{padding:4px 10px;min-width:160px}.pasos.chico .paso small{display:none}.pasos.chico .paso b{width:22px;height:22px;font-size:12px}
 .pasoX{border:0;background:none;color:var(--soft);font-size:12px;cursor:pointer;align-self:center;white-space:nowrap}
+.impRes{margin-top:10px}.impSum{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.impSum .k{border-radius:8px;padding:3px 9px;font-size:12.5px;font-weight:700}.k.ya{background:#DDEDD8;color:#2F5F28}.k.nu{background:#DCEBF7;color:#1F4E79}.k.va{background:#FFF1CC;color:#7A5A00}.k.sn{background:#F6DADA;color:#8E2424}
+.impLis{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px}.ir{display:flex;gap:8px;align-items:center;padding:5px 9px;border-bottom:1px solid #EEECE6;font-size:13px}.ir small{color:var(--soft)}.ir select{margin-left:auto;width:auto;padding:3px 6px;font-size:12.5px}
 .fbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fbar .res{font-size:13px;color:var(--soft);margin:0 4px}
 .fpanel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}
 .fg{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:4px 0;border-bottom:1px dashed #EEECE6}.fg:last-of-type{border-bottom:0}.ft{font-size:12.5px;font-weight:700;color:var(--soft);width:96px;flex:none}
@@ -101,6 +104,7 @@ td.ed{cursor:text;min-width:90px}td.ed[contenteditable=true]{outline:2px solid v
 .mod input,.mod select,.mod textarea{width:100%;border:1px solid #D9DEE2;border-radius:10px;padding:8px 10px}
 .tipos{display:flex;gap:6px;flex-wrap:wrap}.tipos button{border:1px solid #D9DEE2;background:#fff;border-radius:10px;padding:5px 10px;font-weight:600}.tipos button.on{background:var(--oro);color:#fff;border-color:var(--oro)}
 .lista{max-height:300px;overflow:auto}
+.mod .opc input,.mod input[type=checkbox]{width:19px;height:19px;padding:0;flex:none}.mod .opc{padding:7px 10px}
 .opc{display:flex;gap:9px;align-items:center;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:9px 10px;margin-bottom:6px;font-weight:600;cursor:pointer}.opc input{width:19px;height:19px;accent-color:var(--oro)}.opc:hover{background:#FBF6EA}
 .estado{font-size:12px;color:var(--soft)}.ebtn{border:1px dashed #C9D2D9;background:#fff;border-radius:9px;padding:4px 8px;cursor:pointer;text-align:left}
 .dg{font-size:13.5px}.dg div{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed #EEECE6}.dg b{min-width:190px}.rs{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}.rs small{color:var(--soft)}
@@ -147,7 +151,13 @@ td.ed{cursor:text;min-width:90px}td.ed[contenteditable=true]{outline:2px solid v
  <div class="tip" id="nErr" style="color:#A83A3A"></div>
  <div style="display:flex;gap:8px;margin-top:12px"><button class="b pri" id="nOk" type="button" style="flex:1">Crear tarea</button><button class="b" type="button" data-cerrar>Cancelar</button></div></div></div>
 <div class="ov" id="ovAsig"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="aTit"><h3 id="aTit">Mandar a tareas</h3><p class="tip" style="margin-top:-4px">Palomea una o varias tareas.</p><div class="lista" id="aLista"></div><button class="b" id="aNueva" type="button" style="width:100%;margin-top:4px">＋ Crear una tarea nueva</button><div style="display:flex;gap:8px;margin-top:10px"><button class="b oro" id="aOk" type="button" style="flex:1">Palomea una o varias tareas</button><button class="b" type="button" data-cerrar>Cancelar</button></div></div></div>
-<div class="ov" id="ovImp"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="iTit"><h3 id="iTit">📥 Pegar de Excel</h3><p class="tip" style="margin-top:0">Copia en tu Excel las columnas <b>Clave · Nombre · Unidad · Rol</b> (en ese orden) y pégalas aquí. Los operadores que ya están en la base no se repiten.</p><textarea id="impTxt" rows="8" placeholder="300101	JUAN PÉREZ	8001	Capu"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="b pri" id="impOk" type="button" style="flex:1">Agregar</button><button class="b" type="button" data-cerrar>Cancelar</button></div></div></div>
+<div class="ov" id="ovImp"><div class="mod" style="max-width:760px" role="dialog" aria-modal="true" aria-labelledby="iTit"><h3 id="iTit">📥 Pegar o subir de Excel</h3>
+ <p class="tip" style="margin-top:0">Pega celdas de Excel, una lista de <b>claves</b> o de <b>nombres</b> (uno por renglón), o sube un archivo. Los que <b>ya están</b> en la base no se repiten: <b>se seleccionan</b> para que les pongas otra tarea más. Los que no están, se agregan.</p>
+ <textarea id="impTxt" rows="6" placeholder="Ejemplos:&#10;305560&#10;Abel Mendez Camargo&#10;300101	JUAN PÉREZ	8001	Capu"></textarea>
+ <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label class="b" style="cursor:pointer">📎 Subir archivo (.xlsx o .csv)<input type="file" id="impArch" accept=".xlsx,.xls,.csv,.txt" hidden></label><span class="tip" id="impArchN" style="margin:0"></span></div>
+ <div id="impRes" class="impRes"></div>
+ <label style="margin-top:10px">¿Mandarlos de una vez a tareas? (opcional, puedes palomear varias)</label><div class="lista" id="impTar" style="max-height:170px"></div>
+ <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="b oro" id="impOk" type="button" style="flex:1" disabled>Pega algo primero</button><button class="b" type="button" data-cerrar>Cancelar</button></div></div></div>
 <div class="ov" id="ovCol"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="cTit"><h3 id="cTit">＋ Columna nueva</h3><label for="cNom">Nombre de la columna</label><input id="cNom" placeholder="Ej. Talla de uniforme"><div style="display:flex;gap:8px;margin-top:12px"><button class="b pri" id="cOk" type="button" style="flex:1">Agregar</button><button class="b" type="button" data-cerrar>Cancelar</button></div></div></div>
 <div class="ov" id="ovDiag"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="dTit"><h3 id="dTit">🔍 Estado del guardado</h3><div class="dg" id="dgBox"></div>
  <h3 style="margin-top:16px;font-size:16px">🛟 Respaldos de este equipo</h3><p class="tip" style="margin-top:-6px">Se guardan solos (los últimos 15). Si algo desapareció, regrésalo aquí.</p><div id="rsBox"></div>
@@ -284,7 +294,7 @@ function pasa(o,sin){for(const g in S.F){if(g===sin)continue;const V=S.F[g];if(!
 function nota(o){return((D.notas||{})[o.id]||{}).n||''}
 function xval(o,c){return(((D.notas||{})[o.id]||{}).x||{})[c]||''}
 const colsL=()=>Object.entries(D.cols||{}).map(([id,c])=>({id,n:c&&c.n||'',o:c&&c.o||0})).filter(c=>c.n).sort((a,b)=>a.o-b.o);
-function visibles(){let L=OPS.filter(o=>{if(S.act&&!enFam(o,S.act))return false;if(!pasa(o))return false;
+function visibles(){let L=OPS.filter(o=>{if(S.soloSel&&!S.sel.has(o.id))return false;if(S.act&&!enFam(o,S.act))return false;if(!pasa(o))return false;
   if(S.q){const q=S.q.toLowerCase();if(!(o.nombre+' '+o.clave+' '+o.unidad+' '+o.rol+' '+o.cierre+' '+nota(o)).toLowerCase().includes(q))return false}return true});
  if(S.sort){const{k,d}=S.sort;const g=o=>k==='pasó'?evDe(o).length:k==='tareas'?Object.keys(tDe(o)).length:k==='nota'?nota(o):k.startsWith('x:')?xval(o,k.slice(2)):(o[k]||'');
   L=[...L].sort((a,b)=>{const A=g(a),B=g(b);const r=typeof A==='number'?A-B:String(A).localeCompare(String(B),'es',{numeric:true});return d==='a'?r:-r})}
@@ -294,7 +304,7 @@ function pintarFil(){const n=visibles().length,act0=Object.values(S.F).reduce((a
  const cnt=(g,v)=>OPS.filter(o=>pasa(o,g)&&(g==='evento'?evDe(o).some(x=>x.tipo===v):g==='tarea'?(v==='libre'?!Object.keys(tDe(o)).length:enFam(o,v)):VAL[g](o)===v)).length;
  const elegidos=[];GRUPOS.forEach(([g])=>opciones(g).forEach(([v,l])=>{if(S.F[g].has(v))elegidos.push(`<button type="button" class="ch on" data-fg="${g}" data-fv="${esc(v)}">${esc(l)} ✕</button>`)}));
  const a=S.act&&act(S.act);
- $('fil').innerHTML=`<div class="fbar"><button type="button" class="b ${act0?'oro':''}" id="tgF">🔎 Filtros${act0?' · '+act0:''} ${S.abiertoF?'▴':'▾'}</button><b class="res">${n} de ${OPS.length} operadores</b>${elegidos.join('')}${act0?'<button type="button" class="ch" id="limpF">Quitar filtros</button>':''}${a?`<button type="button" class="ch on" data-quitaract="1" style="background:${a.c};border-color:${a.c}">${a.em} ${esc(a.nom)} ✕</button>`:''}<span class="sp"></span><input class="buscar" id="q" placeholder="🔎 Buscar nombre, clave, unidad…" value="${esc(S.q)}" aria-label="Buscar"></div>`+
+ $('fil').innerHTML=`<div class="fbar"><button type="button" class="b ${act0?'oro':''}" id="tgF">🔎 Filtros${act0?' · '+act0:''} ${S.abiertoF?'▴':'▾'}</button><b class="res">${n} de ${OPS.length} operadores</b>${elegidos.join('')}${act0?'<button type="button" class="ch" id="limpF">Quitar filtros</button>':''}${S.soloSel?`<button type="button" class="ch on" id="verTodos">Solo los ${S.sel.size} seleccionados ✕</button>`:''}${a?`<button type="button" class="ch on" data-quitaract="1" style="background:${a.c};border-color:${a.c}">${a.em} ${esc(a.nom)} ✕</button>`:''}<span class="sp"></span><input class="buscar" id="q" placeholder="🔎 Buscar nombre, clave, unidad…" value="${esc(S.q)}" aria-label="Buscar"></div>`+
  (S.abiertoF?`<div class="fpanel">${GRUPOS.map(([g,t])=>`<div class="fg"><span class="ft">${t}</span>${opciones(g).map(([v,l])=>`<button type="button" class="ch ${S.F[g].has(v)?'on':''}" data-fg="${g}" data-fv="${esc(v)}">${esc(l)}<b>${cnt(g,v)}</b></button>`).join('')||'<span class="tip" style="margin:0">—</span>'}</div>`).join('')}<div class="tip" style="margin:2px 0 0">Puedes marcar varios: en el mismo renglón suma opciones (Capu <b>o</b> CU); entre renglones las combina (Sin rol <b>y</b> cierra en Capu <b>y</b> turno Mañana).</div></div>`:'')}
 function th(k,t,cl){const on=S.sort&&S.sort.k===k;return`<th class="${cl||''} ${on?'sorted':''}" data-s="${esc(k)}">${esc(t)}<span class="si">${on?(S.sort.d==='a'?'▲':'▼'):'⇅'}</span></th>`}
 function pintarTabla(){const L=visibles(),C=colsL();
@@ -335,6 +345,7 @@ function todo(){pintarSemana();pintarFil();pintarTabla();pintarActs();if(S.vista
 function verVista(v){S.vista=v;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));['tabla','tablero','cal','cro','age'].forEach(k=>{$('v'+{tabla:'Tabla',tablero:'Tablero',cal:'Cal',cro:'Cro',age:'Age'}[k]).hidden=k!==v});if(v!=='tabla')pasos(3);todo()}
 // ---------- eventos ----------
 $('fil').addEventListener('click',e=>{const b=e.target.closest('[data-fg]');if(b){const V=S.F[b.dataset.fg],v=b.dataset.fv;V.has(v)?V.delete(v):V.add(v);pasos(1);todo();return}
+ if(e.target.closest('#verTodos')){S.soloSel=false;todo();return}
  if(e.target.closest('#tgF')){S.abiertoF=!S.abiertoF;pintarFil();return}if(e.target.closest('#limpF')){Object.values(S.F).forEach(v=>v.clear());todo();return}if(e.target.closest('[data-quitaract]')){S.act=null;todo()}});
 $('vTabla').addEventListener('click',e=>{const k=e.target.closest('[data-ev]');if(k){const V=S.F.evento,v=k.dataset.ev;V.has(v)?V.delete(v):V.add(v);pasos(1);todo();return}
  if(e.target.closest('#tareaCon')){S.sel=new Set(visibles().map(o=>o.id));trasCrear=true;const t=[...S.F.evento].join(' y ');abrirNueva();$('nNom').value='Seguimiento: '+t.toLowerCase()+' ('+PERIODOS[S.periodo].toLowerCase()+')';S.tipo=6;[...$('tipos').children].forEach((x,i)=>x.classList.toggle('on',i===6));pintarTabla()}});
@@ -368,7 +379,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b
  const m=e.target.closest('[data-mes]');if(m){const d=+m.dataset.mes;if(!d){S.mes=null;S.dia=HOY()}else{const[y,mm]=(S.mes||HOY().slice(0,7)).split('-').map(Number);const n=new Date(y,mm-1+d,1);S.mes=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')}pintarCal();return}
  const b=e.target.closest('[data-va]');if(!b)return;S.act=b.dataset.va;S.sel.clear();verVista('tabla');toast('Mostrando a los operadores de «'+(act(S.act)||{}).nom+'»')}));
 $('tab2').addEventListener('change',e=>{const c=e.target.closest('[data-h]');if(!c)return;const[t,id]=c.dataset.h.split('|');poner('asig/'+id+'/'+t,{h:c.checked,ts:Date.now()});sincPend(t);todo();if(c.checked)toast('✔ Hecho')});
-$('limpiar').onclick=()=>{S.sel.clear();pintarTabla()};
+$('limpiar').onclick=()=>{S.sel.clear();S.soloSel=false;todo()};
 $('quitar').onclick=()=>{if(!S.act){toast('Primero toca una tarea a la izquierda: se quitan de esa tarea.');return}let n=0;S.sel.forEach(id=>{const T=tDe({id});let q=false;familia(S.act).forEach(x=>{if(x in T){poner('asig/'+id+'/'+x,{h:false,q:1,ts:Date.now()});q=true}});if(q)n++});familia(S.act).forEach(sincPend);S.sel.clear();todo();toast(n+' quitado(s) de la tarea')};
 const abrir=id=>{$(id).classList.add('v')},cerrar=()=>document.querySelectorAll('.ov').forEach(o=>o.classList.remove('v'));
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-cerrar]'))cerrar()}));
@@ -376,7 +387,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrar()});
 const MARC=new Set();
 function listaAsig(){$('aTit').textContent=`Mandar ${S.sel.size} operador${S.sel.size===1?'':'es'} a…`;pintarAsig()}
 function pintarAsig(){const L=arbol(true);$('aLista').innerHTML=L.map(t=>`<label class="opc ${t.padre?'hija':''}" style="--c:${t.c}"><input type="checkbox" data-asig="${esc(t.id)}" ${MARC.has(t.id)?'checked':''}><span>${esc(nomT(t))}</span><span class="sp"></span><small style="color:#6B7680">📅 ${fmt(t.fec)}</small></label>`).join('')||'<div class="tip">No hay tareas: crea una.</div>';$('aOk').textContent=MARC.size?`➡️ Mandar a ${MARC.size} tarea${MARC.size>1?'s':''}`:'Palomea una o varias tareas';$('aOk').disabled=!MARC.size}
-function asignar(ids){const L=[...S.sel];let mov=0;ids.forEach(t=>{const x=act(t);L.forEach(id=>{const T=tDe({id});if(!(t in T))poner('asig/'+id+'/'+t,{h:false,ts:Date.now()});
+function asignar(ids){S.soloSel=false;const L=[...S.sel];let mov=0;ids.forEach(t=>{const x=act(t);L.forEach(id=>{const T=tDe({id});if(!(t in T))poner('asig/'+id+'/'+t,{h:false,ts:Date.now()});
   if(x&&x.padre&&(x.padre in T)&&!T[x.padre]){poner('asig/'+id+'/'+x.padre,{h:false,q:1,ts:Date.now()});mov++}})}); // repartir: pasa de la principal a la sub-tarea
  ids.forEach(sincPend);if(mov)setTimeout(()=>toast(`${mov} pasaron de la tarea principal a su sub-tarea`),2500);S.sel.clear();cerrar();pasos(2);todo();
  L.forEach(id=>{const tr=document.querySelector(`tr[data-id="${CSS.escape(id)}"]`);if(tr)tr.classList.add('flash')});toast(`➡️ ${L.length} operador${L.length===1?'':'es'} en ${ids.length>1?ids.length+' tareas':'«'+act(ids[0]).nom+'»'}`)}
@@ -405,14 +416,48 @@ $('nOk').onclick=()=>{const nom=$('nNom').value.trim().slice(0,80),fec=$('nFec')
  const id=uid('t');const pa=padre&&act(padre);poner('tareas/'+id,Object.assign(datos,{c:pa?pa.c:COL[Object.keys(D.tareas||{}).length%COL.length],ts:Date.now(),por:(P&&P.quien?P.quien():'')}));sincPend(id);cerrar();todo();toast('Tarea creada: '+nom);
  if(trasCrear&&S.sel.size){MARC.clear();MARC.add(id);listaAsig();abrir('ovAsig')}};
 $('cOk').onclick=()=>{const n=$('cNom').value.trim().slice(0,40);if(!n)return;if(colsL().some(c=>c.n.toLowerCase()===n.toLowerCase())){toast('Esa columna ya existe');return}poner('cols/'+uid('c'),{n,o:Date.now()});cerrar();pintarTabla();toast('Columna agregada: doble clic en la celda para escribir')};
-$('imp').onclick=()=>{$('impTxt').value='';abrir('ovImp');setTimeout(()=>$('impTxt').focus(),50)};
-$('impOk').onclick=()=>{const ya=new Set(OPS.map(o=>o.clave));let n=0,rep=0;
- $('impTxt').value.split(/\r?\n/).map(l=>l.split('\t').map(x=>x.trim())).filter(c=>c[0]&&c[1]).forEach(c=>{const k=String(c[0]).replace(/[.#$\[\]\/]/g,'').slice(0,20);if(!k)return;if(ya.has(k)){rep++;return}ya.add(k);poner('extra/'+k,{nombre:c[1].toUpperCase().slice(0,80),unidad:(c[2]||'').slice(0,10),rol:(c[3]||'').slice(0,60)});n++});
- cerrar();cargarOps();todo();toast(n+' agregado(s)'+(rep?' · '+rep+' ya estaban':''))};
+$('imp').onclick=()=>{$('impTxt').value='';$('impArchN').textContent='';IMP.filas=[];IMP.tar.clear();pintarImp();pintarImpTar();abrir('ovImp');setTimeout(()=>$('impTxt').focus(),50)};
+// 6.1.4: pegar o subir → los que ya están se SELECCIONAN (pueden tener varias tareas); los nuevos se agregan
+const IMP={filas:[],tar:new Set()};
+const tokens=x=>nrm(x).split(' ').filter(t=>t.length>1);
+function buscarOp(clave,nombre){if(clave){const o=OPS.find(x=>x.clave===clave);if(o)return{o}}
+ if(nombre){const n=nrm(nombre);let o=OPS.find(x=>nrm(x.nombre)===n);if(o)return{o};
+  const T=tokens(nombre);if(T.length>=1){const c=OPS.filter(x=>{const S2=new Set(tokens(x.nombre));return T.every(t=>S2.has(t))});if(c.length===1)return{o:c[0]};if(c.length>1)return{varios:c}}}
+ return{}}
+function leerFila(c){c=c.map(x=>String(x==null?'':x).trim()).filter(x=>x!=='');if(!c.length)return null;
+ let clave='',nombre='',unidad='',rol='';
+ c.forEach(x=>{const d=x.replace(/\s/g,'');if(!clave&&/^\d{5,7}$/.test(d))clave=d;else if(!unidad&&/^\d{3,4}$/.test(d))unidad=d;else if(!nombre&&/[A-Za-zÁÉÍÓÚÑáéíóúñ]{2,}/.test(x)&&x.split(/\s+/).length>=2)nombre=x;else if(!rol&&/[A-Za-z]/.test(x))rol=x});
+ if(!nombre&&!clave){const t=c.find(x=>/[A-Za-z]{2,}/.test(x));if(t)nombre=t}
+ return clave||nombre?{clave,nombre,unidad,rol}:null}
+function analizar(texto,filas){const R=[];const vistos=new Set();
+ (filas||texto.split(/\r?\n/).map(l=>l.includes('\t')?l.split('\t'):l.includes(';')?l.split(';'):/,\s*\d/.test(l)||/\d\s*,/.test(l)?l.split(','):[l])).forEach(c=>{const f=leerFila(c);if(!f)return;
+  const b=buscarOp(f.clave,f.nombre);const key=b.o?b.o.id:(f.clave||nrm(f.nombre));if(vistos.has(key))return;vistos.add(key);
+  R.push(Object.assign(f,b.o?{estado:'ya',o:b.o}:b.varios?{estado:'varios',varios:b.varios.slice(0,30)}:tokens(f.nombre).length>=2?{estado:'nuevo'}:{estado:'nuevo',texto:f.nombre||f.clave,nombre:''}))});
+ IMP.filas=R;pintarImp()}
+function pintarImp(){const R=IMP.filas,ya=R.filter(r=>r.estado==='ya').length,nu=R.filter(r=>r.estado==='nuevo'&&r.nombre).length,va=R.filter(r=>r.estado==='varios').length,sn=R.filter(r=>r.estado==='nuevo'&&!r.nombre).length;
+ $('impRes').innerHTML=R.length?`<div class="impSum"><span class="k ya">✅ ${ya} ya están (se seleccionan)</span><span class="k nu">➕ ${nu} nuevos (se agregan)</span>${va?`<span class="k va">⚠️ ${va} con varios parecidos</span>`:''}${sn?`<span class="k sn">❔ ${sn} que no encontré (se ignoran)</span>`:''}</div>
+  <div class="impLis">${R.slice(0,200).map((r,i)=>`<div class="ir ${r.estado}"><span>${r.estado==='ya'?'✅':r.estado==='varios'?'⚠️':r.nombre?'➕':'❔'}</span><b>${esc(r.o?r.o.nombre:r.nombre||r.texto||'(sin nombre)')}</b>${r.estado==='nuevo'&&!r.nombre?' <small>no está en la base: escribe nombre completo para agregarlo</small>':''}<small>${esc(r.o?r.o.clave:r.clave)}${r.o&&Object.keys(tDe(r.o)).length?' · ya tiene '+Object.keys(tDe(r.o)).length+' tarea(s)':''}</small>${r.estado==='varios'?`<select data-vi="${i}"><option value="">¿Cuál es?</option>${r.varios.map(o=>`<option value="${esc(o.id)}">${esc(o.nombre)} · ${esc(o.clave)}</option>`).join('')}</select>`:''}</div>`).join('')}</div>`:'';
+ const n=ya+nu+R.filter(r=>r.estado==='elegido').length;
+ $('impOk').disabled=!n;$('impOk').textContent=!n?'Pega algo primero':IMP.tar.size?`Seleccionar ${n} y mandar a ${IMP.tar.size} tarea${IMP.tar.size>1?'s':''}`:`Seleccionar ${n} en la tabla`}
+function pintarImpTar(){$('impTar').innerHTML=arbol(true).map(t=>`<label class="opc ${t.padre?'hija':''}" style="--c:${t.c}"><input type="checkbox" data-it="${esc(t.id)}" ${IMP.tar.has(t.id)?'checked':''}><span>${esc(nomT(t))}</span><span class="sp"></span><small style="color:#6B7680">📅 ${fmt(t.fec)}</small></label>`).join('')||'<div class="tip">No hay tareas todavía (después puedes crear una).</div>'}
+$('impTxt').addEventListener('input',()=>{clearTimeout(IMP.t);IMP.t=setTimeout(()=>analizar($('impTxt').value),250)});
+$('impRes').addEventListener('change',e=>{const s2=e.target.closest('[data-vi]');if(!s2)return;const r=IMP.filas[+s2.dataset.vi];const o=OPS.find(x=>x.id===s2.value);if(o){r.estado='elegido';r.o=o}else{r.estado='varios';delete r.o}pintarImp()});
+$('impTar').addEventListener('change',e=>{const c=e.target.closest('[data-it]');if(!c)return;c.checked?IMP.tar.add(c.dataset.it):IMP.tar.delete(c.dataset.it);pintarImp()});
+$('impArch').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('impArchN').textContent='Leyendo '+f.name+'…';
+ const rd=new FileReader();
+ if(/\.(csv|txt)$/i.test(f.name)){rd.onload=()=>{$('impTxt').value=String(rd.result);analizar(String(rd.result));$('impArchN').textContent='📄 '+f.name};rd.readAsText(f)}
+ else conXLSX(X=>{if(!X){$('impArchN').textContent='Sin internet para leer Excel: abre el archivo, copia las celdas y pégalas arriba.';return}
+  rd.onload=()=>{try{const wb=X.read(rd.result,{type:'array'});const filas=[];wb.SheetNames.forEach(n=>X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false}).forEach(r=>filas.push(r)));analizar('',filas);$('impArchN').textContent='📄 '+f.name+' · '+filas.length+' renglones leídos'}catch(er){$('impArchN').textContent='No pude leer ese archivo.'}};rd.readAsArrayBuffer(f)});
+ e.target.value=''});
+$('impOk').onclick=()=>{const R=IMP.filas;let nu=0;const sel=[];
+ R.forEach(r=>{if((r.estado==='ya'||r.estado==='elegido')&&r.o)sel.push(r.o.id);
+  else if(r.estado==='nuevo'&&r.nombre){const k=(r.clave||('P'+Date.now().toString(36)+Math.random().toString(36).slice(2,5))).replace(/[.#$\[\]\/]/g,'').slice(0,20);poner('extra/'+k,{nombre:r.nombre.toUpperCase().slice(0,80),unidad:(r.unidad||'').slice(0,10),rol:(r.rol||'').slice(0,60),ts:Date.now()});sel.push(k);nu++}});
+ cargarOps();S.sel=new Set(sel.filter(id=>OPS.some(o=>o.id===id)));S.act=null;Object.values(S.F).forEach(v=>v.clear());S.q='';S.soloSel=true;
+ const tar=[...IMP.tar];cerrar();if(tar.length&&S.sel.size){asignar(tar)}else{todo();toast(`✅ ${S.sel.size} seleccionado${S.sel.size===1?'':'s'}${nu?' · '+nu+' nuevo(s) agregado(s)':''}. Ahora «➡️ Mandar a tareas».`)}};
 // ---------- estado del guardado y respaldos ----------
 function abrirDiag(){const nT=Object.values(D.tareas||{}).filter(t=>t&&!t.borrada).length,nC=Object.keys(COLA).length;
  const fila=(a,b)=>`<div><b>${a}</b><span>${b}</span></div>`;
- $('dgBox').innerHTML=fila('Versión del módulo','6.1.3')+fila('Conectado a Kroma Ops',P?'✅ sí':'❌ no (ábrelo desde la app)')+fila('Nube',!REF?'— no disponible (sin sesión o sin internet)':DIAG.lee===false?'❌ no deja leer · falta pegar las reglas de Firebase':DIAG.lee?'✅ lee bien':'⏳ esperando…')+
+ $('dgBox').innerHTML=fila('Versión del módulo','6.1.4')+fila('Conectado a Kroma Ops',P?'✅ sí':'❌ no (ábrelo desde la app)')+fila('Nube',!REF?'— no disponible (sin sesión o sin internet)':DIAG.lee===false?'❌ no deja leer · falta pegar las reglas de Firebase':DIAG.lee?'✅ lee bien':'⏳ esperando…')+
   fila('Subir a la nube',nubeOk===false?'❌ no acepta · falta pegar las reglas de Firebase':nubeOk?'✅ acepta':'⏳ esperando…')+fila('Tareas en este equipo',nT)+fila('Tareas en la nube',DIAG.nubeTareas==null?'—':DIAG.nubeTareas)+fila('Cambios esperando subir',nC)+(DIAG.err?fila('Detalle',esc(DIAG.err)):'');
  let L=[];try{L=JSON.parse(localStorage.getItem(RESP_K)||'[]')}catch(e){}
  $('rsBox').innerHTML=L.map((r,i)=>`<div class="rs"><div style="flex:1"><b>${new Date(r.ts).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b><br><small>${r.nT} tarea${r.nT===1?'':'s'} · ${r.nA} asignaciones${r.motivo?' · '+esc(r.motivo):''}</small></div><button class="b" type="button" data-rs="${i}">Regresar a este</button></div>`).join('')||'<div class="tip">Todavía no hay respaldos.</div>';
