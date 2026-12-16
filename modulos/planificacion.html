@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planificación de operadores · Kroma Ops</title>
-<!-- 6.1.5: tarea nueva lleva a los seleccionados (los pegados ya no se pierden); «Crear tarea nueva con ellos» al pegar.
+<!-- 6.1.6: «✅ Hecho» propio de cada tarea en la tabla (la casilla de la izquierda solo selecciona); ordenar por hecho/avance; selección se limpia al cambiar de tarea; Por tarea: pendientes/hechos primero.
+     6.1.5: tarea nueva lleva a los seleccionados (los pegados ya no se pierden); «Crear tarea nueva con ellos» al pegar.
      6.1.4: Pegar o subir de Excel selecciona a los que ya están (pueden tener varias tareas) y agrega los nuevos; usa todo el ancho.
      6.1.3: transición al entrar (escena PLAN, lente como Reportes) y franja de encabezado.
      6.1.3: «📆 Lo que pasó»: junta lo capturado en la semana (incapacidad, faltas, siniestros…) para filtrar y hacer tareas.
@@ -65,6 +66,11 @@ body.conFranja .top h1,body.conFranja .top>div:first-child>p{display:none}main>.
 .impRes{margin-top:10px}.impSum{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.impSum .k{border-radius:8px;padding:3px 9px;font-size:12.5px;font-weight:700}.k.ya{background:#DDEDD8;color:#2F5F28}.k.nu{background:#DCEBF7;color:#1F4E79}.k.va{background:#FFF1CC;color:#7A5A00}.k.sn{background:#F6DADA;color:#8E2424}
 .impLis{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px}.ir{display:flex;gap:8px;align-items:center;padding:5px 9px;border-bottom:1px solid #EEECE6;font-size:13px}.ir small{color:var(--soft)}.ir select{margin-left:auto;width:auto;padding:3px 6px;font-size:12.5px}
 .nsel{display:flex!important;gap:8px;align-items:center;margin-top:8px;background:#FFF7E3;border:1px solid #F1D88A;border-radius:10px;padding:8px 10px;color:#5C4510!important;font-weight:700!important}.nsel[hidden]{display:none!important}
+.thsel{background:#3A4651!important}.thhecho{background:#2F5F28!important}
+.tdh{width:110px}.hk{display:inline-flex;gap:6px;align-items:center;border:1px solid #D6DEE5;border-radius:999px;padding:2px 10px 2px 6px;font-size:12.5px;font-weight:700;color:#7A5A00;background:#FFF7E3;cursor:pointer}
+.hk input{width:17px;height:17px;accent-color:#2F7D4A;margin:0}.hk.ok{background:#DDEDD8;color:#2F5F28;border-color:#B9D9AF}
+.av{font-weight:700;font-size:12.5px;background:#EEF2F5;border-radius:8px;padding:1px 8px}.av.ok{background:#DDEDD8;color:#2F5F28}
+.ordt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--soft)}
 .fbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fbar .res{font-size:13px;color:var(--soft);margin:0 4px}
 .fpanel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}
 .fg{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:4px 0;border-bottom:1px dashed #EEECE6}.fg:last-of-type{border-bottom:0}.ft{font-size:12.5px;font-weight:700;color:var(--soft);width:96px;flex:none}
@@ -134,7 +140,7 @@ td.ed{cursor:text;min-width:90px}td.ed[contenteditable=true]{outline:2px solid v
     <div id="sem" class="sem" hidden></div>
     <div id="fil"></div>
     <div class="tw"><table id="tb"></table></div>
-    <div class="tip">Toca un encabezado para ordenar (▲ / ▼ / sin orden). Doble clic en «Nota» o en una columna tuya para escribir. «＋ Columna» agrega una columna (talla de uniforme, licencia…).</div>
+    <div class="tip">La casilla gris de la izquierda solo <b>selecciona</b> (para mandar a tareas). Con una tarea elegida, la columna verde <b>✅ Hecho</b> es la palomita de esa tarea. Toca un encabezado para ordenar (▲ / ▼ / sin orden). Doble clic en «Nota» o en una columna tuya para escribir. «＋ Columna» agrega una columna (talla de uniforme, licencia…).</div>
     <div class="selbar" id="selbar"><b id="nsel">0 seleccionados</b><span class="sp"></span><button class="b oro" id="asig" type="button">➡️ Mandar a tareas</button><button class="b" id="quitar" type="button">Quitar de la tarea</button><button class="b" id="limpiar" type="button">✕ Deseleccionar</button></div>
    </div>
    <div id="vTablero" hidden><div class="tab2" id="tab2"></div></div>
@@ -245,7 +251,11 @@ const hijos=tid=>tareas().filter(t=>t.padre===tid);
 const familia=tid=>[tid,...hijos(tid).map(t=>t.id)];
 const tDe=o=>{const a=(D.asig||{})[o.id]||{};const r={};Object.keys(a).forEach(t=>{const x=act(t);if(a[t]&&!a[t].q&&x&&(!x.padre||act(x.padre)))r[t]=!!a[t].h});return r}; // q = quitado
 const enFam=(o,tid)=>{const T=tDe(o);return familia(tid).some(x=>x in T)};
-const ops=tid=>OPS.filter(o=>tid in tDe(o));            // los que están directo en esa tarea
+const ops=tid=>OPS.filter(o=>tid in tDe(o));
+// 6.1.6: cada tarea tiene su propio «hecho». Con una tarea elegida, ¿en cuál de su familia está este operador?
+const tareaDe=(o,tid)=>{const T=tDe(o);return familia(tid).find(x=>x in T)||null};
+const hechoEn=(o,tid)=>{const x=tareaDe(o,tid);return x?!!tDe(o)[x]:false};
+const avanceOp=o=>{const T=tDe(o),k=Object.keys(T);return k.length?k.filter(x=>T[x]).length/k.length:-1};            // los que están directo en esa tarea
 const opsFam=tid=>OPS.filter(o=>enFam(o,tid));           // la tarea + sus sub-tareas
 const avance=t=>{let n=0,h=0;const F=familia(t.id);OPS.forEach(o=>{const T=tDe(o);F.forEach(x=>{if(x in T){n++;if(T[x])h++}})});return{n,h,ops:opsFam(t.id).length}};
 const terminada=t=>{const a=avance(t);return a.n>0&&a.h>=a.n};
@@ -300,7 +310,7 @@ function xval(o,c){return(((D.notas||{})[o.id]||{}).x||{})[c]||''}
 const colsL=()=>Object.entries(D.cols||{}).map(([id,c])=>({id,n:c&&c.n||'',o:c&&c.o||0})).filter(c=>c.n).sort((a,b)=>a.o-b.o);
 function visibles(){let L=OPS.filter(o=>{if(S.soloSel&&!S.sel.has(o.id))return false;if(S.act&&!enFam(o,S.act))return false;if(!pasa(o))return false;
   if(S.q){const q=S.q.toLowerCase();if(!(o.nombre+' '+o.clave+' '+o.unidad+' '+o.rol+' '+o.cierre+' '+nota(o)).toLowerCase().includes(q))return false}return true});
- if(S.sort){const{k,d}=S.sort;const g=o=>k==='pasó'?evDe(o).length:k==='tareas'?Object.keys(tDe(o)).length:k==='nota'?nota(o):k.startsWith('x:')?xval(o,k.slice(2)):(o[k]||'');
+ if(S.sort){const{k,d}=S.sort;const g=o=>k==='hecho'?(S.act?(hechoEn(o,S.act)?1:0):avanceOp(o)):k==='pasó'?evDe(o).length:k==='tareas'?Object.keys(tDe(o)).length:k==='nota'?nota(o):k.startsWith('x:')?xval(o,k.slice(2)):(o[k]||'');
   L=[...L].sort((a,b)=>{const A=g(a),B=g(b);const r=typeof A==='number'?A-B:String(A).localeCompare(String(B),'es',{numeric:true});return d==='a'?r:-r})}
  return L}
 const GRUPOS=[['evento','📆 Lo que pasó'],['rol','📋 Rol de hoy'],['cierre','🏁 Cierra en'],['estatus','👤 Estatus'],['turno','🕒 Turno'],['tarea','🗂️ Tarea']];
@@ -313,8 +323,9 @@ function pintarFil(){const n=visibles().length,act0=Object.values(S.F).reduce((a
 function th(k,t,cl){const on=S.sort&&S.sort.k===k;return`<th class="${cl||''} ${on?'sorted':''}" data-s="${esc(k)}">${esc(t)}<span class="si">${on?(S.sort.d==='a'?'▲':'▼'):'⇅'}</span></th>`}
 function pintarTabla(){const L=visibles(),C=colsL();
  if(!OPS.length){$('tb').innerHTML=`<tbody><tr><td><div class="vacio2">${P?'No hay operadores en la base todavía. Sube DATOS OP en Archivos y días, o usa «📥 Pegar de Excel».':'Abre Planificación desde Kroma Ops (Pendientes y permisos › Planificación).'}</div></td></tr></tbody>`;$('selbar').classList.remove('v');return}
- $('tb').innerHTML=`<thead><tr><th style="width:34px"><input type="checkbox" class="cx" id="todos" aria-label="Seleccionar todos los que se ven" ${L.length&&L.every(o=>S.sel.has(o.id))?'checked':''}></th>${th('clave','Clave')}${th('nombre','Operador')}${th('unidad','Unidad')}${th('rol','Rol de hoy')}${th('cierre','Cierra en')}${th('turno','Turno')}${th('estatus','Estatus')}${P&&P.planEventos?th('pasó','Lo que pasó'):''}${th('tareas','Tareas')}${th('nota','Nota')}${C.map(c=>th('x:'+c.id,c.n,'extra')).join('')}<th class="add" id="addCol">＋ Columna</th></tr></thead><tbody>`+
- L.map(o=>{const T=tDe(o);return`<tr data-id="${esc(o.id)}" class="${S.sel.has(o.id)?'sel':''}"><td><input type="checkbox" class="cx" aria-label="Seleccionar" ${S.sel.has(o.id)?'checked':''}></td><td>${esc(o.clave)}</td><td><b>${esc(o.nombre)}</b>${o.pegado?' <small title="Agregado con Pegar de Excel" style="color:#8A939B">📥</small>':''}</td><td>${esc(o.unidad)||'—'}</td><td>${o.rol?esc(o.rol)+(o.vueltas>1?` <small style="color:#8A939B">(${o.vueltas})</small>`:''):'<span class="rol0">Sin rol</span>'}</td><td>${esc(o.cierre)||'—'}</td><td>${esc(o.turno)||'—'}</td><td>${(o.estatus||'Activo')==='Activo'?'Activo':`<span class="est">${esc(o.estatus)}</span>`}</td>${P&&P.planEventos?`<td>${evResumen(o)}</td>`:''}<td>${Object.entries(T).map(([a,h])=>{const t=act(a);return`<span class="pill ${h?'ok':''}" style="--c:${t.c}" title="${esc(t.padre?(act(t.padre)||{}).nom+' › '+t.nom:t.nom)}${h?' · hecho':''}">${t.padre?'↳':t.em} ${esc(t.nom.split(' ').slice(0,3).join(' '))}</span>`}).join('')||'<span style="color:#9AA3AB">—</span>'}</td><td class="ed" data-ed="nota" tabindex="0">${esc(nota(o))}</td>${C.map(c=>`<td class="ed" data-ed="x:${esc(c.id)}" tabindex="0">${esc(xval(o,c.id))}</td>`).join('')}<td></td></tr>`}).join('')+`</tbody>`;
+ const tA=S.act&&act(S.act);
+ $('tb').innerHTML=`<thead><tr><th style="width:34px" class="thsel" title="Seleccionar (para mandar a tareas). No es el «hecho»."><input type="checkbox" class="cx" id="todos" aria-label="Seleccionar todos los que se ven" ${L.length&&L.every(o=>S.sel.has(o.id))?'checked':''}></th>${tA?th('hecho','✅ Hecho','thhecho'):th('hecho','Avance','thhecho')}${th('clave','Clave')}${th('nombre','Operador')}${th('unidad','Unidad')}${th('rol','Rol de hoy')}${th('cierre','Cierra en')}${th('turno','Turno')}${th('estatus','Estatus')}${P&&P.planEventos?th('pasó','Lo que pasó'):''}${th('tareas','Tareas')}${th('nota','Nota')}${C.map(c=>th('x:'+c.id,c.n,'extra')).join('')}<th class="add" id="addCol">＋ Columna</th></tr></thead><tbody>`+
+ L.map(o=>{const T=tDe(o);return`<tr data-id="${esc(o.id)}" class="${S.sel.has(o.id)?'sel':''}"><td><input type="checkbox" class="cx" aria-label="Seleccionar" ${S.sel.has(o.id)?'checked':''}></td>${tA?(()=>{const x=tareaDe(o,tA.id),h=x&&!!T[x];return`<td class="tdh"><label class="hk ${h?'ok':''}" title="Hecho en «${esc((act(x)||tA).nom)}»"><input type="checkbox" data-hecho="${esc(x||'')}" ${h?'checked':''}> ${h?'Hecho':'Pendiente'}</label></td>`})():(()=>{const k=Object.keys(T),n=k.filter(x=>T[x]).length;return`<td class="tdh">${k.length?`<span class="av ${n===k.length?'ok':''}">${n}/${k.length}</span>`:'<span style="color:#9AA3AB">—</span>'}</td>`})()}<td>${esc(o.clave)}</td><td><b>${esc(o.nombre)}</b>${o.pegado?' <small title="Agregado con Pegar de Excel" style="color:#8A939B">📥</small>':''}</td><td>${esc(o.unidad)||'—'}</td><td>${o.rol?esc(o.rol)+(o.vueltas>1?` <small style="color:#8A939B">(${o.vueltas})</small>`:''):'<span class="rol0">Sin rol</span>'}</td><td>${esc(o.cierre)||'—'}</td><td>${esc(o.turno)||'—'}</td><td>${(o.estatus||'Activo')==='Activo'?'Activo':`<span class="est">${esc(o.estatus)}</span>`}</td>${P&&P.planEventos?`<td>${evResumen(o)}</td>`:''}<td>${Object.entries(T).map(([a,h])=>{const t=act(a);return`<span class="pill ${h?'ok':''}" style="--c:${t.c}" title="${esc(t.padre?(act(t.padre)||{}).nom+' › '+t.nom:t.nom)}${h?' · hecho':''}">${t.padre?'↳':t.em} ${esc(t.nom.split(' ').slice(0,3).join(' '))}</span>`}).join('')||'<span style="color:#9AA3AB">—</span>'}</td><td class="ed" data-ed="nota" tabindex="0">${esc(nota(o))}</td>${C.map(c=>`<td class="ed" data-ed="x:${esc(c.id)}" tabindex="0">${esc(xval(o,c.id))}</td>`).join('')}<td></td></tr>`}).join('')+`</tbody>`;
  const n=S.sel.size;$('nsel').textContent=n+(n===1?' seleccionado':' seleccionados');$('selbar').classList.toggle('v',n>0)}
 const pct=t=>{const a=avance(t);return a.n?a.h/a.n:0};
 const cmpT=(x,y)=>S.ordenAct==='nombre'?x.nom.localeCompare(y.nom,'es'):S.ordenAct==='avance'?pct(x)-pct(y):String(x.fec).localeCompare(String(y.fec));
@@ -324,7 +335,9 @@ function tarjeta(t){const a=avance(t),H=t.padre?[]:hijos(t.id),dir=ops(t.id).len
  return`<div class="act ${t.padre?'hija':''} ${S.act===t.id?'on':''}" style="--c:${t.c}" data-a="${esc(t.id)}"><div class="ed">${t.padre?'':`<button type="button" data-sub="${esc(t.id)}" title="Agregar sub-tarea (dividir esta tarea)" aria-label="Agregar sub-tarea">➕</button>`}<button type="button" data-edt="${esc(t.id)}" title="Editar tarea" aria-label="Editar tarea">✏️</button><button type="button" data-brt="${esc(t.id)}" title="Borrar tarea" aria-label="Borrar tarea">🗑️</button></div><div class="t">${t.padre?'↳ ':t.em+' '}${esc(t.nom)}<span class="n" title="Operadores">${a.ops}</span></div><small>${t.lug?'📍 '+esc(t.lug)+' · ':''}📅 ${t.ini&&t.ini!==t.fec?fmt(t.ini)+' → ':''}${fmt(t.fec)}${t.pend?' · cuenta como pendiente':''}${t.resp&&!t.padre?' · '+esc(t.resp):''}</small><div class="bar"><i style="width:${a.n?Math.round(a.h/a.n*100):0}%"></i></div><small>${a.h} de ${a.n} hechos${H.length?` · ${H.length} sub-tarea${H.length===1?'':'s'}${dir?` · ${dir} sin repartir`:''}`:''}${terminada(t)?' · ✅ terminada':''}</small></div>`}
 function pintarActs(){const L=actsOrden();const term=tareas().filter(t=>!t.padre&&terminada(t)).length;
  $('acts').innerHTML=L.map(t=>tarjeta(t)+hijos(t.id).sort(cmpT).map(tarjeta).join('')).join('')||`<div class="tip">${term?'Todas las tareas están terminadas. Palomea «Ver también las terminadas».':'Aún no hay tareas. Toca «＋ Nueva».'}</div>`}
-function pintarTablero(){const L=arbol();$('tab2').innerHTML=L.map(t=>{const O=ops(t.id),a=avance(t);return`<div class="col" style="--c:${t.c}"><h3>${t.padre?'↳ '+esc((act(t.padre)||{}).nom||'')+' › ':t.em+' '}${esc(t.nom)}</h3><small>${t.lug?'📍 '+esc(t.lug)+' · ':''}📅 ${fmt(t.fec)} · ${a.h}/${a.n} hechos${hijos(t.id).length?' · aquí solo los que no están en una sub-tarea':''}</small><div class="bar"><i style="width:${a.n?Math.round(a.h/a.n*100):0}%"></i></div>${O.map(o=>`<label class="op ${tDe(o)[t.id]?'ok':''}"><input type="checkbox" data-h="${esc(t.id)}|${esc(o.id)}" ${tDe(o)[t.id]?'checked':''}><span><b>${esc(o.nombre)}</b><br><small>${esc(o.clave)}${o.rol?' · '+esc(o.rol):' · sin rol'}</small></span></label>`).join('')||'<div class="tip">Sin operadores todavía.</div>'}</div>`}).join('')||'<div class="vacio2">Aún no hay tareas.</div>'}
+const ORDT={pend:'Pendientes primero',hechos:'Hechos primero',nombre:'Por nombre'};
+function pintarTablero(){const L=arbol();const oc=(x,y)=>S.ordT==='nombre'?x.nombre.localeCompare(y.nombre,'es'):0;
+ $('tab2').innerHTML=`<div class="ordt" style="grid-column:1/-1">Ordenar operadores: ${Object.entries(ORDT).map(([k,v])=>`<button type="button" class="ch ${(S.ordT||'pend')===k?'on':''}" data-ordt="${k}">${v}</button>`).join('')}</div>`+L.map(t=>{const O=ops(t.id).sort((x,y)=>{const hx=tDe(x)[t.id]?1:0,hy=tDe(y)[t.id]?1:0;return S.ordT==='nombre'?oc(x,y):S.ordT==='hechos'?(hy-hx)||x.nombre.localeCompare(y.nombre,'es'):(hx-hy)||x.nombre.localeCompare(y.nombre,'es')}),a=avance(t);return`<div class="col" style="--c:${t.c}"><h3>${t.padre?'↳ '+esc((act(t.padre)||{}).nom||'')+' › ':t.em+' '}${esc(t.nom)}</h3><small>${t.lug?'📍 '+esc(t.lug)+' · ':''}📅 ${fmt(t.fec)} · ${a.h}/${a.n} hechos${hijos(t.id).length?' · aquí solo los que no están en una sub-tarea':''}</small><div class="bar"><i style="width:${a.n?Math.round(a.h/a.n*100):0}%"></i></div>${O.map(o=>`<label class="op ${tDe(o)[t.id]?'ok':''}"><input type="checkbox" data-h="${esc(t.id)}|${esc(o.id)}" ${tDe(o)[t.id]?'checked':''}><span><b>${esc(o.nombre)}</b><br><small>${esc(o.clave)}${o.rol?' · '+esc(o.rol):' · sin rol'}</small></span></label>`).join('')||'<div class="tip">Sin operadores todavía.</div>'}</div>`}).join('')||'<div class="vacio2">Aún no hay tareas.</div>'}
 const HOY=()=>hoyIso();
 const enDia=(t,f)=>f>=(t.ini||t.fec)&&f<=t.fec;
 const nomT=t=>(t.padre?'↳ ':t.em+' ')+t.nom;
@@ -359,11 +372,14 @@ $('tb').addEventListener('click',e=>{
  const h=e.target.closest('th[data-s]');if(h){const k=h.dataset.s;S.sort=!S.sort||S.sort.k!==k?{k,d:'a'}:S.sort.d==='a'?{k,d:'d'}:null;pintarTabla();return}
  if(e.target.closest('#addCol')){$('cNom').value='';abrir('ovCol');setTimeout(()=>$('cNom').focus(),50);return}
  if(e.target.id==='todos'){const L=visibles();const on=e.target.checked;L.forEach(o=>on?S.sel.add(o.id):S.sel.delete(o.id));pasos(1);pintarTabla();return}
+ if(e.target.closest('.tdh'))return; // 6.1.6: la columna Hecho no selecciona la fila
  const tr=e.target.closest('tr[data-id]');if(!tr||e.target.closest('.ed'))return;
  const L=visibles().map(o=>o.id),id=tr.dataset.id;
  if(e.shiftKey&&S.last){const a=L.indexOf(S.last),b=L.indexOf(id);if(a>=0&&b>=0)L.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>S.sel.add(x))}
  else S.sel.has(id)?S.sel.delete(id):S.sel.add(id);
  S.last=id;pasos(1);pintarTabla()});
+$('tb').addEventListener('change',e=>{const c=e.target.closest('input[data-hecho]');if(!c)return;const tr=c.closest('tr[data-id]');const t=c.dataset.hecho;if(!tr||!t)return;
+ poner('asig/'+tr.dataset.id+'/'+t,{h:c.checked,ts:Date.now()});sincPend(t);pintarActs();const l=c.closest('.hk');if(l){l.classList.toggle('ok',c.checked);l.lastChild.textContent=c.checked?' Hecho':' Pendiente'}if(c.checked)toast('✔ Hecho en «'+(act(t)||{}).nom+'»')});
 $('tb').addEventListener('dblclick',e=>{const td=e.target.closest('.ed');if(!td)return;td.contentEditable='true';td.focus();try{const r=document.createRange();r.selectNodeContents(td);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(x){}});
 $('tb').addEventListener('keydown',e=>{const td=e.target.closest('.ed');if(!td)return;if(e.key==='Enter'){e.preventDefault();if(td.contentEditable==='true')td.blur();else td.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))}if(e.key==='Escape'&&td.contentEditable==='true'){td.dataset.cancel='1';td.blur()}});
 $('tb').addEventListener('focusout',e=>{const td=e.target.closest('.ed');if(!td||td.contentEditable!=='true')return;td.contentEditable='false';if(td.dataset.cancel){delete td.dataset.cancel;pintarTabla();return}
@@ -374,7 +390,7 @@ $('acts').addEventListener('click',e=>{
  const ed=e.target.closest('[data-edt]');if(ed){abrirNueva(ed.dataset.edt);return}
  const br=e.target.closest('[data-brt]');if(br){const t=act(br.dataset.brt);if(!t)return;const H=hijos(t.id);if(br.dataset.seguro!=='1'){br.dataset.seguro='1';br.textContent=H.length?`¿Seguro? (y sus ${H.length} sub-tareas)`:'¿Seguro?';setTimeout(()=>{br.dataset.seguro='';br.textContent='🗑️'},3000);return}
   [t,...H].forEach(x=>{poner('tareas/'+x.id+'/borrada',true);poner('tareas/'+x.id+'/borradaTs',Date.now());sincPend(x.id)});if(S.act===t.id)S.act=null;S.F.tarea.delete(t.id);todo();toast('Tarea borrada: '+t.nom);return}
- const a=e.target.closest('[data-a]');if(!a)return;S.act=S.act===a.dataset.a?null:a.dataset.a;if(S.sel.size){S.soloSel=false;toast(`Sigues con ${S.sel.size} seleccionado${S.sel.size===1?'':'s'}: «➡️ Mandar a tareas» para agregarlos aquí.`,3500)}if(S.vista!=='tabla')verVista('tabla');pasos(3);todo()});
+ const a=e.target.closest('[data-a]');if(!a)return;S.act=S.act===a.dataset.a?null:a.dataset.a;S.sel.clear();S.soloSel=false;if(S.vista!=='tabla')verVista('tabla');pasos(3);todo()});
 $('ordAct').onchange=e=>{S.ordenAct=e.target.value;todo()};
 $('verTerm').onchange=e=>{S.verTerm=e.target.checked;todo()};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)verVista(b.dataset.v)});
@@ -382,6 +398,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b
  const dc=e.target.closest('[data-dia]');if(dc&&!e.target.closest('[data-va]')){S.dia=dc.dataset.dia;pintarCal();return}
  const m=e.target.closest('[data-mes]');if(m){const d=+m.dataset.mes;if(!d){S.mes=null;S.dia=HOY()}else{const[y,mm]=(S.mes||HOY().slice(0,7)).split('-').map(Number);const n=new Date(y,mm-1+d,1);S.mes=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')}pintarCal();return}
  const b=e.target.closest('[data-va]');if(!b)return;S.act=b.dataset.va;S.sel.clear();verVista('tabla');toast('Mostrando a los operadores de «'+(act(S.act)||{}).nom+'»')}));
+$('tab2').addEventListener('click',e=>{const b=e.target.closest('[data-ordt]');if(!b)return;S.ordT=b.dataset.ordt;pintarTablero()});
 $('tab2').addEventListener('change',e=>{const c=e.target.closest('[data-h]');if(!c)return;const[t,id]=c.dataset.h.split('|');poner('asig/'+id+'/'+t,{h:c.checked,ts:Date.now()});sincPend(t);todo();if(c.checked)toast('✔ Hecho')});
 $('limpiar').onclick=()=>{S.sel.clear();S.soloSel=false;todo()};
 $('quitar').onclick=()=>{if(!S.act){toast('Primero toca una tarea a la izquierda: se quitan de esa tarea.');return}let n=0;S.sel.forEach(id=>{const T=tDe({id});let q=false;familia(S.act).forEach(x=>{if(x in T){poner('asig/'+id+'/'+x,{h:false,q:1,ts:Date.now()});q=true}});if(q)n++});familia(S.act).forEach(sincPend);S.sel.clear();todo();toast(n+' quitado(s) de la tarea')};
@@ -467,7 +484,7 @@ $('impNueva').onclick=()=>{if($('impOk').disabled){toast('Pega algo primero');re
 // ---------- estado del guardado y respaldos ----------
 function abrirDiag(){const nT=Object.values(D.tareas||{}).filter(t=>t&&!t.borrada).length,nC=Object.keys(COLA).length;
  const fila=(a,b)=>`<div><b>${a}</b><span>${b}</span></div>`;
- $('dgBox').innerHTML=fila('Versión del módulo','6.1.5')+fila('Conectado a Kroma Ops',P?'✅ sí':'❌ no (ábrelo desde la app)')+fila('Nube',!REF?'— no disponible (sin sesión o sin internet)':DIAG.lee===false?'❌ no deja leer · falta pegar las reglas de Firebase':DIAG.lee?'✅ lee bien':'⏳ esperando…')+
+ $('dgBox').innerHTML=fila('Versión del módulo','6.1.6')+fila('Conectado a Kroma Ops',P?'✅ sí':'❌ no (ábrelo desde la app)')+fila('Nube',!REF?'— no disponible (sin sesión o sin internet)':DIAG.lee===false?'❌ no deja leer · falta pegar las reglas de Firebase':DIAG.lee?'✅ lee bien':'⏳ esperando…')+
   fila('Subir a la nube',nubeOk===false?'❌ no acepta · falta pegar las reglas de Firebase':nubeOk?'✅ acepta':'⏳ esperando…')+fila('Tareas en este equipo',nT)+fila('Operadores asignados (equipo)',Object.values(D.asig||{}).reduce((a,m)=>a+Object.values(m||{}).filter(x=>x&&!x.q).length,0))+fila('Tareas en la nube',DIAG.nubeTareas==null?'—':DIAG.nubeTareas)+fila('Cambios esperando subir',nC)+(DIAG.err?fila('Detalle',esc(DIAG.err)):'');
  let L=[];try{L=JSON.parse(localStorage.getItem(RESP_K)||'[]')}catch(e){}
  $('rsBox').innerHTML=L.map((r,i)=>`<div class="rs"><div style="flex:1"><b>${new Date(r.ts).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b><br><small>${r.nT} tarea${r.nT===1?'':'s'} · ${r.nA} asignaciones${r.motivo?' · '+esc(r.motivo):''}</small></div><button class="b" type="button" data-rs="${i}">Regresar a este</button></div>`).join('')||'<div class="tip">Todavía no hay respaldos.</div>';
