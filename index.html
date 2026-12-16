@@ -3916,6 +3916,11 @@ body.s53-en-rev #s52Horas { display: none !important; }
   .s56-otros td:last-child { text-align: right; font-weight: 800; color: #64748B; }
   .s56-frase { background: #EEF2FB; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; color: #1D3F94; font-weight: 600; }
   @media (max-width: 560px) { .s56-causa summary { grid-template-columns: 1fr auto; } .s56-causa summary .s56-tag { grid-column: 1 / -1; justify-self: start; } }
+
+/* 6.1.2: día elegido y «Hoy» en el calendario de Pendientes */
+#pdPanel .ncal-bg.sel{box-shadow:inset 0 0 0 2px #3F5A6E;background:rgba(63,90,110,.07)}
+@keyframes pdFlash{0%,100%{box-shadow:inset 0 0 0 0 rgba(176,138,58,0)}30%,70%{box-shadow:inset 0 0 0 4px rgba(176,138,58,.9)}}
+#pdPanel .pd-flash{animation:pdFlash 1.2s ease 2}
 </style>
 </head>
 <body data-vista="activas">
@@ -9991,7 +9996,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "6.1.1 · Planificación: no se pierde nada si la nube rechaza + sub-tareas";
+const STU_VERSION = "6.1.3 · Planificación: lo que pasó en la semana, animación, pantalla completa y guardado a prueba de pérdidas";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10416,7 +10421,7 @@ function renderFlota() {
     if (flotaTab === "turno") {
         const l = document.getElementById("list");
         if (l.querySelector("#flTurno")) return;
-        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.1.1&en=flota"></iframe></div>`;
+        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.1.3&en=flota"></iframe></div>`;
         try { stuTurnosSinVer().forEach(t => stuTurnoEnterado(t.id)); } catch (e) {}
         flTurnoAjustar(); setTimeout(flTurnoAjustar, 300);
         return;
@@ -18892,6 +18897,32 @@ window.STU_PUENTE.planPendiente = function (t, total, hechos) {
         pdGuardar(p);
     } catch (e) { console.error("6.1 planPendiente", e); }
 };
+// 6.1.3: «Lo que pasó» en Planificación. Junta (solo lectura) lo ya capturado entre dos fechas:
+// permisos por rango (incapacidad, vacaciones, permiso…), estados de un día (falta…) y el motivo de «Hacer un cambio».
+window.STU_PUENTE.planEventos = function (desde, hasta) {
+    const out = [], en = f => f && f >= desde && f <= hasta;
+    const tipo = t => { const x = String(t || "").toLowerCase(); return /incap/.test(x) ? "Incapacidad" : /falt/.test(x) ? "Falta" : /vacac/.test(x) ? "Vacaciones" : /retard/.test(x) ? "Retardo" : /siniest|percance|choque|golpe|accident/.test(x) ? "Siniestro" : /permis/.test(x) ? "Permiso" : /pr[eé]stamo|turismo/.test(x) ? "Préstamo" : /suspen/.test(x) ? "Suspensión" : /capacit/.test(x) ? "Capacitación" : ""; };
+    const masUno = f => { const d = new Date(f + "T12:00:00"); d.setDate(d.getDate() + 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+    const nom = k => { const v = (store.operadoresDB || {})[k]; return v || String(k || "").replace(/_/g, " "); };
+    try {
+        Object.keys(store.estadosRango || {}).forEach(k => Object.values(store.estadosRango[k] || {}).forEach(x => {
+            if (!x || x.anulado || !x.desde) return; const t = tipo(x.estado); if (!t) return;
+            let f = x.desde < desde ? desde : x.desde, n = 0; const fin = (x.hasta || x.desde) > hasta ? hasta : (x.hasta || x.desde);
+            while (f <= fin && n++ < 62) { out.push({ nombre: nom(k), tipo: t, fecha: f, fuente: "Permisos", det: x.nota || x.estado }); f = masUno(f); }
+        }));
+    } catch (e) { console.error("6.1.3 eventos rango", e); }
+    try {
+        const isoDe = {}; Object.keys(store.days || {}).forEach(d => { isoDe[fbKey(d)] = stuIsoDia(d); isoDe[d] = stuIsoDia(d); });
+        Object.keys(store.estadosDia || {}).forEach(dk => { const f = isoDe[dk]; if (!en(f)) return; Object.keys(store.estadosDia[dk] || {}).forEach(k => { const t = tipo(store.estadosDia[dk][k]); if (t) out.push({ nombre: nom(k), tipo: t, fecha: f, fuente: "Estado del día", det: store.estadosDia[dk][k] }); }); });
+    } catch (e) { console.error("6.1.3 eventos día", e); }
+    try {
+        getGlobalHistory().forEach(h => {
+            if (!h || h.deshecho || h.type === "Extra") return; const t = tipo(h.reason); if (!t) return; const f = stuIsoDia(h.day); if (!en(f)) return;
+            const n = nombreOperadorAviso(h.oldOp); if (n) out.push({ nombre: n, tipo: t, fecha: f, fuente: "Hacer un cambio", det: h.reason });
+        });
+    } catch (e) { console.error("6.1.3 eventos historial", e); }
+    return out;
+};
 window.STU_PUENTE.planResponsables = function () { try { return pdResponsables(); } catch (e) { return ["Supervisión", "Torre de Control", "Despacho", "Jefatura"]; } };
 window.STU_PUENTE.planNube = function () { try { return stuNubeLista() ? firebase.database().ref("operaciones_v6_planificacion") : null; } catch (e) { return null; } };
 
@@ -18962,7 +18993,7 @@ function stuAbrirModulo(clave) {
     caja.dataset.mod = clave; // 6.1
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.1.1"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.1.3"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -19690,7 +19721,7 @@ function pdVistaCalendario(caja) {
         <button type="button" class="pdp-flecha" onclick="pdMesMover(-1)" aria-label="Mes anterior">‹</button>
         <h3>${PDP_MESES[m - 1]} ${y}</h3>
         <button type="button" class="pdp-flecha" onclick="pdMesMover(1)" aria-label="Mes siguiente">›</button>
-        <button type="button" class="pdp-hoybtn" onclick="pdMes=pdHoy().slice(0,7);pdDiaSel=pdHoy();pdPintarLista()">Hoy</button>
+        <button type="button" class="pdp-hoybtn" onclick="pdIrHoy()">Hoy</button>
         ${vencidos ? `<button type="button" class="pdp-aviso" onclick="pdAtajo('v')">${vencidos} pendiente${vencidos === 1 ? "" : "s"} vencido${vencidos === 1 ? "" : "s"} · ver</button>` : ""}
       </div>
       <div class="pdp-mes">
@@ -19701,6 +19732,11 @@ function pdVistaCalendario(caja) {
         <div class="pdp-diasel-cab"><b>${escHtml(pdFechaTxt(sel))}</b><span>${escHtml(pdCorto(sel))}</span>${stuPuede("corregir") ? `<button type="button" class="pdp-link" onclick="pdRapidoFecha('${sel}')">+ Anotar para este día</button>` : ""}</div>
         ${lSel.length ? lSel.sort(pdOrdenRegs).map(pdFila).join("") : `<div class="pdp-vacio">Nada para este día.</div>`}
       </div>`;
+}
+// 6.1.2: «Hoy» ahora se nota: va al mes, elige el día de hoy, lo lleva a la vista y parpadea
+function pdIrHoy() {
+    pdMes = pdHoy().slice(0, 7); pdDiaSel = pdHoy(); pdPintarLista();
+    setTimeout(() => { try { const el = document.querySelector('#pdPanel .ncal-bg.hoy') || document.querySelector('#pdPanel .pdp-celda.hoy'); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.remove("pd-flash"); void el.offsetWidth; el.classList.add("pd-flash"); } } catch (e) {} }, 60);
 }
 function pdCalTocar(iso) {
     pdDiaSel = iso;
@@ -20042,7 +20078,7 @@ function pdVistaCalPC(caja) {
         let celdas = "", fondo = "";
         for (let d = 0; d < 7; d++) {
             const iso = pdSumarDias(s0, d), dd = pdIsoADate(iso), fuera = dd.getMonth() !== m - 1;
-            fondo += `<div class="ncal-bg${fuera ? " fuera" : ""}${iso === hoy ? " hoy" : ""}${dd.getDay() === 0 || dd.getDay() === 6 ? " fin" : ""}" onclick="pdCalTocar('${iso}')"></div>`;
+            fondo += `<div class="ncal-bg${fuera ? " fuera" : ""}${iso === hoy ? " hoy" : ""}${iso === pdDiaSel ? " sel" : ""}${dd.getDay() === 0 || dd.getDay() === 6 ? " fin" : ""}" data-iso="${iso}" onclick="pdCalTocar('${iso}')"></div>`; // 6.1.2: el día elegido se marca
             celdas += `<div class="ncal-num${iso === hoy ? " hoy" : ""}${fuera ? " fuera" : ""}" style="grid-column:${d + 1}"><b>${dd.getDate()}</b>${dd.getDate() === 1 ? `<small>${PDP_MESES[dd.getMonth()].slice(0, 3).toLowerCase()}</small>` : ""}</div>`;
         }
         const tarjetas = items.map(o => {
@@ -20063,7 +20099,7 @@ function pdVistaCalPC(caja) {
         <h3>${PDP_MESES[m - 1]} ${y}</h3>
         <span class="ntl-sp"></span>
         <button type="button" class="pdp-flecha" onclick="pdMesMover(-1)" aria-label="Mes anterior">‹</button>
-        <button type="button" class="pdp-hoybtn" onclick="pdMes=pdHoy().slice(0,7);pdDiaSel=pdHoy();pdPintarLista()">Hoy</button>
+        <button type="button" class="pdp-hoybtn" onclick="pdIrHoy()">Hoy</button>
         <button type="button" class="pdp-flecha" onclick="pdMesMover(1)" aria-label="Mes siguiente">›</button>
         ${ed ? `<button type="button" class="ntl-nuevo" onclick="pdPermisoEditar('', '')">+ Permiso o préstamo</button>` : ""}
       </div>
