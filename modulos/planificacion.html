@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planificación de operadores · Kroma Ops</title>
-<!-- 6.1.4: Pegar o subir de Excel selecciona a los que ya están (pueden tener varias tareas) y agrega los nuevos; usa todo el ancho.
+<!-- 6.1.5: tarea nueva lleva a los seleccionados (los pegados ya no se pierden); «Crear tarea nueva con ellos» al pegar.
+     6.1.4: Pegar o subir de Excel selecciona a los que ya están (pueden tener varias tareas) y agrega los nuevos; usa todo el ancho.
      6.1.3: transición al entrar (escena PLAN, lente como Reportes) y franja de encabezado.
      6.1.3: «📆 Lo que pasó»: junta lo capturado en la semana (incapacidad, faltas, siniestros…) para filtrar y hacer tareas.
      6.1.2: juntar nube+equipo sin perder nada, respaldos, «Estado del guardado», calendario con día elegido y «Hoy».
@@ -63,6 +64,7 @@ body.conFranja .top h1,body.conFranja .top>div:first-child>p{display:none}main>.
 .pasoX{border:0;background:none;color:var(--soft);font-size:12px;cursor:pointer;align-self:center;white-space:nowrap}
 .impRes{margin-top:10px}.impSum{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.impSum .k{border-radius:8px;padding:3px 9px;font-size:12.5px;font-weight:700}.k.ya{background:#DDEDD8;color:#2F5F28}.k.nu{background:#DCEBF7;color:#1F4E79}.k.va{background:#FFF1CC;color:#7A5A00}.k.sn{background:#F6DADA;color:#8E2424}
 .impLis{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px}.ir{display:flex;gap:8px;align-items:center;padding:5px 9px;border-bottom:1px solid #EEECE6;font-size:13px}.ir small{color:var(--soft)}.ir select{margin-left:auto;width:auto;padding:3px 6px;font-size:12.5px}
+.nsel{display:flex!important;gap:8px;align-items:center;margin-top:8px;background:#FFF7E3;border:1px solid #F1D88A;border-radius:10px;padding:8px 10px;color:#5C4510!important;font-weight:700!important}.nsel[hidden]{display:none!important}
 .fbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fbar .res{font-size:13px;color:var(--soft);margin:0 4px}
 .fpanel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}
 .fg{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:4px 0;border-bottom:1px dashed #EEECE6}.fg:last-of-type{border-bottom:0}.ft{font-size:12.5px;font-weight:700;color:var(--soft);width:96px;flex:none}
@@ -148,6 +150,7 @@ td.ed{cursor:text;min-width:90px}td.ed[contenteditable=true]{outline:2px solid v
  <label for="nPadre">¿Es parte de otra tarea? (sub-tarea)</label><select id="nPadre"></select>
  <label for="nResp">Responsable</label><select id="nResp"></select>
  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:500"><input type="checkbox" id="nPend" checked style="width:18px"> Que cuente como pendiente (sale en el calendario de Pendientes)</label>
+ <label id="nSelL" class="nsel" hidden><input type="checkbox" id="nSel" checked> <span id="nSelT"></span></label>
  <div class="tip" id="nErr" style="color:#A83A3A"></div>
  <div style="display:flex;gap:8px;margin-top:12px"><button class="b pri" id="nOk" type="button" style="flex:1">Crear tarea</button><button class="b" type="button" data-cerrar>Cancelar</button></div></div></div>
 <div class="ov" id="ovAsig"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="aTit"><h3 id="aTit">Mandar a tareas</h3><p class="tip" style="margin-top:-4px">Palomea una o varias tareas.</p><div class="lista" id="aLista"></div><button class="b" id="aNueva" type="button" style="width:100%;margin-top:4px">＋ Crear una tarea nueva</button><div style="display:flex;gap:8px;margin-top:10px"><button class="b oro" id="aOk" type="button" style="flex:1">Palomea una o varias tareas</button><button class="b" type="button" data-cerrar>Cancelar</button></div></div></div>
@@ -157,6 +160,7 @@ td.ed{cursor:text;min-width:90px}td.ed[contenteditable=true]{outline:2px solid v
  <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label class="b" style="cursor:pointer">📎 Subir archivo (.xlsx o .csv)<input type="file" id="impArch" accept=".xlsx,.xls,.csv,.txt" hidden></label><span class="tip" id="impArchN" style="margin:0"></span></div>
  <div id="impRes" class="impRes"></div>
  <label style="margin-top:10px">¿Mandarlos de una vez a tareas? (opcional, puedes palomear varias)</label><div class="lista" id="impTar" style="max-height:170px"></div>
+ <button class="b" id="impNueva" type="button" style="width:100%;margin-top:4px">＋ Crear una tarea nueva con ellos</button>
  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="b oro" id="impOk" type="button" style="flex:1" disabled>Pega algo primero</button><button class="b" type="button" data-cerrar>Cancelar</button></div></div></div>
 <div class="ov" id="ovCol"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="cTit"><h3 id="cTit">＋ Columna nueva</h3><label for="cNom">Nombre de la columna</label><input id="cNom" placeholder="Ej. Talla de uniforme"><div style="display:flex;gap:8px;margin-top:12px"><button class="b pri" id="cOk" type="button" style="flex:1">Agregar</button><button class="b" type="button" data-cerrar>Cancelar</button></div></div></div>
 <div class="ov" id="ovDiag"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="dTit"><h3 id="dTit">🔍 Estado del guardado</h3><div class="dg" id="dgBox"></div>
@@ -176,7 +180,7 @@ let D={tareas:{},asig:{},notas:{},cols:{},extra:{}};
 try{ const c=JSON.parse(localStorage.getItem(CACHE)||'null'); if(c&&typeof c==='object') D=Object.assign(D,c); }catch(e){}
 let OPS=[];
 const S={periodo:'semana',dia:null,F:{evento:new Set(),rol:new Set(),cierre:new Set(),estatus:new Set(),turno:new Set(),tarea:new Set()},abiertoF:false,ordenAct:'fecha',verTerm:false,act:null,q:'',sel:new Set(),last:null,sort:null,vista:'tabla',tipo:0,editar:null,mes:null};
-const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('v');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('v'),2400)};
+const toast=(t,ms)=>{const e=$('toast');e.textContent=t;e.classList.add('v');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('v'),ms||2400)};
 const hoyIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const masD=(f,n)=>{const d=new Date(f+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmt=f=>{try{return new Date(f+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})}catch(e){return f}};
@@ -370,7 +374,7 @@ $('acts').addEventListener('click',e=>{
  const ed=e.target.closest('[data-edt]');if(ed){abrirNueva(ed.dataset.edt);return}
  const br=e.target.closest('[data-brt]');if(br){const t=act(br.dataset.brt);if(!t)return;const H=hijos(t.id);if(br.dataset.seguro!=='1'){br.dataset.seguro='1';br.textContent=H.length?`¿Seguro? (y sus ${H.length} sub-tareas)`:'¿Seguro?';setTimeout(()=>{br.dataset.seguro='';br.textContent='🗑️'},3000);return}
   [t,...H].forEach(x=>{poner('tareas/'+x.id+'/borrada',true);poner('tareas/'+x.id+'/borradaTs',Date.now());sincPend(x.id)});if(S.act===t.id)S.act=null;S.F.tarea.delete(t.id);todo();toast('Tarea borrada: '+t.nom);return}
- const a=e.target.closest('[data-a]');if(!a)return;S.act=S.act===a.dataset.a?null:a.dataset.a;S.sel.clear();if(S.vista!=='tabla')verVista('tabla');pasos(3);todo()});
+ const a=e.target.closest('[data-a]');if(!a)return;S.act=S.act===a.dataset.a?null:a.dataset.a;if(S.sel.size){S.soloSel=false;toast(`Sigues con ${S.sel.size} seleccionado${S.sel.size===1?'':'s'}: «➡️ Mandar a tareas» para agregarlos aquí.`,3500)}if(S.vista!=='tabla')verVista('tabla');pasos(3);todo()});
 $('ordAct').onchange=e=>{S.ordenAct=e.target.value;todo()};
 $('verTerm').onchange=e=>{S.verTerm=e.target.checked;todo()};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)verVista(b.dataset.v)});
@@ -387,7 +391,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrar()});
 const MARC=new Set();
 function listaAsig(){$('aTit').textContent=`Mandar ${S.sel.size} operador${S.sel.size===1?'':'es'} a…`;pintarAsig()}
 function pintarAsig(){const L=arbol(true);$('aLista').innerHTML=L.map(t=>`<label class="opc ${t.padre?'hija':''}" style="--c:${t.c}"><input type="checkbox" data-asig="${esc(t.id)}" ${MARC.has(t.id)?'checked':''}><span>${esc(nomT(t))}</span><span class="sp"></span><small style="color:#6B7680">📅 ${fmt(t.fec)}</small></label>`).join('')||'<div class="tip">No hay tareas: crea una.</div>';$('aOk').textContent=MARC.size?`➡️ Mandar a ${MARC.size} tarea${MARC.size>1?'s':''}`:'Palomea una o varias tareas';$('aOk').disabled=!MARC.size}
-function asignar(ids){S.soloSel=false;const L=[...S.sel];let mov=0;ids.forEach(t=>{const x=act(t);L.forEach(id=>{const T=tDe({id});if(!(t in T))poner('asig/'+id+'/'+t,{h:false,ts:Date.now()});
+function asignar(ids){S.soloSel=false;if(ids.length===1)S.act=ids[0];const L=[...S.sel];let mov=0;ids.forEach(t=>{const x=act(t);L.forEach(id=>{const T=tDe({id});if(!(t in T))poner('asig/'+id+'/'+t,{h:false,ts:Date.now()});
   if(x&&x.padre&&(x.padre in T)&&!T[x.padre]){poner('asig/'+id+'/'+x.padre,{h:false,q:1,ts:Date.now()});mov++}})}); // repartir: pasa de la principal a la sub-tarea
  ids.forEach(sincPend);if(mov)setTimeout(()=>toast(`${mov} pasaron de la tarea principal a su sub-tarea`),2500);S.sel.clear();cerrar();pasos(2);todo();
  L.forEach(id=>{const tr=document.querySelector(`tr[data-id="${CSS.escape(id)}"]`);if(tr)tr.classList.add('flash')});toast(`➡️ ${L.length} operador${L.length===1?'':'es'} en ${ids.length>1?ids.length+' tareas':'«'+act(ids[0]).nom+'»'}`)}
@@ -397,6 +401,8 @@ $('aOk').onclick=()=>{if(MARC.size)asignar([...MARC])};
 let trasCrear=false;
 $('aNueva').onclick=()=>{trasCrear=true;cerrar();abrirNueva()};
 function abrirNueva(idEditar,padre){S.editar=idEditar||null;const t=idEditar?act(idEditar):null;const pa=padre?act(padre):null;
+ // 6.1.5: si hay operadores seleccionados (por ejemplo, recién pegados), la tarea nueva los lleva de una vez
+ const nS=t?0:S.sel.size;$('nSelL').hidden=!nS||trasCrear;$('nSel').checked=true;$('nSelT').textContent=`Agregar a esta tarea los ${nS} operador${nS===1?'':'es'} seleccionado${nS===1?'':'s'}`;
  $('nTit').textContent=t?'✏️ Editar tarea':'＋ Nueva tarea';$('nOk').textContent=t?'Guardar cambios':'Crear tarea';$('nErr').textContent='';
  if(t){const i=TIPOS.findIndex(x=>x[0]===t.em);S.tipo=i<0?TIPOS.length-1:i}
  $('tipos').innerHTML=TIPOS.map((x,i)=>`<button type="button" data-t="${i}" class="${S.tipo===i?'on':''}">${x[0]} ${x[1]}</button>`).join('');
@@ -413,7 +419,9 @@ $('nOk').onclick=()=>{const nom=$('nNom').value.trim().slice(0,80),fec=$('nFec')
  if(!nom){$('nErr').textContent='Ponle nombre a la tarea.';$('nNom').focus();return}if(!fec){$('nErr').textContent='Ponle fecha límite.';$('nFec').focus();return}if(ini>fec)ini=fec;
  const padre=$('nPadre').value||null;const datos={em:TIPOS[S.tipo][0],nom,lug:$('nLug').value.trim().slice(0,60),ini,fec,pend:$('nPend').checked,resp:$('nResp').value,padre};
  if(S.editar){const t=D.tareas[S.editar];const viejo=t.padre;poner('tareas/'+S.editar,Object.assign({},t,datos,{editadoTs:Date.now()}));sincPend(S.editar);if(viejo&&viejo!==padre)sincPend(viejo);cerrar();todo();toast('Tarea actualizada');return}
- const id=uid('t');const pa=padre&&act(padre);poner('tareas/'+id,Object.assign(datos,{c:pa?pa.c:COL[Object.keys(D.tareas||{}).length%COL.length],ts:Date.now(),por:(P&&P.quien?P.quien():'')}));sincPend(id);cerrar();todo();toast('Tarea creada: '+nom);
+ const id=uid('t');const pa=padre&&act(padre);poner('tareas/'+id,Object.assign(datos,{c:pa?pa.c:COL[Object.keys(D.tareas||{}).length%COL.length],ts:Date.now(),por:(P&&P.quien?P.quien():'')}));sincPend(id);cerrar();
+ if(!trasCrear&&S.sel.size&&!$('nSelL').hidden&&$('nSel').checked){asignar([id]);S.act=id;todo();toast(`Tarea creada con ${ops(id).length} operador${ops(id).length===1?'':'es'}: ${nom}`);return}
+ todo();toast('Tarea creada: '+nom);
  if(trasCrear&&S.sel.size){MARC.clear();MARC.add(id);listaAsig();abrir('ovAsig')}};
 $('cOk').onclick=()=>{const n=$('cNom').value.trim().slice(0,40);if(!n)return;if(colsL().some(c=>c.n.toLowerCase()===n.toLowerCase())){toast('Esa columna ya existe');return}poner('cols/'+uid('c'),{n,o:Date.now()});cerrar();pintarTabla();toast('Columna agregada: doble clic en la celda para escribir')};
 $('imp').onclick=()=>{$('impTxt').value='';$('impArchN').textContent='';IMP.filas=[];IMP.tar.clear();pintarImp();pintarImpTar();abrir('ovImp');setTimeout(()=>$('impTxt').focus(),50)};
@@ -449,16 +457,18 @@ $('impArch').addEventListener('change',e=>{const f=e.target.files&&e.target.file
  else conXLSX(X=>{if(!X){$('impArchN').textContent='Sin internet para leer Excel: abre el archivo, copia las celdas y pégalas arriba.';return}
   rd.onload=()=>{try{const wb=X.read(rd.result,{type:'array'});const filas=[];wb.SheetNames.forEach(n=>X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false}).forEach(r=>filas.push(r)));analizar('',filas);$('impArchN').textContent='📄 '+f.name+' · '+filas.length+' renglones leídos'}catch(er){$('impArchN').textContent='No pude leer ese archivo.'}};rd.readAsArrayBuffer(f)});
  e.target.value=''});
-$('impOk').onclick=()=>{const R=IMP.filas;let nu=0;const sel=[];
+function impAplicar(){const R=IMP.filas;let nu=0;const sel=[];
  R.forEach(r=>{if((r.estado==='ya'||r.estado==='elegido')&&r.o)sel.push(r.o.id);
   else if(r.estado==='nuevo'&&r.nombre){const k=(r.clave||('P'+Date.now().toString(36)+Math.random().toString(36).slice(2,5))).replace(/[.#$\[\]\/]/g,'').slice(0,20);poner('extra/'+k,{nombre:r.nombre.toUpperCase().slice(0,80),unidad:(r.unidad||'').slice(0,10),rol:(r.rol||'').slice(0,60),ts:Date.now()});sel.push(k);nu++}});
  cargarOps();S.sel=new Set(sel.filter(id=>OPS.some(o=>o.id===id)));S.act=null;Object.values(S.F).forEach(v=>v.clear());S.q='';S.soloSel=true;
- const tar=[...IMP.tar];cerrar();if(tar.length&&S.sel.size){asignar(tar)}else{todo();toast(`✅ ${S.sel.size} seleccionado${S.sel.size===1?'':'s'}${nu?' · '+nu+' nuevo(s) agregado(s)':''}. Ahora «➡️ Mandar a tareas».`)}};
+ return nu}
+$('impOk').onclick=()=>{const nu=impAplicar();const tar=[...IMP.tar];cerrar();if(tar.length&&S.sel.size){asignar(tar)}else{todo();toast(`✅ ${S.sel.size} seleccionado${S.sel.size===1?'':'s'}${nu?' · '+nu+' nuevo(s) agregado(s)':''}. Ahora «➡️ Mandar a tareas» o «＋ Nueva».`,4000)}};
+$('impNueva').onclick=()=>{if($('impOk').disabled){toast('Pega algo primero');return}impAplicar();const tar=[...IMP.tar];cerrar();if(tar.length&&S.sel.size)asignar(tar);todo();trasCrear=false;abrirNueva()};
 // ---------- estado del guardado y respaldos ----------
 function abrirDiag(){const nT=Object.values(D.tareas||{}).filter(t=>t&&!t.borrada).length,nC=Object.keys(COLA).length;
  const fila=(a,b)=>`<div><b>${a}</b><span>${b}</span></div>`;
- $('dgBox').innerHTML=fila('Versión del módulo','6.1.4')+fila('Conectado a Kroma Ops',P?'✅ sí':'❌ no (ábrelo desde la app)')+fila('Nube',!REF?'— no disponible (sin sesión o sin internet)':DIAG.lee===false?'❌ no deja leer · falta pegar las reglas de Firebase':DIAG.lee?'✅ lee bien':'⏳ esperando…')+
-  fila('Subir a la nube',nubeOk===false?'❌ no acepta · falta pegar las reglas de Firebase':nubeOk?'✅ acepta':'⏳ esperando…')+fila('Tareas en este equipo',nT)+fila('Tareas en la nube',DIAG.nubeTareas==null?'—':DIAG.nubeTareas)+fila('Cambios esperando subir',nC)+(DIAG.err?fila('Detalle',esc(DIAG.err)):'');
+ $('dgBox').innerHTML=fila('Versión del módulo','6.1.5')+fila('Conectado a Kroma Ops',P?'✅ sí':'❌ no (ábrelo desde la app)')+fila('Nube',!REF?'— no disponible (sin sesión o sin internet)':DIAG.lee===false?'❌ no deja leer · falta pegar las reglas de Firebase':DIAG.lee?'✅ lee bien':'⏳ esperando…')+
+  fila('Subir a la nube',nubeOk===false?'❌ no acepta · falta pegar las reglas de Firebase':nubeOk?'✅ acepta':'⏳ esperando…')+fila('Tareas en este equipo',nT)+fila('Operadores asignados (equipo)',Object.values(D.asig||{}).reduce((a,m)=>a+Object.values(m||{}).filter(x=>x&&!x.q).length,0))+fila('Tareas en la nube',DIAG.nubeTareas==null?'—':DIAG.nubeTareas)+fila('Cambios esperando subir',nC)+(DIAG.err?fila('Detalle',esc(DIAG.err)):'');
  let L=[];try{L=JSON.parse(localStorage.getItem(RESP_K)||'[]')}catch(e){}
  $('rsBox').innerHTML=L.map((r,i)=>`<div class="rs"><div style="flex:1"><b>${new Date(r.ts).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b><br><small>${r.nT} tarea${r.nT===1?'':'s'} · ${r.nA} asignaciones${r.motivo?' · '+esc(r.motivo):''}</small></div><button class="b" type="button" data-rs="${i}">Regresar a este</button></div>`).join('')||'<div class="tip">Todavía no hay respaldos.</div>';
  abrir('ovDiag')}
