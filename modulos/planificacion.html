@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planificación de operadores · Kroma Ops</title>
-<!-- 6.1.6: «✅ Hecho» propio de cada tarea en la tabla (la casilla de la izquierda solo selecciona); ordenar por hecho/avance; selección se limpia al cambiar de tarea; Por tarea: pendientes/hechos primero.
+<!-- 6.2.0: Centro de gente dentro de Planificación: tablero de control (para repartir, no firmaron, sin tarea), «👤 Fila de cada uno» (orden en que se dieron las tareas, AHORA, «✓ Terminó» → siguiente), «✍️ Guardia» (hoja para imprimir, recoger tocando los que no firmaron, pasar faltas a Headcount), ficha del operador (🪪) con cambio de estado vía Headcount, celebraciones, y celular más cómodo.
+     6.1.9: nombres «en estancia» al pegar (clave pegada al nombre, buscar uno por uno, no se agregan nuevos salvo que lo pidas), misma letra para todos, «Unir con la base», las terminadas ya no se esconden.
+     6.1.6: «✅ Hecho» propio de cada tarea en la tabla (la casilla de la izquierda solo selecciona); ordenar por hecho/avance; selección se limpia al cambiar de tarea; Por tarea: pendientes/hechos primero.
      6.1.5: tarea nueva lleva a los seleccionados (los pegados ya no se pierden); «Crear tarea nueva con ellos» al pegar.
      6.1.4: Pegar o subir de Excel selecciona a los que ya están (pueden tener varias tareas) y agrega los nuevos; usa todo el ancho.
      6.1.3: transición al entrar (escena PLAN, lente como Reportes) y franja de encabezado.
@@ -79,7 +81,62 @@ body.conFranja .top h1,body.conFranja .top>div:first-child>p{display:none}main>.
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
 th{position:sticky;top:0;background:var(--sl);color:#fff;text-align:left;padding:8px;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;z-index:1}
 th .si{opacity:.5;font-size:10px;margin-left:3px}th.sorted{background:#3F5A6E}th.sorted .si{opacity:1;color:var(--oro2)}
-th.extra{background:#3F5A6E}th.add{background:#7C9A4E}
+th.extra{background:#3F5A6E}
+
+/* 6.2.0 · Centro de gente */
+.ctlg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.kc{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.kc b{display:block;font-size:22px;line-height:1.1}.kc span{font-size:12px;font-weight:700;color:var(--soft)}.kc small{display:block;font-size:10.5px;color:var(--soft)}
+.kc.mal{border:2px solid #A94438;background:#FFF6F5}.kc.mal b{color:#A94438}
+.fbtn{border:0;background:none;cursor:pointer;font-size:13px;padding:0 2px;opacity:.55}.fbtn:hover{opacity:1}
+table.fila{border-collapse:separate;border-spacing:0 5px;width:100%}table.fila th{text-align:left;font-size:11.5px;color:var(--soft);padding:0 5px}table.fila td{padding:0 5px;vertical-align:middle}
+td.fn{min-width:170px}td.fn small{display:block;color:var(--soft);font-size:11px}
+.lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;cursor:pointer;color:inherit;text-align:left}.lnk:hover{text-decoration:underline}
+.fc{min-height:38px;border-radius:10px;background:var(--c);color:#fff;display:flex;align-items:center;gap:6px;padding:4px 8px;font-weight:700;font-size:12px;position:relative}
+.fc.vac{background:#F2F1EC}.fc.hecho{opacity:.42}.fc.hecho::after{content:"✓";margin-left:auto;font-size:15px}
+.fc.ahora{box-shadow:0 0 0 2px #fff,0 0 0 4px #B08A3A}.fc.ahora::before{content:"AHORA";position:absolute;top:-8px;right:6px;background:#B08A3A;color:#fff;font-size:9px;border-radius:5px;padding:1px 5px}
+.ter{margin-left:auto;border:0;border-radius:7px;background:rgba(255,255,255,.25);color:#fff;font:800 11.5px inherit;padding:5px 9px;cursor:pointer;min-height:30px}
+.gacc{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.gcnt{display:flex;gap:8px;margin:8px 0}.gcnt div{flex:1;border-radius:10px;padding:6px;text-align:center;font-size:12px;font-weight:700}.gcnt b{display:block;font-size:22px}
+.g1{background:#E8ECDD;color:#56653A}.g2{background:#F6E6DA;color:#9A5B3A}.g3{background:#F7E7E4;color:#A94438}
+.gfr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;min-height:48px}
+.gfr .gn{color:var(--soft);width:22px}.gnom{flex:1;font-weight:700}.gnom small{display:block;color:var(--soft);font-weight:500;font-size:11.5px}
+.gp{font-size:12px;font-weight:800;border-radius:999px;padding:5px 11px;min-width:96px;text-align:center}
+.g-s .gp{background:#E8ECDD;color:#56653A}.g-n{background:#FFF6F5}.g-n .gp{background:#A94438;color:#fff}.g-t{background:#FFFAF2}.g-t .gp{background:#B5674A;color:#fff}
+.gx{border:0;background:#F1EFE9;border-radius:8px;width:32px;height:32px;cursor:pointer;font-weight:800;color:#6B6558}.gx:hover{background:#A94438;color:#fff}
+.ficha{position:fixed;top:0;right:0;width:400px;max-width:100%;height:100%;background:#fff;box-shadow:-20px 0 40px rgba(0,0,0,.2);z-index:300;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);overflow:auto}
+.ficha.on{transform:none}
+.ficha .fh{background:linear-gradient(120deg,#1D262E,#3F5A6E);color:#fff;padding:16px}.ficha .fh small{opacity:.7;font-size:11px;letter-spacing:1px;display:block}.ficha .fh b{display:block;font-size:19px;margin:2px 0}.ficha .fh span{opacity:.85;font-size:13px}
+.ficha .fx{float:right;border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:8px;width:36px;height:36px;cursor:pointer;font-size:16px}
+.ficha section{padding:12px 16px;border-bottom:1px solid var(--line)}.ficha h6{margin:0 0 8px;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--soft)}
+.ff{display:flex;align-items:center;gap:8px;margin:5px 0;flex-wrap:wrap}.ff.hecho .tc{opacity:.45;text-decoration:line-through}
+.tc{display:inline-block;background:var(--c);color:#fff;border-radius:7px;padding:3px 8px;font-size:12px;font-weight:700}
+.ahb{font-size:11px;color:#B08A3A}.ok{color:#56653A;font-size:12px;font-weight:700}
+.rs{display:inline-block;background:#E8ECDD;color:#56653A;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:700;margin:2px}
+.ests{display:flex;flex-wrap:wrap;gap:6px}
+.f-emo{position:fixed;left:0;top:0;z-index:400;font-size:22px;pointer-events:none}.f-conf{position:fixed;left:0;top:0;z-index:400;width:7px;height:12px;border-radius:2px;pointer-events:none}
+.f-pill{position:fixed;z-index:401;background:#B08A3A;color:#fff;font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
+.f-meta{position:fixed;inset:0;z-index:399;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.f-meta div{background:rgba(29,38,46,.92);color:#fff;border-radius:22px;padding:18px 26px;text-align:center;font-weight:800;font-size:22px;animation:fmeta 1.9s ease both}.f-meta small{display:block;font-size:13px;font-weight:600;opacity:.8;margin-top:4px}
+@keyframes fmeta{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.06)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+/* 6.2.0 · celular: todo más grande para el dedo */
+@media (max-width:760px){
+ .ctlg{grid-template-columns:repeat(2,minmax(0,1fr))}
+ input,select,textarea{font-size:16px!important}
+ .b,.tabs button,.ch{min-height:42px}
+ .tabs{overflow-x:auto;flex-wrap:nowrap!important;-webkit-overflow-scrolling:touch}.tabs button{white-space:nowrap;flex:none}
+ .ficha{width:100%}
+ .mod{width:100%!important;max-width:100%!important;max-height:100%;border-radius:16px 16px 0 0}
+ .gp{min-width:84px}
+ table.fila td.fn{min-width:130px}
+}
+
+.impBus{position:relative;margin-top:8px}.impBus input{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit}
+.impBusL{position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 24px rgba(0,0,0,.15);z-index:5;max-height:220px;overflow:auto}
+.impBusL button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;cursor:pointer;font:inherit}.impBusL button:hover{background:#FBF6EA}.impBusL small{color:var(--soft)}
+.unir{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#FFF8E8;border:1px solid #EAD7A6;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:13px}
+.act.term{background:#F3F7EE;border-left-color:#6E7F45}.act.term::after{content:"✔ Terminada";position:absolute;right:10px;bottom:8px;font-size:10.5px;font-weight:800;color:#56653A}
+th.add{background:#7C9A4E}
 td{padding:6px 8px;border-bottom:1px solid #EEECE6;white-space:nowrap}
 tr.sel td{background:#FFF7E3}tbody tr:hover td{background:#FAF9F6}tr.sel:hover td{background:#FFF1CC}
 tr.flash td{animation:fl 1.2s}@keyframes fl{0%{background:#E7F3DF}100%{background:transparent}}
@@ -132,22 +189,25 @@ td.ed{cursor:text;min-width:90px}td.ed[contenteditable=true]{outline:2px solid v
   <section class="card" id="cardAct"><h2>🗂️ Tareas <span class="sp"></span><button class="b" id="nueva" type="button" style="min-height:32px;padding:4px 10px">＋ Nueva</button></h2>
    <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--soft);margin:-2px 0 8px">Ordenar: <select id="ordAct" style="border:1px solid #D9DEE2;border-radius:8px;padding:3px 6px;font-size:12.5px"><option value="fecha">por fecha (la más próxima arriba)</option><option value="nombre">por nombre</option><option value="avance">por avance (menos avance arriba)</option></select></label>
    <div id="acts"></div>
-   <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--soft);margin-top:6px"><input type="checkbox" id="verTerm"> Ver también las terminadas</label>
+   <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--soft);margin-top:6px"><input type="checkbox" id="verTerm" checked> Ver también las terminadas (salen abajo, en verde)</label>
    <div class="tip">Toca una tarea para ver solo a sus operadores. Las que «cuentan como pendiente» salen en Pendientes y permisos (calendario y cronograma) con su fecha límite.</div></section>
   <section>
-   <div class="tabs" id="tabs"><button class="on" data-v="tabla" type="button">📊 Tabla (como Excel)</button><button data-v="tablero" type="button">🧩 Por tarea</button><button data-v="cal" type="button">📅 Calendario</button><button data-v="cro" type="button">📈 Cronograma</button><button data-v="age" type="button">🗒️ Agenda</button></div>
+   <div class="ctlg" id="ctlg"></div>
+   <div class="tabs" id="tabs"><button class="on" data-v="tabla" type="button">📊 Tabla (como Excel)</button><button data-v="fila" type="button">👤 Fila de cada uno</button><button data-v="gua" type="button">✍️ Guardia</button><button data-v="tablero" type="button">🧩 Por tarea</button><button data-v="cal" type="button">📅 Calendario</button><button data-v="cro" type="button">📈 Cronograma</button><button data-v="age" type="button">🗒️ Agenda</button></div>
    <div id="vTabla">
     <div id="sem" class="sem" hidden></div>
     <div id="fil"></div>
+    <div class="unir" id="unirAviso" hidden></div>
     <div class="tw"><table id="tb"></table></div>
     <div class="tip">La casilla gris de la izquierda solo <b>selecciona</b> (para mandar a tareas). Con una tarea elegida, la columna verde <b>✅ Hecho</b> es la palomita de esa tarea. Toca un encabezado para ordenar (▲ / ▼ / sin orden). Doble clic en «Nota» o en una columna tuya para escribir. «＋ Columna» agrega una columna (talla de uniforme, licencia…).</div>
     <div class="selbar" id="selbar"><b id="nsel">0 seleccionados</b><span class="sp"></span><button class="b oro" id="asig" type="button">➡️ Mandar a tareas</button><button class="b" id="quitar" type="button">Quitar de la tarea</button><button class="b" id="limpiar" type="button">✕ Deseleccionar</button></div>
    </div>
    <div id="vTablero" hidden><div class="tab2" id="tab2"></div></div>
-   <div id="vCal" hidden></div><div id="vCro" hidden></div><div id="vAge" hidden></div>
+   <div id="vCal" hidden></div><div id="vCro" hidden></div><div id="vAge" hidden></div><div id="vFila" hidden></div><div id="vGua" hidden></div>
   </section>
  </div>
 </main>
+<div class="ficha" id="ficha" role="dialog" aria-label="Ficha del operador"></div>
 <div class="ov" id="ovNueva"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="nTit"><h3 id="nTit">＋ Nueva tarea</h3>
  <label>¿Qué tipo?</label><div class="tipos" id="tipos"></div>
  <label for="nNom">Nombre</label><input id="nNom" placeholder="Ej. Aprender ruta Capu">
@@ -164,6 +224,8 @@ td.ed{cursor:text;min-width:90px}td.ed[contenteditable=true]{outline:2px solid v
  <p class="tip" style="margin-top:0">Pega celdas de Excel, una lista de <b>claves</b> o de <b>nombres</b> (uno por renglón), o sube un archivo. Los que <b>ya están</b> en la base no se repiten: <b>se seleccionan</b> para que les pongas otra tarea más. Los que no están, se agregan.</p>
  <textarea id="impTxt" rows="6" placeholder="Ejemplos:&#10;305560&#10;Abel Mendez Camargo&#10;300101	JUAN PÉREZ	8001	Capu"></textarea>
  <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label class="b" style="cursor:pointer">📎 Subir archivo (.xlsx o .csv)<input type="file" id="impArch" accept=".xlsx,.xls,.csv,.txt" hidden></label><span class="tip" id="impArchN" style="margin:0"></span></div>
+ <div class="impBus"><input id="impBus" placeholder="🔎 O busca uno por uno en estancia: nombre o clave" autocomplete="off"><div id="impBusL" class="impBusL" hidden></div></div>
+ <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;margin-top:6px"><input type="checkbox" id="impNuevo"> Agregar también los que <b>no</b> están en estancia (como operadores nuevos)</label>
  <div id="impRes" class="impRes"></div>
  <label style="margin-top:10px">¿Mandarlos de una vez a tareas? (opcional, puedes palomear varias)</label><div class="lista" id="impTar" style="max-height:170px"></div>
  <button class="b" id="impNueva" type="button" style="width:100%;margin-top:4px">＋ Crear una tarea nueva con ellos</button>
@@ -182,10 +244,11 @@ const CACHE='stu_plan_cache';
 const COL=['#3F5A6E','#B5674A','#7C9A4E','#A07818','#8A4F9E','#2F7D8A','#C0504D','#5B6F2E','#4D6A8A','#9A6A3A'];
 const TIPOS=[['📚','Aprender ruta'],['👕','Uniformes'],['📍','Presentarse en lugar'],['🎓','Capacitación'],['📄','Documentos'],['🩺','Examen médico'],['✳️','Otra']];
 // D = lo que se guarda: {tareas:{id:{...}}, asig:{clave:{tid:{h,ts}}}, notas:{clave:{n,x:{colId:v}}}, cols:{id:{n,o}}, extra:{clave:{nombre,unidad,rol}}}
-let D={tareas:{},asig:{},notas:{},cols:{},extra:{}};
+let D={tareas:{},asig:{},notas:{},cols:{},extra:{},guardia:{}};
 try{ const c=JSON.parse(localStorage.getItem(CACHE)||'null'); if(c&&typeof c==='object') D=Object.assign(D,c); }catch(e){}
+D.guardia=D.guardia||{};
 let OPS=[];
-const S={periodo:'semana',dia:null,F:{evento:new Set(),rol:new Set(),cierre:new Set(),estatus:new Set(),turno:new Set(),tarea:new Set()},abiertoF:false,ordenAct:'fecha',verTerm:false,act:null,q:'',sel:new Set(),last:null,sort:null,vista:'tabla',tipo:0,editar:null,mes:null};
+const S={periodo:'semana',dia:null,F:{evento:new Set(),rol:new Set(),cierre:new Set(),estatus:new Set(),turno:new Set(),tarea:new Set()},abiertoF:false,ordenAct:'fecha',verTerm:true,act:null,q:'',sel:new Set(),last:null,sort:null,vista:'tabla',tipo:0,editar:null,mes:null};
 const toast=(t,ms)=>{const e=$('toast');e.textContent=t;e.classList.add('v');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('v'),ms||2400)};
 const hoyIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const masD=(f,n)=>{const d=new Date(f+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -210,6 +273,7 @@ function juntar(N,L){const faltan=[];
   Object.entries(L.cols||{}).forEach(([id,c])=>{if(!N.cols[id]){N.cols[id]=c;faltan.push(['cols/'+id,c])}});
   Object.entries(L.extra||{}).forEach(([id,c])=>{if(!N.extra[id]){N.extra[id]=c;faltan.push(['extra/'+id,c])}});
   Object.entries(L.notas||{}).forEach(([k,x])=>{if(!N.notas[k]&&x){N.notas[k]=x;faltan.push(['notas/'+k,x])}});
+  N.guardia=N.guardia||{};Object.entries(L.guardia||{}).forEach(([f,m])=>Object.entries(m||{}).forEach(([k,a])=>{const n=(N.guardia[f]||{})[k];if(!n||tsDe(a)>tsDe(n)){(N.guardia[f]=N.guardia[f]||{})[k]=a;faltan.push(['guardia/'+f+'/'+k,a])}})); // 6.2.0
   return faltan}
 const DIAG={lee:null,err:'',ultima:0,nubeTareas:null};
 // 6.1.2: respaldos en este equipo (los últimos 15) para regresar si algo sale mal
@@ -226,7 +290,7 @@ function marcaEstado(){const n=Object.keys(COLA).length;
 function conectarNube(){try{REF=P&&P.planNube?P.planNube():null}catch(e){REF=null}
   if(!REF){marcaEstado();return}
   REF.on('value',snap=>{const v=snap.val()||{};DIAG.lee=true;DIAG.ultima=Date.now();DIAG.nubeTareas=Object.keys(v.tareas||{}).length;
-    const N={tareas:v.tareas||{},asig:v.asig||{},notas:v.notas||{},cols:v.cols||{},extra:v.extra||{}};
+    const N={tareas:v.tareas||{},asig:v.asig||{},notas:v.notas||{},cols:v.cols||{},extra:v.extra||{},guardia:v.guardia||{}};
     const faltan=juntar(N,D); // 6.1.2: lo que este equipo tiene y la nube no, se queda y se vuelve a subir
     Object.keys(COLA).sort((a,b)=>COLA[a].ts-COLA[b].ts).forEach(r=>aplicar(N,r,COLA[r].v)); // lo mío que falta subir va encima
     D=N;guardarLocal();cargarOps(false);todo();if(nubeOk!==false)nubeOk=true;marcaEstado();
@@ -237,11 +301,14 @@ function conectarNube(){try{REF=P&&P.planNube?P.planNube():null}catch(e){REF=nul
   setInterval(()=>{if(Object.keys(COLA).length)Object.keys(COLA).forEach(subir)},60000);
 }
 // ---------- operadores ----------
+// 6.1.9: misma letra para todos los nombres (los pegados venían en MAYÚSCULAS)
+const MIN=new Set(['de','del','la','las','los','y','e','da','van','von']);
+function titulo(x){return String(x||'').toLowerCase().replace(/\s+/g,' ').trim().split(' ').map((w,i)=>i&&MIN.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ')}
 function cargarOps(avisar){
   let base=[];try{base=P?P.planOperadores()||[]:[]}catch(e){base=[]}
   const vistos=new Set(base.map(o=>String(o.clave)));
-  Object.entries(D.extra||{}).forEach(([k,e])=>{if(!vistos.has(k)&&e)base.push({clave:k,nombre:e.nombre||'',unidad:e.unidad||'',rol:e.rol||'',cierre:'',turno:'',estatus:'Activo',vueltas:0,pegado:true})});
-  OPS=base.map(o=>Object.assign({},o,{id:String(o.clave)})).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es'));
+  Object.entries(D.extra||{}).forEach(([k,e])=>{if(!vistos.has(k)&&e&&!e.unido)base.push({clave:k,nombre:titulo(e.nombre||''),unidad:e.unidad||'',rol:e.rol||'',cierre:'',turno:'',estatus:'Activo',vueltas:0,pegado:true})});
+  OPS=base.map(o=>Object.assign({},o,{id:String(o.clave),nombreOrig:o.nombre,nombre:titulo(o.nombre)})).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es'));
   if(avisar&&!OPS.length)toast('No encontré operadores: sube la base (DATOS OP) o pega de Excel.');
 }
 const tareas=()=>Object.entries(D.tareas||{}).map(([id,t])=>Object.assign({id},t)).filter(t=>t&&!t.borrada&&(!t.padre||act(t.padre)));
@@ -325,14 +392,14 @@ function pintarTabla(){const L=visibles(),C=colsL();
  if(!OPS.length){$('tb').innerHTML=`<tbody><tr><td><div class="vacio2">${P?'No hay operadores en la base todavía. Sube DATOS OP en Archivos y días, o usa «📥 Pegar de Excel».':'Abre Planificación desde Kroma Ops (Pendientes y permisos › Planificación).'}</div></td></tr></tbody>`;$('selbar').classList.remove('v');return}
  const tA=S.act&&act(S.act);
  $('tb').innerHTML=`<thead><tr><th style="width:34px" class="thsel" title="Seleccionar (para mandar a tareas). No es el «hecho»."><input type="checkbox" class="cx" id="todos" aria-label="Seleccionar todos los que se ven" ${L.length&&L.every(o=>S.sel.has(o.id))?'checked':''}></th>${tA?th('hecho','✅ Hecho','thhecho'):th('hecho','Avance','thhecho')}${th('clave','Clave')}${th('nombre','Operador')}${th('unidad','Unidad')}${th('rol','Rol de hoy')}${th('cierre','Cierra en')}${th('turno','Turno')}${th('estatus','Estatus')}${P&&P.planEventos?th('pasó','Lo que pasó'):''}${th('tareas','Tareas')}${th('nota','Nota')}${C.map(c=>th('x:'+c.id,c.n,'extra')).join('')}<th class="add" id="addCol">＋ Columna</th></tr></thead><tbody>`+
- L.map(o=>{const T=tDe(o);return`<tr data-id="${esc(o.id)}" class="${S.sel.has(o.id)?'sel':''}"><td><input type="checkbox" class="cx" aria-label="Seleccionar" ${S.sel.has(o.id)?'checked':''}></td>${tA?(()=>{const x=tareaDe(o,tA.id),h=x&&!!T[x];return`<td class="tdh"><label class="hk ${h?'ok':''}" title="Hecho en «${esc((act(x)||tA).nom)}»"><input type="checkbox" data-hecho="${esc(x||'')}" ${h?'checked':''}> ${h?'Hecho':'Pendiente'}</label></td>`})():(()=>{const k=Object.keys(T),n=k.filter(x=>T[x]).length;return`<td class="tdh">${k.length?`<span class="av ${n===k.length?'ok':''}">${n}/${k.length}</span>`:'<span style="color:#9AA3AB">—</span>'}</td>`})()}<td>${esc(o.clave)}</td><td><b>${esc(o.nombre)}</b>${o.pegado?' <small title="Agregado con Pegar de Excel" style="color:#8A939B">📥</small>':''}</td><td>${esc(o.unidad)||'—'}</td><td>${o.rol?esc(o.rol)+(o.vueltas>1?` <small style="color:#8A939B">(${o.vueltas})</small>`:''):'<span class="rol0">Sin rol</span>'}</td><td>${esc(o.cierre)||'—'}</td><td>${esc(o.turno)||'—'}</td><td>${(o.estatus||'Activo')==='Activo'?'Activo':`<span class="est">${esc(o.estatus)}</span>`}</td>${P&&P.planEventos?`<td>${evResumen(o)}</td>`:''}<td>${Object.entries(T).map(([a,h])=>{const t=act(a);return`<span class="pill ${h?'ok':''}" style="--c:${t.c}" title="${esc(t.padre?(act(t.padre)||{}).nom+' › '+t.nom:t.nom)}${h?' · hecho':''}">${t.padre?'↳':t.em} ${esc(t.nom.split(' ').slice(0,3).join(' '))}</span>`}).join('')||'<span style="color:#9AA3AB">—</span>'}</td><td class="ed" data-ed="nota" tabindex="0">${esc(nota(o))}</td>${C.map(c=>`<td class="ed" data-ed="x:${esc(c.id)}" tabindex="0">${esc(xval(o,c.id))}</td>`).join('')}<td></td></tr>`}).join('')+`</tbody>`;
+ L.map(o=>{const T=tDe(o);return`<tr data-id="${esc(o.id)}" class="${S.sel.has(o.id)?'sel':''}"><td><input type="checkbox" class="cx" aria-label="Seleccionar" ${S.sel.has(o.id)?'checked':''}></td>${tA?(()=>{const x=tareaDe(o,tA.id),h=x&&!!T[x];return`<td class="tdh"><label class="hk ${h?'ok':''}" title="Hecho en «${esc((act(x)||tA).nom)}»"><input type="checkbox" data-hecho="${esc(x||'')}" ${h?'checked':''}> ${h?'Hecho':'Pendiente'}</label></td>`})():(()=>{const k=Object.keys(T),n=k.filter(x=>T[x]).length;return`<td class="tdh">${k.length?`<span class="av ${n===k.length?'ok':''}">${n}/${k.length}</span>`:'<span style="color:#9AA3AB">—</span>'}</td>`})()}<td>${esc(o.clave)}</td><td><b>${esc(o.nombre)}</b> <button type="button" class="fbtn" data-ficha="${esc(o.id)}" title="Ver su ficha (tareas, estado, rutas)" aria-label="Ficha">🪪</button>${o.pegado?' <small title="Agregado con Pegar de Excel" style="color:#8A939B">📥</small>':''}</td><td>${esc(o.unidad)||'—'}</td><td>${o.rol?esc(o.rol)+(o.vueltas>1?` <small style="color:#8A939B">(${o.vueltas})</small>`:''):'<span class="rol0">Sin rol</span>'}</td><td>${esc(o.cierre)||'—'}</td><td>${esc(o.turno)||'—'}</td><td>${(o.estatus||'Activo')==='Activo'?'Activo':`<span class="est">${esc(o.estatus)}</span>`}</td>${P&&P.planEventos?`<td>${evResumen(o)}</td>`:''}<td>${Object.entries(T).map(([a,h])=>{const t=act(a);return`<span class="pill ${h?'ok':''}" style="--c:${t.c}" title="${esc(t.padre?(act(t.padre)||{}).nom+' › '+t.nom:t.nom)}${h?' · hecho':''}">${t.padre?'↳':t.em} ${esc(t.nom.split(' ').slice(0,3).join(' '))}</span>`}).join('')||'<span style="color:#9AA3AB">—</span>'}</td><td class="ed" data-ed="nota" tabindex="0">${esc(nota(o))}</td>${C.map(c=>`<td class="ed" data-ed="x:${esc(c.id)}" tabindex="0">${esc(xval(o,c.id))}</td>`).join('')}<td></td></tr>`}).join('')+`</tbody>`;
  const n=S.sel.size;$('nsel').textContent=n+(n===1?' seleccionado':' seleccionados');$('selbar').classList.toggle('v',n>0)}
 const pct=t=>{const a=avance(t);return a.n?a.h/a.n:0};
 const cmpT=(x,y)=>S.ordenAct==='nombre'?x.nom.localeCompare(y.nom,'es'):S.ordenAct==='avance'?pct(x)-pct(y):String(x.fec).localeCompare(String(y.fec));
-function actsOrden(todas){return tareas().filter(t=>!t.padre&&(todas||S.verTerm||!terminada(t))).sort(cmpT)}
+function actsOrden(todas){return tareas().filter(t=>!t.padre&&(todas||S.verTerm||!terminada(t))).sort((x,y)=>(terminada(x)-terminada(y))||cmpT(x,y))}
 function arbol(todas){const L=[];actsOrden(todas).forEach(p=>{L.push(p);hijos(p.id).sort(cmpT).forEach(h=>L.push(h))});return L} // principal y debajo sus sub-tareas
 function tarjeta(t){const a=avance(t),H=t.padre?[]:hijos(t.id),dir=ops(t.id).length;
- return`<div class="act ${t.padre?'hija':''} ${S.act===t.id?'on':''}" style="--c:${t.c}" data-a="${esc(t.id)}"><div class="ed">${t.padre?'':`<button type="button" data-sub="${esc(t.id)}" title="Agregar sub-tarea (dividir esta tarea)" aria-label="Agregar sub-tarea">➕</button>`}<button type="button" data-edt="${esc(t.id)}" title="Editar tarea" aria-label="Editar tarea">✏️</button><button type="button" data-brt="${esc(t.id)}" title="Borrar tarea" aria-label="Borrar tarea">🗑️</button></div><div class="t">${t.padre?'↳ ':t.em+' '}${esc(t.nom)}<span class="n" title="Operadores">${a.ops}</span></div><small>${t.lug?'📍 '+esc(t.lug)+' · ':''}📅 ${t.ini&&t.ini!==t.fec?fmt(t.ini)+' → ':''}${fmt(t.fec)}${t.pend?' · cuenta como pendiente':''}${t.resp&&!t.padre?' · '+esc(t.resp):''}</small><div class="bar"><i style="width:${a.n?Math.round(a.h/a.n*100):0}%"></i></div><small>${a.h} de ${a.n} hechos${H.length?` · ${H.length} sub-tarea${H.length===1?'':'s'}${dir?` · ${dir} sin repartir`:''}`:''}${terminada(t)?' · ✅ terminada':''}</small></div>`}
+ return`<div class="act ${t.padre?'hija':''} ${S.act===t.id?'on':''} ${terminada(t)?'term':''}" style="--c:${t.c}" data-a="${esc(t.id)}"><div class="ed">${t.padre?'':`<button type="button" data-sub="${esc(t.id)}" title="Agregar sub-tarea (dividir esta tarea)" aria-label="Agregar sub-tarea">➕</button>`}<button type="button" data-edt="${esc(t.id)}" title="Editar tarea" aria-label="Editar tarea">✏️</button><button type="button" data-brt="${esc(t.id)}" title="Borrar tarea" aria-label="Borrar tarea">🗑️</button></div><div class="t">${t.padre?'↳ ':t.em+' '}${esc(t.nom)}<span class="n" title="Operadores">${a.ops}</span></div><small>${t.lug?'📍 '+esc(t.lug)+' · ':''}📅 ${t.ini&&t.ini!==t.fec?fmt(t.ini)+' → ':''}${fmt(t.fec)}${t.pend?' · cuenta como pendiente':''}${t.resp&&!t.padre?' · '+esc(t.resp):''}</small><div class="bar"><i style="width:${a.n?Math.round(a.h/a.n*100):0}%"></i></div><small>${a.h} de ${a.n} hechos${H.length?` · ${H.length} sub-tarea${H.length===1?'':'s'}${dir?` · ${dir} sin repartir`:''}`:''}${terminada(t)?' · ✅ terminada':''}</small></div>`}
 function pintarActs(){const L=actsOrden();const term=tareas().filter(t=>!t.padre&&terminada(t)).length;
  $('acts').innerHTML=L.map(t=>tarjeta(t)+hijos(t.id).sort(cmpT).map(tarjeta).join('')).join('')||`<div class="tip">${term?'Todas las tareas están terminadas. Palomea «Ver también las terminadas».':'Aún no hay tareas. Toca «＋ Nueva».'}</div>`}
 const ORDT={pend:'Pendientes primero',hechos:'Hechos primero',nombre:'Por nombre'};
@@ -358,8 +425,8 @@ function pintarCro(){const L=arbol();const D0=masD(HOY(),-1),N=21,dias=Array.fro
 function pintarAge(){const G={};arbol().forEach(t=>{(G[t.fec]=G[t.fec]||[]).push(t)});const h=HOY();
  const et=f=>f===h?'Hoy':f===masD(h,1)?'Mañana':f<h?'Vencida':'';
  $('vAge').innerHTML=Object.keys(G).sort().map(f=>`<div class="age"><div class="agd"><b>${+f.slice(8)}</b><small>${new Date(f+'T12:00:00').toLocaleDateString('es-MX',{weekday:'short',month:'short'})}</small>${et(f)?`<em class="${f<h?'venc':''}">${et(f)}</em>`:''}</div><div style="flex:1">${G[f].map(t=>{const O=opsFam(t.id),a=avance(t);return`<button type="button" class="agi" style="--c:${t.c}" data-va="${esc(t.id)}"><b>${esc(nomT(t))}</b><small>${t.lug?'📍 '+esc(t.lug)+' · ':''}${a.h} de ${a.n} hechos · vence ${fmt(t.fec)}${t.resp?' · '+esc(t.resp):''}</small><div class="bar"><i style="width:${a.n?Math.round(a.h/a.n*100):0}%"></i></div><div class="agn">${O.slice(0,10).map(o=>`<span class="${tDe(o)[t.id]?'ok':''}">${esc(o.nombre.split(' ').slice(0,2).join(' '))}</span>`).join('')}${O.length>10?`<span>+${O.length-10}</span>`:''}</div></button>`}).join('')}</div></div>`).join('')||'<div class="vacio2">Aún no hay tareas.</div>'}
-function todo(){pintarSemana();pintarFil();pintarTabla();pintarActs();if(S.vista==='tablero')pintarTablero();if(S.vista==='cal')pintarCal();if(S.vista==='cro')pintarCro();if(S.vista==='age')pintarAge()}
-function verVista(v){S.vista=v;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));['tabla','tablero','cal','cro','age'].forEach(k=>{$('v'+{tabla:'Tabla',tablero:'Tablero',cal:'Cal',cro:'Cro',age:'Age'}[k]).hidden=k!==v});if(v!=='tabla')pasos(3);todo()}
+function todo(){try{pintarUnir()}catch(e){};pintarSemana();pintarFil();pintarTabla();pintarActs();if(S.vista==='tablero')pintarTablero();if(S.vista==='cal')pintarCal();if(S.vista==='cro')pintarCro();if(S.vista==='age')pintarAge();try{pintarCtl();if(S.vista==='fila')pintarFila();if(S.vista==='gua')pintarGua();if($('ficha').classList.contains('on'))pintarFicha()}catch(e){console.warn('6.2.0',e)}}
+function verVista(v){S.vista=v;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));['tabla','tablero','cal','cro','age','fila','gua'].forEach(k=>{$('v'+{tabla:'Tabla',tablero:'Tablero',cal:'Cal',cro:'Cro',age:'Age',fila:'Fila',gua:'Gua'}[k]).hidden=k!==v});if(v!=='tabla')pasos(3);todo()}
 // ---------- eventos ----------
 $('fil').addEventListener('click',e=>{const b=e.target.closest('[data-fg]');if(b){const V=S.F[b.dataset.fg],v=b.dataset.fv;V.has(v)?V.delete(v):V.add(v);pasos(1);todo();return}
  if(e.target.closest('#verTodos')){S.soloSel=false;todo();return}
@@ -372,6 +439,7 @@ $('tb').addEventListener('click',e=>{
  const h=e.target.closest('th[data-s]');if(h){const k=h.dataset.s;S.sort=!S.sort||S.sort.k!==k?{k,d:'a'}:S.sort.d==='a'?{k,d:'d'}:null;pintarTabla();return}
  if(e.target.closest('#addCol')){$('cNom').value='';abrir('ovCol');setTimeout(()=>$('cNom').focus(),50);return}
  if(e.target.id==='todos'){const L=visibles();const on=e.target.checked;L.forEach(o=>on?S.sel.add(o.id):S.sel.delete(o.id));pasos(1);pintarTabla();return}
+ {const fb=e.target.closest('[data-ficha]');if(fb){abrirFicha(fb.dataset.ficha);return}}
  if(e.target.closest('.tdh'))return; // 6.1.6: la columna Hecho no selecciona la fila
  const tr=e.target.closest('tr[data-id]');if(!tr||e.target.closest('.ed'))return;
  const L=visibles().map(o=>o.id),id=tr.dataset.id;
@@ -379,7 +447,7 @@ $('tb').addEventListener('click',e=>{
  else S.sel.has(id)?S.sel.delete(id):S.sel.add(id);
  S.last=id;pasos(1);pintarTabla()});
 $('tb').addEventListener('change',e=>{const c=e.target.closest('input[data-hecho]');if(!c)return;const tr=c.closest('tr[data-id]');const t=c.dataset.hecho;if(!tr||!t)return;
- poner('asig/'+tr.dataset.id+'/'+t,{h:c.checked,ts:Date.now()});sincPend(t);pintarActs();const l=c.closest('.hk');if(l){l.classList.toggle('ok',c.checked);l.lastChild.textContent=c.checked?' Hecho':' Pendiente'}if(c.checked)toast('✔ Hecho en «'+(act(t)||{}).nom+'»')});
+ {const a0=((D.asig||{})[tr.dataset.id]||{})[t]||{};poner('asig/'+tr.dataset.id+'/'+t,{h:c.checked,ts:Date.now(),o:a0.o||a0.ts||Date.now()})}sincPend(t);pintarActs();if(c.checked)fiesta(c,'¡Hecho!');const l=c.closest('.hk');if(l){l.classList.toggle('ok',c.checked);l.lastChild.textContent=c.checked?' Hecho':' Pendiente'}if(c.checked)toast('✔ Hecho en «'+(act(t)||{}).nom+'»')});
 $('tb').addEventListener('dblclick',e=>{const td=e.target.closest('.ed');if(!td)return;td.contentEditable='true';td.focus();try{const r=document.createRange();r.selectNodeContents(td);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(x){}});
 $('tb').addEventListener('keydown',e=>{const td=e.target.closest('.ed');if(!td)return;if(e.key==='Enter'){e.preventDefault();if(td.contentEditable==='true')td.blur();else td.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))}if(e.key==='Escape'&&td.contentEditable==='true'){td.dataset.cancel='1';td.blur()}});
 $('tb').addEventListener('focusout',e=>{const td=e.target.closest('.ed');if(!td||td.contentEditable!=='true')return;td.contentEditable='false';if(td.dataset.cancel){delete td.dataset.cancel;pintarTabla();return}
@@ -408,9 +476,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrar()});
 const MARC=new Set();
 function listaAsig(){$('aTit').textContent=`Mandar ${S.sel.size} operador${S.sel.size===1?'':'es'} a…`;pintarAsig()}
 function pintarAsig(){const L=arbol(true);$('aLista').innerHTML=L.map(t=>`<label class="opc ${t.padre?'hija':''}" style="--c:${t.c}"><input type="checkbox" data-asig="${esc(t.id)}" ${MARC.has(t.id)?'checked':''}><span>${esc(nomT(t))}</span><span class="sp"></span><small style="color:#6B7680">📅 ${fmt(t.fec)}</small></label>`).join('')||'<div class="tip">No hay tareas: crea una.</div>';$('aOk').textContent=MARC.size?`➡️ Mandar a ${MARC.size} tarea${MARC.size>1?'s':''}`:'Palomea una o varias tareas';$('aOk').disabled=!MARC.size}
-function asignar(ids){S.soloSel=false;if(ids.length===1)S.act=ids[0];const L=[...S.sel];let mov=0;ids.forEach(t=>{const x=act(t);L.forEach(id=>{const T=tDe({id});if(!(t in T))poner('asig/'+id+'/'+t,{h:false,ts:Date.now()});
+function asignar(ids){S.soloSel=false;if(ids.length===1)S.act=ids[0];const L=[...S.sel];let mov=0;const base0=Date.now();ids.forEach((t,ix)=>{const x=act(t);L.forEach(id=>{const T=tDe({id});if(!(t in T))poner('asig/'+id+'/'+t,{h:false,ts:Date.now(),o:base0+ix});
   if(x&&x.padre&&(x.padre in T)&&!T[x.padre]){poner('asig/'+id+'/'+x.padre,{h:false,q:1,ts:Date.now()});mov++}})}); // repartir: pasa de la principal a la sub-tarea
- ids.forEach(sincPend);if(mov)setTimeout(()=>toast(`${mov} pasaron de la tarea principal a su sub-tarea`),2500);S.sel.clear();cerrar();pasos(2);todo();
+ ids.forEach(sincPend);try{fiesta($('ctlg'),'¡Asignado a '+L.length+'!',['📋','✅','🚌'])}catch(e){}if(mov)setTimeout(()=>toast(`${mov} pasaron de la tarea principal a su sub-tarea`),2500);S.sel.clear();cerrar();pasos(2);todo();
  L.forEach(id=>{const tr=document.querySelector(`tr[data-id="${CSS.escape(id)}"]`);if(tr)tr.classList.add('flash')});toast(`➡️ ${L.length} operador${L.length===1?'':'es'} en ${ids.length>1?ids.length+' tareas':'«'+act(ids[0]).nom+'»'}`)}
 $('asig').onclick=()=>{MARC.clear();listaAsig();abrir('ovAsig')};
 $('aLista').addEventListener('change',e=>{const b=e.target.closest('[data-asig]');if(!b)return;b.checked?MARC.add(b.dataset.asig):MARC.delete(b.dataset.asig);$('aOk').textContent=MARC.size?`➡️ Mandar a ${MARC.size} tarea${MARC.size>1?'s':''}`:'Palomea una o varias tareas';$('aOk').disabled=!MARC.size});
@@ -443,13 +511,15 @@ $('nOk').onclick=()=>{const nom=$('nNom').value.trim().slice(0,80),fec=$('nFec')
 $('cOk').onclick=()=>{const n=$('cNom').value.trim().slice(0,40);if(!n)return;if(colsL().some(c=>c.n.toLowerCase()===n.toLowerCase())){toast('Esa columna ya existe');return}poner('cols/'+uid('c'),{n,o:Date.now()});cerrar();pintarTabla();toast('Columna agregada: doble clic en la celda para escribir')};
 $('imp').onclick=()=>{$('impTxt').value='';$('impArchN').textContent='';IMP.filas=[];IMP.tar.clear();pintarImp();pintarImpTar();abrir('ovImp');setTimeout(()=>$('impTxt').focus(),50)};
 // 6.1.4: pegar o subir → los que ya están se SELECCIONAN (pueden tener varias tareas); los nuevos se agregan
-const IMP={filas:[],tar:new Set()};
-const tokens=x=>nrm(x).split(' ').filter(t=>t.length>1);
+const IMP={filas:[],tar:new Set(),addNew:false};
+const tokens=x=>nrm(String(x||'').replace(/\d+/g,' ')).split(' ').filter(t=>t.length>1);
 function buscarOp(clave,nombre){if(clave){const o=OPS.find(x=>x.clave===clave);if(o)return{o}}
  if(nombre){const n=nrm(nombre);let o=OPS.find(x=>nrm(x.nombre)===n);if(o)return{o};
   const T=tokens(nombre);if(T.length>=1){const c=OPS.filter(x=>{const S2=new Set(tokens(x.nombre));return T.every(t=>S2.has(t))});if(c.length===1)return{o:c[0]};if(c.length>1)return{varios:c}}}
  return{}}
 function leerFila(c){c=c.map(x=>String(x==null?'':x).trim()).filter(x=>x!=='');if(!c.length)return null;
+ // 6.1.9: «ABEL MÉNDEZ CAMARGO 305560» en una sola celda → nombre + clave
+ c=c.flatMap(x=>{if(/[A-Za-zÁÉÍÓÚÑáéíóúñ]{2,}/.test(x)&&/\b\d{3,7}\b/.test(x)){const n=x.match(/\b\d{3,7}\b/g);return [x.replace(/\b\d{3,7}\b/g,' ').replace(/\s+/g,' ').trim()].concat(n)}return [x]});
  let clave='',nombre='',unidad='',rol='';
  c.forEach(x=>{const d=x.replace(/\s/g,'');if(!clave&&/^\d{5,7}$/.test(d))clave=d;else if(!unidad&&/^\d{3,4}$/.test(d))unidad=d;else if(!nombre&&/[A-Za-zÁÉÍÓÚÑáéíóúñ]{2,}/.test(x)&&x.split(/\s+/).length>=2)nombre=x;else if(!rol&&/[A-Za-z]/.test(x))rol=x});
  if(!nombre&&!clave){const t=c.find(x=>/[A-Za-z]{2,}/.test(x));if(t)nombre=t}
@@ -460,9 +530,9 @@ function analizar(texto,filas){const R=[];const vistos=new Set();
   R.push(Object.assign(f,b.o?{estado:'ya',o:b.o}:b.varios?{estado:'varios',varios:b.varios.slice(0,30)}:tokens(f.nombre).length>=2?{estado:'nuevo'}:{estado:'nuevo',texto:f.nombre||f.clave,nombre:''}))});
  IMP.filas=R;pintarImp()}
 function pintarImp(){const R=IMP.filas,ya=R.filter(r=>r.estado==='ya').length,nu=R.filter(r=>r.estado==='nuevo'&&r.nombre).length,va=R.filter(r=>r.estado==='varios').length,sn=R.filter(r=>r.estado==='nuevo'&&!r.nombre).length;
- $('impRes').innerHTML=R.length?`<div class="impSum"><span class="k ya">✅ ${ya} ya están (se seleccionan)</span><span class="k nu">➕ ${nu} nuevos (se agregan)</span>${va?`<span class="k va">⚠️ ${va} con varios parecidos</span>`:''}${sn?`<span class="k sn">❔ ${sn} que no encontré (se ignoran)</span>`:''}</div>
+ $('impRes').innerHTML=R.length?`<div class="impSum"><span class="k ya">✅ ${ya} en estancia (se seleccionan)</span>${nu?`<span class="k nu">${IMP.addNew?'➕':'⛔'} ${nu} no están en estancia ${IMP.addNew?'(se agregan como nuevos)':'(no se agregan)'}</span>`:''}${va?`<span class="k va">⚠️ ${va} con varios parecidos</span>`:''}${sn?`<span class="k sn">❔ ${sn} que no encontré (se ignoran)</span>`:''}</div>
   <div class="impLis">${R.slice(0,200).map((r,i)=>`<div class="ir ${r.estado}"><span>${r.estado==='ya'?'✅':r.estado==='varios'?'⚠️':r.nombre?'➕':'❔'}</span><b>${esc(r.o?r.o.nombre:r.nombre||r.texto||'(sin nombre)')}</b>${r.estado==='nuevo'&&!r.nombre?' <small>no está en la base: escribe nombre completo para agregarlo</small>':''}<small>${esc(r.o?r.o.clave:r.clave)}${r.o&&Object.keys(tDe(r.o)).length?' · ya tiene '+Object.keys(tDe(r.o)).length+' tarea(s)':''}</small>${r.estado==='varios'?`<select data-vi="${i}"><option value="">¿Cuál es?</option>${r.varios.map(o=>`<option value="${esc(o.id)}">${esc(o.nombre)} · ${esc(o.clave)}</option>`).join('')}</select>`:''}</div>`).join('')}</div>`:'';
- const n=ya+nu+R.filter(r=>r.estado==='elegido').length;
+ const n=ya+(IMP.addNew?nu:0)+R.filter(r=>r.estado==='elegido').length;
  $('impOk').disabled=!n;$('impOk').textContent=!n?'Pega algo primero':IMP.tar.size?`Seleccionar ${n} y mandar a ${IMP.tar.size} tarea${IMP.tar.size>1?'s':''}`:`Seleccionar ${n} en la tabla`}
 function pintarImpTar(){$('impTar').innerHTML=arbol(true).map(t=>`<label class="opc ${t.padre?'hija':''}" style="--c:${t.c}"><input type="checkbox" data-it="${esc(t.id)}" ${IMP.tar.has(t.id)?'checked':''}><span>${esc(nomT(t))}</span><span class="sp"></span><small style="color:#6B7680">📅 ${fmt(t.fec)}</small></label>`).join('')||'<div class="tip">No hay tareas todavía (después puedes crear una).</div>'}
 $('impTxt').addEventListener('input',()=>{clearTimeout(IMP.t);IMP.t=setTimeout(()=>analizar($('impTxt').value),250)});
@@ -476,15 +546,32 @@ $('impArch').addEventListener('change',e=>{const f=e.target.files&&e.target.file
  e.target.value=''});
 function impAplicar(){const R=IMP.filas;let nu=0;const sel=[];
  R.forEach(r=>{if((r.estado==='ya'||r.estado==='elegido')&&r.o)sel.push(r.o.id);
-  else if(r.estado==='nuevo'&&r.nombre){const k=(r.clave||('P'+Date.now().toString(36)+Math.random().toString(36).slice(2,5))).replace(/[.#$\[\]\/]/g,'').slice(0,20);poner('extra/'+k,{nombre:r.nombre.toUpperCase().slice(0,80),unidad:(r.unidad||'').slice(0,10),rol:(r.rol||'').slice(0,60),ts:Date.now()});sel.push(k);nu++}});
+  else if(r.estado==='nuevo'&&r.nombre&&IMP.addNew){const k=(r.clave||('P'+Date.now().toString(36)+Math.random().toString(36).slice(2,5))).replace(/[.#$\[\]\/]/g,'').slice(0,20);poner('extra/'+k,{nombre:r.nombre.toUpperCase().slice(0,80),unidad:(r.unidad||'').slice(0,10),rol:(r.rol||'').slice(0,60),ts:Date.now()});sel.push(k);nu++}});
  cargarOps();S.sel=new Set(sel.filter(id=>OPS.some(o=>o.id===id)));S.act=null;Object.values(S.F).forEach(v=>v.clear());S.q='';S.soloSel=true;
  return nu}
 $('impOk').onclick=()=>{const nu=impAplicar();const tar=[...IMP.tar];cerrar();if(tar.length&&S.sel.size){asignar(tar)}else{todo();toast(`✅ ${S.sel.size} seleccionado${S.sel.size===1?'':'s'}${nu?' · '+nu+' nuevo(s) agregado(s)':''}. Ahora «➡️ Mandar a tareas» o «＋ Nueva».`,4000)}};
 $('impNueva').onclick=()=>{if($('impOk').disabled){toast('Pega algo primero');return}impAplicar();const tar=[...IMP.tar];cerrar();if(tar.length&&S.sel.size)asignar(tar);todo();trasCrear=false;abrirNueva()};
+
+// 6.1.9: buscar uno por uno en estancia (la base de operadores) dentro de «Pegar de Excel»
+$('impBus').addEventListener('input',e=>{const q=nrm(e.target.value);const L=$('impBusL');if(q.length<2){L.hidden=true;return}
+ const T=q.split(' ').filter(Boolean);const R=OPS.filter(o=>!o.pegado&&T.every(t=>nrm(o.nombre+' '+o.clave).includes(t))).slice(0,8);
+ L.hidden=false;L.innerHTML=R.map(o=>`<button type="button" data-bk="${esc(o.clave)}"><b>${esc(o.nombre)}</b> <small>${esc(o.clave)}${o.unidad?' · '+esc(o.unidad):''}</small></button>`).join('')||'<div class="tip" style="margin:6px">No está en estancia</div>'});
+$('impBusL').addEventListener('click',e=>{const b=e.target.closest('[data-bk]');if(!b)return;const o=OPS.find(x=>x.clave===b.dataset.bk);if(!o)return;
+ const t=$('impTxt');t.value=(t.value.trim()?t.value.trim()+'\n':'')+o.nombre+'\t'+o.clave;$('impBus').value='';$('impBusL').hidden=true;analizar(t.value)});
+$('impNuevo').addEventListener('change',e=>{IMP.addNew=e.target.checked;pintarImp()});
+// 6.1.9: «Unir con la base»: los que se guardaron como nuevos pero sí están en estancia
+function malGuardados(){const out=[];Object.entries(D.extra||{}).forEach(([k,e])=>{if(!e||e.unido)return;if(OPS.some(o=>!o.pegado&&o.clave===k))return;
+ const f=leerFila([String(e.nombre||'')]);if(!f)return;const b=buscarOp(f.clave,f.nombre);if(b.o&&!b.o.pegado)out.push({k,e,o:b.o})});return out}
+function pintarUnir(){const M=malGuardados(),d=$('unirAviso');if(!d)return;d.hidden=!M.length;if(!M.length)return;
+ d.innerHTML=`<span>🧹 <b>${M.length} nombre${M.length>1?'s':''} se guardaron como «nuevos» pero sí están en estancia:</b> ${M.slice(0,3).map(m=>esc(titulo(String(m.e.nombre).replace(/\d+/g,'')))+' → <b>'+esc(m.o.nombre)+'</b>').join(' · ')}${M.length>3?' …':''}</span><button type="button" class="b pri" id="unirOk">Unir con la base</button>`;
+ $('unirOk').onclick=()=>{if(!confirm(`Se pasan sus tareas, palomitas y notas al operador real (${M.length}). ¿Unir?`))return;const ts=Date.now();
+  M.forEach(m=>{const A=(D.asig||{})[m.k]||{},B=(D.asig||{})[m.o.clave]||{};Object.entries(A).forEach(([tid,x])=>{if(!x||x.q)return;const y=B[tid];if(!y||y.q||(x.h&&!y.h))poner('asig/'+m.o.clave+'/'+tid,{h:x.h?1:0,ts});poner('asig/'+m.k+'/'+tid,{q:1,ts})});
+   const N=(D.notas||{})[m.k];if(N&&!(D.notas||{})[m.o.clave])poner('notas/'+m.o.clave,N);poner('extra/'+m.k,Object.assign({},m.e,{unido:m.o.clave,ts}))});
+  cargarOps();todo();toast(`✅ ${M.length} unido${M.length>1?'s':''} con la base. Sus tareas siguen igual.`,4000)}}
 // ---------- estado del guardado y respaldos ----------
 function abrirDiag(){const nT=Object.values(D.tareas||{}).filter(t=>t&&!t.borrada).length,nC=Object.keys(COLA).length;
  const fila=(a,b)=>`<div><b>${a}</b><span>${b}</span></div>`;
- $('dgBox').innerHTML=fila('Versión del módulo','6.1.6')+fila('Conectado a Kroma Ops',P?'✅ sí':'❌ no (ábrelo desde la app)')+fila('Nube',!REF?'— no disponible (sin sesión o sin internet)':DIAG.lee===false?'❌ no deja leer · falta pegar las reglas de Firebase':DIAG.lee?'✅ lee bien':'⏳ esperando…')+
+ $('dgBox').innerHTML=fila('Versión del módulo','6.2.0')+fila('Conectado a Kroma Ops',P?'✅ sí':'❌ no (ábrelo desde la app)')+fila('Nube',!REF?'— no disponible (sin sesión o sin internet)':DIAG.lee===false?'❌ no deja leer · falta pegar las reglas de Firebase':DIAG.lee?'✅ lee bien':'⏳ esperando…')+
   fila('Subir a la nube',nubeOk===false?'❌ no acepta · falta pegar las reglas de Firebase':nubeOk?'✅ acepta':'⏳ esperando…')+fila('Tareas en este equipo',nT)+fila('Operadores asignados (equipo)',Object.values(D.asig||{}).reduce((a,m)=>a+Object.values(m||{}).filter(x=>x&&!x.q).length,0))+fila('Tareas en la nube',DIAG.nubeTareas==null?'—':DIAG.nubeTareas)+fila('Cambios esperando subir',nC)+(DIAG.err?fila('Detalle',esc(DIAG.err)):'');
  let L=[];try{L=JSON.parse(localStorage.getItem(RESP_K)||'[]')}catch(e){}
  $('rsBox').innerHTML=L.map((r,i)=>`<div class="rs"><div style="flex:1"><b>${new Date(r.ts).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b><br><small>${r.nT} tarea${r.nT===1?'':'s'} · ${r.nA} asignaciones${r.motivo?' · '+esc(r.motivo):''}</small></div><button class="b" type="button" data-rs="${i}">Regresar a este</button></div>`).join('')||'<div class="tip">Todavía no hay respaldos.</div>';
@@ -567,10 +654,89 @@ window.addEventListener('focus',()=>{clearTimeout(window.__s61f);window.__s61f=s
 window.ajustarAlto=ajustarAlto;function ajustarAlto(){try{document.body.classList.add('llena');const g=document.querySelector('.grid');if(!g)return;const top=g.getBoundingClientRect().top+window.scrollY;
  document.documentElement.style.setProperty('--alto',Math.max(480,window.innerHeight-top-10)+'px')}catch(e){}}
 window.addEventListener('resize',()=>{clearTimeout(ajustarAlto.t);ajustarAlto.t=setTimeout(ajustarAlto,80)});
-try{if(localStorage.getItem('stu_plan_pasos')==='chico')document.querySelector('.pasos').classList.add('chico')}catch(e){}
+try{const g=localStorage.getItem('stu_plan_pasos');if(g==='chico'||(g===null&&innerWidth<=760))document.querySelector('.pasos').classList.add('chico')}catch(e){} // 6.2.0: en celular empieza chico
 $('pasoX').onclick=()=>{const p=document.querySelector('.pasos');p.classList.toggle('chico');const c=p.classList.contains('chico');$('pasoX').textContent=c?'▾ Con explicación':'▴ Más chico';try{localStorage.setItem('stu_plan_pasos',c?'chico':'')}catch(e){}ajustarAlto()};
 if(document.querySelector('.pasos.chico'))$('pasoX').textContent='▾ Con explicación';
 ajustarAlto();setTimeout(ajustarAlto,300);setTimeout(ajustarAlto,1200);
-window.s61Plan={estado:()=>({ops:OPS.length,tareas:tareas().length,D})}; // para pruebas
+
+// ================= 6.2.0 · Centro de gente: control, fila de cada uno, guardia, ficha y celebraciones =================
+const FUERA=/vacacion|incapacidad|permiso|falta|suspensi|baja|capacitaci/i;
+const enBolsa=o=>!FUERA.test(o.estatus||'')&&(!o.rol||/pr[eé]stamo/i.test(o.estatus||''));
+const guaHoy=()=>(D.guardia||{})[hoyIso()]||{};
+const gDe=o=>((guaHoy()[o.id]||{}).g)||'s';
+const filaDe=o=>{const a=(D.asig||{})[o.id]||{},T=tDe(o);return Object.keys(T).map(t=>({t,h:T[t],o:+(a[t].o||a[t].ts||0)})).sort((x,y)=>x.o-y.o)};
+const ahoraDe=o=>filaDe(o).find(x=>!x.h)||null;
+function pintarCtl(){const B=OPS.filter(enBolsa),hay=Object.keys(guaHoy()).length,nf=B.filter(o=>gDe(o)==='n').length,vin=B.filter(o=>!['n','q'].includes(gDe(o)));
+ const sin=vin.filter(o=>!ahoraDe(o)),haciendo=vin.filter(o=>ahoraDe(o));
+ $('ctlg').innerHTML=`<button type="button" class="kc" data-kc="bolsa"><b>${vin.length}</b><span>👥 Para repartir hoy</span><small>sin rol + préstamo</small></button>
+ <button type="button" class="kc" data-kc="gua"><b>${hay?nf:'—'}</b><span>✍️ ${hay?'No firmaron':'Guardia sin recoger'}</span></button>
+ <button type="button" class="kc ${sin.length?'mal':''}" data-kc="sin"><b>${sin.length}</b><span>⚠️ Sin tarea</span><small>vinieron y nadie los ocupa</small></button>
+ <button type="button" class="kc" data-kc="fila"><b>${haciendo.length}</b><span>🔨 Haciendo algo</span></button>`}
+$('ctlg').addEventListener('click',e=>{const b=e.target.closest('[data-kc]');if(!b)return;const k=b.dataset.kc;
+ if(k==='gua')return verVista('gua');if(k==='fila')return verVista('fila');
+ const B=OPS.filter(enBolsa).filter(o=>!['n','q'].includes(gDe(o)));const L=k==='sin'?B.filter(o=>!ahoraDe(o)):B;
+ S.sel=new Set(L.map(o=>o.id));S.soloSel=true;verVista('tabla');toast(`${L.length} palomeados${k==='sin'?' (sin tarea)':''}. Ahora «➡️ Mandar a tareas».`,3500)});
+// ---- Fila de cada uno ----
+function pintarFila(){const L=OPS.filter(o=>filaDe(o).length).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));const max=Math.max(3,...L.map(o=>filaDe(o).length));
+ $('vFila').innerHTML=`<div class="tip">Cada operador con sus tareas <b>en el orden</b> en que se las diste. La marcada <b>AHORA</b> es la que está haciendo: toca «✓ Terminó» y pasa sola a la siguiente. Lo hecho no se borra.</div>
+ ${L.length?`<div class="tw"><table class="fila"><thead><tr><th>Operador</th>${Array.from({length:max},(_,j)=>`<th>${j+1}º</th>`).join('')}</tr></thead><tbody>${L.map(o=>{const F=filaDe(o),ah=ahoraDe(o);return`<tr><td class="fn"><button type="button" class="lnk" data-ficha="${esc(o.id)}">${esc(o.nombre)}</button><small>${esc(o.clave)}${o.rol?' · '+esc(o.rol):' · sin rol'}</small></td>${Array.from({length:max},(_,j)=>{const x=F[j];if(!x)return'<td><div class="fc vac"></div></td>';const t=act(x.t);const ahora=ah&&ah.t===x.t;return`<td><div class="fc ${x.h?'hecho':''} ${ahora?'ahora':''}" style="--c:${t.c}">${esc(nomT(t))}${ahora?`<button type="button" class="ter" data-ter="${esc(o.id)}|${esc(x.t)}">✓ Terminó</button>`:''}</div></td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`:'<div class="vacio2">Todavía nadie tiene tareas. Palomea operadores en la tabla y «➡️ Mandar a tareas».</div>'}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ter]');if(b){const[id,t]=b.dataset.ter.split('|');terminar(id,t,b);return}
+ const f=e.target.closest('[data-ficha]');if(f&&!f.closest('#tb')){abrirFicha(f.dataset.ficha)}});
+function terminar(id,t,el){const a=((D.asig||{})[id]||{})[t]||{};poner('asig/'+id+'/'+t,{h:true,ts:Date.now(),o:a.o||a.ts||Date.now()});sincPend(t);
+ const o=OPS.find(x=>x.id===id),sig=o&&ahoraDe(o);if(!sig)meta('🏁 ¡'+(o?o.nombre.split(' ')[0]:'')+' terminó todo!','Aparece en «Sin tarea» para darle más');else fiesta(el,'¡'+(act(t)||{}).nom+' listo!');todo()}
+// ---- Guardia ----
+function pintarGua(){const L=OPS.filter(enBolsa).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')),G=guaHoy();const act2=L.filter(o=>gDe(o)!=='q'),q=L.filter(o=>gDe(o)==='q');
+ const c={s:act2.filter(o=>gDe(o)==='s').length,t:act2.filter(o=>gDe(o)==='t').length,n:act2.filter(o=>gDe(o)==='n').length};
+ $('vGua').innerHTML=`<div class="tip">① <b>Imprime la hoja</b> (salen los sin rol y préstamos de hoy, con nombre ya escrito). ② Que firmen. ③ Recoge la hoja y aquí toca <b>solo a los que no firmaron</b>: 1 toque = No firmó · 2 = Llegó tarde · 3 = regresa a Firmó. <b>No se toma foto</b>: tú solo ves qué renglón quedó vacío.</div>
+ <div class="gacc"><button type="button" class="b pri" id="gImp">🖨️ Imprimir hoja de guardias</button><button type="button" class="b" id="gFal" ${c.n?'':'disabled'}>Pasar ${c.n} «no firmó» a Headcount como falta</button></div>
+ <div class="gcnt"><div class="g1"><b>${c.s}</b>Firmaron</div><div class="g2"><b>${c.t}</b>Tarde</div><div class="g3"><b>${c.n}</b>No firmaron</div></div>
+ <div class="glis">${act2.map((o,i)=>{const g=gDe(o);return`<div class="gfr g-${g}" data-gk="${esc(o.id)}"><span class="gn">${i+1}</span><span class="gnom">${esc(o.nombre)}<small>${esc(o.clave)} · ${esc(o.estatus&&o.estatus!=='Activo'?o.estatus:'Sin rol')}</small></span><span class="gp">${{s:'✓ Firmó',n:'✗ No firmó',t:'⏰ Tarde'}[g]}</span><button type="button" class="gx" data-gq="${esc(o.id)}" title="Quitar de la hoja de hoy" aria-label="Quitar">✕</button></div>`}).join('')||'<div class="vacio2">Hoy no hay operadores sin rol ni de préstamo.</div>'}</div>
+ ${q.length?`<div class="tip">Quitados de la hoja hoy: ${q.map(o=>`<button type="button" class="b" data-gr="${esc(o.id)}">↩ ${esc(o.nombre)}</button>`).join(' ')}</div>`:''}`}
+$('vGua').addEventListener('click',e=>{const f=hoyIso();
+ const x=e.target.closest('[data-gq]');if(x){e.stopPropagation();poner('guardia/'+f+'/'+x.dataset.gq,{g:'q',ts:Date.now()});todo();return}
+ const r=e.target.closest('[data-gr]');if(r){poner('guardia/'+f+'/'+r.dataset.gr,{g:'s',ts:Date.now()});todo();return}
+ const fr=e.target.closest('[data-gk]');if(fr){const o=OPS.find(z=>z.id===fr.dataset.gk);const nx={s:'n',n:'t',t:'s'}[gDe(o)];poner('guardia/'+f+'/'+o.id,{g:nx,ts:Date.now()});todo();return}
+ if(e.target.id==='gImp')return imprimirGuardia();
+ if(e.target.id==='gFal')return faltasHC()});
+function imprimirGuardia(){const L=OPS.filter(enBolsa).filter(o=>gDe(o)!=='q').sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+ const fecha=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const h=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Hoja de guardias</title><style>body{font:13px "IBM Plex Sans",Arial,sans-serif;margin:24px}h1{font-size:17px;margin:0}small{color:#444}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #333;padding:0 6px;height:30px;text-align:left}th{background:#eee;font-size:11px}td.n{width:28px;text-align:center}td.f{width:34%}@media print{button{display:none}}</style></head><body><h1>HOJA DE GUARDIAS · STU BUAP</h1><small>${esc(fecha)} · Tolerancia: ______ · ${L.length} operadores · Supervisor: __________________</small><table><tr><th>#</th><th>Clave</th><th>Nombre</th><th>Unidad</th><th>Firma</th></tr>${L.map((o,i)=>`<tr><td class="n">${i+1}</td><td>${esc(o.clave)}</td><td>${esc(o.nombre)}</td><td>${esc(o.unidad||'')}</td><td class="f"></td></tr>`).join('')}</table><p><button onclick="print()">🖨️ Imprimir</button></p></body></html>`;
+ const w=window.open('','_blank');if(!w){toast('Tu navegador bloqueó la ventana. Permite ventanas emergentes para imprimir.',4000);return}w.document.write(h);w.document.close();setTimeout(()=>{try{w.print()}catch(e){}},400)}
+function faltasHC(){const L=OPS.filter(enBolsa).filter(o=>gDe(o)==='n');if(!L.length)return;
+ if(!P||!P.planCambiarEstado){toast('Ábrelo desde Kroma Ops para pasar las faltas a Headcount.');return}
+ if(!confirm(`Se marcará «Falta» hoy en Headcount a ${L.length} operador${L.length>1?'es':''}:\n\n${L.map(o=>'• '+o.nombre).join('\n')}\n\n¿Continuar?`))return;
+ let ok=0;L.forEach(o=>{try{if(P.planCambiarEstado(o.nombreOrig||o.nombre,'Falta'))ok++}catch(e){}});cargarOps();todo();toast(`✅ ${ok} falta${ok===1?'':'s'} registrada${ok===1?'':'s'} en Headcount`,4000)}
+// ---- Ficha del operador ----
+let FICHA=null;
+function abrirFicha(id){FICHA=id;pintarFicha();$('ficha').classList.add('on')}
+function pintarFicha(){const o=OPS.find(x=>x.id===FICHA);if(!o){$('ficha').classList.remove('on');return}const F=filaDe(o),ah=ahoraDe(o),g=gDe(o);
+ const hechas=F.filter(x=>x.h).map(x=>act(x.t)).filter(Boolean),rutas=hechas.filter(t=>/ruta|reconoc|lengua|capu|ccu|amalucan/i.test(t.nom));
+ const EST=['Disponible','Préstamo','Vacaciones','Incapacidad','Permiso','Retardo','Falta','Capacitación'];
+ $('ficha').innerHTML=`<div class="fh"><button type="button" class="fx" id="fCerrar" aria-label="Cerrar">✕</button><small>FICHA DEL OPERADOR · ${esc(o.clave)}</small><b>${esc(o.nombre)}</b><span>${esc(o.estatus||'Activo')}${o.rol?' · '+esc(o.rol):' · sin rol'}${enBolsa(o)?' · guardia: '+{s:'firmó',n:'no firmó',t:'llegó tarde',q:'no está en la hoja'}[g]:''}</span></div>
+ <section><h6>Su fila de tareas</h6>${F.length?F.map((x,j)=>{const t=act(x.t);return`<div class="ff ${x.h?'hecho':''}"><span class="tc" style="--c:${t.c}">${j+1}º ${esc(nomT(t))}</span>${ah&&ah.t===x.t?`<b class="ahb">AHORA</b><button type="button" class="b pri" data-ter="${esc(o.id)}|${esc(x.t)}">✓ Terminó</button>`:x.h?'<span class="ok">✓ hecho</span>':''}</div>`}).join(''):'<div style="color:#A94438;font-weight:700">⚠️ Sin tarea</div>'}
+  <button type="button" class="b" id="fDar">＋ Darle tarea</button></section>
+ <section><h6>Rutas / reconocimientos que ya terminó</h6>${rutas.length?rutas.map(t=>`<span class="rs">✓ ${esc(t.nom)}</span>`).join(' '):'<span style="color:var(--soft)">Ninguno todavía</span>'}</section>
+ <section><h6>Estado en Headcount</h6><div style="margin-bottom:6px">Hoy: <b>${esc(o.estatus||'Activo')}</b></div><div class="ests">${EST.map(e=>`<button type="button" class="b" data-est="${e}">${e}</button>`).join('')}</div>
+  <label style="display:block;margin-top:8px;font-size:12.5px">Hasta <input type="date" id="fHasta" value="${hoyIso()}"> <small style="color:var(--soft)">(préstamo, vacaciones, incapacidad, permiso)</small></label>
+  <div class="tip" style="margin:6px 0 0">Usa el mismo guardado de «Cambiar» en Headcount: queda en el historial y le llega a todos.</div></section>`}
+$('ficha').addEventListener('click',e=>{if(e.target.id==='fCerrar'){$('ficha').classList.remove('on');return}
+ if(e.target.id==='fDar'){S.sel=new Set([FICHA]);S.soloSel=true;$('ficha').classList.remove('on');verVista('tabla');MARC.clear();listaAsig();abrir('ovAsig');return}
+ const b=e.target.closest('[data-est]');if(b){const o=OPS.find(x=>x.id===FICHA);if(!P||!P.planCambiarEstado){toast('Ábrelo desde Kroma Ops para cambiar el estado.');return}
+  const ok=P.planCambiarEstado(o.nombreOrig||o.nombre,b.dataset.est,hoyIso(),$('fHasta').value||hoyIso());if(ok){fiesta(b,'¡Estado cambiado!',['🔄','✅']);setTimeout(()=>{cargarOps();todo()},300)}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ficha').classList.remove('on')});
+// ---- Celebraciones (las mismas de «¡Salió!» en Activas) ----
+const ANIM=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function fiesta(el,texto,emos){if(!ANIM)return;let cx=innerWidth/2,cy=innerHeight/2;if(el&&el.getBoundingClientRect){const r=el.getBoundingClientRect();if(r.width){cx=r.left+r.width/2;cy=r.top+r.height/2}}
+ const em=emos||['🎉','✅','⭐','👏'],cols=['#B08A3A','#6E7F45','#3F5A6E','#B5674A','#F2E6C8'],Pp=[];
+ for(let i=0;i<20;i++){const conf=i>=8,d=document.createElement('div');d.className=conf?'f-conf':'f-emo';if(conf)d.style.background=cols[i%cols.length];else d.textContent=em[i%em.length];document.body.appendChild(d);
+  const a=-Math.PI/2+(Math.random()-.5)*1.5,v=300+Math.random()*250;Pp.push({d,x:cx-(conf?3:12),y:cy-(conf?6:12),vx:Math.cos(a)*v*.75,vy:Math.sin(a)*v,rot:(Math.random()-.5)*60,vr:(Math.random()-.5)*(conf?900:360),s:conf?1:.2,conf,ph:Math.random()*6})}
+ const pill=document.createElement('div');pill.className='f-pill';pill.textContent=texto||'¡Listo!';pill.style.left=Math.max(8,cx-50)+'px';pill.style.top=(cy-48)+'px';document.body.appendChild(pill);
+ try{pill.animate([{transform:'translateY(10px) scale(.3)',opacity:0},{transform:'translateY(-8px) scale(1.12)',opacity:1,offset:.25},{transform:'translateY(-14px) scale(1)',opacity:1,offset:.7},{transform:'translateY(-30px) scale(.95)',opacity:0}],{duration:1400,easing:'ease-out'}).onfinish=()=>pill.remove()}catch(e){setTimeout(()=>pill.remove(),1400)}
+ let last=performance.now(),vida=0;(function paso(){const now=performance.now(),dt=Math.min(.04,(now-last)/1000);last=now;vida+=dt;
+  Pp.forEach(p=>{p.vy+=1250*dt;p.vx*=(1-(p.conf?2.2:.6)*dt);if(p.conf){p.vy*=(1-1.8*dt);p.x+=Math.sin(vida*9+p.ph)*30*dt}p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;p.s=p.conf?1:Math.min(1.15,p.s+dt*7);
+   p.d.style.opacity=Math.max(0,1-Math.max(0,vida-1)/.5);p.d.style.transform=`translate(${p.x}px,${p.y}px) rotate(${p.rot}deg) scale(${p.s}${p.conf?','+Math.abs(Math.cos(vida*8+p.ph)):''})`});
+  if(vida<1.55)requestAnimationFrame(paso);else Pp.forEach(p=>p.d.remove())})()}
+function meta(t,sub){if(!ANIM)return;const d=document.createElement('div');d.className='f-meta';d.innerHTML=`<div>${esc(t)}<small>${esc(sub||'')}</small></div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),1950);fiesta(null,'',['🏁','🎉','⭐','💪'])}
+window.s61Plan={estado:()=>({ops:OPS.length,tareas:tareas().length,D}),_t:{get OPS(){return OPS},IMP,poner:(a,b)=>poner(a,b),cargarOps:()=>cargarOps(),todo:()=>todo(),get D(){return D},S}}; // para pruebas
 })();
 </script></body></html>

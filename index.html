@@ -3943,6 +3943,28 @@ body.s53-en-rev #s52Horas { display: none !important; }
 @keyframes pdFlash{0%,100%{box-shadow:inset 0 0 0 0 rgba(176,138,58,0)}30%,70%{box-shadow:inset 0 0 0 4px rgba(176,138,58,.9)}}
 #pdPanel .pd-flash{animation:pdFlash 1.2s ease 2}
 </style>
+<style id="s620cel">/* 6.2.0 · celular más cómodo: buscador a todo lo ancho (antes medía 22 px), letra de 16 px para que el celular no haga zoom, botones flotantes que no tapan la lista */
+@media (max-width:760px){
+ .head-row{flex-wrap:wrap!important;row-gap:6px}
+ #searchWrap{order:20;flex:1 1 100%!important;width:100%!important;min-width:0!important;max-width:none!important;min-height:46px;box-sizing:border-box}
+ #search{font-size:16px!important;width:100%!important;min-width:0!important;height:44px;flex:1 1 auto!important}
+ #searchClear{min-width:40px;min-height:40px}
+ #s72Caja{left:64px!important;bottom:154px!important;gap:4px!important}
+ #s72Caja button{font-size:12px!important;padding:6px 10px!important;min-height:34px}
+ #list{padding-bottom:190px!important}
+ .vx-in,.sheet input,.sheet select,.sheet textarea,#sheet input,#sheet select,#sheet textarea{font-size:16px!important}
+ .sheet button,#sheet button{min-height:44px}
+}
+body.mobile-forced .head-row{flex-wrap:wrap!important;row-gap:6px}
+body.mobile-forced #searchWrap{order:20;flex:1 1 100%!important;width:100%!important;min-width:0!important;max-width:none!important;min-height:46px;box-sizing:border-box}
+body.mobile-forced #search{font-size:16px!important;width:100%!important;min-width:0!important;height:44px;flex:1 1 auto!important}
+body.mobile-forced #searchClear{min-width:40px;min-height:40px}
+body.mobile-forced #s72Caja{left:64px!important;bottom:154px!important;gap:4px!important}
+body.mobile-forced #s72Caja button{font-size:12px!important;padding:6px 10px!important;min-height:34px}
+body.mobile-forced #list{padding-bottom:190px!important}
+body.mobile-forced .vx-in,.sheet input,.sheet select,.sheet textarea,#sheet input,#sheet select,#sheet textarea{font-size:16px!important}
+body.mobile-forced .sheet button,#sheet button{min-height:44px}
+</style>
 </head>
 <body data-vista="activas">
 <div class="watermark"></div>
@@ -10017,7 +10039,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "6.1.8 · Headcount: ver lista completa, copiar (WhatsApp/Excel) y agregar de la plantilla";
+const STU_VERSION = "6.2.0 · Gente y tareas: guardia, fila de cada uno, ficha del operador · celular más cómodo";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10442,7 +10464,7 @@ function renderFlota() {
     if (flotaTab === "turno") {
         const l = document.getElementById("list");
         if (l.querySelector("#flTurno")) return;
-        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.1.8&en=flota"></iframe></div>`;
+        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.2.0&en=flota"></iframe></div>`;
         try { stuTurnosSinVer().forEach(t => stuTurnoEnterado(t.id)); } catch (e) {}
         flTurnoAjustar(); setTimeout(flTurnoAjustar, 300);
         return;
@@ -10774,11 +10796,29 @@ function hcAgregarA(gi) {
       ${est.length > 1 ? `<div class="hca-est">${est.map((e, i) => `<label><input type="radio" name="hcaEst" value="${escHtml(e)}" ${i ? "" : "checked"}> ${escHtml(e)}</label>`).join("")}</div>` : `<input type="hidden" name="hcaEst" value="${escHtml(est[0])}">`}
       ${est[0] === "Retardo" ? "" : `<div class="est-fechas"><label>Desde<input type="date" id="hcaDesde" class="vx-in" value="${stuIsoDia()}"></label><label>Hasta<input type="date" id="hcaHasta" class="vx-in" value="${stuIsoDia()}"></label></div>`}
       <input id="hcaNota" class="vx-in" maxlength="120" placeholder="Comentario (opcional): a dónde va el préstamo, motivo…">
+      <textarea id="hcaPegar" class="vx-in" rows="3" placeholder="📋 Pega aquí nombres o claves de Excel o WhatsApp (uno por renglón) y se palomean solos" oninput="hcAgregarPegar(this.value)" style="margin-top:8px;font-family:inherit"></textarea>
+      <div id="hcaPegRes" style="font-size:12.5px;color:var(--ink-soft);margin-top:4px"></div>
       <input id="hcaBuscar" class="vx-in" placeholder="Buscar por nombre, clave o unidad" autocomplete="off" oninput="hcAgregarFiltrar(this.value)" style="margin-top:8px">
       <div class="hca-lista" id="hcaLista">${ops.map((o, i) => { const r = getReasonForEntity(o.nombre) || ""; return `<label data-q="${escHtml((o.nombre + " " + o.clave).toLowerCase())}"><input type="checkbox" value="${i}" onchange="hcAgregarContar()"><span><b>${escHtml(nombreBonito(o.nombre))}</b><small>${escHtml(o.clave || "")}${r ? " · ahora: " + escHtml(r) : ""}</small></span></label>`; }).join("") || `<div class="vac">Toda la plantilla ya está en esta lista.</div>`}</div>
       <button type="button" class="btn-primary" id="hcaOk" style="margin-top:10px;width:100%" onclick="hcAgregarGuardar()" disabled>Agregar</button>
       <button type="button" class="btn-outline" onclick="closeSheet()">Cancelar</button>`);
     setTimeout(() => { const i = document.getElementById("hcaBuscar"); if (i) i.focus(); }, 60);
+}
+// 6.1.9: pegar nombres o claves → se palomean los que están en estancia
+function hcAgregarPegar(txt) {
+    const A = window._hcAgr; if (!A) return;
+    const nr = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9ñ ]/g, " ").replace(/\s+/g, " ").trim();
+    const lineas = String(txt || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    let ok = 0; const no = [];
+    lineas.forEach(l => {
+        const m = l.match(/\b\d{5,7}\b/); let i = -1;
+        if (m) i = A.ops.findIndex(o => String(o.clave) === m[0]);
+        if (i < 0) { const T = nr(l.replace(/\d+/g, " ")).split(" ").filter(t => t.length > 1); if (T.length) { const c = A.ops.map((o, j) => [o, j]).filter(([o]) => { const W = new Set(nr(o.nombre).split(" ")); return T.every(t => W.has(t)); }); if (c.length === 1) i = c[0][1]; } }
+        if (i >= 0) { const cb = document.querySelector('#hcaLista input[value="' + i + '"]'); if (cb && !cb.checked) cb.checked = true; ok++; } else no.push(l);
+    });
+    const r = document.getElementById("hcaPegRes");
+    if (r) r.innerHTML = lineas.length ? `✅ ${ok} en estancia palomeados${no.length ? ` · ❌ no encontré: ${no.slice(0, 4).map(escHtml).join(", ")}${no.length > 4 ? "…" : ""}` : ""}` : "";
+    hcAgregarContar();
 }
 function hcAgregarFiltrar(q) { q = String(q || "").toLowerCase().trim(); document.querySelectorAll("#hcaLista label").forEach(l => { l.style.display = !q || l.dataset.q.includes(q) ? "" : "none"; }); }
 function hcAgregarContar() { const n = document.querySelectorAll("#hcaLista input:checked").length, b = document.getElementById("hcaOk"); if (b) { b.disabled = !n; b.textContent = n ? `Agregar ${n} operador${n === 1 ? "" : "es"}` : "Agregar"; } }
@@ -18974,12 +19014,26 @@ window.STU_PUENTE.planOperadores = function () {
             const v = porOp[nombre] || [], g = porNombre[nombre] || {};
             let est = "Activo";
             try { const r = stuRangoActivo(nombre) || stuRangoActivo(clave); if (r && r.estado) est = String(r.estado); } catch (e) {}
+            if (est === "Activo") { try { const r2 = getReasonForEntity(nombre); if (r2) est = String(r2); } catch (e) {} } // 6.2.0: también lo marcado solo para hoy (falta, retardo…)
             if (est === "Activo" && m.esTurismo) est = "Préstamo turismo";
             out.push({ clave: String(clave), nombre, unidad: String((v[0] && v[0].u) || g.u || ""), rol: v.length ? v[0].ruta : "", vueltas: v.length,
                 cierre: v.length ? v[v.length - 1].cierre : "", turno: v.length ? turnoDe(v[0].h) : "", estatus: est });
         });
     } catch (e) { console.error("6.1 planOperadores", e); }
     return out;
+};
+// 6.2.0: Planificación (guardia y ficha del operador) cambia el estado con el MISMO guardado de «Cambiar» en Headcount
+window.STU_PUENTE.planCambiarEstado = function (nombre, estado, desde, hasta, nota) {
+    try {
+        if (!stuPuede("headcount") || !stuPuede("estadoOp")) { showAggressiveToast("El estado de los operadores solo lo cambia Supervisión."); return false; }
+        if (!nombre || !estado) return false;
+        const caja = document.createElement("div"); caja.style.display = "none";
+        caja.innerHTML = `<input id="estDesde"><input id="estHasta"><input id="estNota">`;
+        document.body.appendChild(caja);
+        const d = desde || stuIsoDia(); caja.querySelector("#estDesde").value = d; caja.querySelector("#estHasta").value = (hasta && hasta >= d) ? hasta : d; caja.querySelector("#estNota").value = nota || "";
+        try { stuGuardarEstadoOp(nombre, estado); } finally { caja.remove(); }
+        return true;
+    } catch (e) { console.error("6.2.0 planCambiarEstado", e); return false; }
 };
 // Cada tarea de Planificación que «cuenta como pendiente» se vuelve un pendiente normal (sale en calendario y cronograma)
 window.STU_PUENTE.planPendiente = function (t, total, hechos) {
@@ -19097,7 +19151,7 @@ function stuAbrirModulo(clave) {
     caja.dataset.mod = clave; // 6.1
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.1.8"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.2.0"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
