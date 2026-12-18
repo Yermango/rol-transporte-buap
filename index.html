@@ -3604,6 +3604,12 @@ tr.row-conflicto td:first-child{box-shadow:inset 4px 0 0 #E31B23}
 .hc-t td.c{text-align:center}
 .hc-t .hc-cam{border:1px solid #CBD5E1;background:#fff;border-radius:8px;padding:4px 10px;font:700 11.5px Inter,system-ui,sans-serif;color:#1D3F94;cursor:pointer}
 .hc-tw{border:1px solid #E2E8F0;border-radius:12px;overflow:auto;max-height:560px}
+.hc-busca{margin:14px 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:12px 14px}
+.hc-busca label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.hc-busca input{width:100%;font-size:16px;min-height:46px;box-sizing:border-box}
+.hc-buscar-r button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #EEF1F4;background:none;padding:10px 6px;cursor:pointer;font:inherit;color:inherit;min-height:48px}
+.hc-buscar-r button:hover{background:#F6F7F9}.hc-buscar-r b{flex:none}.hc-buscar-r small{flex:1;color:#5B6B80}.hc-buscar-r span{font-weight:700;font-size:12.5px;color:#27313A;white-space:nowrap}
+.hc-vt{margin-top:6px}.hc-vt>summary{cursor:pointer;font-weight:700;padding:10px 4px;list-style:none;min-height:44px}.hc-vt>summary::-webkit-details-marker{display:none}
 .hc-wa{border:1.5px solid #25A35A!important;color:#1E7D45!important;background:#fff}
 .hc-add{background:#1D3F94!important;border-color:#1D3F94!important;color:#fff!important}
 .hc-k{grid-template-columns:repeat(5,minmax(0,1fr))!important}
@@ -3942,6 +3948,13 @@ body.s53-en-rev #s52Horas { display: none !important; }
 #pdPanel .ncal-bg.sel{box-shadow:inset 0 0 0 2px #3F5A6E;background:rgba(63,90,110,.07)}
 @keyframes pdFlash{0%,100%{box-shadow:inset 0 0 0 0 rgba(176,138,58,0)}30%,70%{box-shadow:inset 0 0 0 4px rgba(176,138,58,.9)}}
 #pdPanel .pd-flash{animation:pdFlash 1.2s ease 2}
+/* 6.2.1 · Pendientes: «Por resolver / Cumplidos» y cronograma con letra más chica */
+.pd-est{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.pd-est button{display:flex;align-items:center;gap:7px;border:1.5px solid var(--linea,#E4E0D6);background:#fff;border-radius:12px;padding:9px 14px;min-height:44px;font:600 14px inherit;cursor:pointer;color:var(--ink,#1D262E)}
+.pd-est button b{font-size:18px}.pd-est button span{font-size:17px}
+.pd-est button em{font-style:normal;font-size:11.5px;font-weight:800;color:#fff;background:#A94438;border-radius:999px;padding:1px 8px}
+.pd-est button.on{background:#27313A;color:#fff;border-color:#27313A}
+#pdPanel .ntl{font-size:12px}#pdPanel .ntl .c,#pdPanel .ntl-d{font-size:11px}#pdPanel .ntl-d b{font-size:12px}#pdPanel .ntl-tag{font-size:11px}
 </style>
 <style id="s620cel">/* 6.2.0 · celular más cómodo: buscador a todo lo ancho (antes medía 22 px), letra de 16 px para que el celular no haga zoom, botones flotantes que no tapan la lista */
 @media (max-width:760px){
@@ -4767,7 +4780,7 @@ function htmlFilaXl(t, nowMin) {
       <span class="xc rc xn">${t._finalOp ? `<button type="button" class="trip-op-name" onclick="event.stopPropagation(); if (stuTapReciente()) return; stuAbrirFichaOperador(decodeURIComponent('${tabAttr(t._finalOp)}'), decodeURIComponent('${tabAttr(t.k || "")}'), decodeURIComponent('${tabAttr(t._finalUnit || "")}'))">${escHtml(nombreBonito(opName))}</button>` : `<span class="sin-op">${escHtml(opName)}</span>`}${t.vx || avisos.length ? `<span class="xl-sub">${t.vx ? `<em class="xl-extra" title="Vuelta extra (no viene en el rol)">EXTRA</em>` : ""}${avisos.length ? `<em class="xl-av">${escHtml(avisos.join(" · "))}</em>` : ""}</span>` : ""}</span>
       <span class="xc rc mono xh">${t.h}</span>
       <button type="button" class="xc xv xp${state.status === "en_terminal" || pi ? " on" : ""}" title="Positivo: escribe . o + y Enter (o clic)" onclick="toggleStatus('${t.id}', 'en_terminal', event)"><i class="xv-ico">${ICO.terminal}</i>${pi ? `<b>${pi}</b>` : ""}</button>
-      <button type="button" class="xc xv xr${state.status === "formado" ? " on" : ""}" title="Salida real: escribe . o + y Enter (o clic) · se oculta 5 min después de su salida" onclick="toggleStatus('${t.id}', 'formado', event)"><i class="xv-ico">${ICO.formado}</i>${re && re !== "✓" ? `<b class="${tono}">${re}</b>` : ""}</button>
+      <button type="button" class="xc xv xr${state.status === "formado" ? " on" : ""}" title="Salida real: escribe un punto (.) para marcar la salida con su hora · se oculta 5 min después de su salida · Torre: T, CU o PI = aviso de color (Supr lo quita)" onclick="toggleStatus('${t.id}', 'formado', event)"><i class="xv-ico">${ICO.formado}</i>${re && re !== "✓" ? `<b class="${tono}">${re}</b>` : ""}</button>
       <button type="button" class="xc xi${inc || torre.inc ? " con" : ""}${torre.inc ? " inc" : ""}" title="${escHtml(inc ? "Incidencia: " + inc : "Anotar incidencia o comentario")}" onclick="event.stopPropagation(); sgAbrir('${t.id}')"><i class="xi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v10H9l-4 4z"/><path d="M9 9h6M9 12h4"/></svg></i></button>
       <span class="xc xa">${escHtml(s56Analista(analista))}</span>
     </div>`;
@@ -10039,7 +10052,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "6.2.0 · Gente y tareas: guardia, fila de cada uno, ficha del operador · celular más cómodo";
+const STU_VERSION = "6.2.5 · Calendario y pendientes abre en Cronograma (computadora)";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10464,7 +10477,7 @@ function renderFlota() {
     if (flotaTab === "turno") {
         const l = document.getElementById("list");
         if (l.querySelector("#flTurno")) return;
-        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.2.0&en=flota"></iframe></div>`;
+        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.2.5&en=flota"></iframe></div>`;
         try { stuTurnosSinVer().forEach(t => stuTurnoEnterado(t.id)); } catch (e) {}
         flTurnoAjustar(); setTimeout(flTurnoAjustar, 300);
         return;
@@ -10752,6 +10765,15 @@ function flotaTabsHtml() {
 function hcElegirFiltro(f) { hcFiltro = f; renderFlota(); }
 
 // ----- 6.1.8 · Headcount: tarjetas completas, copiar y agregar -----
+// 6.2.1: buscador grande de Headcount (la tabla queda en «Ver tabla»)
+function hcBuscar(q) {
+    const r = document.getElementById("hcBuscaR"); if (!r) return;
+    const nr = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const t = nr(q).trim(); if (t.length < 2) { r.innerHTML = ""; return; }
+    const T = t.split(/\s+/);
+    const L = stuPlantilla().filter(o => T.every(w => nr(o.nombre + " " + o.clave + " " + (o.unidad || "")).includes(w))).slice(0, 8);
+    r.innerHTML = L.map(o => { const e = getReasonForEntity(o.nombre) || ""; return `<button type="button" onclick="hcCambiar(decodeURIComponent('${encodeURIComponent(o.nombre)}'))"><b>${escHtml(nombreBonito(o.nombre))}</b><small>${escHtml(o.clave || "")}${o.unidad ? " · unidad " + escHtml(o.unidad) : ""} · ${e ? "hoy: " + escHtml(e) : "disponible"}</small><span>Cambiar estado →</span></button>`; }).join("") || `<div class="hc-vacio">No está en la plantilla.</div>`;
+}
 function hcAbiertas() { try { return JSON.parse(localStorage.getItem("stu_hc_abiertas") || "[]"); } catch (e) { return []; } }
 function hcAbrirTarjeta(tit) {
     const a = hcAbiertas(), i = a.indexOf(tit);
@@ -10935,12 +10957,16 @@ function renderHeadcount() {
       <div class="hc-g">${p.grupos.map(g => tarjeta(g.titulo, g.color, g.bg, g.nombres, hasta, g.estados)).join("")}
         ${tarjeta("Retardos", "#9A3412", "#FFEDD5", retardos.map(x => x.n), () => "hoy · sí cuenta como asistencia", ["Retardo"])}
         ${tarjeta("Sin rol", "#0E7490", "#E0F2F7", sinRol.map(x => x.n), n => { const x = sinRol.find(y => y.n === n); return x && x.u ? "unidad " + x.u + " · en guardia" : "en guardia"; })}</div>
-      <div class="hc-filtros">${[["todo", "Novedades y sin rol"], ["reg", "Faltas, retardos y suspensiones"], ["sinrol", "Sin rol"]].map(([k, t]) => `<button type="button" class="${hcFiltro === k ? "on" : ""}" onclick="hcElegirFiltro('${k}')">${t}</button>`).join("")}${edita ? `<button type="button" class="hc-add" onclick="hcAgregar()">➕ Registrar falta, retardo…</button>` : ""}<button type="button" class="hc-wa" onclick="hcCopiarWhatsApp()">Copia para WhatsApp</button><span>${filas.length} operadores · los disponibles con rol no se listan</span></div>
+      <div class="hc-busca"><label for="hcBusca">🔎 Busca a un operador para cambiarle el estado (préstamo, vacaciones, falta…)</label>
+        <input id="hcBusca" type="search" class="vx-in" placeholder="Nombre, clave o unidad" autocomplete="off" oninput="hcBuscar(this.value)" onkeydown="if(event.key==='Enter'){const b=document.querySelector('#hcBuscaR button');if(b)b.click()}"><div id="hcBuscaR" class="hc-buscar-r"></div></div>
+      <details class="hc-vt" ${window._hcVerTabla ? "open" : ""} ontoggle="window._hcVerTabla=this.open"><summary>📋 Ver tabla (${filas.length})</summary>
+<div class="hc-filtros">${[["todo", "Novedades y sin rol"], ["reg", "Faltas, retardos y suspensiones"], ["sinrol", "Sin rol"]].map(([k, t]) => `<button type="button" class="${hcFiltro === k ? "on" : ""}" onclick="hcElegirFiltro('${k}')">${t}</button>`).join("")}${edita ? `<button type="button" class="hc-add" onclick="hcAgregar()">➕ Registrar falta, retardo…</button>` : ""}<button type="button" class="hc-wa" onclick="hcCopiarWhatsApp()">Copia para WhatsApp</button><span>${filas.length} operadores · los disponibles con rol no se listan</span></div>
       <div class="hc-tw"><table class="hc-t"><thead><tr><th>Clave</th><th>Operador</th><th class="m">Unidad</th><th class="m">Rol planeado</th><th>Estado hoy</th><th class="m">Periodo</th><th class="m">Observaciones</th><th class="m">Contacto</th>${edita ? "<th></th>" : ""}</tr></thead><tbody>
         ${filas.map(x => `<tr class="${x.est ? "fuera" : ""}"><td class="mono">${escHtml(x.k || "—")}</td><td><b>${nom(x.n)}</b></td><td class="m mono">${escHtml(x.u || "—")}</td><td class="m">${escHtml(x.ruta || "—")}</td>
           <td>${x.est ? stuBadgeEstado(x.est) : `<span class="hc-sinrol">Sin rol</span>`}</td><td class="m">${escHtml(per(x))}</td><td class="m" style="color:#5B6B80">${escHtml(x.r && x.r.nota || "")}</td><td class="m mono">${x.tel ? `<a href="tel:${escHtml(x.tel)}">${escHtml(x.tel)}</a>` : "—"}</td>
           ${edita ? `<td class="c"><button type="button" class="hc-cam" onclick="hcCambiar(decodeURIComponent('${encodeURIComponent(x.n)}'))">${x.est ? "Cambiar" : "Registrar"}</button></td>` : ""}</tr>`).join("")}
       </tbody></table>${filas.length ? "" : `<div class="hc-vacio">Sin operadores en este filtro.</div>`}</div>
+      </details>
       <div class="hc-pie">Headcount = plantilla activa del Excel "datos" (sin bajas ni apoyo turismo). Asistencia = headcount menos falta, suspensión, préstamo, vacaciones, incapacidad, permiso y capacitación; el retardo sí cuenta como asistencia. Sin rol = operador sin novedad que no trae corridas en el rol planeado del día. Los mismos números salen en Indicadores y en la lámina de Headcount e Incidencias.</div>
     </div>`;
 }
@@ -19151,7 +19177,7 @@ function stuAbrirModulo(clave) {
     caja.dataset.mod = clave; // 6.1
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.2.0"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.2.5"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -19516,6 +19542,7 @@ function pdCrearAuto(clave, datos) {
 
 // ---------- Pendientes 5.0 · pantalla completa tipo Notion (calendario, cronograma, día y lista) ----------
 const PDP_MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+let pdSoloHechos = false; // 6.2.1: botón «Cumplidos»
 let pdModo = "cal", pdDiaSel = null, pdMes = null, pdCronoIni = null, pdFiltro = "", pdRespFiltro = "", pdVerHechos = false;
 let pdQ = null;
 try { const m = localStorage.getItem("stu_pd_modo"); if (["cal", "crono", "dia", "lista"].includes(m)) pdModo = m; } catch (e) {}
@@ -19531,7 +19558,7 @@ function pdMiResp() {
 function pdDelAlcance(l) { return l.filter(p => (pdVista === "todos" || pdEsMio(p)) && (!pdRespFiltro || p.resp === pdRespFiltro)); }
 // Todo lo que se ve: abiertos siempre; hechos solo con "Ver hechos"
 function pdItems(conAnulados) {
-    return pdDelAlcance(Object.values(pdDatos).filter(p => p && p.id && (p.estado === "abierto" || (pdVerHechos && (p.estado === "hecho" || (conAnulados && p.estado === "anulado"))))));
+    return pdDelAlcance(Object.values(pdDatos).filter(p => p && p.id && ((p.estado === "abierto" && !pdSoloHechos) || (pdVerHechos && (p.estado === "hecho" || (conAnulados && p.estado === "anulado"))))));
 }
 function pdDiaCierre(p) { return p.cierreTs ? agIso(new Date(p.cierreTs)) : p.fecha; }
 function pdClase(p) {
@@ -19591,7 +19618,7 @@ function pdAbrir(vista) {
       </div>` : `<div class="pdp-solo">Solo lectura. Para anotar, registra este equipo con el PIN de tu área.</div>`}
       <div class="pdp-barra">
         <div class="pdp-tabs" id="pdpTabs" role="tablist">
-          <button type="button" data-m="cal">${ico.cal}Calendario</button><button type="button" data-m="crono">${ico.crono}Cronograma</button><button type="button" data-m="dia">${ico.dia}Día</button><button type="button" data-m="lista">${ico.lista}Lista</button>
+          <button type="button" data-m="cal">${ico.cal}Calendario</button><button type="button" data-m="crono">${ico.crono}Cronograma</button><button type="button" data-m="lista">${ico.lista}Lista</button>
         </div>
         <div class="pdp-filtros">
           <div class="pdp-seg" id="pdpAlc"><button type="button" data-a="mios">Míos</button><button type="button" data-a="todos">Todos</button></div>
@@ -19730,14 +19757,30 @@ function pdPintarLista() {
     const ti = document.getElementById("pdpTipos");
     if (ti) ti.innerHTML = pdTiposHtml();
     const res = document.getElementById("pdpRes");
-    if (res) res.innerHTML = [["v", "Vencidos", nV, "rojo"], ["h", "Hoy", nH, "azul"], ["s", "Próximos 7 días", nS, ""], ["u", "Urgentes", nU, "ambar"], ["f", "Personal fuera hoy", nF, "ambar"]]
-        .map(([k, t, n, c]) => `<button type="button" class="pdp-n ${c}${n ? "" : " cero"}${pdFiltro === k ? " on" : ""}" onclick="pdAtajo('${k}')"><b>${n}</b>${t}</button>`).join("");
+    if (res) { // 6.2.1: en lugar de 5 contadores, 3 botones claros
+        const nCum = pdDelAlcance(Object.values(pdDatos).filter(p => p && p.id && p.estado === "hecho")).length;
+        const ver = pdSoloHechos ? "cum" : pdVerHechos ? "todo" : "pen";
+        res.innerHTML = `<div class="pd-est" role="group" aria-label="Qué ver">
+          <button type="button" class="${ver === "pen" ? "on" : ""}" onclick="pdVerEstado('pen')"><span>⏳</span><b>${abiertos.length}</b> Por resolver${nV ? `<em>${nV} vencido${nV === 1 ? "" : "s"}</em>` : ""}</button>
+          <button type="button" class="${ver === "cum" ? "on" : ""}" onclick="pdVerEstado('cum')"><span>✅</span><b>${nCum}</b> Cumplidos</button>
+          <button type="button" class="${ver === "todo" ? "on" : ""}" onclick="pdVerEstado('todo')">Ver todo</button></div>`;
+    }
     const sub = document.getElementById("pdpSub");
     if (sub) sub.textContent = (pdVista === "mios" ? `Lo que le toca a ${stuQuienSoy()}` : "De todas las áreas") + ` · ${abiertos.length} abiertos`;
     if (pdModo === "cal") return pdEsPC() ? pdVistaCalPC(caja) : pdVistaCalendario(caja);
     if (pdModo === "crono") return pdEsPC() ? pdVistaCronoPC(caja) : pdVistaCronograma(caja);
     if (pdModo === "lista") return pdVistaLista(caja);
-    return pdVistaDia(caja);
+    pdModo = "cal"; return pdEsPC() ? pdVistaCalPC(caja) : pdVistaCalendario(caja); // 6.2.1: la vista «Día» se quitó
+}
+function pdVerEstado(v) {
+    pdSoloHechos = v === "cum"; pdVerHechos = v !== "pen"; pdFiltro = "";
+    const ch = document.getElementById("pdpHechos"); if (ch) ch.checked = pdVerHechos;
+    if (pdSoloHechos && pdModo === "cal") pdModo = "lista";
+    pdPintarLista();
+}
+function pdCronoHoy() { // 6.2.1: «Hoy» en el cronograma ahora sí lleva a hoy (y lo ilumina)
+    pdCronoIni = pdSumarDias(pdHoy(), -1); pdPintarLista();
+    setTimeout(() => { try { const el = document.querySelector("#pdPanel .ntl-cab .ntl-d.hoy") || document.querySelector("#pdPanel .ncal-bg.hoy"); if (el) { let b = el.parentElement; while (b && b !== document.body) { if (b.scrollWidth > b.clientWidth + 4) b.scrollLeft = 0; b = b.parentElement; } el.scrollIntoView({ behavior: "smooth", block: "nearest" }); el.classList.remove("pd-flash"); void el.offsetWidth; el.classList.add("pd-flash"); } } catch (e) {} }, 60);
 }
 function pdAtajo(k) {
     pdFiltro = pdFiltro === k && pdModo === "lista" ? "" : k;
@@ -19944,7 +19987,7 @@ function pdVistaCronograma(caja) {
         <button type="button" class="pdp-flecha" onclick="pdCronoIni=pdSumarDias(pdCronoIni,-7);pdPintarLista()" aria-label="Semana anterior">‹</button>
         <h3>${iniD.getDate()} ${PDP_MESES[iniD.getMonth()].slice(0, 3).toLowerCase()} – ${finD.getDate()} ${PDP_MESES[finD.getMonth()].slice(0, 3).toLowerCase()} ${finD.getFullYear()}</h3>
         <button type="button" class="pdp-flecha" onclick="pdCronoIni=pdSumarDias(pdCronoIni,7);pdPintarLista()" aria-label="Semana siguiente">›</button>
-        <button type="button" class="pdp-hoybtn" onclick="pdCronoIni=pdSumarDias(pdHoy(),-7);pdPintarLista()">Hoy</button>
+        <button type="button" class="pdp-hoybtn" onclick="pdCronoHoy()">Hoy</button>
         <span class="pdp-ley"><i class="vencido"></i>Pendiente vencido (crece hasta hoy)<i class="urg"></i>Urgente<i class="permiso"></i>Permiso: de qué día a qué día</span>
       </div>
       <div class="pdp-crono" style="--n:${N}">
@@ -20198,7 +20241,7 @@ function pdVistaCronoPC(caja) {
         <div class="pdp-seg">${[[7, "Semana"], [14, "2 semanas"], [21, "3 semanas"], [35, "Mes"]].map(([n, t]) => `<button type="button" class="${pdTlDias === n ? "on" : ""}" onclick="pdTlDias=${n};pdPintarLista()">${t}</button>`).join("")}</div>
         <span class="ntl-sp"></span>
         <button type="button" class="pdp-flecha" onclick="pdCronoIni=pdSumarDias(pdCronoIni,-7);pdPintarLista()" aria-label="Antes">‹</button>
-        <button type="button" class="pdp-hoybtn" onclick="pdCronoIni=pdSumarDias(pdHoy(),-3);pdPintarLista()">Hoy</button>
+        <button type="button" class="pdp-hoybtn" onclick="pdCronoHoy()">Hoy</button>
         <button type="button" class="pdp-flecha" onclick="pdCronoIni=pdSumarDias(pdCronoIni,7);pdPintarLista()" aria-label="Después">›</button>
         ${ed ? `<button type="button" class="ntl-nuevo" onclick="pdPermisoEditar('', '')">+ Permiso o préstamo</button>` : ""}
       </div>
@@ -23570,8 +23613,8 @@ function s52KpisFlota(rows) {
     const plantilla = rows.filter(r => r.n && !flEsTurismo(r.n) && !/baja/i.test(r.st || ""));
     const disp = plantilla.filter(r => { const e = getReasonForEntity(r.n) || getReasonForEntity(r.k) || ""; return !FL_FUERA.includes(e); }).length;
     const unis = FLOTA_FIJA.length, taller = FLOTA_FIJA.filter(f => isUnidadEnTallerOInhabil(String(f.u))).length;
-    return `<div class="s52-kpis"><div><b class="v">${disp}</b><span>operadores disponibles de ${plantilla.length}</span></div><div><b class="a">${unis}</b><span>unidades</span></div>
-      <button type="button" class="s52-cal" onclick="s52AbrirCalendario()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario de permisos, préstamos y vacaciones</button></div>`;
+    return `<div class="s52-kpis"><div><b class="v">${disp}</b><span>operadores disponibles de ${plantilla.length}</span></div><div><b class="a">${unis}</b><span>unidades</span></div><div title="Unidades en taller o inhabilitadas hoy"><b class="${taller ? "r" : "a"}">${taller}</b><span>en taller</span></div>
+      <!-- 6.2.1: el calendario de permisos ya vive en «Pendientes y permisos»; aquí se quitó --></div>`;
 }
 function s52AbrirCalendario() {
     pdModo = document.body.classList.contains("pc-view") ? "crono" : "cal";
@@ -27917,6 +27960,7 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         al: '<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18v.01"/>',
         gas: '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
         reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        torre: '<path d="M12 21V11M9 21h6"/><circle cx="12" cy="9" r="2"/><path d="M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M6 3a8.5 8.5 0 0 0 0 12M18 3a8.5 8.5 0 0 1 0 12"/>',
         cam: '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/>',
         per: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1"/>',
         chk: '<path d="M4 12l5 5L20 6"/>', down: '<path d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
@@ -27929,12 +27973,13 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         { g: "hoy", t: "Hoy", hijos: [
             ["Activas", "cambiarVista('activas')", "v:activas"], ["Tablero", "cambiarVista('tablero')", "v:tablero"],
             ["Avisos y folios", "cambiarVista('avisos')", "v:avisos"], ["Ocultas", "cambiarVista('ocultas')", "v:ocultas"]] }, // 6.0 (notas del editor): se quitaron Agenda e Historial de cambios; Pendientes pasa a menú principal
-        { g: "pen", t: "Pendientes y permisos", hijos: [["Calendario y pendientes", "v6Pend()", "m:pen"], ["Planificación", "v6Plan()", "m:plan"]] }, // 6.1: Planificación de operadores
+        { g: "torre", t: "Torre de Control", hijos: [["Avisos de tráfico", "v6Rep('OV')", "r:OV"], ["Emergencias", "v6Rep('OE')", "r:OE"]] }, // 6.2.3: notas 18 y 20 (salen de Reportes)
         { g: "flota", t: "Flota", hijos: [
             ["Flota del día", "v6Flota('flota')", "f:flota"], ["Headcount", "v6Flota('headcount')", "f:headcount"],
-            ["Entrega de turno", "v6Flota('turno')", "f:turno"], ["Rutas", "v6Flota('rutas')", "f:rutas"],
-            ["Unidades", "v6Flota('unidades')", "f:unidades"]] }, // 6.0: sin Estados del personal; el calendario vive en «Pendientes y permisos»; Taller pasó a Reportes › Unidades
-        { g: "rep", t: "Reportes", hijos: [["Todos los reportes", "v6Pagina('reportes')", "p:reportes"], ["Operación"], ["Puntualidad", "v6Rep('PU')", "r:PU"], ["Cambios programados", "v6Rep('CP')", "r:CP"], ["Historial de cambios", "v6Rep('MH')", "r:MH"], ["Archivos del día", "v6Rep('ARCH')", "r:ARCH"], ["Unidades"], ["Kilometraje", "v6Rep('KM')", "r:KM"], ["Excesos de velocidad", "v6Rep('VE')", "r:VE"], ["Eventos de manejo", "v6Rep('EV')", "r:EV"], ["Diésel", "v6Rep('DI')", "r:DI"], ["Diésel a fondo", "v6Rep('DF')", "r:DF"], ["Taller", "v6Rep('TA')", "r:TA"], ["Operadores"], ["Vueltas extra y tickets", "v6Rep('OP')", "r:OP"], ["Asistencia", "v6Rep('OA')", "r:OA"], ["Emergencias", "v6Rep('OE')", "r:OE"], ["Avisos de tráfico", "v6Rep('OV')", "r:OV"]] },
+            ["Entrega de turno", "v6Flota('turno')", "f:turno"],
+            ["Unidades", "v6Flota('unidades')", "f:unidades"],
+            ["Calendario y pendientes", "v6Pend()", "m:pen"], ["Planificación", "v6Plan()", "m:plan"]] }, // 6.2.2: sin el subtítulo «Pendientes y permisos» (nota 17) y Rutas pasa a «App de operadores» (nota 15) // 6.2.1: «Pendientes y permisos» entra a Flota (nota del prototipo) // 6.0: sin Estados del personal; el calendario vive en «Pendientes y permisos»; Taller pasó a Reportes › Unidades
+        { g: "rep", t: "Reportes", hijos: [["Todos los reportes", "v6Pagina('reportes')", "p:reportes"], ["Operación"], ["Puntualidad", "v6Rep('PU')", "r:PU"], ["Cambios programados", "v6Rep('CP')", "r:CP"], ["Historial de cambios", "v6Rep('MH')", "r:MH"], ["Archivos del día", "v6Rep('ARCH')", "r:ARCH"], ["Unidades"], ["Kilometraje", "v6Rep('KM')", "r:KM"], ["Excesos de velocidad", "v6Rep('VE')", "r:VE"], ["Eventos de manejo", "v6Rep('EV')", "r:EV"], ["Diésel", "v6Rep('DI')", "r:DI"], ["Diésel a fondo", "v6Rep('DF')", "r:DF"], ["Taller", "v6Rep('TA')", "r:TA"], ["Operadores"], ["Vueltas extra y tickets", "v6Rep('OP')", "r:OP"], ["Asistencia", "v6Rep('OA')", "r:OA"]] }, // 6.2.3: Emergencias y Avisos de tráfico pasaron a Torre de Control
         { g: "ope", t: "App de operadores", pag: "operadores" },
         { g: "arc", t: "Archivos y días", pag: "archivos" },
         { sep: 1 },
@@ -27973,6 +28018,7 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         if (V6.grupoAbierto === "hoy" && !/^v:(activas|tablero|avisos|ocultas)$/.test(actual())) cambiarVista("activas");
         else if (V6.grupoAbierto === "flota" && activeView !== "flota") v6Flota((window.flotaTab) || "flota");
         else if (V6.grupoAbierto === "pen" && !/^m:/.test(actual())) v6Pend(); // 6.1
+        else if (V6.grupoAbierto === "torre" && !/^r:(OV|OE)$/.test(actual())) v6Rep("OV"); // 6.2.3
         marcar();
     };
     window.v6Flota = function (t) {
@@ -27997,9 +28043,9 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
     function marcar() {
         const a = document.getElementById("v6Side"); if (!a) return;
         const k = actual(); try { moverEditor(); } catch (e) {}
-        const g = V6.pag ? ({ reportes: "rep", operadores: "ope", archivos: "arc", ajustes: "aju", mapa: "mapa", cambios: "cam" }[V6.pag])
-            : /^m:/.test(k) ? "pen" : /^r:/.test(k) || k === "f:taller" ? "rep" : /^f:/.test(k) ? "flota" : k === "v:menu" ? "menu" : /^v:(activas|tablero|avisos|ocultas)$/.test(k) ? "hoy" : "";
-        if (g !== V6.ultG) { V6.ultG = g; V6.grupoAbierto = (g === "hoy" || g === "flota" || g === "rep" || g === "pen") ? g : ""; }
+        const g = /^r:(OV|OE)$/.test(k) ? "torre" : V6.pag ? ({ reportes: "rep", operadores: "ope", archivos: "arc", ajustes: "aju", mapa: "mapa", cambios: "cam" }[V6.pag])
+            : k === "f:rutas" ? "ope" : /^m:/.test(k) ? "flota" : /^r:/.test(k) || k === "f:taller" ? "rep" : /^f:/.test(k) ? "flota" : k === "v:menu" ? "menu" : /^v:(activas|tablero|avisos|ocultas)$/.test(k) ? "hoy" : "";
+        if (g !== V6.ultG) { V6.ultG = g; V6.grupoAbierto = (g === "hoy" || g === "flota" || g === "rep" || g === "pen" || g === "torre") ? g : ""; }
         a.querySelectorAll(".v6-n1").forEach(n => n.classList.toggle("on", n.dataset.g === g));
         a.querySelectorAll(".v6-sub").forEach(s => s.classList.toggle("ab", s.dataset.sub === V6.grupoAbierto));
         a.querySelectorAll(".v6-rp").forEach(r => r.classList.toggle("on", !!r.dataset.k && r.dataset.k === k));
@@ -28090,7 +28136,7 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         try { if (V6.pag) cerrarPagina(); } catch (e) {}
         try { const pp = document.getElementById("pdPanel"); if (pp && !pp.hidden) pdCerrarPanel(); } catch (e) {}
         try { stuAbrirModulo("plan"); } catch (e) { showAggressiveToast("No se pudo abrir Planificación."); }
-        V6.grupoAbierto = "pen"; setTimeout(marcar, 60);
+        V6.grupoAbierto = "flota"; setTimeout(marcar, 60);
     };
     window.v6Pagina = function (p) {
         try { if (document.getElementById("moduloCaja")) stuCerrarModulo(); } catch (e) {} try { const pp = document.getElementById("pdPanel"); if (pp && !pp.hidden) pdCerrarPanel(); } catch (e) {}
@@ -28134,14 +28180,15 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         <div class="v6-frase">Son <b>los mismos reportes</b> de siempre, agrupados. Cada tarjeta abre Reportes directo en su pestaña; adentro sigue el botón <b>🎞️ Presentación</b>.</div>
         ${sec("Operación", tarjetas([r("Puntualidad", "Vueltas en tiempo y justificar impuntuales", "PU", "reloj"), r("Cambios programados", "Cada cambio de unidad u operador del día", "CP", "doc"), r("Historial de cambios", "Quién cambió qué y cuándo", "MH", "doc"), r("Archivos del día", "Subir los archivos y ver qué falta", "ARCH", "up")].concat(extra)))}
         ${sec("Unidades", tarjetas([r("Kilometraje", "Webfleet + Samsara por unidad y ruta", "KM", "bus"), r("Excesos de velocidad", "Por unidad, operador y zona", "VE", "al"), r("Eventos de manejo", "Frenados, aceleraciones y giros", "EV", "al"), r("Diésel", "Consumos de la bomba y km/l", "DI", "gas"), r("Diésel a fondo", "¿Dónde se va el diésel?", "DF", "gas"), r("Taller", "Unidades en taller, días adentro y falla", "TA", "bus")]))}
-        ${sec("Operadores", tarjetas([r("Vueltas extra y tickets", "Lo que registran en su app", "OP", "per"), r("Asistencia", "Ya llegué / Ya salí", "OA", "chk"), r("Emergencias", "Botón de emergencia", "OE", "al"), r("Avisos de tráfico", "Lo que avisaron los operadores", "OV", "al")]))}
+        ${sec("Operadores", tarjetas([r("Vueltas extra y tickets", "Lo que registran en su app", "OP", "per"), r("Asistencia", "Ya llegué / Ya salí", "OA", "chk")]))}
         ${Object.keys(V6_MAQ).length ? sec("Vista previa · reportes nuevos", tarjetas(Object.keys(V6_MAQ).map(k => ({ t: V6_MAQ[k][0], d: V6_MAQ[k][1], on: `v6Maqueta('${k}')`, ic: V6_MAQ[k][2], nuevo: 1 }))), "maquetas con datos de ejemplo · todavía no usan la nube") : ""}`;
     }
     function pagOperadores() {
         const L = de(/opAbrir/, "per");
         const ICO = { emergencias: "al", avisos: "al", voz: "per", permisos: "cal", vextra: "per", checklist: "chk", diesel: "gas", seguimiento: "doc", cuentas: "per", llegadas: "mapa", directorio: "doc", ajustes: "aju", asistencia: "chk" };
         L.forEach(i => { const m = i.on.match(/opAbrir\('(\w+)'/); if (m && ICO[m[1]]) i.ic = ICO[m[1]]; });
-        const dia = L.filter(i => /asistencia|emergencias|avisos|voz|permisos|vextra/.test(i.on)), reg = L.filter(i => /checklist|diesel|seguimiento/.test(i.on)), adm = L.filter(i => !dia.includes(i) && !reg.includes(i));
+        L.unshift({ t: "Rutas y mapas", d: "La lista de rutas con su mapa: lo mismo que ven los operadores en «Mapas»", on: "v6Flota('rutas')", ic: "mapa" }); // 6.2.2: nota 15 (antes en Flota)
+        const dia = L.filter(i => /asistencia|emergencias|avisos|voz|permisos|vextra|v6Flota/.test(i.on)), reg = L.filter(i => /checklist|diesel|seguimiento/.test(i.on)), adm = L.filter(i => !dia.includes(i) && !reg.includes(i));
         return `<div class="v6-tit"><h1>App de operadores</h1></div>
         <div class="v6-frase">Todo lo que viene de la <b>app de los operadores</b> o la configura, en un solo lugar.</div>
         ${sec("Del día", tarjetas(dia))}${sec("Registros", tarjetas(reg))}${sec("Configurar su app", tarjetas(adm))}`;
@@ -28343,6 +28390,7 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
                     else if (el.closest("#v6Tools")) base = "Encabezado";
                     else if (el.closest("#v6Maq")) base = "Maqueta › " + (document.querySelector("#v6Maq b") || {}).textContent;
                     else if (V6.pag && el.closest("#v6Pag")) base = TITULO[V6.pag];
+                    else if (activeView === "flota" && window.flotaTab === "rutas") base = "App de operadores › Rutas y mapas";
                     else if (activeView === "flota") base = base.replace(/^Flota/, "Flota › " + ({ flota: "Flota del día", headcount: "Headcount", turno: "Entrega de turno", rutas: "Rutas", unidades: "Unidades", taller: "Taller" }[window.flotaTab] || window.flotaTab));
                 } else if (el.ownerDocument.defaultView.frameElement && el.ownerDocument.defaultView.frameElement.closest && el.ownerDocument.defaultView.frameElement.closest("#v6Maq")) base = "Maqueta › " + base;
             } catch (e) {}
@@ -28486,10 +28534,10 @@ body.v6 .fl-tabs{display:none!important}
         // 6.0b: solo los colores de MARCA cambian de tono (azul/navy → pizarra u olivo, rojo de marca → ladrillo).
         // Los demás colores (rutas, estados, series) se quedan con su tono pero más suaves y pastel, para que no sea monocromático.
         const [h, s, l] = hsl(r, g, b); let H = h, S = s, L = l;
-        if (s < .10) { H = 45; S = l > .85 ? .12 : .05; if (l < .25) L = .17 + l * .25; }                // grises → piedra cálida; negros → tinta suave
+        if (s < .10) { H = 210; S = l > .85 ? .05 : .04; if (l < .25) L = .17 + l * .25; }               // 6.2.1: grises → gris claro NEUTRO (antes piedra cálida, se veía amarillento); negros → tinta suave
         else if (h >= 195 && h < 255) {                                                                   // azules / navy (marca)
             if (l < .36) { H = 208; S = Math.min(s, .22); L = l < .2 ? .17 + l * .25 : cl(l * .62, .1, .24); } //   oscuro → pizarra oscuro (texto: tinta suave)
-            else if (l > .86) { if (s < .55) { H = 50; S = .14; } else { S = Math.min(s, .42); } }         //   azul muy claro → piedra / celeste pastel
+            else if (l > .86) { if (s < .55) { H = 210; S = .07; } else { S = Math.min(s, .42); } }        //   6.2.1: azul muy claro → gris claro neutro / celeste pastel
             else if (marca) { H = 78; S = .32; L = cl(l, .30, .50); }                                    //   azul de MARCA (variables) → olivo
             else { H = 208; S = Math.min(s, .34); L = cl(l, .34, .58); } }                                //   azul de gráficas y botones → azul pizarra (más variedad)
         else if (h >= 340 || h < 14) { H = h < 14 ? Math.max(h, 4) : h; S = Math.min(s, .55); L = l > .3 && l < .66 ? l * .84 : cl(l, .2, .97); } // rojos → ladrillo suave
@@ -28799,7 +28847,7 @@ body.pc-view .trip.xl-fila>.xc.xn{flex-direction:column;gap:1px}`;
         pdAbrir = function (vista) {
             const panel = document.getElementById("pdPanel");
             const nuevo = !panel || panel.hidden;
-            if (nuevo && vista !== "hechos") { pdModo = "cal"; try { pdMes = pdHoy().slice(0, 7); } catch (e) {} }
+            if (nuevo && vista !== "hechos") { pdModo = document.body.classList.contains("pc-view") ? "crono" : "cal"; try { pdMes = pdHoy().slice(0, 7); } catch (e) {} } // 6.2.5: en computadora abre en Cronograma (como el botón que tenía Flota)
             const r = o.apply(this, arguments);
             try {
                 if (window.STU_V6) {
@@ -29172,7 +29220,7 @@ body #list .hour-section.s90-vacio{display:none!important}
 .s90-mb{width:100%;box-sizing:border-box;border:1px solid #D9DEE2;border-radius:8px;padding:6px 8px;font:inherit;margin-bottom:6px}
 .s90-ml{max-height:240px;overflow:auto;border-top:1px solid #EEE;margin-top:4px;padding-top:4px}
 .s90-mo{display:flex;align-items:center;gap:6px;padding:3px 2px;cursor:pointer;border-radius:6px}
-.s90-mo:hover{background:#F4F3EF}.s90-mo span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.s90-mo small{color:#8A939B}
+.s90-mo:hover{background:#F3F4F6}.s90-mo span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.s90-mo small{color:#8A939B}
 .s90-mp{display:flex;gap:6px;margin-top:8px}.s90-mp button{flex:1;border:1px solid #D9DEE2;background:#fff;border-radius:8px;padding:7px;font:inherit;font-weight:600;cursor:pointer}
 .s90-mp .s90-ok{background:#3F5A6E;border-color:#3F5A6E;color:#fff}
 #s90Quitar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9994;border:0;border-radius:999px;background:#B08A3A;color:#fff;font:700 13px var(--kroma-letra,Inter),sans-serif;padding:9px 16px;box-shadow:0 8px 20px rgba(0,0,0,.2);cursor:pointer}
@@ -29750,7 +29798,7 @@ body.pdp-abierto #s90Panel,body.s81-sin-camp #s90Panel{display:none}
 @keyframes s92sirena{50%{filter:brightness(1.15)}}
 #s61Franja{background:linear-gradient(115deg,#26323C,#1D262E)!important;box-shadow:0 8px 20px rgba(0,0,0,.25),inset 0 0 0 1px rgba(224,194,122,.35)!important}
 #s92Prev{position:fixed;inset:0;z-index:100001;background:rgba(29,38,46,.55);display:grid;place-items:center;padding:20px}
-.s92-pv{width:min(860px,100%);max-height:92vh;overflow:auto;background:#F4F3EF;border-radius:20px;padding:20px 22px;box-shadow:0 30px 70px rgba(0,0,0,.35);font-family:var(--kroma-letra,Inter),system-ui,sans-serif;color:#27313A;animation:s92entra .35s ease both}
+.s92-pv{width:min(860px,100%);max-height:92vh;overflow:auto;background:#F3F4F6;border-radius:20px;padding:20px 22px;box-shadow:0 30px 70px rgba(0,0,0,.35);font-family:var(--kroma-letra,Inter),system-ui,sans-serif;color:#27313A;animation:s92entra .35s ease both}
 .s92-pv-c{display:flex;gap:12px;align-items:flex-start}.s92-pv-c>div{flex:1}.s92-pv h2{margin:0 0 4px;font-size:21px}.s92-pv p{margin:0;color:#5E6872;font-size:13.5px}
 .s92-pv h3{margin:18px 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#7B858E}
 .s92-x{border:0;background:#fff;border-radius:10px;width:34px;height:34px;cursor:pointer;font-size:15px}
@@ -29827,6 +29875,7 @@ body.pdp-abierto #s90Panel,body.s81-sin-camp #s90Panel{display:none}
         const s = document.querySelector("#list .xl-sel"); if (!s) return;
         const f = s.closest(".xl-fila"); if (!f) return;
         const col = celdas(f).indexOf(s);
+        if (s.classList.contains("xr") && window.s95NoMarca && window.s95NoMarca(ev)) return; // 6.2.3/6.2.4: en Salida real solo el punto marca y baja (T, CU, PI = aviso; lo demás no hace nada)
         const marca = s.classList.contains("xv") && ((ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key !== " ") || ev.key === "Enter");
         if (marca) {
             quieto();
@@ -29897,6 +29946,116 @@ body.s93-quieto #list.entra-vista > *{animation:none!important}
         });
         return { fecha: store.tallerFecha ? corto(store.tallerFecha) : "", lista };
     };
+})();
+// =========================================================================
+// 6.2.3 · s95 · AVISOS DE COLOR EN «SALIDA REAL» (nota 21) + FILTRO ACTIVO EN ROJO (nota 22)
+//   En computadora, con la celda de Salida real elegida, Torre de Control escribe:
+//     T  → la celda parpadea en amarillo      CU → rojo claro      PI → verde claro
+//   Solo es un AVISO: no marca la salida. 6.2.4: en Salida real SOLO el punto (.) marca la salida con su hora
+//   (ni +, ni Enter, ni otras letras: Germán lo pidió, «no es negociable»). El clic en la celda sigue igual.
+//   Supr o Borrar quita el aviso. Se guarda en la nube en state/<día>/trips/<id>/aviso = {c, ts, por}
+//   (solo ese renglón: no toca el resto de la corrida). Germán pidió: parpadeo lento y siempre, sin borde.
+//   El encabezado de una columna con filtro queda en rojo claro fijo.
+// =========================================================================
+(function () {
+    if (window.__s95) return; window.__s95 = true;
+    const COD = { T: 1, CU: 1, PI: 1 };
+    let buf = "", bufT = 0;
+    const tecla = ev => (ev.key || "").toUpperCase();
+    // ¿esta tecla es parte de un aviso? (la usa también s93 para no bajar de renglón)
+    window.s95Codigo = function (ev) {
+        if (ev.ctrlKey || ev.metaKey || ev.altKey || (ev.key || "").length !== 1) return false;
+        const k = tecla(ev), pre = Date.now() - bufT < 1500 ? buf : "";
+        return k === "T" || k === "C" || k === "P" || (pre === "C" && k === "U") || (pre === "P" && k === "I");
+    };
+    // 6.2.4: en Salida real SOLO el punto marca la salida (con su hora). Cualquier otra tecla de una letra no marca.
+    window.s95NoMarca = function (ev) {
+        if (ev.ctrlKey || ev.metaKey || ev.altKey || (ev.key || "").length !== 1) return false;
+        return ev.key !== ".";
+    };
+    let avisoT = 0;
+    function puede() {
+        try { if (typeof stuEsConsulta === "function" && stuEsConsulta()) return false; } catch (e) {}
+        try { if (typeof sgPuedeComentar === "function") return !!sgPuedeComentar(); } catch (e) {}
+        return true;
+    }
+    function avisoDe(id) { try { const st = getTripState(id); return st && st.aviso && COD[st.aviso.c] ? st.aviso.c : ""; } catch (e) { return ""; } }
+    function guardar(id, c) {
+        try {
+            const ds = getDayState(), dKey = fbKey(store.currentDay);
+            const cur = Object.assign({}, getTripState(id));
+            const val = c ? { c, ts: Date.now(), por: stuQuienSoy() } : null;
+            if (val) cur.aviso = val; else delete cur.aviso;
+            ds.trips[id] = cur;
+            savePatch({ [`state/${dKey}/trips/${id}/aviso`]: val });
+        } catch (e) { try { showAggressiveToast("No se pudo guardar el aviso."); } catch (x) {} }
+        pintar();
+    }
+    // Ventana, fase de captura: va antes que «cualquier tecla marca» (5.2) y que los atajos de siempre
+    window.addEventListener("keydown", ev => {
+        if (!document.body.classList.contains("pc-view")) return;
+        const t = ev.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        const ov = document.getElementById("overlay"); if (ov && ov.classList.contains("show")) return;
+        const s = document.querySelector("#list .xl-sel"); if (!s || !s.classList.contains("xr")) return;
+        const f = s.closest(".xl-fila"); if (!f) return;
+        const id = f.dataset.id;
+        if ((ev.key === "Delete" || ev.key === "Backspace") && avisoDe(id)) { // primero se quita el aviso; la marca se queda
+            ev.preventDefault(); ev.stopImmediatePropagation();
+            if (!puede()) return showAggressiveToast("En modo Consulta solo se pueden ver los avisos.");
+            buf = ""; guardar(id, ""); return;
+        }
+        if (ev.key === "Enter") { ev.preventDefault(); ev.stopImmediatePropagation(); buf = ""; return; } // 6.2.4: Enter solo baja (s93), no marca
+        if (ev.key.length !== 1) return; // Shift, Bloq Mayús, flechas…: no cortan el código a medias
+        if (!window.s95Codigo(ev)) {
+            buf = "";
+            if (ev.key !== "." && ev.key !== " ") { // 6.2.4: solo el punto marca la salida
+                ev.preventDefault(); ev.stopImmediatePropagation();
+                if (Date.now() - avisoT > 3000) { avisoT = Date.now(); try { showAggressiveToast("En Salida real, la salida se marca solo con el punto (.)"); } catch (e) {} }
+            }
+            return;
+        }
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        if (!puede()) { buf = ""; return showAggressiveToast("En modo Consulta solo se pueden ver los avisos."); }
+        const k = tecla(ev);
+        if (Date.now() - bufT > 1500) buf = "";
+        bufT = Date.now(); buf += k;
+        if (buf.endsWith("T")) { buf = ""; guardar(id, "T"); return; }
+        if (COD[buf]) { const c = buf; buf = ""; guardar(id, c); return; }
+        if (buf.length > 2) buf = buf.slice(-1);
+    }, true);
+
+    // Pinta los avisos en la tabla (después de cada redibujo de la lista)
+    function pintar() {
+        document.querySelectorAll("#list .xl-fila").forEach(f => {
+            const b = f.querySelector(":scope > .xc.xr"); if (!b) return;
+            const c = avisoDe(f.dataset.id), ya = b.dataset.s95 || "";
+            if (c === ya) return;
+            b.querySelectorAll(".s95-cod").forEach(x => x.remove());
+            if (c) { b.dataset.s95 = c; b.insertAdjacentHTML("beforeend", `<b class="s95-cod">${c}</b>`); }
+            else delete b.dataset.s95;
+        });
+    }
+    window.s95Pintar = pintar;
+    (function vig() {
+        const l = document.getElementById("list"); if (!l) return setTimeout(vig, 600);
+        let t = null;
+        new MutationObserver(() => { clearTimeout(t); t = setTimeout(pintar, 20); }).observe(l, { childList: true, subtree: true });
+        pintar();
+    })();
+
+    // la piel Kroma suaviza los colores de las hojas de estilo: estos se quedan tal cual los eligió Germán
+    try { if (window.__kromaFijar) ["#FFE27A", "#FFB4B4", "#B6EEC0", "#FFC4C4", "#8A1F1F", "#7A5A00", "#A12626", "#23703A"].forEach(c => window.__kromaFijar(c)); } catch (e) {}
+    const st = document.createElement("style"); st.id = "s95css";
+    st.textContent = `
+.xl-fila .xc.xr[data-s95]{animation:s95p 1.6s ease-in-out infinite}
+.xl-fila .xc.xr[data-s95="T"]{--s95:#FFE27A}.xl-fila .xc.xr[data-s95="CU"]{--s95:#FFB4B4}.xl-fila .xc.xr[data-s95="PI"]{--s95:#B6EEC0}
+@keyframes s95p{0%,100%{background-color:transparent}50%{background-color:var(--s95)}}
+.xl-fila .xc.xr .s95-cod{font-size:12px;font-weight:800;margin-left:3px;letter-spacing:.02em}
+.xl-fila .xc.xr[data-s95="T"] .s95-cod{color:#7A5A00}.xl-fila .xc.xr[data-s95="CU"] .s95-cod{color:#A12626}.xl-fila .xc.xr[data-s95="PI"] .s95-cod{color:#23703A}
+#s56Cab > span.s90-con{background:#FFC4C4!important;color:#8A1F1F!important}
+@media (prefers-reduced-motion:reduce){.xl-fila .xc.xr[data-s95]{animation:none;background-color:var(--s95)}}
+`;
+    (document.head || document.documentElement).appendChild(st);
 })();
 </script>
 </body>

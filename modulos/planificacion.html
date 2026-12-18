@@ -385,7 +385,7 @@ function pintarFil(){const n=visibles().length,act0=Object.values(S.F).reduce((a
  const cnt=(g,v)=>OPS.filter(o=>pasa(o,g)&&(g==='evento'?evDe(o).some(x=>x.tipo===v):g==='tarea'?(v==='libre'?!Object.keys(tDe(o)).length:enFam(o,v)):VAL[g](o)===v)).length;
  const elegidos=[];GRUPOS.forEach(([g])=>opciones(g).forEach(([v,l])=>{if(S.F[g].has(v))elegidos.push(`<button type="button" class="ch on" data-fg="${g}" data-fv="${esc(v)}">${esc(l)} ✕</button>`)}));
  const a=S.act&&act(S.act);
- $('fil').innerHTML=`<div class="fbar"><button type="button" class="b ${act0?'oro':''}" id="tgF">🔎 Filtros${act0?' · '+act0:''} ${S.abiertoF?'▴':'▾'}</button><b class="res">${n} de ${OPS.length} operadores</b>${elegidos.join('')}${act0?'<button type="button" class="ch" id="limpF">Quitar filtros</button>':''}${S.soloSel?`<button type="button" class="ch on" id="verTodos">Solo los ${S.sel.size} seleccionados ✕</button>`:''}${a?`<button type="button" class="ch on" data-quitaract="1" style="background:${a.c};border-color:${a.c}">${a.em} ${esc(a.nom)} ✕</button>`:''}<span class="sp"></span><input class="buscar" id="q" placeholder="🔎 Buscar nombre, clave, unidad…" value="${esc(S.q)}" aria-label="Buscar"></div>`+
+ $('fil').innerHTML=`<div class="fbar"><button type="button" class="b pri" id="addOp" title="Agregar un operador de tu base (o uno nuevo) a la tarea, como pendiente">➕ Agregar operador</button><button type="button" class="b ${act0?'oro':''}" id="tgF">🔎 Filtros${act0?' · '+act0:''} ${S.abiertoF?'▴':'▾'}</button><b class="res">${n} de ${OPS.length} operadores</b>${elegidos.join('')}${act0?'<button type="button" class="ch" id="limpF">Quitar filtros</button>':''}${S.soloSel?`<button type="button" class="ch on" id="verTodos">Solo los ${S.sel.size} seleccionados ✕</button>`:''}${a?`<button type="button" class="ch on" data-quitaract="1" style="background:${a.c};border-color:${a.c}">${a.em} ${esc(a.nom)} ✕</button>`:''}<span class="sp"></span><input class="buscar" id="q" placeholder="🔎 Buscar nombre, clave, unidad…" value="${esc(S.q)}" aria-label="Buscar"></div>`+
  (S.abiertoF?`<div class="fpanel">${GRUPOS.map(([g,t])=>`<div class="fg"><span class="ft">${t}</span>${opciones(g).map(([v,l])=>`<button type="button" class="ch ${S.F[g].has(v)?'on':''}" data-fg="${g}" data-fv="${esc(v)}">${esc(l)}<b>${cnt(g,v)}</b></button>`).join('')||'<span class="tip" style="margin:0">—</span>'}</div>`).join('')}<div class="tip" style="margin:2px 0 0">Puedes marcar varios: en el mismo renglón suma opciones (Capu <b>o</b> CU); entre renglones las combina (Sin rol <b>y</b> cierra en Capu <b>y</b> turno Mañana).</div></div>`:'')}
 function th(k,t,cl){const on=S.sort&&S.sort.k===k;return`<th class="${cl||''} ${on?'sorted':''}" data-s="${esc(k)}">${esc(t)}<span class="si">${on?(S.sort.d==='a'?'▲':'▼'):'⇅'}</span></th>`}
 function pintarTabla(){const L=visibles(),C=colsL();
@@ -571,7 +571,7 @@ function pintarUnir(){const M=malGuardados(),d=$('unirAviso');if(!d)return;d.hid
 // ---------- estado del guardado y respaldos ----------
 function abrirDiag(){const nT=Object.values(D.tareas||{}).filter(t=>t&&!t.borrada).length,nC=Object.keys(COLA).length;
  const fila=(a,b)=>`<div><b>${a}</b><span>${b}</span></div>`;
- $('dgBox').innerHTML=fila('Versión del módulo','6.2.0')+fila('Conectado a Kroma Ops',P?'✅ sí':'❌ no (ábrelo desde la app)')+fila('Nube',!REF?'— no disponible (sin sesión o sin internet)':DIAG.lee===false?'❌ no deja leer · falta pegar las reglas de Firebase':DIAG.lee?'✅ lee bien':'⏳ esperando…')+
+ $('dgBox').innerHTML=fila('Versión del módulo','6.2.1')+fila('Conectado a Kroma Ops',P?'✅ sí':'❌ no (ábrelo desde la app)')+fila('Nube',!REF?'— no disponible (sin sesión o sin internet)':DIAG.lee===false?'❌ no deja leer · falta pegar las reglas de Firebase':DIAG.lee?'✅ lee bien':'⏳ esperando…')+
   fila('Subir a la nube',nubeOk===false?'❌ no acepta · falta pegar las reglas de Firebase':nubeOk?'✅ acepta':'⏳ esperando…')+fila('Tareas en este equipo',nT)+fila('Operadores asignados (equipo)',Object.values(D.asig||{}).reduce((a,m)=>a+Object.values(m||{}).filter(x=>x&&!x.q).length,0))+fila('Tareas en la nube',DIAG.nubeTareas==null?'—':DIAG.nubeTareas)+fila('Cambios esperando subir',nC)+(DIAG.err?fila('Detalle',esc(DIAG.err)):'');
  let L=[];try{L=JSON.parse(localStorage.getItem(RESP_K)||'[]')}catch(e){}
  $('rsBox').innerHTML=L.map((r,i)=>`<div class="rs"><div style="flex:1"><b>${new Date(r.ts).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b><br><small>${r.nT} tarea${r.nT===1?'':'s'} · ${r.nA} asignaciones${r.motivo?' · '+esc(r.motivo):''}</small></div><button class="b" type="button" data-rs="${i}">Regresar a este</button></div>`).join('')||'<div class="tip">Todavía no hay respaldos.</div>';
@@ -737,6 +737,31 @@ function fiesta(el,texto,emos){if(!ANIM)return;let cx=innerWidth/2,cy=innerHeigh
    p.d.style.opacity=Math.max(0,1-Math.max(0,vida-1)/.5);p.d.style.transform=`translate(${p.x}px,${p.y}px) rotate(${p.rot}deg) scale(${p.s}${p.conf?','+Math.abs(Math.cos(vida*8+p.ph)):''})`});
   if(vida<1.55)requestAnimationFrame(paso);else Pp.forEach(p=>p.d.remove())})()}
 function meta(t,sub){if(!ANIM)return;const d=document.createElement('div');d.className='f-meta';d.innerHTML=`<div>${esc(t)}<small>${esc(sub||'')}</small></div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),1950);fiesta(null,'',['🏁','🎉','⭐','💪'])}
+
+// 6.2.1: «➕ Agregar operador»: busca en estancia (o uno nuevo) y lo mete a una tarea como PENDIENTE (sin palomita)
+function abrirAddOp(){let d=document.getElementById('ovAddOp');if(d)d.remove();d=document.createElement('div');d.className='ov v';d.id='ovAddOp';
+ const ts=tareas().filter(t=>!terminada(t));
+ d.innerHTML=`<div class="mod" role="dialog" aria-modal="true"><h3>➕ Agregar operador a una tarea</h3>
+  <label>¿A qué tarea?</label><select id="aoT" class="in" style="width:100%">${ts.map(t=>`<option value="${esc(t.id)}" ${S.act===t.id?'selected':''}>${esc(nomT(t))}</option>`).join('')||'<option value="">— primero crea una tarea con «＋ Nueva» —</option>'}</select>
+  <label style="margin-top:10px">Busca en estancia (nombre, clave o unidad)</label><input id="aoB" class="in" style="width:100%" autocomplete="off" placeholder="Ej. Abel, 305560, 8088">
+  <div id="aoR" class="impBusL" style="position:static;box-shadow:none;max-height:240px"></div>
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">¿No está en estancia? Agregar uno nuevo</summary>
+   <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input id="aoN" class="in" style="flex:2;min-width:160px" placeholder="Nombre completo"><input id="aoK" class="in" style="flex:1;min-width:90px" placeholder="Clave (opcional)"><button type="button" class="b" id="aoNok">Agregar nuevo</button></div></details>
+  <div class="tip" id="aoMsg" style="margin-top:8px">Entra a la tarea como <b>Pendiente</b> (sin palomita).</div>
+  <div style="margin-top:10px;display:flex;justify-content:flex-end"><button type="button" class="b" id="aoX">Cerrar</button></div></div>`;
+ document.body.appendChild(d);
+ const pinta=()=>{const q=nrm($('aoB').value);const R=$('aoR');if(q.length<2){R.innerHTML='';return}const T=q.split(' ').filter(Boolean);
+  const L=OPS.filter(o=>T.every(t=>nrm(o.nombre+' '+o.clave+' '+(o.unidad||'')).includes(t))).slice(0,10);
+  R.innerHTML=L.map(o=>{const ya=$('aoT').value&&(($('aoT').value) in tDe(o));return `<button type="button" data-ao="${esc(o.id)}" ${ya?'disabled':''}><b>${esc(o.nombre)}</b> <small>${esc(o.clave)}${o.unidad?' · '+esc(o.unidad):''}${o.rol?' · '+esc(o.rol):' · sin rol'}${ya?' · ya está en esta tarea':''}</small></button>`}).join('')||'<div class="tip" style="margin:6px">No está en estancia. Ábrelo abajo: «Agregar uno nuevo».</div>'};
+ $('aoB').oninput=pinta;$('aoT').onchange=pinta;
+ const meter=(id,nombre)=>{const t=$('aoT').value;if(!t){toast('Primero crea una tarea con «＋ Nueva»');return}const a0=((D.asig||{})[id]||{})[t];
+  if(a0&&!a0.q){toast('Ya estaba en esa tarea');return}poner('asig/'+id+'/'+t,{h:false,ts:Date.now(),o:Date.now()});sincPend(t);
+  $('aoMsg').innerHTML=`✅ <b>${esc(nombre)}</b> agregado a «${esc(nomT(act(t)))}» como pendiente.`;try{fiesta($('aoMsg'),'¡Agregado!',['➕','✅'])}catch(e){}$('aoB').value='';pinta();todo()};
+ $('aoR').onclick=e=>{const b=e.target.closest('[data-ao]');if(!b)return;const o=OPS.find(x=>x.id===b.dataset.ao);if(o)meter(o.id,o.nombre)};
+ $('aoNok').onclick=()=>{const n=$('aoN').value.trim();if(n.length<4){toast('Escribe el nombre completo');return}const k=($('aoK').value.trim()||('N'+Date.now().toString(36))).replace(/[.#$\[\]\/]/g,'');
+  if(OPS.some(o=>o.id===k)){meter(k,n);return}poner('extra/'+k,{nombre:n,unidad:'',rol:'',ts:Date.now()});cargarOps();meter(k,titulo(n));$('aoN').value='';$('aoK').value=''};
+ $('aoX').onclick=()=>d.remove();d.addEventListener('click',e=>{if(e.target===d)d.remove()});setTimeout(()=>$('aoB').focus(),60)}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#addOp'))abrirAddOp()});
 window.s61Plan={estado:()=>({ops:OPS.length,tareas:tareas().length,D}),_t:{get OPS(){return OPS},IMP,poner:(a,b)=>poner(a,b),cargarOps:()=>cargarOps(),todo:()=>todo(),get D(){return D},S}}; // para pruebas
 })();
 </script></body></html>

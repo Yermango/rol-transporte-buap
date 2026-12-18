@@ -32,7 +32,7 @@
    ========================================================================== */
 
 const PREFIJO_CACHE = "stu-buap-pwa-";
-const CACHE_NAME = PREFIJO_CACHE + "v82"; // 6.2.0 gente y tareas + celular · 6.0 Kroma Ops
+const CACHE_NAME = PREFIJO_CACHE + "v87"; // 6.2.5 Pendientes abre en Cronograma en PC · 6.2.4 solo el punto marca Salida real · 6.2.3 Torre de Control, avisos T/CU/PI, filtro en rojo · 6.2.2 menú Flota sin subtítulo, Rutas en App de operadores · 6.2.1 notas del prototipo · 6.0 Kroma Ops
 const ASSETS = [
   "./",
   "./index.html",
