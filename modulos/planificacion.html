@@ -21,7 +21,7 @@ main{padding:12px 16px 10px;max-width:none;margin:0}@media(max-width:780px){main
 .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.top h1{margin:0;font-size:22px}.top p{margin:2px 0 0;color:var(--soft);font-size:13.5px}.sp{flex:1}
 .b{border:1px solid #D9DEE2;background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;min-height:36px}.b:disabled{opacity:.55;cursor:default}
 .b.pri{background:var(--sl);border-color:var(--sl);color:#fff}.b.oro{background:var(--oro);border-color:var(--oro);color:#fff}.b.ver{background:#2F7D4A;border-color:#2F7D4A;color:#fff}
-.pasos{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.pasos{display:none!important;display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
 .paso{display:flex;gap:9px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 11px;flex:1;min-width:200px;transition:.3s}
 .paso b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#EEF2F5;color:var(--sl);flex:none}
 .paso.on{border-color:var(--oro);box-shadow:0 0 0 3px rgba(176,138,58,.18)}.paso.on b{background:var(--oro);color:#fff}.paso small{display:block;color:var(--soft);font-size:12px}
@@ -88,7 +88,7 @@ th.extra{background:#3F5A6E}
 .kc{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;text-align:left;cursor:pointer;font:inherit;color:inherit}
 .kc b{display:block;font-size:22px;line-height:1.1}.kc span{font-size:12px;font-weight:700;color:var(--soft)}.kc small{display:block;font-size:10.5px;color:var(--soft)}
 .kc.mal{border:2px solid #A94438;background:#FFF6F5}.kc.mal b{color:#A94438}
-.fbtn{border:0;background:none;cursor:pointer;font-size:13px;padding:0 2px;opacity:.55}.fbtn:hover{opacity:1}
+.fbtn{border:1px solid #D9DEE2;background:#fff;cursor:pointer;font-size:11px;font-weight:700;color:#5E6872;padding:0 6px;border-radius:6px;margin-left:4px;opacity:1}.fbtn:hover{background:#F1F3F5}.fbtn:hover{opacity:1}
 table.fila{border-collapse:separate;border-spacing:0 5px;width:100%}table.fila th{text-align:left;font-size:11.5px;color:var(--soft);padding:0 5px}table.fila td{padding:0 5px;vertical-align:middle}
 td.fn{min-width:170px}td.fn small{display:block;color:var(--soft);font-size:11px}
 .lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;cursor:pointer;color:inherit;text-align:left}.lnk:hover{text-decoration:underline}
@@ -183,7 +183,7 @@ td.ed{cursor:text;min-width:90px}td.ed[contenteditable=true]{outline:2px solid v
 <main>
  <div class="top"><div><h1>📋 Planificación de operadores</h1><p>Separa a tus operadores en grupos y dale a cada grupo una o varias tareas. Cada tarea cuenta como un pendiente.</p></div><span class="sp"></span>
   <button type="button" class="estado ebtn" id="estado" title="Ver el estado del guardado">Cargando…</button>
-  <button class="b ver" id="guia" type="button">▶ ¿Cómo se usa?</button><button class="b" id="imp" type="button">📥 Pegar de Excel</button><button class="b oro" id="exp" type="button">📤 Exportar a Excel</button></div>
+  <button class="b oro" id="tgBar" type="button" title="Ocultar o mostrar la lista de tareas de la izquierda">🗂️ Ocultar tareas</button><button class="b ver" id="guia" type="button">▶ ¿Cómo se usa?</button><button class="b" id="imp" type="button">📥 Pegar de Excel</button><button class="b oro" id="exp" type="button">📤 Exportar a Excel</button></div>
  <div class="pasos"><div class="paso" data-p="1"><b>1</b><div>Elige operadores<small>Combina filtros (sin rol, cierra en…, estatus) y palomea; con Shift palomeas varios</small></div></div><div class="paso" data-p="2"><b>2</b><div>Mándalos a una o varias tareas<small>Aprender ruta, uniformes, presentarse en un lugar…</small></div></div><div class="paso" data-p="3"><b>3</b><div>Dale seguimiento<small>Palomea lo hecho; míralo en calendario, cronograma o agenda</small></div></div><button type="button" class="pasoX" id="pasoX" title="Mostrar los pasos más chicos o con explicación">▴ Más chico</button></div>
  <div class="grid">
   <section class="card" id="cardAct"><h2>🗂️ Tareas <span class="sp"></span><button class="b" id="nueva" type="button" style="min-height:32px;padding:4px 10px">＋ Nueva</button></h2>
@@ -244,9 +244,9 @@ const CACHE='stu_plan_cache';
 const COL=['#3F5A6E','#B5674A','#7C9A4E','#A07818','#8A4F9E','#2F7D8A','#C0504D','#5B6F2E','#4D6A8A','#9A6A3A'];
 const TIPOS=[['📚','Aprender ruta'],['👕','Uniformes'],['📍','Presentarse en lugar'],['🎓','Capacitación'],['📄','Documentos'],['🩺','Examen médico'],['✳️','Otra']];
 // D = lo que se guarda: {tareas:{id:{...}}, asig:{clave:{tid:{h,ts}}}, notas:{clave:{n,x:{colId:v}}}, cols:{id:{n,o}}, extra:{clave:{nombre,unidad,rol}}}
-let D={tareas:{},asig:{},notas:{},cols:{},extra:{},guardia:{}};
+let D={tareas:{},asig:{},notas:{},cols:{},extra:{},guardia:{},coms:{},prefs:{}}; // 6.2.6: coms = comentarios por tarea · prefs = orden y ocultas de cada usuario
 try{ const c=JSON.parse(localStorage.getItem(CACHE)||'null'); if(c&&typeof c==='object') D=Object.assign(D,c); }catch(e){}
-D.guardia=D.guardia||{};
+D.guardia=D.guardia||{};D.coms=D.coms||{};D.prefs=D.prefs||{};
 let OPS=[];
 const S={periodo:'semana',dia:null,F:{evento:new Set(),rol:new Set(),cierre:new Set(),estatus:new Set(),turno:new Set(),tarea:new Set()},abiertoF:false,ordenAct:'fecha',verTerm:true,act:null,q:'',sel:new Set(),last:null,sort:null,vista:'tabla',tipo:0,editar:null,mes:null};
 const toast=(t,ms)=>{const e=$('toast');e.textContent=t;e.classList.add('v');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('v'),ms||2400)};
@@ -274,6 +274,7 @@ function juntar(N,L){const faltan=[];
   Object.entries(L.extra||{}).forEach(([id,c])=>{if(!N.extra[id]){N.extra[id]=c;faltan.push(['extra/'+id,c])}});
   Object.entries(L.notas||{}).forEach(([k,x])=>{if(!N.notas[k]&&x){N.notas[k]=x;faltan.push(['notas/'+k,x])}});
   N.guardia=N.guardia||{};Object.entries(L.guardia||{}).forEach(([f,m])=>Object.entries(m||{}).forEach(([k,a])=>{const n=(N.guardia[f]||{})[k];if(!n||tsDe(a)>tsDe(n)){(N.guardia[f]=N.guardia[f]||{})[k]=a;faltan.push(['guardia/'+f+'/'+k,a])}})); // 6.2.0
+  N.coms=N.coms||{};Object.entries(L.coms||{}).forEach(([t,m])=>Object.entries(m||{}).forEach(([c,x])=>{if(x&&!(N.coms[t]||{})[c]){(N.coms[t]=N.coms[t]||{})[c]=x;faltan.push(['coms/'+t+'/'+c,x])}})); // 6.2.6
   return faltan}
 const DIAG={lee:null,err:'',ultima:0,nubeTareas:null};
 // 6.1.2: respaldos en este equipo (los últimos 15) para regresar si algo sale mal
@@ -290,7 +291,7 @@ function marcaEstado(){const n=Object.keys(COLA).length;
 function conectarNube(){try{REF=P&&P.planNube?P.planNube():null}catch(e){REF=null}
   if(!REF){marcaEstado();return}
   REF.on('value',snap=>{const v=snap.val()||{};DIAG.lee=true;DIAG.ultima=Date.now();DIAG.nubeTareas=Object.keys(v.tareas||{}).length;
-    const N={tareas:v.tareas||{},asig:v.asig||{},notas:v.notas||{},cols:v.cols||{},extra:v.extra||{},guardia:v.guardia||{}};
+    const N={tareas:v.tareas||{},asig:v.asig||{},notas:v.notas||{},cols:v.cols||{},extra:v.extra||{},guardia:v.guardia||{},coms:v.coms||{},prefs:v.prefs||{}};
     const faltan=juntar(N,D); // 6.1.2: lo que este equipo tiene y la nube no, se queda y se vuelve a subir
     Object.keys(COLA).sort((a,b)=>COLA[a].ts-COLA[b].ts).forEach(r=>aplicar(N,r,COLA[r].v)); // lo mío que falta subir va encima
     D=N;guardarLocal();cargarOps(false);todo();if(nubeOk!==false)nubeOk=true;marcaEstado();
@@ -391,8 +392,8 @@ function th(k,t,cl){const on=S.sort&&S.sort.k===k;return`<th class="${cl||''} ${
 function pintarTabla(){const L=visibles(),C=colsL();
  if(!OPS.length){$('tb').innerHTML=`<tbody><tr><td><div class="vacio2">${P?'No hay operadores en la base todavía. Sube DATOS OP en Archivos y días, o usa «📥 Pegar de Excel».':'Abre Planificación desde Kroma Ops (Pendientes y permisos › Planificación).'}</div></td></tr></tbody>`;$('selbar').classList.remove('v');return}
  const tA=S.act&&act(S.act);
- $('tb').innerHTML=`<thead><tr><th style="width:34px" class="thsel" title="Seleccionar (para mandar a tareas). No es el «hecho»."><input type="checkbox" class="cx" id="todos" aria-label="Seleccionar todos los que se ven" ${L.length&&L.every(o=>S.sel.has(o.id))?'checked':''}></th>${tA?th('hecho','✅ Hecho','thhecho'):th('hecho','Avance','thhecho')}${th('clave','Clave')}${th('nombre','Operador')}${th('unidad','Unidad')}${th('rol','Rol de hoy')}${th('cierre','Cierra en')}${th('turno','Turno')}${th('estatus','Estatus')}${P&&P.planEventos?th('pasó','Lo que pasó'):''}${th('tareas','Tareas')}${th('nota','Nota')}${C.map(c=>th('x:'+c.id,c.n,'extra')).join('')}<th class="add" id="addCol">＋ Columna</th></tr></thead><tbody>`+
- L.map(o=>{const T=tDe(o);return`<tr data-id="${esc(o.id)}" class="${S.sel.has(o.id)?'sel':''}"><td><input type="checkbox" class="cx" aria-label="Seleccionar" ${S.sel.has(o.id)?'checked':''}></td>${tA?(()=>{const x=tareaDe(o,tA.id),h=x&&!!T[x];return`<td class="tdh"><label class="hk ${h?'ok':''}" title="Hecho en «${esc((act(x)||tA).nom)}»"><input type="checkbox" data-hecho="${esc(x||'')}" ${h?'checked':''}> ${h?'Hecho':'Pendiente'}</label></td>`})():(()=>{const k=Object.keys(T),n=k.filter(x=>T[x]).length;return`<td class="tdh">${k.length?`<span class="av ${n===k.length?'ok':''}">${n}/${k.length}</span>`:'<span style="color:#9AA3AB">—</span>'}</td>`})()}<td>${esc(o.clave)}</td><td><b>${esc(o.nombre)}</b> <button type="button" class="fbtn" data-ficha="${esc(o.id)}" title="Ver su ficha (tareas, estado, rutas)" aria-label="Ficha">🪪</button>${o.pegado?' <small title="Agregado con Pegar de Excel" style="color:#8A939B">📥</small>':''}</td><td>${esc(o.unidad)||'—'}</td><td>${o.rol?esc(o.rol)+(o.vueltas>1?` <small style="color:#8A939B">(${o.vueltas})</small>`:''):'<span class="rol0">Sin rol</span>'}</td><td>${esc(o.cierre)||'—'}</td><td>${esc(o.turno)||'—'}</td><td>${(o.estatus||'Activo')==='Activo'?'Activo':`<span class="est">${esc(o.estatus)}</span>`}</td>${P&&P.planEventos?`<td>${evResumen(o)}</td>`:''}<td>${Object.entries(T).map(([a,h])=>{const t=act(a);return`<span class="pill ${h?'ok':''}" style="--c:${t.c}" title="${esc(t.padre?(act(t.padre)||{}).nom+' › '+t.nom:t.nom)}${h?' · hecho':''}">${t.padre?'↳':t.em} ${esc(t.nom.split(' ').slice(0,3).join(' '))}</span>`}).join('')||'<span style="color:#9AA3AB">—</span>'}</td><td class="ed" data-ed="nota" tabindex="0">${esc(nota(o))}</td>${C.map(c=>`<td class="ed" data-ed="x:${esc(c.id)}" tabindex="0">${esc(xval(o,c.id))}</td>`).join('')}<td></td></tr>`}).join('')+`</tbody>`;
+ $('tb').innerHTML=`<thead><tr><th style="width:34px" class="thsel" title="Seleccionar (para mandar a tareas). No es el «hecho»."><input type="checkbox" class="cx" id="todos" aria-label="Seleccionar todos los que se ven" ${L.length&&L.every(o=>S.sel.has(o.id))?'checked':''}></th>${tA?th('hecho','✅ Hecho','thhecho'):th('hecho','Avance','thhecho')}${th('clave','Clave')}${th('nombre','Operador')}${th('unidad','Unidad')}${th('rol','Rol de hoy')}${th('cierre','Cierra en')}${th('estatus','Estatus')}${P&&P.planEventos?th('pasó','Lo que pasó'):''}${th('tareas','Tareas')}${th('nota','Nota')}${C.map(c=>th('x:'+c.id,c.n,'extra')).join('')}<th class="add" id="addCol">＋ Columna</th></tr></thead><tbody>`+
+ L.map(o=>{const T=tDe(o);return`<tr data-id="${esc(o.id)}" class="${S.sel.has(o.id)?'sel':''}"><td><input type="checkbox" class="cx" aria-label="Seleccionar" ${S.sel.has(o.id)?'checked':''}></td>${tA?(()=>{const x=tareaDe(o,tA.id),h=x&&!!T[x];return`<td class="tdh"><label class="hk ${h?'ok':''}" title="Hecho en «${esc((act(x)||tA).nom)}»"><input type="checkbox" data-hecho="${esc(x||'')}" ${h?'checked':''}> ${h?'Hecho':'Pendiente'}</label></td>`})():(()=>{const k=Object.keys(T),n=k.filter(x=>T[x]).length;return`<td class="tdh">${k.length?`<span class="av ${n===k.length?'ok':''}">${n}/${k.length}</span>`:'<span style="color:#9AA3AB">—</span>'}</td>`})()}<td>${esc(o.clave)}</td><td><b>${esc(o.nombre)}</b> <button type="button" class="fbtn" data-ficha="${esc(o.id)}" title="Ver su ficha (tareas, estado, rutas)" aria-label="Ficha">Ficha</button>${o.pegado?' <small title="Agregado con Pegar de Excel" style="color:#8A939B">📥</small>':''}</td><td>${esc(o.unidad)||'—'}</td><td>${o.rol?esc(o.rol)+(o.vueltas>1?` <small style="color:#8A939B">(${o.vueltas})</small>`:''):'<span class="rol0">Sin rol</span>'}</td><td>${esc(o.cierre)||'—'}</td><td>${(o.estatus||'Activo')==='Activo'?'Activo':`<span class="est">${esc(o.estatus)}</span>`}</td>${P&&P.planEventos?`<td>${evResumen(o)}</td>`:''}<td>${Object.entries(T).map(([a,h])=>{const t=act(a);return`<span class="pill ${h?'ok':''}" style="--c:${t.c}" title="${esc(t.padre?(act(t.padre)||{}).nom+' › '+t.nom:t.nom)}${h?' · hecho':''}">${t.padre?'↳':t.em} ${esc(t.nom.split(' ').slice(0,3).join(' '))}</span>`}).join('')||'<span style="color:#9AA3AB">—</span>'}</td><td class="ed" data-ed="nota" tabindex="0">${esc(nota(o))}</td>${C.map(c=>`<td class="ed" data-ed="x:${esc(c.id)}" tabindex="0">${esc(xval(o,c.id))}</td>`).join('')}<td></td></tr>`}).join('')+`</tbody>`;
  const n=S.sel.size;$('nsel').textContent=n+(n===1?' seleccionado':' seleccionados');$('selbar').classList.toggle('v',n>0)}
 const pct=t=>{const a=avance(t);return a.n?a.h/a.n:0};
 const cmpT=(x,y)=>S.ordenAct==='nombre'?x.nom.localeCompare(y.nom,'es'):S.ordenAct==='avance'?pct(x)-pct(y):String(x.fec).localeCompare(String(y.fec));
@@ -762,6 +763,145 @@ function abrirAddOp(){let d=document.getElementById('ovAddOp');if(d)d.remove();d
   if(OPS.some(o=>o.id===k)){meter(k,n);return}poner('extra/'+k,{nombre:n,unidad:'',rol:'',ts:Date.now()});cargarOps();meter(k,titulo(n));$('aoN').value='';$('aoK').value=''};
  $('aoX').onclick=()=>d.remove();d.addEventListener('click',e=>{if(e.target===d)d.remove()});setTimeout(()=>$('aoB').focus(),60)}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#addOp'))abrirAddOp()});
+// =====================================================================================
+// 6.2.6 · Notas de Germán sobre Planificación
+//  36 Cada tarea muestra quién la creó (emoji + primer nombre). Solo esa persona la edita, renombra,
+//     borra o cambia su gente; ella puede dar permiso a otros (🤝). Desarrollo puede todo.
+//     Todo cambio queda en 🕘 Historial (en la nube) y se puede regresar.
+//  24 Cada tarea es una columna en la tabla (se puede ordenar por ella).
+//  25 Botón para ocultar la barra de Tareas.        26 Doble clic en el nombre para cambiarlo.
+//  27 Estado de la tarea (Pendiente · En proceso · Completado · Incumplido) y 💬 comentarios de cualquiera.
+//  28 Se quitan los «pasos 1-2-3» de arriba.          30 Orden manual (▲▼) y 👁 ocultar una tarea por ahora.
+// =====================================================================================
+const EST={pen:['⏳','Pendiente','#8A6A12','#FBF3DC'],pro:['🔄','En proceso','#2F5F8A','#E3EEF8'],com:['✅','Completado','#4B6B2A','#E8F1DC'],inc:['❌','Incumplido','#A12F2F','#F8E1E1']};
+function yo(){let y={};try{y=P&&P.planYo?P.planYo()||{}:{}}catch(e){}let q='';try{q=P&&P.quien?P.quien()||'':''}catch(e){}
+  const nom=String(q.split('·')[1]||q||'').trim();return{uid:y.uid||'',n:y.n||nom.split(' ')[0]||'Yo',emo:y.emo||'🙂',dev:P?!!y.dev:true,quien:y.quien||q}}
+const llaveYo=()=>{const y=yo();return(y.uid||('eq_'+(y.quien||'local'))).replace(/[.#$\[\]\/\s·]/g,'_')};
+function dueno(t){if(!t)return null;if(t.due&&(t.due.n||t.due.uid))return t.due;if(t.por){const n=String(t.por.split('·')[1]||t.por).trim().split(' ')[0];return{n:n||t.por,emo:'',por:t.por}}return null}
+function esMia(t){const y=yo(),d=dueno(t);if(!d||!d.uid)return false;return!!y.uid&&d.uid===y.uid} // tareas viejas (sin dueño guardado): solo Desarrollo o con permiso 🤝
+function puedeT(tid){const t=(D.tareas||{})[tid];if(!t)return true;const y=yo();if(y.dev||esMia(t))return true;return!!(y.uid&&t.perm&&t.perm[y.uid])}
+const quienHtml=t=>{const d=dueno(t);return d?`<span class="due" title="La creó ${esc(d.n)}${t.perm&&Object.keys(t.perm).length?' · con permiso: '+esc(Object.values(t.perm).map(x=>x.n).join(', ')):''}">${esc(d.emo||'👤')} ${esc(d.n)}${t.perm&&Object.keys(t.perm).length?' 🤝':''}</span>`:'<span class="due sin" title="Tarea vieja sin dueño: solo Desarrollo (o con permiso 🤝) la edita">👤 Sin dueño</span>'};
+// --- historial (nube: hist/<id>; y una copia corta en este equipo) ---
+const HIST_K='stu_plan_hist';
+function leerRuta(r){const k=r.split('/');let o=D;for(const x of k){if(!o||typeof o!=='object')return undefined;o=o[x]}return o===undefined?undefined:JSON.parse(JSON.stringify(o))}
+function hist(ruta,antes,despues){if(/(borradaTs|estTs|editadoTs)$/.test(ruta))return;const y=yo();const m=/^(?:tareas|coms)\/([^/]+)/.exec(ruta)||/^asig\/[^/]+\/([^/]+)/.exec(ruta);const tid=m?m[1]:'';const t=(D.tareas||{})[tid]||(despues&&despues.nom?despues:{});
+  const e={ts:Date.now(),uid:y.uid||'',n:y.n,emo:y.emo,ruta,tid,nom:t.nom||'',antes:antes===undefined?null:antes,despues:despues===undefined?null:despues};const id=uid('h');
+  try{if(REF)REF.child('hist/'+id).set(JSON.parse(JSON.stringify(e))).catch(()=>{})}catch(x){}
+  try{const L=JSON.parse(localStorage.getItem(HIST_K)||'[]');L.unshift(Object.assign({id},e));localStorage.setItem(HIST_K,JSON.stringify(L.slice(0,300)))}catch(x){}}
+// --- candado en el único lugar donde se escribe ---
+const _poner=poner;
+poner=function(ruta,valor){
+  const m=/^tareas\/([^/]+)/.exec(ruta)||/^asig\/[^/]+\/([^/]+)/.exec(ruta);
+  if(m&&!puedeT(m[1])){const d=dueno((D.tareas||{})[m[1]]);toast(`🔒 Esta tarea es de ${d?(d.emo||'')+' '+d.n:'Desarrollo'}. Pídele permiso (🤝) para cambiarla.`,3200);clearTimeout(poner.re);poner.re=setTimeout(()=>{try{todo()}catch(e){}},60);return false}
+  const nueva=/^tareas\/[^/]+$/.test(ruta)&&!(D.tareas||{})[ruta.split('/')[1]]&&valor&&typeof valor==='object';
+  if(nueva&&!valor.due){const y=yo();valor=Object.assign({},valor,{due:{uid:y.uid||'',n:y.n,emo:y.emo,por:y.quien||''},est:valor.est||'pen'})}
+  if(m||/^coms\//.test(ruta))hist(ruta,leerRuta(ruta),valor);
+  return _poner(ruta,valor)};
+// --- preferencias de cada quien: orden manual y ocultas ---
+const PR=()=>((D.prefs||{})[llaveYo()])||{};
+const ponPref=(k,v)=>{_poner('prefs/'+llaveYo()+'/'+k,v)};
+const oculta=t=>!!((PR().ocu||{})[t.id]);
+try{const o=localStorage.getItem('stu_plan_orden');if(o&&$('ordAct'))S.ordenAct=o}catch(e){}
+{const sel=$('ordAct');if(sel&&!sel.querySelector('[value=manual]')){sel.insertAdjacentHTML('beforeend','<option value="manual">a mano (▲▼)</option>');sel.value=S.ordenAct}
+ sel&&sel.addEventListener('change',()=>{try{localStorage.setItem('stu_plan_orden',sel.value)}catch(e){}})}
+const posT=t=>{const o=(PR().orden||{})[t.id];return o==null?1e15+(Date.parse(t.fec)||0):o};
+const _cmpT=cmpT;
+actsOrden=function(todas){return tareas().filter(t=>!t.padre&&(todas||((S.verTerm||!terminada(t))&&(S.verOcu||!oculta(t))))).sort((x,y)=>S.ordenAct==='manual'?posT(x)-posT(y):(terminada(x)-terminada(y))||_cmpT(x,y))};
+function mover(tid,d){const L=actsOrden();const i=L.findIndex(t=>t.id===tid),j=i+d;if(i<0||j<0||j>=L.length)return;const o={};L.forEach((t,k)=>o[t.id]=k*10);o[tid]=j*10;o[L[j].id]=i*10;ponPref('orden',o);todo()}
+// --- tarjeta de tarea ---
+tarjeta=function(t){const a=avance(t),H=t.padre?[]:hijos(t.id),dir=ops(t.id).length,pu=puedeT(t.id),es=EST[t.est]?t.est:'pen',nc=Object.keys((D.coms||{})[t.id]||{}).length,man=S.ordenAct==='manual'&&!t.padre;
+ return`<div class="act ${t.padre?'hija':''} ${S.act===t.id?'on':''} ${terminada(t)?'term':''} ${oculta(t)?'ocu':''} est-${es}" style="--c:${t.c}" data-a="${esc(t.id)}">
+ <div class="t">${t.padre?'↳ ':t.em+' '}<span class="tnom" title="${pu?'Doble clic para cambiar el nombre':'Solo quien la creó (o con permiso) puede cambiarla'}">${esc(t.nom)}</span><span class="n" title="Operadores">${a.ops}</span></div>
+ <small class="qrow">${quienHtml(t)}${pu?'':' · 🔒 solo ver'}</small>
+ <small>${t.lug?'📍 '+esc(t.lug)+' · ':''}📅 ${t.ini&&t.ini!==t.fec?fmt(t.ini)+' → ':''}${fmt(t.fec)}${t.pend?' · cuenta como pendiente':''}${t.resp&&!t.padre?' · '+esc(t.resp):''}</small>
+ <div class="bar"><i style="width:${a.n?Math.round(a.h/a.n*100):0}%"></i></div>
+ <small>${a.h} de ${a.n} hechos${H.length?` · ${H.length} sub-tarea${H.length===1?'':'s'}${dir?` · ${dir} sin repartir`:''}`:''}${terminada(t)?' · ✅ terminada':''}</small>
+ <div class="estb" role="group" aria-label="Estado de la tarea">${Object.entries(EST).map(([k,v])=>`<button type="button" data-est="${k}" class="${es===k?'on':''}" style="--ec:${v[2]};--eb:${v[3]}" title="${v[1]}${pu?'':' (solo quien la creó o con permiso)'}" ${pu?'':'disabled'}>${v[0]}${es===k?' '+v[1]:''}</button>`).join('')}</div>
+ <div class="ed2">${man?`<button type="button" data-mv="-1" title="Subir">▲</button><button type="button" data-mv="1" title="Bajar">▼</button>`:''}<button type="button" data-com="${esc(t.id)}" title="Comentarios (cualquiera puede comentar)">💬${nc?'<b>'+nc+'</b>':''}</button><button type="button" data-ocu="${esc(t.id)}" title="${oculta(t)?'Volver a mostrar':'Ocultar por ahora (solo para ti)'}">${oculta(t)?'🙈':'👁'}</button>${pu?`${t.padre?'':`<button type="button" data-sub="${esc(t.id)}" title="Agregar sub-tarea">➕</button>`}<button type="button" data-edt="${esc(t.id)}" title="Editar tarea">✏️</button>${esMia(t)||yo().dev?`<button type="button" data-per="${esc(t.id)}" title="Dar permiso a otros para editarla">🤝</button>`:''}<button type="button" data-brt="${esc(t.id)}" title="Borrar tarea">🗑️</button>`:''}<button type="button" data-his="${esc(t.id)}" title="Historial de esta tarea">🕘</button></div></div>`};
+const _pintarActs=pintarActs;
+pintarActs=function(){_pintarActs();const n=tareas().filter(t=>!t.padre&&oculta(t)).length;const b=$('verOcuB');if(b){b.hidden=!n&&!S.verOcu;b.textContent=S.verOcu?'🙈 Esconder otra vez las ocultas':`👁 Ver ${n} oculta${n===1?'':'s'}`}};
+// --- barra de Tareas: ocultar (25), historial (36), ver ocultas (30) ---
+{const h=document.querySelector('#cardAct h2');if(h&&!$('histB')){h.insertAdjacentHTML('beforeend','<button class="b" id="histB" type="button" style="min-height:32px;padding:4px 9px" title="Historial de cambios de las tareas">🕘</button>');
+ $('acts').insertAdjacentHTML('afterend','<button type="button" class="b" id="verOcuB" hidden style="width:100%;margin-top:4px"></button>')}}
+// 6.2.7 (nota 39): el botón para ocultar/mostrar la lista de tareas vive arriba, junto a «¿Cómo se usa?», y nunca desaparece
+function barra(ver){document.body.classList.toggle('sinBarra',!ver);const b=$('tgBar');if(b){b.textContent=ver?'🗂️ Ocultar tareas':'🗂️ Mostrar tareas';b.classList.toggle('pri',!ver)}try{localStorage.setItem('stu_plan_barra',ver?'1':'0')}catch(e){}try{ajustarAlto()}catch(e){}}
+$('tgBar').onclick=()=>barra(document.body.classList.contains('sinBarra'));
+try{if(localStorage.getItem('stu_plan_barra')==='0')barra(false)}catch(e){}
+$('verOcuB').onclick=()=>{S.verOcu=!S.verOcu;todo()};
+$('histB').onclick=()=>verHist('');
+// --- clics nuevos en las tarjetas (van antes que los de siempre) ---
+$('acts').addEventListener('click',e=>{
+ const g=x=>e.target.closest(x);let b;
+ if(b=g('[data-est]')){e.stopImmediatePropagation();const tid=b.closest('[data-a]').dataset.a;if(b.disabled)return;const t=D.tareas[tid];if(!t||t.est===b.dataset.est)return;if(poner('tareas/'+tid+'/est',b.dataset.est)!==false){_poner('tareas/'+tid+'/estTs',Date.now());if(b.dataset.est==='com')try{fiesta(b,'¡Completada!')}catch(x){}todo()}return}
+ if(b=g('[data-mv]')){e.stopImmediatePropagation();mover(b.closest('[data-a]').dataset.a,+b.dataset.mv);return}
+ if(b=g('[data-ocu]')){e.stopImmediatePropagation();const o=Object.assign({},PR().ocu||{});const id=b.dataset.ocu;if(o[id])delete o[id];else{o[id]=Date.now();toast('Tarea oculta por ahora (solo para ti). Abajo: «Ver ocultas».')}ponPref('ocu',o);if(S.act===id)S.act=null;todo();return}
+ if(b=g('[data-com]')){e.stopImmediatePropagation();verComs(b.dataset.com);return}
+ if(b=g('[data-his]')){e.stopImmediatePropagation();verHist(b.dataset.his);return}
+ if(b=g('[data-per]')){e.stopImmediatePropagation();verPerm(b.dataset.per);return}
+ if(b=g('[data-edt],[data-brt],[data-sub]')){const tid=b.closest('[data-a]').dataset.a;if(!puedeT(tid)){e.stopImmediatePropagation();poner('tareas/'+tid+'/x',null)}}
+ if(g('.tnom')&&e.detail>1)e.stopImmediatePropagation();
+},true);
+// 26: doble clic en el nombre → cambiarlo ahí mismo
+$('acts').addEventListener('dblclick',e=>{const s=e.target.closest('.tnom');if(!s)return;const tid=s.closest('[data-a]').dataset.a;if(!puedeT(tid)){poner('tareas/'+tid+'/x',null);return}
+ s.contentEditable='true';s.focus();try{const r=document.createRange();r.selectNodeContents(s);const z=getSelection();z.removeAllRanges();z.addRange(r)}catch(x){}
+ const fin=ok=>{s.contentEditable='false';const v=s.textContent.trim().slice(0,80),t=D.tareas[tid];if(ok&&v&&t&&v!==t.nom){if(poner('tareas/'+tid+'/nom',v)!==false){_poner('tareas/'+tid+'/editadoTs',Date.now());sincPend(tid);toast('Nombre cambiado')}}todo()};
+ s.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();s.onblur=null;fin(true)}if(k.key==='Escape'){s.onblur=null;fin(false)}};s.onblur=()=>fin(true)});
+// --- ventanitas: comentarios, permisos, historial ---
+function ventana(id,html){let d=$(id);if(d)d.remove();d=document.createElement('div');d.className='ov v';d.id=id;d.innerHTML=`<div class="mod" role="dialog" aria-modal="true" style="max-width:560px">${html}</div>`;document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-cerrar]'))d.remove()});return d}
+const cuando=ts=>{try{return new Date(ts).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+function verComs(tid){const t=act(tid);if(!t)return;const pinta=()=>{const L=Object.entries((D.coms||{})[tid]||{}).map(([id,c])=>Object.assign({id},c)).sort((a,b)=>a.ts-b.ts);
+  $('cmL').innerHTML=L.map(c=>`<div class="cm"><b>${esc(c.emo||'')} ${esc(c.n||'')}</b> <small>${cuando(c.ts)}</small><div>${esc(c.txt)}</div></div>`).join('')||'<div class="tip" style="margin:6px 0">Todavía no hay comentarios.</div>';$('cmL').scrollTop=1e6};
+ const d=ventana('ovComs',`<h3>💬 ${esc(t.em+' '+t.nom)}</h3><div class="cmL" id="cmL"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="cmT" placeholder="Escribe un comentario…" style="flex:1"><button class="b pri" id="cmOk" type="button">Enviar</button></div><div class="tip">Cualquiera puede comentar. Los comentarios no se borran.</div><div style="text-align:right;margin-top:8px"><button class="b" type="button" data-cerrar>Cerrar</button></div>`);
+ const env=()=>{const v=$('cmT').value.trim().slice(0,500);if(!v)return;const y=yo();poner('coms/'+tid+'/'+uid('c'),{ts:Date.now(),uid:y.uid||'',n:y.n,emo:y.emo,txt:v});$('cmT').value='';pinta();pintarActs()};
+ $('cmOk').onclick=env;$('cmT').onkeydown=e=>{if(e.key==='Enter')env()};pinta();setTimeout(()=>$('cmT').focus(),50)}
+function verPerm(tid){const t=act(tid);if(!t)return;let U=[];try{U=P&&P.planUsuarios?P.planUsuarios()||[]:[]}catch(e){}const y=yo(),d=dueno(t);U=U.filter(u=>u.uid!==y.uid&&!(d&&d.uid===u.uid)&&u.area!=='Consulta');const P0=Object.assign({},t.perm||{});
+ ventana('ovPerm',`<h3>🤝 ¿Quién más puede editar «${esc(t.nom)}»?</h3><div class="tip" style="margin:0 0 8px">La creó ${esc(d?(d.emo||'')+' '+d.n:'—')}. Las personas que palomees podrán cambiar nombre, fechas, estado, su gente y borrarla. Todo queda en el historial.</div><div class="cmL" id="pmL">${U.map(u=>`<label class="opc"><input type="checkbox" data-pu="${esc(u.uid)}" ${P0[u.uid]?'checked':''}> ${esc(u.emo||'👤')} <b>${esc(u.nombre||u.n)}</b> <small style="color:#8A939B">${esc(u.area)}</small></label>`).join('')||'<div class="tip">No encontré la lista de usuarios (se ve con sesión iniciada).</div>'}</div><div style="text-align:right;margin-top:10px;display:flex;gap:6px;justify-content:flex-end"><button class="b" type="button" data-cerrar>Cancelar</button><button class="b pri" id="pmOk" type="button">Guardar permisos</button></div>`);
+ $('pmOk').onclick=()=>{const p={};document.querySelectorAll('#pmL [data-pu]').forEach(c=>{if(c.checked){const u=U.find(x=>x.uid===c.dataset.pu);if(u)p[u.uid]={n:u.n,emo:u.emo||''}}});if(poner('tareas/'+tid+'/perm',Object.keys(p).length?p:null)!==false){_poner('tareas/'+tid+'/editadoTs',Date.now());toast('Permisos guardados')}$('ovPerm').remove();todo()}}
+function queHizo(h){const r=h.ruta||'',a=h.antes,d=h.despues;const op=k=>{const o=OPS.find(x=>x.id===k);return o?o.nombre:k};
+ if(/^coms\//.test(r))return'💬 Comentó: «'+String(d&&d.txt||'').slice(0,80)+'»';
+ let m;if(m=/^asig\/([^/]+)\//.exec(r)){const n=op(m[1]);if(d&&d.q)return'➖ Quitó a '+n;if(d&&d.h&&!(a&&a.h))return'✔ Palomeó a '+n;if(a&&a.h&&d&&!d.h)return'↩ Quitó la palomita a '+n;return'➕ Agregó a '+n}
+ if(/\/nom$/.test(r))return`✏️ Cambió el nombre: «${a||''}» → «${d||''}»`;if(/\/est$/.test(r))return`🚦 Estado: ${(EST[a]||EST.pen)[1]} → ${(EST[d]||EST.pen)[1]}`;
+ if(/\/borrada$/.test(r))return d?'🗑️ Borró la tarea':'♻️ Regresó la tarea';if(/\/perm$/.test(r))return'🤝 Cambió quién puede editar: '+(d?Object.values(d).map(x=>x.n).join(', '):'nadie más');
+ if(/^tareas\/[^/]+$/.test(r)){if(!a)return'🆕 Creó la tarea';const c=[];if(d&&a.nom!==d.nom)c.push(`nombre «${a.nom}» → «${d.nom}»`);if(d&&a.fec!==d.fec)c.push('fecha '+fmt(a.fec)+' → '+fmt(d.fec));if(d&&a.lug!==d.lug)c.push('lugar');return'✏️ Editó la tarea'+(c.length?': '+c.join(', '):'')}
+ return'✏️ Cambio en '+r}
+function verHist(tid){const t=tid&&((D.tareas||{})[tid]);
+ const d=ventana('ovHist',`<h3>🕘 Historial${t?' · '+esc(t.em+' '+t.nom):' de las tareas'}</h3><div class="tip" style="margin:0 0 8px">Cada cambio de las tareas, quién lo hizo y cuándo. «↩ Regresar» deja la tarea como estaba antes de ese cambio.</div><div class="cmL" id="hiL" style="max-height:60vh"><div class="tip">Cargando…</div></div><div style="text-align:right;margin-top:8px"><button class="b" type="button" data-cerrar>Cerrar</button></div>`);
+ const pinta=L=>{const V=L.filter(h=>!tid||h.tid===tid).sort((a,b)=>b.ts-a.ts).slice(0,250);HV=V;
+  $('hiL').innerHTML=V.map((h,i)=>`<div class="cm"><b>${esc(h.emo||'')} ${esc(h.n||'')}</b> <small>${cuando(h.ts)}${!tid&&h.nom?' · '+esc(h.nom):''}</small><div>${esc(queHizo(h))}</div>${/^tareas\//.test(h.ruta)&&h.antes!==undefined&&h.antes!==null&&puedeT(h.tid)?`<button type="button" class="b" data-hr="${i}" style="min-height:26px;padding:2px 8px;margin-top:3px">↩ Regresar a como estaba</button>`:''}</div>`).join('')||'<div class="tip">Todavía no hay cambios guardados.</div>'};
+ let loc=[];try{loc=JSON.parse(localStorage.getItem(HIST_K)||'[]')}catch(e){}pinta(loc);
+ try{if(REF)REF.child('hist').once('value').then(s=>{const v=s.val()||{};const M={};loc.forEach(h=>M[h.id]=h);Object.entries(v).forEach(([id,h])=>M[id]=Object.assign({id},h));if($('hiL'))pinta(Object.values(M))}).catch(()=>{})}catch(e){}
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-hr]');if(!b)return;const h=HV[+b.dataset.hr];if(!h)return;if(b.dataset.seguro!=='1'){b.dataset.seguro='1';b.textContent='¿Seguro? Toca otra vez';return}
+  let v=h.antes;if(v&&typeof v==='object'&&/^tareas\/[^/]+$/.test(h.ruta))v=Object.assign({},v,{editadoTs:Date.now()});if(poner(h.ruta,v)!==false){if(/^tareas\/[^/]+\/[^/]+$/.test(h.ruta))_poner('tareas/'+h.tid+'/editadoTs',Date.now());sincPend(h.tid);toast('↩ Regresado');d.remove();todo()}})}
+let HV=[];
+// --- 24: una columna por tarea en la tabla ---
+const _visibles=visibles;
+visibles=function(){const s=S.sort;if(!s||!/^t:/.test(s.k))return _visibles();S.sort=null;let L;try{L=_visibles()}finally{S.sort=s}const tid=s.k.slice(2);
+ const v=o=>{const T=tDe(o);return tid in T?(T[tid]?2:1):0};return[...L].sort((a,b)=>{const r=v(a)-v(b)||a.nombre.localeCompare(b.nombre,'es');return s.d==='a'?r:-r})};
+const _pintarTabla=pintarTabla;
+pintarTabla=function(){_pintarTabla();const tb=$('tb');const th=tb&&tb.querySelector('th[data-s="tareas"]');if(!th)return;const idx=[...th.parentNode.children].indexOf(th);
+ const C=arbol().filter(t=>!oculta(t)||S.verOcu);if(!C.length)return;
+ th.outerHTML=C.map(t=>{const on=S.sort&&S.sort.k==='t:'+t.id;return`<th class="tcol ${on?'sorted':''}" data-s="t:${esc(t.id)}" style="--c:${t.c}" title="${esc(nomT(t))} · toca para ordenar">${esc((t.padre?'↳ ':t.em+' ')+(t.nom.length>16?t.nom.slice(0,15)+'…':t.nom))}<span class="si">${on?(S.sort.d==='a'?'▲':'▼'):'⇅'}</span></th>`}).join('');
+ tb.querySelectorAll('tbody tr[data-id]').forEach(tr=>{const td=tr.children[idx];if(!td)return;const T=tDe({id:tr.dataset.id});
+  td.outerHTML=C.map(t=>t.id in T?`<td class="tc ${T[t.id]?'ok':'pe'}" data-t="${esc(t.id)}" style="--c:${t.c}" title="${esc(t.nom)}: ${T[t.id]?'✔ ya lo hizo · clic para quitar la palomita':'• le falta · clic para palomear'}">${T[t.id]?'✔':'•'}</td>`:`<td class="tc no" data-t="${esc(t.id)}" style="--c:${t.c}" title="No está en «${esc(t.nom)}»"></td>`).join('')});
+ if(!$('tcLey')){const tw=tb.closest('.tw');if(tw)tw.insertAdjacentHTML('afterend','<div class="tip" id="tcLey">En las columnas de color (una por tarea): <b style="color:#4B6B2A">✔</b> ya lo hizo · <b style="color:#A07818">•</b> le falta · vacío = no está en esa tarea. <b>Clic en ✔ o •</b> para palomear o quitar la palomita. Esto nunca borra la tarea.</div>')}};
+// 6.2.7 (nota 40): en las columnas de tareas, el clic palomea o quita la palomita de ese operador en esa tarea. Nunca borra nada.
+$('tb').addEventListener('click',e=>{const td=e.target.closest('td.tc');if(!td)return;e.stopImmediatePropagation();const tid=td.dataset.t,id=td.closest('tr[data-id]').dataset.id;if(!tid)return;
+ const a0=((D.asig||{})[id]||{})[tid];if(!a0||a0.q){toast('Este operador no está en esa tarea. Para agregarlo: selecciónalo y usa «➡️ Mandar a tareas».',3200);return}
+ const h=!a0.h;if(poner('asig/'+id+'/'+tid,{h,ts:Date.now(),o:a0.o||a0.ts||Date.now()})===false)return;sincPend(tid);todo();if(h){try{fiesta(td,'¡Hecho!')}catch(x){}toast('✔ Palomeado en «'+((act(tid)||{}).nom||'')+'»')}else toast('Se quitó la palomita (sigue en la tarea)')},true);
+// --- estilos ---
+document.head.insertAdjacentHTML('beforeend',`<style>
+.act .qrow{margin:1px 0 2px}.due{display:inline-flex;gap:4px;align-items:center;font-weight:700;color:#3F4A54;background:#F1F3F5;border-radius:8px;padding:0 7px}.due.sin{color:#8A939B;font-weight:600}
+.act .ed{display:none!important}.act .ed2{display:flex;flex-wrap:wrap;gap:0;justify-content:flex-end;margin-top:2px}.act .ed2 button{border:0;background:none;font-size:13px;padding:2px 5px;border-radius:6px;cursor:pointer}.act .ed2 button:hover{background:#EEF2F5}.act .ed2 b{font-size:10.5px;margin-left:2px}
+.act>small:last-of-type{padding-right:0}.act.term::after{display:none}
+.estb{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}.estb button{border:1px solid #DDE2E6;background:#fff;border-radius:7px;font-size:11.5px;padding:2px 7px;min-height:26px;cursor:pointer;color:#5E6872}.estb button.on{background:var(--eb);border-color:var(--ec);color:var(--ec);font-weight:800}.estb button:disabled{cursor:not-allowed;opacity:.75}
+.act.est-inc{border-left-color:#C0504D}.act.est-com{background:#F3F7EE}.act.ocu{opacity:.55;border-style:dashed}
+.tnom[contenteditable=true]{outline:2px solid #C9A24A;border-radius:4px;background:#fff;padding:0 3px}
+body.sinBarra .grid{grid-template-columns:minmax(0,1fr)!important}body.sinBarra #cardAct{display:none!important}#abreBar{margin-bottom:8px}
+#tb thead th.tcol{background:var(--c)!important;color:#fff!important;min-width:84px;white-space:nowrap;font-size:12px;border-left:2px solid #fff}#tb thead th.tcol .si{color:#fff;opacity:.85}td.tc{text-align:center;font-weight:800;background:color-mix(in srgb,var(--c) 9%,#fff);border-left:2px solid #fff;cursor:pointer}td.tc.no{cursor:default}td.tc.ok{color:#3F5F22;background:color-mix(in srgb,var(--c) 22%,#fff)}td.tc.pe{color:#A07818}td.tc:not(.no):hover{outline:2px solid var(--c);outline-offset:-2px}
+.cmL{max-height:46vh;overflow:auto;border:1px solid #E6E9EC;border-radius:10px;padding:6px 10px}.cm{padding:7px 0;border-bottom:1px solid #F0F2F4}.cm:last-child{border-bottom:0}.cm small{color:#8A939B}.cm div{margin-top:2px}
+</style>`);
+todo();
+
 window.s61Plan={estado:()=>({ops:OPS.length,tareas:tareas().length,D}),_t:{get OPS(){return OPS},IMP,poner:(a,b)=>poner(a,b),cargarOps:()=>cargarOps(),todo:()=>todo(),get D(){return D},S}}; // para pruebas
 })();
 </script></body></html>

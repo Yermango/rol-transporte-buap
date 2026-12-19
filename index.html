@@ -3236,6 +3236,7 @@
   .ntl-pill.papel.medico { background: #E3ECFB; color: #1F4FA8; }
   .ntl-pill.papel.realizado { background: #E2F1E8; color: #1D6B43; }
   .ntl-pill.papel.nada { background: transparent; color: var(--ter); }
+  .ntl-pill.papel.aplica { background: #EEF1F4; color: #5E6872; } /* 6.2.7: «No aplica» */
   .ntl-in { width: 100%; border: 0; background: transparent; font: 400 13px Inter, sans-serif; color: var(--ink); padding: 3px 2px; border-radius: 5px; min-width: 0; }
   .ntl-in:hover, .ntl-in:focus { background: rgba(255,255,255,.75); outline: 0; box-shadow: inset 0 0 0 1px #9DB4E6; }
   .ntl-in::placeholder { color: var(--ter); }
@@ -4779,7 +4780,7 @@ function htmlFilaXl(t, nowMin) {
       <span class="xc rc mono">${escHtml(t.k || "")}</span>
       <span class="xc rc xn">${t._finalOp ? `<button type="button" class="trip-op-name" onclick="event.stopPropagation(); if (stuTapReciente()) return; stuAbrirFichaOperador(decodeURIComponent('${tabAttr(t._finalOp)}'), decodeURIComponent('${tabAttr(t.k || "")}'), decodeURIComponent('${tabAttr(t._finalUnit || "")}'))">${escHtml(nombreBonito(opName))}</button>` : `<span class="sin-op">${escHtml(opName)}</span>`}${t.vx || avisos.length ? `<span class="xl-sub">${t.vx ? `<em class="xl-extra" title="Vuelta extra (no viene en el rol)">EXTRA</em>` : ""}${avisos.length ? `<em class="xl-av">${escHtml(avisos.join(" · "))}</em>` : ""}</span>` : ""}</span>
       <span class="xc rc mono xh">${t.h}</span>
-      <button type="button" class="xc xv xp${state.status === "en_terminal" || pi ? " on" : ""}" title="Positivo: escribe . o + y Enter (o clic)" onclick="toggleStatus('${t.id}', 'en_terminal', event)"><i class="xv-ico">${ICO.terminal}</i>${pi ? `<b>${pi}</b>` : ""}</button>
+      <button type="button" class="xc xv xp${state.status === "en_terminal" || pi ? " on" : ""}" title="Positivo: escribe cualquier letra, . o + (o clic) · Torre: T, CU o PI = aviso de color (Supr lo quita)" onclick="toggleStatus('${t.id}', 'en_terminal', event)"><i class="xv-ico">${ICO.terminal}</i>${pi ? `<b>${pi}</b>` : ""}</button>
       <button type="button" class="xc xv xr${state.status === "formado" ? " on" : ""}" title="Salida real: escribe un punto (.) para marcar la salida con su hora · se oculta 5 min después de su salida · Torre: T, CU o PI = aviso de color (Supr lo quita)" onclick="toggleStatus('${t.id}', 'formado', event)"><i class="xv-ico">${ICO.formado}</i>${re && re !== "✓" ? `<b class="${tono}">${re}</b>` : ""}</button>
       <button type="button" class="xc xi${inc || torre.inc ? " con" : ""}${torre.inc ? " inc" : ""}" title="${escHtml(inc ? "Incidencia: " + inc : "Anotar incidencia o comentario")}" onclick="event.stopPropagation(); sgAbrir('${t.id}')"><i class="xi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v10H9l-4 4z"/><path d="M9 9h6M9 12h4"/></svg></i></button>
       <span class="xc xa">${escHtml(s56Analista(analista))}</span>
@@ -10052,7 +10053,7 @@ function stuResumenTallerHtml() {
 }
 
 // ----- Versión visible (para comprobar que el teléfono ya tiene el archivo nuevo) -----
-const STU_VERSION = "6.2.5 · Calendario y pendientes abre en Cronograma (computadora)";
+const STU_VERSION = "6.2.9 · Reportes nuevos: Monitoreo y Comité de siniestros";
 
 // ----- Actualizar SOLO taller y unidades faltantes (sin tocar operadores ni los cambios del día) -----
 async function stuActualizarSoloTaller(input) {
@@ -10477,7 +10478,7 @@ function renderFlota() {
     if (flotaTab === "turno") {
         const l = document.getElementById("list");
         if (l.querySelector("#flTurno")) return;
-        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.2.5&en=flota"></iframe></div>`;
+        l.innerHTML = `<div class="flota-pagina">${flotaTabsHtml()}<div class="fl-turno-nota">${stuPuede("turno") ? "Cambios y seguimiento del turno de hoy. El personal está en <b>Headcount</b>. Al empezar un día nuevo de rol te pregunta si copias lo del día pasado." : "Solo lectura: la Entrega de turno la llena Supervisión."}</div><iframe id="flTurno" class="fl-turno" title="Entrega de turno" allow="clipboard-write" src="modulos/entrega-turno.html?v=6.2.9&en=flota"></iframe></div>`;
         try { stuTurnosSinVer().forEach(t => stuTurnoEnterado(t.id)); } catch (e) {}
         flTurnoAjustar(); setTimeout(flTurnoAjustar, 300);
         return;
@@ -19177,7 +19178,7 @@ function stuAbrirModulo(clave) {
     caja.dataset.mod = clave; // 6.1
     caja.innerHTML = `<div class="modulo-barra"><button type="button" class="modulo-volver" onclick="stuCerrarModulo()">← Regresar</button><b>${escHtml(m.titulo)}</b><span class="modulo-quien">${escHtml(stuQuienSoy())}</span></div>
       <div class="modulo-cargando" id="moduloCargando">Abriendo ${escHtml(m.titulo)}…</div>
-      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.2.5"></iframe>`;
+      <iframe class="modulo-frame" title="${escHtml(m.titulo)}" allow="clipboard-write; microphone" src="${m.archivo}?v=6.2.9"></iframe>`;
     document.body.appendChild(caja);
     document.body.classList.add("con-modulo");
     // 4.8: en computadora la barra lateral se queda visible
@@ -20100,7 +20101,7 @@ function pdVistaLista(caja) {
 }
 
 // ----- 5.0 · Escritorio tipo Notion: tabla + línea de tiempo, y calendario con barras de varios días -----
-const PD_PAPEL = ["", "Pendiente", "Médico", "Realizado"];
+const PD_PAPEL = ["", "Pendiente", "Médico", "Realizado", "No aplica"]; // 6.2.7: «No aplica» (nota 44)
 const PD_MOTIVOS = ["Incapacidad", "Préstamo", "Vacaciones", "Permiso", "Falta", "Suspensión", "Descanso", "Capacitación", "Apoyo", "Retardo"];
 const PD_MOTIVO_COLOR = {
     "Incapacidad": ["#E3ECFB", "#1F4FA8"], "Préstamo": ["#E2F1E8", "#1D6B43"], "Vacaciones": ["#EFE6FA", "#5B3399"],
@@ -27973,13 +27974,13 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         { g: "hoy", t: "Hoy", hijos: [
             ["Activas", "cambiarVista('activas')", "v:activas"], ["Tablero", "cambiarVista('tablero')", "v:tablero"],
             ["Avisos y folios", "cambiarVista('avisos')", "v:avisos"], ["Ocultas", "cambiarVista('ocultas')", "v:ocultas"]] }, // 6.0 (notas del editor): se quitaron Agenda e Historial de cambios; Pendientes pasa a menú principal
-        { g: "torre", t: "Torre de Control", hijos: [["Avisos de tráfico", "v6Rep('OV')", "r:OV"], ["Emergencias", "v6Rep('OE')", "r:OE"]] }, // 6.2.3: notas 18 y 20 (salen de Reportes)
+        { g: "torre", t: "Torre de Control", hijos: [["Avisos de tráfico", "v6Rep('OV')", "r:OV"], ["Emergencias", "v6Rep('OE')", "r:OE"], ["Plantilla de avisos", "opAbrir('avisos')", "o:avisos"]] }, // 6.2.7: la plantilla de avisos sale de App de operadores (nota 49) // 6.2.3: notas 18 y 20 (salen de Reportes)
         { g: "flota", t: "Flota", hijos: [
             ["Flota del día", "v6Flota('flota')", "f:flota"], ["Headcount", "v6Flota('headcount')", "f:headcount"],
             ["Entrega de turno", "v6Flota('turno')", "f:turno"],
             ["Unidades", "v6Flota('unidades')", "f:unidades"],
             ["Calendario y pendientes", "v6Pend()", "m:pen"], ["Planificación", "v6Plan()", "m:plan"]] }, // 6.2.2: sin el subtítulo «Pendientes y permisos» (nota 17) y Rutas pasa a «App de operadores» (nota 15) // 6.2.1: «Pendientes y permisos» entra a Flota (nota del prototipo) // 6.0: sin Estados del personal; el calendario vive en «Pendientes y permisos»; Taller pasó a Reportes › Unidades
-        { g: "rep", t: "Reportes", hijos: [["Todos los reportes", "v6Pagina('reportes')", "p:reportes"], ["Operación"], ["Puntualidad", "v6Rep('PU')", "r:PU"], ["Cambios programados", "v6Rep('CP')", "r:CP"], ["Historial de cambios", "v6Rep('MH')", "r:MH"], ["Archivos del día", "v6Rep('ARCH')", "r:ARCH"], ["Unidades"], ["Kilometraje", "v6Rep('KM')", "r:KM"], ["Excesos de velocidad", "v6Rep('VE')", "r:VE"], ["Eventos de manejo", "v6Rep('EV')", "r:EV"], ["Diésel", "v6Rep('DI')", "r:DI"], ["Diésel a fondo", "v6Rep('DF')", "r:DF"], ["Taller", "v6Rep('TA')", "r:TA"], ["Operadores"], ["Vueltas extra y tickets", "v6Rep('OP')", "r:OP"], ["Asistencia", "v6Rep('OA')", "r:OA"]] }, // 6.2.3: Emergencias y Avisos de tráfico pasaron a Torre de Control
+        { g: "rep", t: "Reportes", hijos: [["Todos los reportes", "v6Pagina('reportes')", "p:reportes"], ["Operación"], ["Puntualidad", "v6Rep('PU')", "r:PU"], ["Monitoreo", "v6Rep('MN')", "r:MN"], ["Cambios programados", "v6Rep('CP')", "r:CP"], ["Historial de cambios", "v6Rep('MH')", "r:MH"], ["Archivos del día", "v6Rep('ARCH')", "r:ARCH"], ["Unidades"], ["Kilometraje", "v6Rep('KM')", "r:KM"], ["Excesos de velocidad", "v6Rep('VE')", "r:VE"], ["Eventos de manejo", "v6Rep('EV')", "r:EV"], ["Comité de siniestros", "v6Rep('CS')", "r:CS", ["Supervisión", "Jefatura", "Desarrollo"]], ["Diésel", "v6Rep('DI')", "r:DI"], ["Diésel a fondo", "v6Rep('DF')", "r:DF"], ["Taller", "v6Rep('TA')", "r:TA"], ["Operadores"], ["Vueltas extra y tickets", "v6Rep('OP')", "r:OP"], ["Asistencia", "v6Rep('OA')", "r:OA"]] }, // 6.2.3: Emergencias y Avisos de tráfico pasaron a Torre de Control
         { g: "ope", t: "App de operadores", pag: "operadores" },
         { g: "arc", t: "Archivos y días", pag: "archivos" },
         { sep: 1 },
@@ -27987,11 +27988,14 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         { g: "cam", t: "Cambios al sistema", pag: "cambios", dev: 1 },
         // 6.0.1: «¿Dónde quedó?» y «Menú de siempre» salen de la barra (el menú de siempre queda en Ajustes)
     ];
+    // 6.2.9: un submenú puede decir qué áreas lo ven (4.º dato), ej. Comité de siniestros
+    function v6HijoOk(h) { if (!h[3]) return true; let a = ""; try { a = stuAreaVerificada() || ""; } catch (e) {} return h[3].includes(a); }
+    window.v6HijoOk = v6HijoOk;
     function navHtml() {
         return NAV.map(n => {
             if (n.sep) return '<div class="v6-sep"></div>';
             if (n.dev && !(typeof s72Puede === "function" && s72Puede())) return "";
-            const hijos = n.hijos ? `<div class="v6-sub" data-sub="${n.g}">${n.hijos.map(h => h.length === 1 ? `<div class="v6-rh">${esc(h[0])}</div>` : `<button type="button" class="v6-rp" data-k="${h[2] || ""}" onclick="${h[1]}"><i></i>${esc(h[0])}</button>`).join("")}</div>` : "";
+            const hijos = n.hijos ? `<div class="v6-sub" data-sub="${n.g}">${n.hijos.filter(v6HijoOk).map(h => h.length === 1 ? `<div class="v6-rh">${esc(h[0])}</div>` : `<button type="button" class="v6-rp" data-k="${h[2] || ""}" onclick="${h[1]}"><i></i>${esc(h[0])}</button>`).join("")}</div>` : "";
             const acc = n.hijos ? `v6Grupo('${n.g}')` : n.pag ? `v6Pagina('${n.pag}')` : n.fn;
             return `<button type="button" class="v6-n1" data-g="${n.g}" ${n.v ? `data-k="${n.v}"` : ""} onclick="${acc}">${svg(n.g)}<span>${esc(n.t)}</span>${n.g === "hoy" ? '<b class="v6-b" id="v6BadgeHoy" hidden></b>' : n.g === "cam" ? '<b class="v6-b" id="v6BadgeCam" hidden></b>' : ""}${n.hijos ? '<em class="v6-fl">›</em>' : ""}</button>${hijos}`;
         }).join("");
@@ -28043,7 +28047,7 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
     function marcar() {
         const a = document.getElementById("v6Side"); if (!a) return;
         const k = actual(); try { moverEditor(); } catch (e) {}
-        const g = /^r:(OV|OE)$/.test(k) ? "torre" : V6.pag ? ({ reportes: "rep", operadores: "ope", archivos: "arc", ajustes: "aju", mapa: "mapa", cambios: "cam" }[V6.pag])
+        const g = /^r:(OV|OE)$|^o:avisos$/.test(k) ? "torre" : V6.pag ? ({ reportes: "rep", operadores: "ope", archivos: "arc", ajustes: "aju", mapa: "mapa", cambios: "cam" }[V6.pag])
             : k === "f:rutas" ? "ope" : /^m:/.test(k) ? "flota" : /^r:/.test(k) || k === "f:taller" ? "rep" : /^f:/.test(k) ? "flota" : k === "v:menu" ? "menu" : /^v:(activas|tablero|avisos|ocultas)$/.test(k) ? "hoy" : "";
         if (g !== V6.ultG) { V6.ultG = g; V6.grupoAbierto = (g === "hoy" || g === "flota" || g === "rep" || g === "pen" || g === "torre") ? g : ""; }
         a.querySelectorAll(".v6-n1").forEach(n => n.classList.toggle("on", n.dataset.g === g));
@@ -28177,9 +28181,9 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         const r = (t, d, tab, ic, nuevo) => ({ t, d, on: `v6Rep('${tab}')`, ic, nuevo });
         const extra = cosechar().filter(i => /s77Mapa|s56AbrirReporte|mnParaElGrupo/.test(i.on)).map(i => Object.assign({}, i, { ic: /s77/.test(i.on) ? "mapa" : "doc" }));
         return `<div class="v6-tit"><h1>Reportes</h1><span class="v6-sp"></span><button type="button" class="v6-btn" onclick="v6Rep('DESC')">⬇ Descargas</button><button type="button" class="v6-btn pr" onclick="v6Rep('PU')">Abrir Reportes</button></div>
-        <div class="v6-frase">Son <b>los mismos reportes</b> de siempre, agrupados. Cada tarjeta abre Reportes directo en su pestaña; adentro sigue el botón <b>🎞️ Presentación</b>.</div>
-        ${sec("Operación", tarjetas([r("Puntualidad", "Vueltas en tiempo y justificar impuntuales", "PU", "reloj"), r("Cambios programados", "Cada cambio de unidad u operador del día", "CP", "doc"), r("Historial de cambios", "Quién cambió qué y cuándo", "MH", "doc"), r("Archivos del día", "Subir los archivos y ver qué falta", "ARCH", "up")].concat(extra)))}
-        ${sec("Unidades", tarjetas([r("Kilometraje", "Webfleet + Samsara por unidad y ruta", "KM", "bus"), r("Excesos de velocidad", "Por unidad, operador y zona", "VE", "al"), r("Eventos de manejo", "Frenados, aceleraciones y giros", "EV", "al"), r("Diésel", "Consumos de la bomba y km/l", "DI", "gas"), r("Diésel a fondo", "¿Dónde se va el diésel?", "DF", "gas"), r("Taller", "Unidades en taller, días adentro y falla", "TA", "bus")]))}
+        <div class="v6-frase">Son <b>los mismos reportes</b> de siempre, agrupados. Cada tarjeta abre Reportes directo en su pestaña; adentro, <b>📋 Resumen</b> te enseña solo lo importante (y desde ahí sale la presentación).</div>
+        ${sec("Operación", tarjetas([r("Puntualidad", "Vueltas en tiempo y justificar impuntuales", "PU", "reloj"), r("Monitoreo", "Lo que no ve la geocerca, rutas impuntuales y unidades sin GPS", "MN", "mapa", 1), r("Cambios programados", "Cada cambio de unidad u operador del día", "CP", "doc"), r("Historial de cambios", "Quién cambió qué y cuándo", "MH", "doc"), r("Archivos del día", "Subir los archivos y ver qué falta", "ARCH", "up")].concat(extra)))}
+        ${sec("Unidades", tarjetas([r("Kilometraje", "Webfleet + Samsara por unidad y ruta", "KM", "bus"), r("Excesos de velocidad", "Por unidad, operador y zona", "VE", "al"), r("Eventos de manejo", "Frenados, aceleraciones y giros", "EV", "al"), ...(v6HijoOk([0, 0, 0, ["Supervisión", "Jefatura", "Desarrollo"]]) ? [r("Comité de siniestros", "Dictamen del comité, costos y operadores con más siniestros", "CS", "al", 1)] : []), r("Diésel", "Consumos de la bomba y km/l", "DI", "gas"), r("Diésel a fondo", "¿Dónde se va el diésel?", "DF", "gas"), r("Taller", "Unidades en taller, días adentro y falla", "TA", "bus")]))}
         ${sec("Operadores", tarjetas([r("Vueltas extra y tickets", "Lo que registran en su app", "OP", "per"), r("Asistencia", "Ya llegué / Ya salí", "OA", "chk")]))}
         ${Object.keys(V6_MAQ).length ? sec("Vista previa · reportes nuevos", tarjetas(Object.keys(V6_MAQ).map(k => ({ t: V6_MAQ[k][0], d: V6_MAQ[k][1], on: `v6Maqueta('${k}')`, ic: V6_MAQ[k][2], nuevo: 1 }))), "maquetas con datos de ejemplo · todavía no usan la nube") : ""}`;
     }
@@ -28187,6 +28191,7 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
         const L = de(/opAbrir/, "per");
         const ICO = { emergencias: "al", avisos: "al", voz: "per", permisos: "cal", vextra: "per", checklist: "chk", diesel: "gas", seguimiento: "doc", cuentas: "per", llegadas: "mapa", directorio: "doc", ajustes: "aju", asistencia: "chk" };
         L.forEach(i => { const m = i.on.match(/opAbrir\('(\w+)'/); if (m && ICO[m[1]]) i.ic = ICO[m[1]]; });
+        for (let i = L.length - 1; i >= 0; i--) if (/opAbrir\('avisos'\)/.test(L[i].on)) L.splice(i, 1); // 6.2.7: ya vive en Torre de Control (nota 49)
         L.unshift({ t: "Rutas y mapas", d: "La lista de rutas con su mapa: lo mismo que ven los operadores en «Mapas»", on: "v6Flota('rutas')", ic: "mapa" }); // 6.2.2: nota 15 (antes en Flota)
         const dia = L.filter(i => /asistencia|emergencias|avisos|voz|permisos|vextra|v6Flota/.test(i.on)), reg = L.filter(i => /checklist|diesel|seguimiento/.test(i.on)), adm = L.filter(i => !dia.includes(i) && !reg.includes(i));
         return `<div class="v6-tit"><h1>App de operadores</h1></div>
@@ -28330,7 +28335,7 @@ window.STU_V6 = true; var V6_LOGO = "logo-kroma.svg"; var V6_MAQ = {}; // en la 
     // ---------- buscador «Ir a…» (Ctrl K) ----------
     function opcionesBuscador() {
         const L = [];
-        NAV.forEach(n => { if (n.sep || (n.dev && !(typeof s72Puede === "function" && s72Puede()))) return; if (n.hijos) n.hijos.forEach(h => L.push({ t: h[0], d: n.t, on: h[1] })); else L.push({ t: n.t, d: "Barra", on: n.pag ? `v6Pagina('${n.pag}')` : n.fn }); });
+        NAV.forEach(n => { if (n.sep || (n.dev && !(typeof s72Puede === "function" && s72Puede()))) return; if (n.hijos) n.hijos.filter(v6HijoOk).forEach(h => L.push({ t: h[0], d: n.t, on: h[1] })); else L.push({ t: n.t, d: "Barra", on: n.pag ? `v6Pagina('${n.pag}')` : n.fn }); });
         [["Puntualidad", "PU"], ["Cambios programados", "CP"], ["Kilometraje", "KM"], ["Excesos de velocidad", "VE"], ["Eventos de manejo", "EV"], ["Diésel", "DI"], ["Diésel a fondo", "DF"], ["Vueltas extra y tickets", "OP"], ["Archivos del día", "ARCH"], ["Descargas", "DESC"]].forEach(([t, k]) => L.push({ t, d: "Reportes", on: `v6Rep('${k}')` }));
         cosechar().forEach(i => { if (!L.some(x => x.t === i.t)) L.push({ t: i.t, d: (destinoDe(i.on) || ["Menú"]).filter(Boolean).join(" › "), on: i.on }); });
         return L;
@@ -29875,7 +29880,7 @@ body.pdp-abierto #s90Panel,body.s81-sin-camp #s90Panel{display:none}
         const s = document.querySelector("#list .xl-sel"); if (!s) return;
         const f = s.closest(".xl-fila"); if (!f) return;
         const col = celdas(f).indexOf(s);
-        if (s.classList.contains("xr") && window.s95NoMarca && window.s95NoMarca(ev)) return; // 6.2.3/6.2.4: en Salida real solo el punto marca y baja (T, CU, PI = aviso; lo demás no hace nada)
+        if (s.classList.contains("xr") && window.s95NoMarca && window.s95NoMarca(ev)) return; if (s.classList.contains("xp") && window.s95Codigo && window.s95Codigo(ev)) return; // 6.2.7: en Positivo, T/CU/PI no marcan ni bajan // 6.2.3/6.2.4: en Salida real solo el punto marca y baja (T, CU, PI = aviso; lo demás no hace nada)
         const marca = s.classList.contains("xv") && ((ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key !== " ") || ev.key === "Enter");
         if (marca) {
             quieto();
@@ -29979,15 +29984,17 @@ body.s93-quieto #list.entra-vista > *{animation:none!important}
         try { if (typeof sgPuedeComentar === "function") return !!sgPuedeComentar(); } catch (e) {}
         return true;
     }
-    function avisoDe(id) { try { const st = getTripState(id); return st && st.aviso && COD[st.aviso.c] ? st.aviso.c : ""; } catch (e) { return ""; } }
-    function guardar(id, c) {
+    // 6.2.7 (notas 33 y 50): también en Positivo. Salida real → «aviso»; Positivo → «avisoP»
+    const CAMPO = el => el && el.classList.contains("xp") ? "avisoP" : "aviso";
+    function avisoDe(id, campo) { campo = campo || "aviso"; try { const st = getTripState(id); return st && st[campo] && COD[st[campo].c] ? st[campo].c : ""; } catch (e) { return ""; } }
+    function guardar(id, c, campo) { campo = campo || "aviso";
         try {
             const ds = getDayState(), dKey = fbKey(store.currentDay);
             const cur = Object.assign({}, getTripState(id));
             const val = c ? { c, ts: Date.now(), por: stuQuienSoy() } : null;
-            if (val) cur.aviso = val; else delete cur.aviso;
+            if (val) cur[campo] = val; else delete cur[campo];
             ds.trips[id] = cur;
-            savePatch({ [`state/${dKey}/trips/${id}/aviso`]: val });
+            savePatch({ [`state/${dKey}/trips/${id}/${campo}`]: val });
         } catch (e) { try { showAggressiveToast("No se pudo guardar el aviso."); } catch (x) {} }
         pintar();
     }
@@ -29996,18 +30003,20 @@ body.s93-quieto #list.entra-vista > *{animation:none!important}
         if (!document.body.classList.contains("pc-view")) return;
         const t = ev.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
         const ov = document.getElementById("overlay"); if (ov && ov.classList.contains("show")) return;
-        const s = document.querySelector("#list .xl-sel"); if (!s || !s.classList.contains("xr")) return;
+        const s = document.querySelector("#list .xl-sel"); if (!s || !(s.classList.contains("xr") || s.classList.contains("xp"))) return;
+        const campo = CAMPO(s), esPos = campo === "avisoP";
         const f = s.closest(".xl-fila"); if (!f) return;
         const id = f.dataset.id;
-        if ((ev.key === "Delete" || ev.key === "Backspace") && avisoDe(id)) { // primero se quita el aviso; la marca se queda
+        if ((ev.key === "Delete" || ev.key === "Backspace") && avisoDe(id, campo)) { // primero se quita el aviso; la marca se queda
             ev.preventDefault(); ev.stopImmediatePropagation();
             if (!puede()) return showAggressiveToast("En modo Consulta solo se pueden ver los avisos.");
-            buf = ""; guardar(id, ""); return;
+            buf = ""; guardar(id, "", campo); return;
         }
-        if (ev.key === "Enter") { ev.preventDefault(); ev.stopImmediatePropagation(); buf = ""; return; } // 6.2.4: Enter solo baja (s93), no marca
+        if (ev.key === "Enter") { if (esPos) { buf = ""; return; } ev.preventDefault(); ev.stopImmediatePropagation(); buf = ""; return; } // 6.2.4: en Salida real Enter solo baja (s93), no marca · en Positivo sigue como antes
         if (ev.key.length !== 1) return; // Shift, Bloq Mayús, flechas…: no cortan el código a medias
         if (!window.s95Codigo(ev)) {
             buf = "";
+            if (esPos) return; // 6.2.7: en Positivo cualquier otra tecla marca como siempre
             if (ev.key !== "." && ev.key !== " ") { // 6.2.4: solo el punto marca la salida
                 ev.preventDefault(); ev.stopImmediatePropagation();
                 if (Date.now() - avisoT > 3000) { avisoT = Date.now(); try { showAggressiveToast("En Salida real, la salida se marca solo con el punto (.)"); } catch (e) {} }
@@ -30019,20 +30028,22 @@ body.s93-quieto #list.entra-vista > *{animation:none!important}
         const k = tecla(ev);
         if (Date.now() - bufT > 1500) buf = "";
         bufT = Date.now(); buf += k;
-        if (buf.endsWith("T")) { buf = ""; guardar(id, "T"); return; }
-        if (COD[buf]) { const c = buf; buf = ""; guardar(id, c); return; }
+        if (buf.endsWith("T")) { buf = ""; guardar(id, "T", campo); return; }
+        if (COD[buf]) { const c = buf; buf = ""; guardar(id, c, campo); return; }
         if (buf.length > 2) buf = buf.slice(-1);
     }, true);
 
     // Pinta los avisos en la tabla (después de cada redibujo de la lista)
     function pintar() {
         document.querySelectorAll("#list .xl-fila").forEach(f => {
-            const b = f.querySelector(":scope > .xc.xr"); if (!b) return;
-            const c = avisoDe(f.dataset.id), ya = b.dataset.s95 || "";
-            if (c === ya) return;
-            b.querySelectorAll(".s95-cod").forEach(x => x.remove());
-            if (c) { b.dataset.s95 = c; b.insertAdjacentHTML("beforeend", `<b class="s95-cod">${c}</b>`); }
-            else delete b.dataset.s95;
+            [[":scope > .xc.xr", "aviso"], [":scope > .xc.xp", "avisoP"]].forEach(([q, campo]) => {
+                const b = f.querySelector(q); if (!b) return;
+                const c = avisoDe(f.dataset.id, campo), ya = b.dataset.s95 || "";
+                if (c === ya) return;
+                b.querySelectorAll(".s95-cod").forEach(x => x.remove());
+                if (c) { b.dataset.s95 = c; b.insertAdjacentHTML("beforeend", `<b class="s95-cod">${c}</b>`); }
+                else delete b.dataset.s95;
+            });
         });
     }
     window.s95Pintar = pintar;
@@ -30047,15 +30058,78 @@ body.s93-quieto #list.entra-vista > *{animation:none!important}
     try { if (window.__kromaFijar) ["#FFE27A", "#FFB4B4", "#B6EEC0", "#FFC4C4", "#8A1F1F", "#7A5A00", "#A12626", "#23703A"].forEach(c => window.__kromaFijar(c)); } catch (e) {}
     const st = document.createElement("style"); st.id = "s95css";
     st.textContent = `
-.xl-fila .xc.xr[data-s95]{animation:s95p 1.6s ease-in-out infinite}
-.xl-fila .xc.xr[data-s95="T"]{--s95:#FFE27A}.xl-fila .xc.xr[data-s95="CU"]{--s95:#FFB4B4}.xl-fila .xc.xr[data-s95="PI"]{--s95:#B6EEC0}
+.xl-fila .xc[data-s95]{animation:s95p 1.6s ease-in-out infinite}
+.xl-fila .xc[data-s95="T"]{--s95:#FFE27A}.xl-fila .xc[data-s95="CU"]{--s95:#FFB4B4}.xl-fila .xc[data-s95="PI"]{--s95:#B6EEC0}
 @keyframes s95p{0%,100%{background-color:transparent}50%{background-color:var(--s95)}}
-.xl-fila .xc.xr .s95-cod{font-size:12px;font-weight:800;margin-left:3px;letter-spacing:.02em}
-.xl-fila .xc.xr[data-s95="T"] .s95-cod{color:#7A5A00}.xl-fila .xc.xr[data-s95="CU"] .s95-cod{color:#A12626}.xl-fila .xc.xr[data-s95="PI"] .s95-cod{color:#23703A}
+.xl-fila .xc .s95-cod{font-size:12px;font-weight:800;margin-left:3px;letter-spacing:.02em}
+.xl-fila .xc[data-s95="T"] .s95-cod{color:#7A5A00}.xl-fila .xc[data-s95="CU"] .s95-cod{color:#A12626}.xl-fila .xc[data-s95="PI"] .s95-cod{color:#23703A}
 #s56Cab > span.s90-con{background:#FFC4C4!important;color:#8A1F1F!important}
-@media (prefers-reduced-motion:reduce){.xl-fila .xc.xr[data-s95]{animation:none;background-color:var(--s95)}}
+@media (prefers-reduced-motion:reduce){.xl-fila .xc[data-s95]{animation:none;background-color:var(--s95)}}
 `;
     (document.head || document.documentElement).appendChild(st);
+})();
+// =========================================================================
+// 6.2.6 · s96 · PLANIFICACIÓN: quién soy y quiénes son los usuarios (nota 36)
+//   El módulo Planificación (modulos/planificacion.html) necesita saber quién crea cada tarea
+//   (emoji + primer nombre) y la lista de usuarios para dar permiso de editar.
+//   STU_PUENTE.planYo()       → { uid, n, emo, area, dev, quien }
+//   STU_PUENTE.planUsuarios() → [{ uid, n, nombre, area, emo }] (usuarios activos)
+// =========================================================================
+(function () {
+    if (window.__s96 || !window.STU_PUENTE) return; window.__s96 = true;
+    const primer = s => String(s || "").trim().split(/\s+/)[0] || "";
+    const emoDe = uid => { try { const c = store.config && store.config.emojis && store.config.emojis[uid]; if (c) return c; } catch (e) {} return ""; };
+    window.STU_PUENTE.planYo = function () {
+        let uid = "", nombre = "", area = "", quien = "";
+        try { uid = typeof s69Uid === "function" ? s69Uid() : ""; } catch (e) {}
+        try { quien = stuQuienSoy(); } catch (e) {}
+        try { area = stuAreaVerificada() || ""; } catch (e) {}
+        try { nombre = (stuAuthAprobado() && stuAuth.perfil && stuAuth.perfil.nombre) || ""; } catch (e) {}
+        if (!nombre) nombre = String(quien.split("·")[1] || "").trim();
+        if (!area) area = String(quien.split("·")[0] || "").trim();
+        let emo = ""; try { emo = (typeof s62Emoji === "function" && s62Emoji()) || ""; } catch (e) {}
+        return { uid, n: primer(nombre) || area || "Yo", nombre, emo: emo || emoDe(uid) || "🙂", area, dev: area === "Desarrollo", quien };
+    };
+    window.STU_PUENTE.planUsuarios = function () {
+        const L = [];
+        try {
+            Object.entries(stuAuth.lista || {}).forEach(([uid, u]) => {
+                if (!u || u.activo === false || u.reemplazadoPor) return;
+                L.push({ uid, n: primer(u.nombre) || u.area || "Usuario", nombre: u.nombre || "", area: u.area || "", emo: emoDe(uid) || "" });
+            });
+        } catch (e) {}
+        return L.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+    };
+})();
+// =========================================================================
+// 6.2.9 · s97 · ESCENAS ANIMADAS de los reportes nuevos (mismo estilo que las de s91)
+//   MN Monitoreo: radar que barre y encuentra unidades (una sin señal parpadea en rojo).
+//   CS Comité de siniestros: escudo con la balanza del dictamen y la carpeta de folios.
+// =========================================================================
+(function () {
+    if (window.__s97 || !window.KROMA_ESCENAS) return; window.__s97 = true;
+    const cielo = (id, a, b) => `<defs><radialGradient id="${id}" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><rect width="300" height="300" fill="url(#${id})"/>`;
+    const estrellas = (n, color) => Array.from({ length: n }, (_, i) => `<circle class="titila" style="animation-delay:${(i * .37) % 2}s" cx="${20 + ((i * 71) % 260)}" cy="${18 + ((i * 43) % 120)}" r="${1 + (i % 3) * .6}" fill="${color}"/>`).join("");
+    const bus = (x, y, s, cuerpo, franja) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="46" cy="44" rx="46" ry="5" fill="#000" opacity=".25"/><path d="M4 8 Q4 2 10 2 L70 2 Q78 2 82 8 L92 22 Q96 24 96 30 L96 36 Q96 40 92 40 L8 40 Q4 40 4 36 Z" fill="${cuerpo}"/><path d="M4 30 L96 30 L96 36 Q96 40 92 40 L8 40 Q4 40 4 36 Z" fill="${franja}"/><rect x="12" y="8" width="54" height="14" rx="3" fill="#1B2A33" opacity=".8"/><circle cx="24" cy="40" r="7" fill="#1B1F23"/><circle cx="74" cy="40" r="7" fill="#1B1F23"/></g>`;
+    window.KROMA_ESCENAS.MN = { n: "Monitoreo", f: "¿Qué no está viendo el GPS?", e: "📡", c: ["#0F3A40", "#2F7D8A", "#9ED8DE"], a: "#7FE3C9", a2: "#FF6B5E", chips: ["📡 GPS", "📍 Geocercas", "⏰ Impuntuales"],
+        svg: () => `${cielo("mnC", "#3A9AA6", "#0F3A40")}${estrellas(9, "#D6F6F2")}
+          <g transform="translate(150 140)"><circle r="96" fill="#0B2E33" opacity=".55"/>${[32, 64, 96].map(r => `<circle r="${r}" fill="none" stroke="#7FE3C9" stroke-opacity=".35" stroke-width="2"/>`).join("")}
+            <path d="M-96 0 H96 M0 -96 V96" stroke="#7FE3C9" stroke-opacity=".25" stroke-width="2"/></g>
+          <g class="gira" style="transform-origin:150px 140px"><path d="M150 140 L150 44 A96 96 0 0 1 233 92 Z" fill="#7FE3C9" opacity=".28"/><path d="M150 140 L150 44" stroke="#7FE3C9" stroke-width="3"/></g>
+          <g class="pop" style="animation-delay:.5s"><circle cx="112" cy="104" r="8" fill="#7FE3C9"/></g><g class="pop" style="animation-delay:.9s"><circle cx="196" cy="170" r="8" fill="#7FE3C9"/></g>
+          <g class="parpadea"><circle cx="186" cy="88" r="11" fill="#FF6B5E"/></g><circle class="onda" cx="186" cy="88" r="11" fill="none" stroke="#FF6B5E" stroke-width="4"/>
+          <g class="pop" style="animation-delay:1.2s"><rect x="196" y="58" width="78" height="22" rx="11" fill="#FF6B5E"/><text x="235" y="73" font-size="11" font-weight="800" text-anchor="middle" fill="#fff">SIN SEÑAL</text></g>
+          <rect x="0" y="246" width="300" height="54" fill="#0B2E33"/><g class="llega">${bus(18, 238, .7, "#FFFFFF", "#2F7D8A")}</g>` };
+    window.KROMA_ESCENAS.CS = { n: "Comité de siniestros", f: "Qué pasó, quién fue y cuánto costó", e: "💥", c: ["#3E0F26", "#9A3A68", "#E7A9C6"], a: "#F4C95D", a2: "#FFFFFF", chips: ["⚖️ Dictamen", "🚌 Unidades", "👤 Operadores"],
+        svg: () => `${cielo("csC", "#B8507F", "#3E0F26")}${estrellas(8, "#FBE1EE")}
+          <g transform="translate(150 128)"><path d="M0 -92 L74 -64 L74 6 Q74 70 0 100 Q-74 70 -74 6 L-74 -64 Z" fill="#2B0A1B" opacity=".55" transform="translate(5 7)"/>
+            <path d="M0 -92 L74 -64 L74 6 Q74 70 0 100 Q-74 70 -74 6 L-74 -64 Z" fill="#F7EEF2"/><path d="M0 -92 L74 -64 L74 6 Q74 70 0 100 Q-74 70 -74 6 L-74 -64 Z" fill="none" stroke="#F4C95D" stroke-width="6"/>
+            <rect x="-3" y="-58" width="6" height="96" rx="3" fill="#3E0F26"/><rect x="-30" y="34" width="60" height="8" rx="4" fill="#3E0F26"/></g>
+          <g class="balancea" style="transform-origin:150px 84px"><rect x="96" y="80" width="108" height="6" rx="3" fill="#3E0F26"/>
+            <path d="M104 86 L92 122 H120 Z" fill="none" stroke="#3E0F26" stroke-width="2"/><path d="M88 122 Q106 136 124 122 Z" fill="#B23A3A"/>
+            <path d="M196 86 L184 122 H212 Z" fill="none" stroke="#3E0F26" stroke-width="2"/><path d="M180 122 Q198 136 216 122 Z" fill="#4E7A3A"/></g>
+          <g class="pop" style="animation-delay:.8s"><g transform="translate(40 200)"><rect width="66" height="50" rx="6" fill="#F4C95D"/><rect y="-8" width="30" height="12" rx="4" fill="#F4C95D"/><rect x="8" y="14" width="50" height="5" rx="2" fill="#3E0F26" opacity=".5"/><rect x="8" y="26" width="38" height="5" rx="2" fill="#3E0F26" opacity=".5"/></g></g>
+          <g class="pop" style="animation-delay:1.1s"><rect x="186" y="214" width="92" height="30" rx="15" fill="#FFFFFF"/><text x="232" y="234" font-size="13" font-weight="800" text-anchor="middle" fill="#9A3A68">FOLIO 8060</text></g>` };
 })();
 </script>
 </body>

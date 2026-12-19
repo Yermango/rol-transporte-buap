@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></head><body>
 <title>Kilometraje STU</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -2745,7 +2745,16 @@ window.kmRango = async function (cfg) {
     renderDay();
     return { dias: L.length, unidades: merged.size };
   };
+  // 6.2.9 · para el reporte Monitoreo: por unidad, sus etiquetas (SG = con plan y 0 km de GPS, SR = sin registro en el GPS, NP = marcada «no posiciona») y día por día
+  window.kmUnidadesResumen = function () {
+    const d = S.day; if (!d || !d.units) return [];
+    return [...d.units.values()].map(M => ({ u: String(M.u), p: M.p, kq: (M.kq ?? M.kp) || 0, kr: M.kr, op: M.op || '', tags: (M.tags || []).slice(),
+      dias: (M.porDia || [{ D: d.D, U: M }]).map(x => ({ D: x.D, tags: ((x.U && x.U.tags) || []).slice(), kq: x.U ? ((x.U.kq ?? x.U.kp) || 0) : 0, kr: x.U ? x.U.kr : null })) }));
+  };
   window.K58_LISTO = true;
 })();
 </script>
-</body></html>
+<style id="letraUnica">/* 6.2.8 · nota 46: la misma letra en todos los reportes (solo cambia negrita y tamaño de títulos) */
+html:root body, html:root body *, html:root body svg text { font-family: var(--kroma-letra, "IBM Plex Sans"), "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important; letter-spacing: normal; }
+html:root body table td, html:root body table th { font-size: 13px; font-variant-numeric: tabular-nums; }
+</style></body></html>

@@ -501,7 +501,42 @@
     },
     "operaciones_v6_planificacion": {
       ".read": "auth != null && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('activo').val() === true",
-      ".write": "auth != null && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('activo').val() === true && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('area').val() !== 'Consulta'"
+      "tareas": {
+        "$tid": {
+          ".write": "auth != null && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('activo').val() === true && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('area').val() !== 'Consulta' && (root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('area').val() === 'Desarrollo' || !data.exists() || data.child('due').child('uid').val() === auth.uid || data.child('perm').child(auth.uid).exists())"
+        }
+      },
+      "asig": {
+        "$k": {
+          "$t": {
+            ".write": "auth != null && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('activo').val() === true && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('area').val() !== 'Consulta' && (root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('area').val() === 'Desarrollo' || !root.child('operaciones_v6_planificacion').child('tareas').child($t).exists() || root.child('operaciones_v6_planificacion').child('tareas').child($t).child('due').child('uid').val() === auth.uid || root.child('operaciones_v6_planificacion').child('tareas').child($t).child('perm').child(auth.uid).exists())"
+          }
+        }
+      },
+      "coms": {
+        "$t": {
+          "$c": {
+            ".write": "auth != null && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('activo').val() === true && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('area').val() !== 'Consulta' && !data.exists()"
+          }
+        }
+      },
+      "hist": {
+        "$h": {
+          ".write": "auth != null && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('activo').val() === true && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('area').val() !== 'Consulta' && !data.exists()"
+        }
+      },
+      "prefs": {
+        "$u": {
+          ".write": "auth != null && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('activo').val() === true && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('area').val() !== 'Consulta'"
+        }
+      },
+      "$otro": {
+        ".write": "auth != null && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('activo').val() === true && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('area').val() !== 'Consulta'"
+      }
+    },
+    "operaciones_v6_comite": {
+      ".read": "auth != null && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('activo').val() === true && (root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('area').val() === 'Supervisión' || root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('area').val() === 'Jefatura' || root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('area').val() === 'Desarrollo')",
+      ".write": "auth != null && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('activo').val() === true && root.child('operaciones_v6_usuarios').child('lista').child(auth.uid).child('area').val() === 'Desarrollo'"
     }
   }
 }

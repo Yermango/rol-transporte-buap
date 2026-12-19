@@ -404,6 +404,23 @@ select.dsem.on{background:#1D3F94;color:#fff;border-color:#1D3F94}
 @media (min-width: 1000px) { body.pj-abierto .xl[data-g="pun"] { max-width: calc(100vw - 480px); } }
 
 /* 5.37 · Modo Presentación */
+/* 6.2.8 · vista Resumen */
+#res { position: fixed; inset: 0; z-index: 2900; background: #F4F6F8; overflow: auto; }
+body.res-on { overflow: hidden; }
+.res-cab { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 20px; background: #26323C; color: #fff; border-bottom: 4px solid var(--c); }
+.res-cab h2 { margin: 0; font-size: 20px; color: #fff; } .res-cab span { color: #C9D3DC; font-size: 13px; } .res-k { font-size: 11px; letter-spacing: .14em; font-weight: 700; color: #C9A24A; }
+.res-sp { flex: 1; } .res-siempre { font-size: 12.5px; color: #D9DEE2; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.res-cuerpo { max-width: 1180px; margin: 0 auto; padding: 18px 20px 40px; display: grid; gap: 14px; }
+.res-frase { background: #fff; border-left: 5px solid #C9A24A; border-radius: 12px; padding: 14px 18px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.res-frase b { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #8E6E2A; } .res-frase p { margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: #26323C; }
+.res-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.res-kpi { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.05); display: flex; flex-direction: column; gap: 2px; }
+.res-kpi b { font-size: 28px; color: #26323C; line-height: 1.1; } .res-kpi span { font-size: 13px; font-weight: 600; color: #4B5A68; } .res-kpi small { font-size: 12px; color: #7E8C99; }
+.res-gr { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px; }
+.res-g, .res-tb { background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(0,0,0,.05); overflow: auto; }
+.res-g img { width: 100%; height: auto; display: block; } .res-gt { font-size: 13px; font-weight: 700; color: #4B5A68; margin-bottom: 6px; }
+.res-tb table { width: 100%; border-collapse: collapse; font-size: 13px; } .res-tb th { text-align: left; background: #F1F3F5; padding: 6px 8px; } .res-tb td { padding: 6px 8px; border-top: 1px solid #EEF0F3; }
+.res-btn { font-weight: 700; }
 #prs { position: fixed; inset: 0; z-index: 3000; background: #0A1433; outline: none; overflow: hidden; font-family: 'Open Sans', Inter, system-ui, sans-serif; }
 body.prs-on { overflow: hidden; }
 .prs-st { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: center; }
@@ -437,7 +454,7 @@ body.prs-on { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .prs-in { animation: none; } }
 
 </style>
-</head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></head>
 <body>
 <div class="wrap" id="app">
   <div id="tabs"></div>
@@ -801,6 +818,7 @@ function porNombre(n) {
   n = norm(n);
   if (/plantilla|ordenes?[ _-]*(de[ _-]*)?servicio/.test(n)) return "PL";
   if (/asignaci|asiganci/.test(n)) return "AG"; // 5.25: Asignación semanal = plan de la semana para Kilometraje
+  if (/comite|siniestro/.test(n)) return "CS"; // 6.2.9
   if (/monitor/.test(n)) return "MO";
   if (/puntualidad|indicador/.test(n)) return "PU";
   if (/diesel|consumo|bomba/.test(n)) return "DI";
@@ -811,6 +829,7 @@ function porNombre(n) {
 }
 function porContenido(hojas) {
   const t = norm(hojas.map(h => h.slice(0, 25).map(r => (r || []).join(" ")).join(" ")).join(" "));
+  if (/peritaje/.test(t) && /folio/.test(t)) return "CS"; // 6.2.9
   if (/tipo de indicador|primera parada/.test(t)) return "PU";
   if (/velocidad maxima/.test(t)) return "VE";
   if (/evento/.test(t) && /vehiculo/.test(t)) return "EV";
@@ -887,6 +906,7 @@ async function procesar(files) {
       if (!k) k = porContenido(hojas);
       s.t = k;
       if (!k) throw new Error("no reconocí qué reporte es");
+      if (k === "CS") { const n = await guardarComite(f, hojas, paso); actz("archivo", "Subió el Comité de siniestros · " + n + " folios del STU · " + f.name); s.ok = true; s.p = 100; s.txt = "✓ Comité de siniestros: " + n + " folios del STU (8002–8127) · no se borró nada de lo anterior"; pintarSubidas(); continue; } // 6.2.9
       paso("Separando por día…", 10);
       const res = await guardarArchivo(k, f, hojas, paso);
       s.dias = res.dias; s.reemp = res.reemp; s.ok = true; s.p = 100;
@@ -1202,7 +1222,7 @@ function expEventos(o) {
   return {
     t: o.t, titulo: o.titulo, modos: o.modos || [["flota", "Flota"], ["unidad", "Unidad"], ["ruta", "Ruta"], ["op", "Operador"]],
     items: m => IT[m] || [],
-    vistas: () => dias.length > 1 ? [["dia", "Por día"], ["hora", "Por hora"]] : [["hora", "Por hora"]],
+    vistas: () => o.vistas ? o.vistas(dias) : dias.length > 1 ? [["dia", "Por día"], ["hora", "Por hora"]] : [["hora", "Por hora"]], // 6.2.9: el comité va solo por día
     armar(modo, sel, vista) {
       const F = filtro(modo, sel), quien = modo === "flota" ? "La flota" : modo === "unidad" ? "La " + sel : modo === "ruta" ? "La ruta " + sel : sel;
       let xs, lab, real, ref = null, porX, un;
@@ -1564,8 +1584,8 @@ function prSvg(svg) { // copia la gráfica con sus estilos ya calculados (sirve 
 function prJuntar() {
   const T = TIPOS[S.tab] || [S.tab, "#1D3F94"], per = txtRango(), D = prDocs(), kp = [], gr = [], vistos = new Set(); let frase = "", tabla = null;
   D.forEach(d => { const R = prRaiz(d); if (!R) return;
-    if (!frase) { const f = [...R.querySelectorAll(".exp-frase,.df-frase,.frase,.s58frase")].find(prVisible); if (f) frase = prTxt(f); }
-    R.querySelectorAll(".exp-k,.kpi").forEach(k => { if (!prVisible(k) || kp.length >= 8) return; const l = prTxt(k.querySelector(".exp-kl,.t")), v = prTxt(k.querySelector(".exp-kv,b")), s = prTxt(k.querySelector(".exp-ks,small")); if (l && v && !vistos.has(l + v)) { vistos.add(l + v); kp.push([l, v, s]); } });
+    if (!frase) { const f = [...R.querySelectorAll(".exp-frase,.df-frase,.frase,.s58frase,.kx-frase")].find(prVisible); if (f) frase = prTxt(f); }
+    R.querySelectorAll(".exp-k,.kpi,.kx-k").forEach(k => { if (!prVisible(k) || kp.length >= 8) return; const l = prTxt(k.querySelector(".exp-kl,.t,.kx-kl,.l")), v = prTxt(k.querySelector(".exp-kv,b,.kx-kv,.v")), s = prTxt(k.querySelector(".exp-ks,small,.kx-ks,.s")); /* 6.2.8: también las tarjetas de Kilometraje */ if (l && v && !vistos.has(l + v)) { vistos.add(l + v); kp.push([l, v, s]); } });
     R.querySelectorAll("svg").forEach(s => { if (gr.length >= 6 || !prVisible(s) || s.closest("#pj,.pj-modal,#prs") || (s.parentElement && s.parentElement.closest("svg"))) return; const r = s.getBoundingClientRect(); if (r.width < 340 || r.height < 110) return; try { gr.push(Object.assign({ t: prTitulo(s) }, prSvg(s))); } catch (e) { console.error(e); } });
     if (!tabla) { const tb = [...R.querySelectorAll(".xl table, table")].find(t => prVisible(t) && t.rows.length > 2); if (tb) { const filas = [...tb.rows].map(r => [...r.cells].map(c => prTxt(c))).filter(r => r.some(Boolean)); const nc = Math.min(7, Math.max(...filas.map(r => r.length))); const okc = [...Array(filas[0].length).keys()].filter(j => filas[0][j] !== "" || filas.slice(1, 6).some(r => r[j])).slice(0, nc); tabla = filas.slice(0, 11).map(r => okc.map(j => (r[j] || "").slice(0, 60))); } }
   });
@@ -1625,6 +1645,47 @@ async function presAbrir() {
   setTimeout(prEscala, 250);
 }
 function presCerrar() { const o = $("prs"); if (o) o.remove(); document.body.classList.remove("prs-on"); const d = (window.frameElement && window.frameElement.ownerDocument) || document; try { if (PRS.fs && d.fullscreenElement) d.exitFullscreen(); } catch (e) {} PRS.fs = false; }
+/* =====================================================================
+   6.2.8 · VISTA RESUMEN (notas 37 y 45) — en vez de «Presentación»: lo importante del reporte en una sola hoja.
+   Usa las mismas piezas que la presentación (prJuntar): la frase, los números clave, las gráficas principales
+   y los primeros renglones de la tabla. Desde aquí se puede seguir sacando la presentación o el PowerPoint.
+   ===================================================================== */
+const RES_K = "stu_rep_resumen", RES_CERR = {};
+function resSiempre() { try { return localStorage.getItem(RES_K) === "1"; } catch (e) { return false; } }
+function resAbrir(auto) {
+  if (!TIPOS[S.tab]) return auto ? null : toast("El resumen es para los reportes (Puntualidad, Kilometraje, Excesos…).");
+  let L; try { L = prJuntar(); } catch (e) { console.error(e); return auto ? null : toast("No se pudo armar el resumen: " + (e.message || e)); }
+  const T = TIPOS[S.tab], per = txtRango();
+  const kp = [].concat(...L.filter(s => s.k === "kpis").map(s => s.kp || [])).slice(0, 8);
+  const frase = (L.find(s => s.frase) || {}).frase || "";
+  const gr = L.filter(s => s.k === "graf").slice(0, 2), tb = (L.find(s => s.k === "tabla") || {}).tabla;
+  if (auto && !kp.length && !gr.length) return null; // el reporte todavía no termina de cargar
+  let o = $("res"); if (!o) { o = document.createElement("div"); o.id = "res"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Resumen del reporte"); document.body.appendChild(o); }
+  const filas = tb ? tb.slice(0, 6) : null;
+  o.innerHTML = '<div class="res-cab" style="--c:' + T[1] + '"><div><div class="res-k">RESUMEN</div><h2>' + esc(T[0]) + '</h2><span>' + esc(per) + '</span></div><span class="res-sp"></span>' +
+    '<label class="res-siempre" title="Cada reporte se abre directo en su resumen"><input type="checkbox" id="resSiempre"' + (resSiempre() ? " checked" : "") + '> Abrir siempre en resumen</label>' +
+    '<button class="btn sec" data-res="pres" title="Diapositivas a pantalla completa y PowerPoint">🎞️ Presentación</button><button class="btn" data-res="x">Ver todo el detalle ›</button></div>' +
+    '<div class="res-cuerpo">' +
+    (frase ? '<div class="res-frase"><b>Lo importante</b><p>' + esc(frase) + "</p></div>" : "") +
+    (kp.length ? '<div class="res-kpis">' + kp.map(k => '<div class="res-kpi"><b>' + esc(k[1]) + "</b><span>" + esc(k[0]) + "</span>" + (k[2] ? "<small>" + esc(k[2]) + "</small>" : "") + "</div>").join("") + "</div>" : "") +
+    (gr.length ? '<div class="res-gr">' + gr.map(g => '<div class="res-g"><div class="res-gt">' + esc(g.t || "") + '</div><img alt="Gráfica" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(g.g.svg) + '"></div>').join("") + "</div>" : "") +
+    (filas && filas.length > 1 ? '<div class="res-tb"><div class="res-gt">Los primeros ' + (filas.length - 1) + ' del detalle</div><table>' + filas.map((r, i) => "<tr>" + r.map(c => (i ? "<td>" : "<th>") + esc(c) + (i ? "</td>" : "</th>")).join("") + "</tr>").join("") + "</table></div>" : "") +
+    (!frase && !kp.length && !gr.length ? '<div class="res-frase"><p>Este reporte todavía no tiene números a la vista. Revisa el periodo o toca «Ver todo el detalle».</p></div>' : "") +
+    "</div>";
+  document.body.classList.add("res-on"); o.scrollTop = 0; return true;
+}
+function resCerrar() { const o = $("res"); if (o) o.remove(); document.body.classList.remove("res-on"); RES_CERR[S.tab + "|" + txtRango()] = 1; }
+function resAuto() { // «Abrir siempre en resumen»: espera a que el reporte termine de dibujarse
+  if (!resSiempre() || !TIPOS[S.tab] || $("res") || RES_CERR[S.tab + "|" + txtRango()]) return;
+  let n = 0; const tab = S.tab; (function intenta() { if (S.tab !== tab || $("res")) return; if (resAbrir(true)) return; if (++n < 12) setTimeout(intenta, 700); })();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-res]"); if (!b) return;
+  if (b.dataset.res === "x") return resCerrar();
+  if (b.dataset.res === "pres") { resCerrar(); return presAbrir(); }
+});
+document.addEventListener("change", e => { if (e.target && e.target.id === "resSiempre") { try { localStorage.setItem(RES_K, e.target.checked ? "1" : "0"); } catch (x) {} toast(e.target.checked ? "Los reportes se abrirán en su resumen" : "Los reportes se abrirán completos"); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("res")) resCerrar(); });
 function prCargarJs(url, prueba) { return new Promise((ok, mal) => { if (prueba()) return ok(); const s = document.createElement("script"); s.src = url; s.onload = () => prueba() ? ok() : mal(new Error("no cargó")); s.onerror = () => mal(new Error("sin internet para bajar el generador de PowerPoint")); document.head.appendChild(s); }); }
 function prPng(g, k) { return new Promise((ok, mal) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = Math.round(g.w * k); c.height = Math.round(g.h * k); const x = c.getContext("2d"); x.drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/png")); }; im.onerror = () => mal(new Error("no se pudo convertir una gráfica")); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(g.svg); }); }
 async function presPptx() {
@@ -2092,7 +2153,7 @@ async function mostrarModulo(t) {
 /* =====================================================================
    ARCHIVOS · subir, ver por día, versiones y respaldo del mes
    ===================================================================== */
-const TIPOS = { CP: ["Cambios programados", "#7C3AED"], PU: ["Puntualidad", "#0F1E4A"], KM: ["Kilometraje", "#0052CC"], VE: ["Excesos", "#E31B23"], EV: ["Eventos", "#C2410C"], DI: ["Diésel", "#0E7490"], DF: ["Diésel a fondo", "#0B5563"], TA: ["Taller", "#56636F"], OP: ["Operadores", "#1F8A4C"] };
+const TIPOS = { CP: ["Cambios programados", "#7C3AED"], PU: ["Puntualidad", "#0F1E4A"], KM: ["Kilometraje", "#0052CC"], VE: ["Excesos", "#E31B23"], EV: ["Eventos", "#C2410C"], DI: ["Diésel", "#0E7490"], DF: ["Diésel a fondo", "#0B5563"], TA: ["Taller", "#56636F"], OP: ["Operadores", "#1F8A4C"], MN: ["Monitoreo", "#2F7D8A"], CS: ["Comité de siniestros", "#9A3A68"] }; // 6.2.9: reportes nuevos
 const MAT = ["PU", "KM", "VE", "EV", "DI", "MO"];
 const NOM_MAT = { PU: "Puntualidad", KM: "Kilometraje", VE: "Excesos", EV: "Eventos", DI: "Diésel", MO: "Monitor (lo real)" };
 const COL_MAT = { PU: "#0F1E4A", KM: "#0052CC", VE: "#E31B23", EV: "#C2410C", DI: "#0E7490", MO: "#C2610F" };
@@ -2225,8 +2286,8 @@ async function respaldoMes() {
    ===================================================================== */
 function cab(t) {
   if (OPS_T[t]) return '<div class="cab" style="--c:#0F9488"><span class="bd" style="background:#0F9488;height:34px;min-width:34px;border-radius:9px">' + OPS_T[t][2] + '</span><div><h2>' + OPS_T[t][1] + '</h2><span class="mut">Lo que mandan los operadores desde su app · en vivo (se actualiza solo)</span></div></div>';
-  const T = TIPOS[t], sub = { TA: "Unidades en taller hoy: motivo, falla, días adentro y dónde están (de la lista de taller que se carga al crear el día)", DF: "¿Dónde se va el diésel? Cargas contra km planeados, km del GPS, excesos y switch encendido", CP: "Cada cambio de unidad u operador que se hace en la app · se registra solo", PU: "IDA y VUELTA · punto inicial (geocercas) · meta 98 %", KM: "Webfleet (8002–8104) + Samsara (8105–8127) · se calcula solo con el periodo", VE: "Webfleet + Samsara · Periférico Ecológico a 90 km/h", EV: "Frenados, aceleraciones y giros bruscos del GPS", DI: "Consumos de la bomba · rendimiento por km del odómetro", OP: "Lo que registran los operadores en su app: vueltas extra y tickets de diésel" }[t];
-  return '<div class="cab" style="--c:' + T[1] + '"><span class="bd" style="background:' + T[1] + ';height:34px;min-width:34px;border-radius:9px">' + t + '</span><div><h2>' + T[0] + '</h2><span class="mut">' + sub + '</span></div><div class="der"><div style="width:250px" title="El periodo es el mismo para todos los reportes">' + campoRango("r") + '</div><div class="seg">' + [["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"]].map(([k, x]) => '<button data-per="' + k + '" class="' + (S.per === k ? "on" : "") + '">' + x + "</button>").join("") + '</div><select class="dsem' + (DSEM !== "todos" ? " on" : "") + '" id="dsemSel" title="Qué días de la semana cuentan en todos los reportes">' + DSEM_OP.map(([k, x]) => '<option value="' + k + '"' + (DSEM === k ? " selected" : "") + ">" + x + "</option>").join("") + "</select>" + (t === "KM" ? '<button class="btn sec" data-a="kmprov" title="Qué unidades cuenta Webfleet y cuáles Samsara, desde qué día">⚙️ Unidades por GPS</button>' : "") + '<button class="btn sec" data-a="pres" title="Junta lo que ves en diapositivas a pantalla completa">🎞️ Presentación</button><button class="btn sec" data-a="copiar">Copiar</button><button class="btn" data-a="excel">Descargar Excel</button></div></div>';
+  const T = TIPOS[t], sub = { TA: "Unidades en taller hoy: motivo, falla, días adentro y dónde están (de la lista de taller que se carga al crear el día)", DF: "¿Dónde se va el diésel? Cargas contra km planeados, km del GPS, excesos y switch encendido", CP: "Cada cambio de unidad u operador que se hace en la app · se registra solo", PU: "IDA y VUELTA · punto inicial (geocercas) · meta 98 %", KM: "Webfleet (8002–8104) + Samsara (8105–8127) · se calcula solo con el periodo", VE: "Webfleet + Samsara · Periférico Ecológico a 90 km/h", EV: "Frenados, aceleraciones y giros bruscos del GPS", DI: "Consumos de la bomba · rendimiento por km del odómetro", OP: "Lo que registran los operadores en su app: vueltas extra y tickets de diésel", MN: "Lo que no ve la geocerca, rutas impuntuales y unidades que no posicionan · de Puntualidad + Kilometraje", CS: "Siniestros del STU (unidades 8002–8127) · del archivo «Sesiones de comité» que se sube cada semana" }[t];
+  return '<div class="cab" style="--c:' + T[1] + '"><span class="bd" style="background:' + T[1] + ';height:34px;min-width:34px;border-radius:9px">' + t + '</span><div><h2>' + T[0] + '</h2><span class="mut">' + sub + '</span></div><div class="der"><div style="width:250px" title="El periodo es el mismo para todos los reportes">' + campoRango("r") + '</div><div class="seg">' + [["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"]].map(([k, x]) => '<button data-per="' + k + '" class="' + (S.per === k ? "on" : "") + '">' + x + "</button>").join("") + '</div><select class="dsem' + (DSEM !== "todos" ? " on" : "") + '" id="dsemSel" title="Qué días de la semana cuentan en todos los reportes">' + DSEM_OP.map(([k, x]) => '<option value="' + k + '"' + (DSEM === k ? " selected" : "") + ">" + x + "</option>").join("") + "</select>" + (t === "KM" ? '<button class="btn sec" data-a="kmprov" title="Qué unidades cuenta Webfleet y cuáles Samsara, desde qué día">⚙️ Unidades por GPS</button>' : "") + '<button class="btn sec res-btn" data-a="resu" title="Solo lo importante del reporte, en una hoja (desde ahí sale la presentación)">📋 Resumen</button><button class="btn sec" data-a="copiar">Copiar</button><button class="btn" data-a="excel">Descargar Excel</button></div></div>';
 }
 /* =====================================================================
    6.0 · TALLER (antes vivía en Flota) · lo que dice la lista de taller del día
@@ -2245,22 +2306,184 @@ async function vistaTA() {
     '<div class="c"><div class="st">Unidades en taller</div><div class="scroll"><table><tr><th>Unidad</th><th>Motivo</th><th>Estatus</th><th>Falla</th><th>Ubicación</th><th>Desde</th><th>Días</th><th>Comentario</th></tr>' + filas + "</table></div></div>";
 }
 
-const VISTAS = { ARCH: vistaARCH, CP: vistaCP, PU: vistaPU, DI: vistaDI, DF: vistaDF, TA: vistaTA, OP: vistaOP, RI: async () => '<div id="r-img"></div>' };
+/* =====================================================================
+   6.2.9 · MONITOREO (MN) — lo que no ve la geocerca, rutas impuntuales y unidades que no posicionan.
+   Sale de dos archivos que ya se suben: Puntualidad (corridas sin registro / tarde) y Kilometraje
+   (unidades con plan y 0 km de GPS «SG», sin registro en el GPS «SR» o marcadas «no posiciona» «NP»).
+   ===================================================================== */
+const MN_UMBRAL = 2; // una unidad «no posiciona» desde 2 corridas sin registro en el periodo (o por Kilometraje)
+const MN_CATS = [["gps", "Unidad sin GPS", "#B23A3A"], ["geo", "Sin registro en geocerca", "#C98A1B"], ["tarde", "Llegó tarde", "#6B3FA0"]];
+async function kmUnidadesMN() {
+  const [a, b] = S.rangos.r;
+  const w = await conTiempo(marcoOculto("kilometraje", "integrado=1&rango=1&mn=1", w => w.K58_LISTO && typeof w.kmRango === "function"), 50000, "abrir Kilometraje");
+  await conTiempo(w.kmRango(await cfgKm(a, b, false)), 90000, "calcular Kilometraje");
+  return (w.kmUnidadesResumen ? w.kmUnidadesResumen() : []) || [];
+}
+async function vistaMN() {
+  let D = await datos("PU", datosPU); const idx = D.idx;
+  if (DSEM !== "todos") D = Object.assign({}, D, { dias: D.dias.filter(diaOk), filas: D.filas.filter(x => diaOk(x.d)) });
+  let KM = []; try { KM = await datos("MNK", kmUnidadesMN); } catch (e) { AVISOS.add("Kilometraje: " + (e.message || e) + " (Monitoreo sigue solo con Puntualidad)"); }
+  let tot = 0, ok = 0, g = 0, sr = 0; const rut = {};
+  D.dias.forEach(d => { const R = idx[d]; tot += R.tot; ok += R.ok; g += R.g || 0; sr += R.sinReg || 0;
+    Object.entries(R.r || {}).forEach(([k, v]) => { const o = rut[k] = rut[k] || [0, 0]; o[0] += v[0]; o[1] += v[1]; }); });
+  if (!tot && !KM.length) return cab("MN") + '<div class="c vacio">No hay Puntualidad ni Kilometraje subidos ' + txtRango() + ". Súbelos en <b>Archivos</b>: Monitoreo sale de esos dos.</div>";
+  const filas = D.filas.filter(x => fOk([x.u], [x.op]));
+  const sinReg = filas.filter(x => !x.hr), tarde = filas.filter(x => x.hr);
+  // unidades que no posicionan: Puntualidad (corridas sin registro) + Kilometraje (SG / SR con plan / NP)
+  const U = {}; const uDe = u => U[u] = U[u] || { u, sr: 0, srDias: new Set(), km: null };
+  sinReg.forEach(x => { const o = uDe(String(x.u)); o.sr++; o.srDias.add(x.d); });
+  KM.forEach(M => { const malos = M.dias.filter(x => x.tags.includes("SG") || x.tags.includes("NP") || (x.tags.includes("SR") && x.kq > 0));
+    if (!malos.length) return; const o = uDe(String(M.u)); const buenos = M.dias.filter(x => x.kr > 0).map(x => x.D).sort();
+    o.km = { dias: malos.length, kq: malos.reduce((s, x) => s + (x.kq || 0), 0), kr: malos.reduce((s, x) => s + (x.kr || 0), 0), ult: buenos.length ? buenos[buenos.length - 1] : "", np: malos.some(x => x.tags.includes("NP")), op: M.op }; });
+  const noPos = Object.values(U).filter(o => o.km || o.sr >= MN_UMBRAL).sort((a, b) => (b.km ? b.km.dias : 0) - (a.km ? a.km.dias : 0) || b.sr - a.sr);
+  const setNo = new Set(noPos.map(o => o.u));
+  const geo = sinReg.filter(x => !setNo.has(String(x.u)));
+  const catDe = x => setNo.has(String(x.u)) && !x.hr ? "gps" : !x.hr ? "geo" : "tarde";
+  try { EXP.cfg = expEventos({ t: "MN", titulo: "Explorador de monitoreo", nombre: "corridas", Nombre: "Corridas con problema", color: "#2F7D8A", cats: MN_CATS, ladoT: "Corridas (en orden de hora)", dias: D.dias,
+    items: filas.map(x => ({ d: x.d, h: expHoraDe(x.hp), us: [String(x.u)], ruta: x.ruta || "", ops: x.op ? [sinClave(x.op)] : [], cat: catDe(x), txt: x.u + " · " + (x.ruta || "sin ruta"), sub: x.ind + " · programada " + String(x.hp).slice(0, 5) + (x.hr ? " · llegó " + x.hr : " · sin registro"), val: x.hr ? '<span class="exp-r">+' + n1(x.min) + " min</span>" : '<span class="mut">sin reg.</span>' })),
+    kpis: F => [["Corridas con problema", "#2F7D8A", n0(F.length), "en el periodo"], ["Sin GPS", "#B23A3A", n0(F.filter(x => x.cat === "gps").length), "la unidad no mandó posición"], ["Sin registro", "#C98A1B", n0(F.filter(x => x.cat === "geo").length), "la geocerca no la vio"], ["Tarde", "#6B3FA0", n0(F.filter(x => x.cat === "tarde").length), "llegó tarde"], ["Unidades", "#2F7D8A", n0(new Set(F.flatMap(x => x.us)).size), "distintas"], ["Rutas", "#2F7D8A", n0(new Set(F.map(x => x.ruta)).size), "distintas"]],
+    frase: F => { const t = expTop(F.filter(x => x.cat === "geo"), x => x.ruta), u = expTop(F.filter(x => x.cat === "gps"), x => x.us[0]); return (u ? 'La unidad que más corridas perdió por GPS: <span class="exp-r">' + esc(u[0]) + "</span> (" + u[1] + "). " : "") + (t ? "La geocerca que menos ve: <b>" + esc(t[0]) + "</b> (" + t[1] + ")." : ""); } }); } catch (e) { console.error(e); EXP.cfg = null; }
+  const real = tot ? (ok + g) / tot * 100 : 0, pctT = tot ? tarde.length / tot * 100 : 0;
+  const rutas = Object.entries(rut).map(([k, v]) => { const mins = tarde.filter(x => x.ruta === k).map(x => +x.min || 0); return { k, n: v[0], t: v[0] - v[1], p: v[0] ? (v[0] - v[1]) / v[0] * 100 : 0, m: mins.length ? mins.reduce((s, x) => s + x, 0) / mins.length : 0, s: sinReg.filter(x => x.ruta === k).length }; }).filter(o => o.n).sort((a, b) => b.p - a.p || b.t - a.t);
+  const geoR = {}; geo.forEach(x => { const k = (x.ruta || "(sin ruta)") + " · " + x.ind; const o = geoR[k] = geoR[k] || { k, ruta: x.ruta, ind: x.ind, n: 0, dias: new Set(), hs: new Set() }; o.n++; o.dias.add(x.d); o.hs.add(String(x.hp).slice(0, 5)); });
+  const geoL = Object.values(geoR).sort((a, b) => b.n - a.n);
+  const porDia = grupos(filas.map(x => ({ d: x.d, x })), L => L.filter(o => !o.x.hr).length);
+  const frase = (tot ? "De <b>" + n0(tot) + " corridas</b>, <b>" + n0(sinReg.length) + "</b> no las detectó la geocerca y <b>" + n0(tarde.length) + "</b> llegaron tarde. " : "") +
+    (noPos.length ? '<span class="exp-r">' + noPos.length + " unidad" + (noPos.length > 1 ? "es no están" : " no está") + " posicionando</span>: " + noPos.slice(0, 4).map(o => "<b>" + esc(o.u) + "</b>").join(", ") + (noPos.length > 4 ? "…" : "") + ". " : "Todas las unidades posicionaron. ") +
+    (tot && noPos.length ? "Por eso la puntualidad del periodo (" + n1(ok / tot * 100) + " %) se ve más baja que la real probable (<b>" + n1(real) + " %</b>). " : tot ? "Puntualidad del periodo: <b>" + n1(ok / tot * 100) + " %</b> (real probable " + n1(real) + " %). " : "") + (rutas[0] && rutas[0].t ? "La ruta más impuntual es <b>" + esc(rutas[0].k) + "</b> (" + n1(rutas[0].p) + " % tarde)." : "");
+  const hacer = [];
+  const ceroLargo = noPos.filter(o => o.km && o.km.dias >= 3);
+  if (noPos.length) hacer.push("<b>Reportar a monitoreo / GPS</b> las unidades " + noPos.slice(0, 6).map(o => esc(o.u)).join(", ") + (ceroLargo.length ? " (las " + ceroLargo.map(o => esc(o.u)).join(", ") + " ya llevan 3 días o más)" : "") + ". Mientras no se arreglen, sus corridas no cuentan como impuntuales.");
+  const geoMal = geoL.filter(o => o.n >= 3); if (geoMal.length) hacer.push("<b>Revisar la geocerca</b> de " + geoMal.slice(0, 3).map(o => esc(o.k)).join(", ") + ": no detecta 3 o más corridas de unidades que sí tienen GPS (puede estar mal dibujada o la unidad pasa por otro lado).");
+  if (rutas.length && rutas[0].t) hacer.push("<b>Platicar con los operadores</b> de " + rutas.slice(0, 2).filter(o => o.t).map(o => esc(o.k)).join(" y ") + ": concentran la mayoría de las corridas tarde.");
+  return cab("MN") + filTxt() +
+    '<div class="kpis">' + kpi("Unidades que no posicionan", n0(noPos.length), noPos.length ? n0(sinReg.filter(x => setNo.has(String(x.u))).length) + " corridas sin saber si llegaron a tiempo" : "todas mandaron su posición ✓", "grande" + (noPos.length ? "" : " ok")) +
+    kpi("Sin registro en la geocerca", n0(sinReg.length), tot ? n1(sinReg.length / tot * 100) + " % de " + n0(tot) + " corridas" : "") + kpi("Llegaron tarde", n0(tarde.length), n1(pctT) + " % del total") + kpi("Puntualidad real probable", n1(real) + " %", "sin contar fallas de GPS") + kpi("Rutas con 10 % o más tarde", n0(rutas.filter(o => o.p >= 10).length), "de " + rutas.length + " rutas") + "</div>" +
+    '<div class="c frase mn-frase" style="margin-bottom:12px"><div class="st">Lo importante</div><p class="exp-frase" style="margin:0">' + frase + "</p></div>" +
+    (EXP.cfg && EXP.cfg.t === "MN" ? expHTML("MN") : "") +
+    '<div class="c mn-gps" style="margin-bottom:12px"><div class="st">📡 Unidades que no posicionan · Puntualidad + Kilometraje</div>' +
+    hoja("mnGps", [{ k: "u", t: "Unidad", w: 80, f: r => "<b>" + esc(r.u) + "</b>" }, { k: "sr", t: "Corridas sin registro", w: 150, num: 1, f: r => r.sr ? '<span class="mn-pill r">' + r.sr + "</span>" : '<span class="mut">—</span>' },
+      { k: "kmd", t: "Días con 0 km de GPS", w: 160, num: 1, v: r => r.km ? r.km.dias : 0, f: r => r.km ? '<span class="mn-pill ' + (r.km.dias >= 3 ? "r" : "a") + '">' + r.km.dias + " día" + (r.km.dias > 1 ? "s" : "") + "</span>" : '<span class="mut">—</span>' },
+      { k: "kq", t: "Km planeados esos días", w: 160, num: 1, v: r => r.km ? r.km.kq : 0, f: r => r.km ? n0(r.km.kq) : "—" }, { k: "ult", t: "Último día con GPS", w: 150, v: r => r.km ? r.km.ult : "", f: r => r.km ? (r.km.ult ? corto(r.km.ult) : '<span class="mn-pill r">ninguno en el periodo</span>') : "—" },
+      { k: "q", t: "Qué hacer", w: 300, v: r => "", f: r => r.km && r.km.dias >= 3 ? "🔧 Mandar a revisar el GPS hoy" : r.km ? "Reportar a monitoreo" + (r.km.np ? " (ya marcada «no posiciona»)" : "") : "Revisar si el equipo GPS se reinicia" }],
+      noPos.map(o => Object.assign({ id: o.u }, o)), { vacio: "Todas las unidades mandaron su posición en el periodo. 🎉", nota: "Estas corridas no se cuentan como impuntuales: no se sabe si llegaron tarde porque la unidad no mandó su posición." }) + "</div>" +
+    '<div class="g2"><div class="c"><div class="st">📍 Corridas que no detectó la geocerca · sin las unidades sin GPS</div>' + ranking(geoL.slice(0, 8).map(o => [o.k, o.n, o.n + " corrida" + (o.n > 1 ? "s" : "") + " · " + [...o.hs].sort().slice(0, 3).join(", ")]), { c: "#C98A1B" }) + '</div><div class="c"><div class="st">⏰ Rutas más impuntuales</div>' + ranking(rutas.filter(o => o.t).slice(0, 8).map(o => [o.k, o.p, n1(o.p) + " % tarde · " + n1(o.m) + " min"])) + "</div></div>" +
+    '<div class="c" style="margin-bottom:12px"><div class="st">Corridas sin registro por ' + PERS[S.per] + "</div>" + graf(porDia, "#C98A1B") + "</div>" +
+    (hacer.length ? '<div class="c mn-hacer" style="margin-bottom:12px"><div class="st">✅ Qué hacer</div><ul>' + hacer.map(h => "<li>" + h + "</li>").join("") + "</ul></div>" : "") +
+    '<div class="c"><div class="st">Detalle de corridas</div>' + hoja("mnDet", [{ k: "d", t: "Día", w: 84, f: r => corto(r.d) }, { k: "u", t: "Unidad", w: 70, f: r => "<b>" + esc(r.u) + "</b>" }, { k: "cat", t: "Qué pasó", w: 190, v: r => MN_CATS.find(c => c[0] === r.cat)[1], f: r => { const c = MN_CATS.find(z => z[0] === r.cat); return '<span class="chip" style="background:' + c[2] + "22;color:" + c[2] + '">' + c[1] + "</span>"; } },
+      { k: "ind", t: "Ida/Vuelta", w: 84 }, { k: "hp", t: "Programada", w: 92, num: 1 }, { k: "hr", t: "Real", w: 80, num: 1, f: r => r.hr || '<span class="mut">Sin registro</span>' }, { k: "min", t: "Min tarde", w: 80, num: 1, f: r => r.min == null || !r.hr ? "" : '<b style="color:#C8343C">+' + n1(r.min) + "</b>" }, { k: "ruta", t: "Ruta", w: 190 }, { k: "op", t: "Operador", w: 200, f: r => esc(sinClave(r.op)) }],
+      filas.map(x => Object.assign({}, x, { cat: catDe(x) })), { vacio: "No hubo corridas con problema en el periodo." }) + "</div>";
+}
+
+/* =====================================================================
+   6.2.9 · COMITÉ DE SINIESTROS (CS) — del Excel «Sesiones de comité» (una hoja por junta), solo unidades 8002–8127.
+   Se sube el Excel completo en Archivos (solo Desarrollo); el folio es la llave y NUNCA se borra un folio.
+   Lo ven Supervisión, Jefatura y Desarrollo.
+   ===================================================================== */
+const CS_RAIZ = "operaciones_v6_comite";
+const CS_COLS = [["folio", /^folio/], ["u", /^numero de la unidad|^unidad/], ["clave", /^clave del operador|^clave/], ["nom", /^nombre completo|^nombre/], ["ant", /^antig/], ["serv", /^servicio/], ["udn", /^udn/],
+  ["pre", /^preclasificacion/], ["grado", /^precalificacion/], ["desc", /^descripcion/], ["fecha", /^fecha y hora|^fecha/], ["sem", /^semana/], ["per", /^peritaje/], ["clas", /^clasificacion/], ["factor", /^factor/], ["med", /^nota medica/],
+  ["notas", /^notas$/], ["jur", /^reporta jur/], ["dec", /^decesos/], ["les", /^lesionados/], ["pases", /^pases/], ["rec", /^recuperaciones/], ["dad", /^dadivas/], ["inf", /^infracciones/], ["pag", /^pagos/], ["gru", /^gruas/], ["cor", /^corralon/],
+  ["gm", /^gastos medicos/], ["hos", /^hospital/], ["go", /^gastos operativos/], ["can", /^convenio/], ["seg", /^seguro/], ["tal", /^taller$/], ["otal", /^observaciones taller/], ["tot", /^total$/]];
+const csResp = x => /^responsable/i.test(String(x.per || "").trim());
+const csNoResp = x => /^no (responsable|participa)/i.test(String(x.per || "").trim());
+const csCat = x => csResp(x) ? "resp" : csNoResp(x) ? "nores" : "otro";
+const CS_CATS = [["resp", "Responsable", "#B23A3A"], ["nores", "No responsable / no participa", "#4E7A3A"], ["otro", "Sin dictamen / no aplica", "#8A97AA"]];
+const csTit = s => String(s || "").toLowerCase().split(" ").map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(" ").trim();
+const csHora = v => { if (typeof v === "number") { const f = v % 1; return f ? Math.floor(f * 24) + Math.round((f * 24 % 1) * 60) / 60 : null; } return expHoraDe(v); };
+function csLeer(hojas) { // todas las hojas de juntas + ACUMULADO; el mismo folio en varias hojas se junta (lo más nuevo no vacío gana)
+  const F = {}; let n = 0;
+  hojas.forEach(h => {
+    const hi = filaEncabezado(h, e => e.includes("folio") && e.some(x => /^peritaje/.test(x))); if (hi < 0) return;
+    const enc = hdrNorm(h[hi]), col = {}; CS_COLS.forEach(([k, rx]) => { const i = enc.findIndex(x => rx.test(x)); if (i >= 0 && col[k] == null) col[k] = i; });
+    if (col.folio == null || col.u == null) return; n++;
+    for (let i = hi + 1; i < h.length; i++) {
+      const r = h[i] || [], fo = String(r[col.folio] == null ? "" : r[col.folio]).trim(); if (!fo) continue;
+      const u = parseInt(String(r[col.u] == null ? "" : r[col.u]).trim(), 10); if (!(u >= 8002 && u <= 8127)) continue;
+      const o = F[fo] = F[fo] || { folio: fo };
+      CS_COLS.forEach(([k]) => { if (col[k] == null) return; let v = r[col[k]]; if (v == null || v === "") return;
+        if (k === "fecha") { o.fecha = isoDe(v) || o.fecha || ""; const hh = csHora(v); if (hh != null) o.h = hh; return; }
+        if (k === "ant") { v = isoDe(v) || String(v); }
+        o[k] = typeof v === "number" && !/^(clave|folio|sem|u)$/.test(k) ? Math.round(v * 100) / 100 : String(v).trim().slice(0, 400); });
+      o.u = String(u);
+    }
+  });
+  return { folios: Object.values(F).filter(o => o.fecha), hojas: n };
+}
+async function guardarComite(f, hojas, paso) {
+  paso("Leyendo las juntas del comité…", 20);
+  const { folios, hojas: nh } = csLeer(hojas);
+  if (!folios.length) throw new Error("no encontré siniestros de unidades 8002–8127 (¿es el archivo del comité?)");
+  if (!nube()) throw new Error("sin conexión a la nube");
+  const up = {}; folios.forEach(o => { up["folios/" + o.folio.replace(/[.#$\[\]\/]/g, "_")] = Object.assign({}, o, { ts: Date.now() }); });
+  const ks = Object.keys(up);
+  for (let i = 0; i < ks.length; i += 120) { paso("Guardando folios " + (i + 1) + " a " + Math.min(ks.length, i + 120) + " de " + ks.length + "…", 30 + i / ks.length * 65); const part = {}; ks.slice(i, i + 120).forEach(k => part[k] = up[k]); await fb().ref(CS_RAIZ).update(part); }
+  await fb().ref(CS_RAIZ + "/subidas/" + Date.now()).set({ n: String(f.name).slice(0, 120), por: quien(), folios: folios.length, hojas: nh });
+  RES.limpiar();
+  return folios.length;
+}
+async function datosCS() {
+  if (!nube()) return [];
+  const v = (await conTiempo(fb().ref(CS_RAIZ + "/folios").once("value"), 30000, "leer el comité de siniestros")).val() || {};
+  return Object.values(v).filter(o => o && o.fecha && String(o.per || "").toUpperCase() !== "DUPLICADO");
+}
+async function vistaCS() {
+  if (!puedeOp()) return cab("CS") + '<div class="c vacio">El Comité de siniestros solo lo ven <b>Supervisión, Jefatura y Desarrollo</b>.</div>';
+  const TODO = await datos("CS", datosCS);
+  const L = TODO.filter(x => enRango(x.fecha) && fOk([x.u], [x.nom]));
+  if (!TODO.length) return cab("CS") + '<div class="c vacio">Todavía no hay siniestros del comité. Sube el Excel <b>«Sesiones de comité»</b> en <b>Archivos</b> (el archivo completo; se queda solo con las unidades 8002–8127 y no borra lo anterior).</div>';
+  if (!L.length) return cab("CS") + filTxt() + '<div class="c vacio">No hay siniestros del STU ' + txtRango() + ". El último registrado fue el " + corto(TODO.map(x => x.fecha).sort().pop()) + ".</div>";
+  const resp = L.filter(csResp), nor = L.filter(csNoResp), num = v => +v || 0, cost = L.reduce((s, x) => s + num(x.tot), 0);
+  const sinT = L.filter(x => /no ha ingresado/i.test(x.otal || "")).length, jur = L.filter(x => /^si/i.test(x.jur || "")).length, med = L.filter(x => /no apto|reserva/i.test(x.med || "")).length;
+  const cuenta = f => { const m = {}; L.forEach(x => { const k = f(x); if (k) m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const tipos = cuenta(x => { const c = String(x.clas || "").trim(); return c && !/^no aplica$/i.test(c) ? csTit(c) : ""; }), factores = cuenta(x => { const c = String(x.factor || "").replace(/^humano:\s*/i, "").trim(); return c && !/^no aplica$/i.test(c) ? csTit(c) : ""; });
+  const porU = {}, porO = {}; L.forEach(x => { (porU[x.u] = porU[x.u] || []).push(x); const k = x.clave || x.nom; (porO[k] = porO[k] || []).push(x); });
+  const nomO = v => csTit(v[0].nom || "") + (v[0].clave ? " · " + v[0].clave : "");
+  const ops = Object.values(porO).map(v => ({ v, r: v.filter(csResp).length })).sort((a, b) => b.r - a.r || b.v.length - a.v.length), foco = ops.filter(o => o.r >= 3);
+  try { EXP.cfg = expEventos({ t: "CS", titulo: "Explorador de siniestros", nombre: "siniestros", Nombre: "Siniestros", color: "#9A3A68", cats: CS_CATS, ladoT: "Siniestros (en orden)", vistas: () => [["dia", "Por día"]],
+    modos: [["flota", "Flota"], ["unidad", "Unidad"], ["op", "Operador"], ["ruta", "Tipo de hecho"]],
+    items: L.map(x => ({ d: x.fecha, h: x.h ? x.h : null, us: [String(x.u)], ruta: csTit(x.clas || "Sin clasificar"), ops: [csTit(x.nom || x.clave || "")], cat: csCat(x), txt: x.u + " · " + csTit(x.clas || "Sin clasificar"), sub: csTit(x.nom || "") + " · " + csTit(x.per || "sin dictamen"), val: num(x.tot) ? "$" + n0(num(x.tot)) : "" })),
+    kpis: F => [["Siniestros", "#9A3A68", n0(F.length), "en el periodo"], ["Responsable", "#B23A3A", n0(F.filter(x => x.cat === "resp").length), "dictamen del comité"], ["No responsable", "#4E7A3A", n0(F.filter(x => x.cat === "nores").length), "o no participa"], ["Unidades", "#9A3A68", n0(new Set(F.flatMap(x => x.us)).size), "distintas"], ["Operadores", "#9A3A68", n0(new Set(F.flatMap(x => x.ops)).size), "distintos"], ["Tipos de hecho", "#9A3A68", n0(new Set(F.map(x => x.ruta)).size), "distintos"]],
+    frase: F => { const t = expTop(F, x => x.ruta), u = expTop(F, x => x.us[0]); return (t ? "Lo que más pasa: <b>" + esc(t[0]) + "</b> (" + t[1] + "). " : "") + (u ? "La unidad con más: <b>" + esc(u[0]) + "</b> (" + u[1] + ")." : ""); } }); } catch (e) { console.error(e); EXP.cfg = null; }
+  const frase = "Hubo <b>" + n0(L.length) + " siniestros</b> del STU " + txtRango() + ". El comité dictaminó <span class=\"exp-r\">" + n0(resp.length) + " como responsabilidad del operador (" + n1(resp.length / L.length * 100) + " %)</span> y " + n0(nor.length) + " sin responsabilidad. " +
+    (tipos[0] ? "Lo que más pasa es <b>" + esc(tipos[0][0]) + "</b> (" + tipos[0][1] + "). " : "") + "Costo registrado: <b>$" + n0(cost) + "</b>. " + (foco.length ? '<span class="exp-r">' + foco.length + " operador" + (foco.length > 1 ? "es traen" : " trae") + " 3 o más siniestros como responsable.</span> " : "") + (sinT ? sinT + " folios todavía no entran a taller." : "");
+  const hacer = [];
+  if (foco.length) hacer.push("<b>Capacitación o plática</b> con " + foco.slice(0, 4).map(o => esc(csTit(o.v[0].nom || o.v[0].clave).split(" ").slice(0, 2).join(" "))).join(", ") + (foco.length > 4 ? " y " + (foco.length - 4) + " más" : "") + ": ya traen 3 o más siniestros como responsables.");
+  if (tipos[0]) hacer.push("<b>«" + esc(tipos[0][0]) + "»</b> es lo más común (" + tipos[0][1] + "): revisar maniobras en terminales y andenes (espejos, ayudante al retroceder).");
+  if (sinT) hacer.push("<b>" + sinT + " folios sin ingresar a taller:</b> confirmar con taller si la unidad se revisó o si el daño no lo amerita, para cerrar el folio.");
+  if (med) hacer.push("<b>" + med + " operadores</b> con nota médica con reservas o no apto: confirmar que su rol respete la nota (ej. uso de lentes).");
+  return cab("CS") + filTxt() +
+    '<div class="kpis">' + kpi("Siniestros del periodo", n0(L.length), n0(resp.length) + " responsable · " + n0(nor.length) + ' no responsable<br><span class="meta">Costo registrado $' + n0(cost) + "</span>", "grande cs-grande") +
+    kpi("Responsabilidad del operador", n1(resp.length / L.length * 100) + " %", n0(resp.length) + " de " + n0(L.length)) + kpi("No han entrado a taller", n0(sinT), "con su folio") + kpi("Reportados a jurídico", n1(jur / L.length * 100) + " %", n0(jur) + " folios") + kpi("Nota médica con reservas", n0(med), "o no apto") + "</div>" +
+    '<div class="c frase" style="margin-bottom:12px"><div class="st">Lo importante</div><p class="exp-frase" style="margin:0">' + frase + "</p></div>" +
+    (EXP.cfg && EXP.cfg.t === "CS" ? expHTML("CS") : "") +
+    '<div class="c" style="margin-bottom:12px"><div class="st">Siniestros por ' + PERS[S.per] + "</div>" + graf(grupos(L.map(x => ({ d: x.fecha, x })), G => G.length), "#9A3A68") + "</div>" +
+    '<div class="g2"><div class="c"><div class="st">💥 ¿Qué pasa más?</div>' + ranking(tipos.slice(0, 8).map(([k, n]) => [k, n, n + " siniestros"]), { c: "#9A3A68" }) + '</div><div class="c"><div class="st">🧠 Factor del siniestro</div>' + ranking(factores.slice(0, 8).map(([k, n]) => [k, n, n + ""]), { c: "#3D6FA8" }) + "</div></div>" +
+    '<div class="g2"><div class="c"><div class="st">🚌 Unidades con más siniestros</div>' + ranking(Object.entries(porU).sort((a, b) => b[1].length - a[1].length).slice(0, 8).map(([u, v]) => [u, v.length, v.length + " · " + v.filter(csResp).length + " responsable · $" + n0(v.reduce((s, x) => s + num(x.tot), 0))]), { c: "#9A3A68" }) +
+    '</div><div class="c"><div class="st">👤 Operadores con más siniestros como responsable</div>' + ranking(ops.filter(o => o.r).slice(0, 8).map(o => [nomO(o.v), o.r, o.r + " responsable · " + o.v.length + " en total"])) + "</div></div>" +
+    (hacer.length ? '<div class="c mn-hacer" style="margin-bottom:12px"><div class="st">✅ Qué hacer</div><ul>' + hacer.map(h => "<li>" + h + "</li>").join("") + "</ul></div>" : "") +
+    '<div class="c"><div class="st">Detalle de siniestros</div>' + hoja("csDet", [{ k: "d", t: "Fecha", w: 84, f: r => corto(r.d) }, { k: "folio", t: "Folio", w: 170 }, { k: "u", t: "Unidad", w: 70, f: r => "<b>" + esc(r.u) + "</b>" }, { k: "nom", t: "Operador", w: 210, f: r => esc(csTit(r.nom)) + (r.clave ? ' <span class="mut">' + esc(r.clave) + "</span>" : "") },
+      { k: "clas", t: "Qué pasó", w: 230, f: r => esc(csTit(r.clas)) + (r.desc ? '<div class="mut" style="font-size:11.5px;white-space:normal">' + esc(String(r.desc).slice(0, 160)) + "</div>" : "") }, { k: "per", t: "Dictamen", w: 200, f: r => { const c = CS_CATS.find(z => z[0] === csCat(r)); return '<span class="chip" style="background:' + c[2] + "22;color:" + c[2] + '">' + esc(csTit(r.per) || "Sin dictamen") + "</span>"; } },
+      { k: "factor", t: "Factor", w: 200, f: r => esc(csTit(String(r.factor || "").replace(/^humano:\s*/i, ""))) }, { k: "med", t: "Nota médica", w: 160, f: r => esc(csTit(r.med)) }, { k: "jur", t: "Jurídico", w: 80 }, { k: "tot", t: "Costo", w: 100, num: 1, v: r => num(r.tot), f: r => num(r.tot) ? "$" + n0(num(r.tot)) : "—" }, { k: "otal", t: "Taller", w: 230, f: r => esc(csTit(r.otal)) }],
+      L.map(x => Object.assign({ id: x.folio, d: x.fecha }, x)), { vacio: "Sin siniestros en el periodo." }) + "</div>";
+}
+
+const VISTAS = { ARCH: vistaARCH, MN: vistaMN, CS: vistaCS, CP: vistaCP, PU: vistaPU, DI: vistaDI, DF: vistaDF, TA: vistaTA, OP: vistaOP, RI: async () => '<div id="r-img"></div>' };
 let turno = 0;
 async function pintar() {
   if (!R58) { $("app").innerHTML = '<div class="c vacio">Abre Reportes desde la app Rol Operativo.</div>'; return; }
   if (!R58.puedeVer()) { $("app").innerHTML = '<div class="c vacio">Reportes es para Supervisión, Torre de Control, Despacho, Jefatura y Desarrollo.</div>'; return; }
   try { sessionStorage.setItem("stu58_tab", S.tab); } catch (e) {}
-  const EMO = { ARCH: "📤", RI: "🖼️", DESC: "⬇️", CP: "🔁", PU: "⏱️", KM: "🛣️", VE: "🚨", EV: "⚠️", DI: "⛽", DF: "🔬", TA: "🔧", OP: "🧾", MH: "📜", MR: "📝", MG: "💬", OA: "🙋", OE: "🆘", OV: "🚦" };
+  const EMO = { ARCH: "📤", RI: "🖼️", DESC: "⬇️", CP: "🔁", PU: "⏱️", KM: "🛣️", VE: "🚨", EV: "⚠️", DI: "⛽", DF: "🔬", TA: "🔧", OP: "🧾", MH: "📜", MR: "📝", MG: "💬", OA: "🙋", OE: "🆘", OV: "🚦", MN: "📡", CS: "💥" };
   const tab = (k, t, c, ic) => '<button data-tab="' + k + '" class="' + (S.tab === k ? "on" : "") + '">' + (EMO[k] ? '<span class="em" aria-hidden="true">' + EMO[k] + "</span>" : '<span class="bd" style="background:' + c + '">' + (ic || k) + "</span>") + t + "</button>";
   $("tabs").innerHTML = '<div class="grupo"><div class="t">GENERAL</div><div class="tabs">' + tab("ARCH", "Archivos", "#1D3F94", "⇪") + (A && A.s60PuedeUsar && A.s60PuedeUsar("Descargas") ? tab("DESC", "Descargas", "#B45309", "⬇") : "") + "</div></div>" +
-    '<div class="grupo"><div class="t">REPORTES · periodo ' + esc(txtRango()) + '</div><div class="tabs">' + Object.keys(TIPOS).map(k => tab(k, TIPOS[k][0], TIPOS[k][1])).join("") + "</div></div>" + grupoMas(tab) + grupoOps(tab);
+    '<div class="grupo"><div class="t">REPORTES · periodo ' + esc(txtRango()) + '</div><div class="tabs">' + Object.keys(TIPOS).filter(k => k !== "CS" || puedeOp()).map(k => tab(k, TIPOS[k][0], TIPOS[k][1])).join("") + "</div></div>" + grupoMas(tab) + grupoOps(tab);
   $("tabs").insertAdjacentHTML("beforeend", '<div class="grupo s59f"><div class="t">FILTRAR LOS REPORTES</div><div class="s59fila"><input id="fOp" class="bus" placeholder="👤 Operador (nombre o clave)" value="' + esc(FIL.op) + '"><input id="fU" class="bus" placeholder="🚌 Unidad (ej. 8010)" value="' + esc(FIL.u) + '"><button class="btn sec" data-a="limpiaf"' + (FIL.op || FIL.u ? "" : " hidden") + '>✕ Quitar filtro</button><span class="mut" id="fInfo"></span></div></div>');
   try { menuCompacto(); } catch (e) { console.error(e); } // 5.33
   setTimeout(filtrarTodo, 400);
   const esMod = !!MOD[S.tab];
   $("cuerpo").hidden = esMod; $("modulo").hidden = !esMod;
-  if (esMod) { const cx = $("cuerpo").querySelector("#expx"); if (cx) cx.remove(); $("cabMod").innerHTML = cab(S.tab); mostrarModulo(S.tab); return; }
+  if (esMod) { const cx = $("cuerpo").querySelector("#expx"); if (cx) cx.remove(); $("cabMod").innerHTML = cab(S.tab); mostrarModulo(S.tab); setTimeout(resAuto, 1500); return; }
   { const em = $("expMod"); if (em) em.innerHTML = ""; } // 5.32: un solo explorador a la vez
   Object.values(MV).forEach(m => m.fr.style.display = "none");
   const yo = ++turno, y = scrollY;
@@ -2273,6 +2496,7 @@ async function pintar() {
   const av = AVISOS.size ? '<div class="c" style="border-left:4px solid #C98A1B;background:#FFF8EC;margin-bottom:10px"><b>Parte del periodo no se pudo leer:</b><ul style="margin:4px 0 0 18px">' + [...AVISOS].slice(0, 4).map(x => "<li>" + esc(x) + "</li>").join("") + '</ul><button class="btn sec mini" data-a="reintentar" style="margin-top:6px">Volver a intentar</button></div>' : "";
   $("cuerpo").innerHTML = av + html + '<p class="nota" style="text-align:right"><a href="#" data-a="diag">Diagnóstico de carga</a></p><div id="diag"></div>'; scrollTo(0, y);
   if (S.tab === "RI") pintarImg();
+  setTimeout(resAuto, 700); // 6.2.8
   if ($("dfx")) { try { dfMontar(); } catch (e) { console.error(e); $("dfx").innerHTML = '<p class="mut">No se pudo dibujar: ' + esc(e.message || e) + "</p>"; } } // 5.34
   if ($("expx")) { try { expMontar(); } catch (e) { console.error(e); $("expx").innerHTML = '<p class="mut">No se pudo dibujar el explorador.</p>'; } } // 5.31
 }
@@ -2348,6 +2572,7 @@ document.addEventListener("click", async e => {
   if (d.a === "limpiaf") { FIL.op = ""; FIL.u = ""; try { sessionStorage.removeItem("stu59_fil"); } catch (er) {} $("fOp").value = ""; $("fU").value = ""; filtrarTodo(); d.hidden = true; return; }
   if (d.a === "excel") return descargarExcel().catch(er => toast("No se pudo: " + er.message));
   if (d.a === "pres") return presAbrir(); // 5.37
+  if (d.a === "resu") return resAbrir(); // 6.2.8
   if (d.a === "copiar") return copiar();
   if (d.a === "respaldo") { S.verResp = !S.verResp; return pintar(); }
   if (d.a === "cancelar") { e.preventDefault(); turno++; const cj = e.target.closest(".cargando"), enMarco = cj && cj.closest("#estadoMarco"); if (enMarco) { Object.values(MV).forEach(m => m.rango = "x"); $("estadoMarco").innerHTML = cancelado; } else if (cj) cj.outerHTML = cancelado; return; }
@@ -2390,5 +2615,8 @@ window.R58UI = { S, ST, procesar, guardarArchivo, rangoDe, respaldoMes, zipArmar
 pintar();
 
 </script>
-</body>
+<style id="letraUnica">/* 6.2.8 · nota 46: la misma letra en todos los reportes (solo cambia negrita y tamaño de títulos) */
+html:root body, html:root body *, html:root body svg text { font-family: var(--kroma-letra, "IBM Plex Sans"), "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important; letter-spacing: normal; }
+html:root body table td, html:root body table th { font-size: 13px; font-variant-numeric: tabular-nums; }
+</style></body>
 </html>
